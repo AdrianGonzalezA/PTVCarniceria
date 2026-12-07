@@ -1,8 +1,10 @@
 # Catálogo polirrubro demo · La Rústica
 
-**Carga aplicada el 07/12/2026** en `carnicerias_test_visual`, empresa Carniceria Rustica SRL, sucursal Alta Córdoba, lista **Mostrador**. Se agregaron **70 artículos** a los existentes: quedaron **106 activos**, con precio, en las siete categorías acordadas. Hay además un artículo previo inactivo, que se conservó. Los precios del catálogo nuevo son referencias públicas online de Jumbo observadas hoy; no son una cotización de proveedor ni una lista específica de Córdoba. Los artículos anteriores conservan sus precios y no pasan a considerarse investigados por esta carga.
+**Carga aplicada el 07/12/2026** en `carnicerias_test_visual`, empresa Carniceria Rustica SRL, sucursal Alta Córdoba, lista **Mostrador**. Se agregaron **70 artículos** a los existentes: quedaron **107 activos** (corrección aritmética verificada el 07/12: la tabla de categorías ya sumaba 107), con precio, en las siete categorías acordadas. Hay además un artículo previo inactivo, que se conservó. Los precios del catálogo nuevo son referencias públicas online de Jumbo observadas hoy; no son una cotización de proveedor ni una lista específica de Córdoba. Los artículos anteriores conservan sus precios y no pasan a considerarse investigados por esta carga.
 
-## Distribución e iconos
+**Ampliación posterior aplicada el 07/12/2026:** 13 altas adicionales; estado actual **120 activos**, todos con precio Mostrador, en las mismas siete categorías. Ver [detalle y fuentes de la ampliación](ampliacion-catalogo-fotos-2026-12-07.md).
+
+## Distribución e iconos · primera carga de 70 altas
 
 | Categoría | Icono POS | Nuevos | Activos totales |
 | --- | --- | ---: | ---: |

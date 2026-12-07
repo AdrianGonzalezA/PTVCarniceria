@@ -4,7 +4,7 @@ Actualizado: 07/12/2026.
 
 ## Uso
 
-Ingresar en **Administración → Configuración → Datos de la empresa y logos**, con permiso de administración de organización. Se guarda por empresa: nombre comercial, razón social, domicilio comercial, teléfono, correo y sitio web. Los campos de contacto de La Rústica quedan vacíos hasta contar con datos confirmados.
+Ingresar en **Administración → Configuración → Organización → Datos de empresa y logo**, con permiso de administración de organización. Se guarda por empresa: nombre comercial, razón social, domicilio comercial, teléfono, correo y sitio web. Los campos de contacto de La Rústica quedan vacíos hasta contar con datos confirmados.
 
 Los datos fiscales se muestran desde la configuración ARCA; su enlace permite editarlos allí. Cambiar la marca no cambia los importes ni los datos fiscales de ventas emitidas. Las reimpresiones muestran la marca vigente.
 

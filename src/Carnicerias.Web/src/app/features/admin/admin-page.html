@@ -50,10 +50,6 @@
         </section>
       }
 
-      @if (isConfiguration && context.permissions.includes('organization.manage')) {
-        <app-company-profile-panel />
-      }
-
       @if (!isConfiguration && context.permissions.includes('organization.manage')) {
         <section class="summary-panel" aria-labelledby="summary-title" [attr.aria-busy]="summaryLoading()">
           <header class="summary-heading">
@@ -123,7 +119,7 @@
             @if (context.permissions.includes('organization.manage')) {
               <a class="module-link" routerLink="/admin/suppliers"><span><strong>Proveedores</strong><small>Identificar proveedores para las recepciones de mercadería.</small></span><span aria-hidden="true">→</span></a>
               <a class="module-link" routerLink="/admin/customers"><span><strong>Clientes</strong><small>Registrar clientes y habilitar su cuenta corriente.</small></span><span aria-hidden="true">→</span></a>
-              <a class="module-link" routerLink="/admin/organization"><span><strong>Organización</strong><small>Empresas, sucursales y su estado operativo.</small></span><span aria-hidden="true">→</span></a>
+              <a class="module-link" routerLink="/admin/organization"><span><strong>Organización</strong><small>Datos de empresa y logo, sucursales y cajas.</small></span><span aria-hidden="true">→</span></a>
               <a class="module-link" routerLink="/admin/central-connection"><span><strong>Conexión con central</strong><small>Obtener los datos de esta sucursal para conectarla al portal central.</small></span><span aria-hidden="true">→</span></a>
               <a class="module-link" routerLink="/admin/arca-padron"><span><strong>Consulta de CUIT reales</strong><small>Certificado del padrón independiente de la facturación.</small></span><span aria-hidden="true">→</span></a>
               <a class="module-link" routerLink="/admin/arca"><span><strong>ARCA</strong><small>Datos fiscales, punto de venta y certificado PFX de homologación.</small></span><span aria-hidden="true">→</span></a>

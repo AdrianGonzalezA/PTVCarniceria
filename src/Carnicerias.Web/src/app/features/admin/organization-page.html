@@ -20,6 +20,16 @@
       </section>
     }
 
+    <section class="module-panel" aria-labelledby="organization-options-title">
+      <header><h2 id="organization-options-title">Opciones de la empresa</h2></header>
+      <div class="module-list">
+        <a class="module-link" routerLink="/admin/organization/company-profile">
+          <span><strong>Datos de empresa y logo</strong><small>Editar datos comerciales y logos para pantalla e impresión.</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
     @if (actionMessage(); as message) { <p class="success-message" role="status">{{ message }}</p> }
     @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
 

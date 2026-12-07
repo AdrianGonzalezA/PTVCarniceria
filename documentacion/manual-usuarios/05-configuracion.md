@@ -1,5 +1,9 @@
 # 05 · Administración: Configuración
 
+## Datos de empresa y logo
+
+En **Administración → Configuración → Organización → Datos de empresa y logo** se editan los datos comerciales y los logos para pantalla e impresión. [Guía completa](../producto/datos-empresa-y-logos.md).
+
 Ingresá en **Administración → Configuración**. Los maestros se editan en formularios o ventanas de detalle, con búsqueda y paginación según la pantalla. Las altas y cambios se aplican a la empresa del contexto; verificá la sucursal antes de configurar cajas o habilitar listas.
 
 ## Tema visual

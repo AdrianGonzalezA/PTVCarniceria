@@ -426,3 +426,7 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 07/12/2026 | Sin marca independiente | Dentro del tramo anterior | Incluido en tramo anterior | Aviso de que Caja 1 está cerrada y autorización para reabrirla | Se reabrió al terminar las verificaciones, sin realizar Cierre de caja ni controlar la ventana. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2566 min 50 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 07/12/2026 | 15:27:45 | 15:30:35 | 2 min 50 s medidos | Mover datos de empresa y logo al menú Organización | Se retiró el formulario de la raíz de Configuración y se agregó la opción Datos de empresa y logo en Organización, con pantalla propia, retorno a Organización y permiso existente. Se conserva la misma ficha y logos. 17 pruebas de Administración/Organización/perfil aprobadas y build correcto; documentación actualizada. Interfaz instalada en Electron, requiere recarga del usuario para verla en la ventana abierta. Sin control ni inspección de ventanas y sin cambios de base. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2569 min 40 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

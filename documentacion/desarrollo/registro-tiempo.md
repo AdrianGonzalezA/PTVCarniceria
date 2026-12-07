@@ -435,3 +435,11 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 07/12/2026 | Sin marca independiente | Durante el tramo anterior | Incluido en tramo anterior | Aclaración de foco automático en CUIT | Implementada y verificada en la misma prueba de orden del formulario. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2572 min 35 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 07/12/2026 | 15:38:37 | 15:38:42 | 4 s medidos | Abrir Caja 1 de La Rústica | Se inició Electron con el perfil existente caja-rustica-a y la última interfaz instalada. Sin inspeccionar ni controlar ventanas. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2572 min 39 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 07/12/2026 | 16:08:54 | 16:13:10 | 4 min 15 s medidos | Cargar unos 20 clientes con distintas situaciones fiscales para búsqueda | Se cargaron 20 fichas ficticias DEMO en La Rústica: cinco consumidor final, cinco responsable inscripto, cinco monotributista y cinco exento. Documento, domicilio y contacto ficticios; emails example.invalid, sin crédito, deuda ni saldos. Respaldo verificado 1192532 bytes; script transaccional limitado a carnicerias_test_visual conserva seis clientes previos. Se verificaron los 20 registros contra el manifiesto, condiciones e identificación, búsquedas Ana/Algarrobo/Pablo/Horizonte y repetición sin duplicados (segunda ejecución cero altas). Documentación y carga reproducible guardadas. Sin ARCA ni emisión de comprobantes; no fue necesario reiniciar la caja ni inspeccionar ventanas. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2576 min 54 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

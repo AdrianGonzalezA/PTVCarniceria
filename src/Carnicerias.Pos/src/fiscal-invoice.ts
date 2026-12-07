@@ -1,4 +1,4 @@
-import { brandingHtml } from './receipt-branding';
+import { validateReceiptBranding } from './receipt-branding';
 import QRCode from 'qrcode';
 import { fiscalLineTaxLabel, formatVatRate, type FiscalReceipt,
   type ReceiptRequest } from './receipt-pdf';
@@ -53,6 +53,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
   if (!fiscal || fiscal.saleDocumentType !== 'ElectronicInvoice')
     throw new Error('An authorized electronic invoice is required');
 
+  const issuerLogo = validateReceiptBranding(receipt.companyBranding)?.printLogoDataUrl;
   const isA = fiscal.voucherType === 1;
   const aReceiver = fiscal.receiverTaxStatus === 'registered' || fiscal.receiverTaxStatus === 'smallTaxpayer';
   if (isA !== aReceiver)
@@ -137,6 +138,10 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     .heading { border: 1px solid #afc2ba; display: grid; grid-template-columns: 1fr 1fr; }
     .seller, .document { padding: 6mm; min-height: 47mm; }
     .seller { border-right: 1px solid #afc2ba; }
+    .seller-identity { display: flex; align-items: center; justify-content: space-between; gap: 4mm; margin-bottom: 4mm; }
+    .seller-name { min-width: 0; flex: 1; }
+    .seller-identity .subtitle { margin-bottom: 0; }
+    .issuer-logo { width: 26mm; height: 26mm; object-fit: contain; flex-shrink: 0; }
     .issuer { color: #285e4c; font-size: 20pt; font-weight: 800; line-height: 1.05; margin-bottom: 2mm; }
     .subtitle { font-size: 11pt; font-weight: bold; margin-bottom: 5mm; }
     .seller p, .document p { margin: 0 0 2.5mm; }
@@ -180,11 +185,13 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     .invoice-b .lower { padding-top: 5mm; }
     .invoice-b .authorization { margin-top: 6mm; }
     .invoice-b .footer { margin-top: 4mm; }
-    </style></head><body>${brandingHtml(receipt.companyBranding)}<main class="invoice${isA ? '' : ' invoice-b'}">
+    </style></head><body><main class="invoice${isA ? '' : ' invoice-b'}">
     <div class="environment">HOMOLOGACIÓN ARCA · SIN VALIDEZ FISCAL</div>
     <header class="heading"><section class="seller">
-      <div class="issuer">${escapeHtml(fiscal.issuerName)}</div>
-      <div class="subtitle">${escapeHtml(receipt.branch)}</div>
+      <div class="seller-identity"><div class="seller-name">
+        <div class="issuer">${escapeHtml(fiscal.issuerName)}</div>
+        <div class="subtitle">${escapeHtml(receipt.branch)}</div>
+      </div>${issuerLogo ? '<img class="issuer-logo" src="'+issuerLogo+'" alt="Logo de la empresa">' : ''}</div>
       <p>${escapeHtml(fiscal.issuerAddress)}</p>
       <p>IVA: Responsable Inscripto</p>
       <p>CUIT: ${escapeHtml(fiscal.issuerCuit)}</p>

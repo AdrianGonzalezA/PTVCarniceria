@@ -83,7 +83,8 @@ describe('FiscalSalesBookPage', () => {
     fixture.detectChanges();
     host.querySelectorAll<HTMLButtonElement>('.book-pagination button')[1].click();
     const second = http.expectOne(request => request.url === '/api/admin/fiscal-sales-book');
-    expect(second.request.params.get('from')).toBe('2026-11-01');
+    expect(second.request.params.get('from')).toBe(filtered.request.params.get('from'));
+    expect(second.request.params.get('to')).toBe(filtered.request.params.get('to'));
     expect(second.request.params.get('branchId')).toBe('branch-id');
     expect(second.request.params.get('page')).toBe('2');
     second.flush({ ...page, branchId: 'branch-id', page: 2, items: [] });

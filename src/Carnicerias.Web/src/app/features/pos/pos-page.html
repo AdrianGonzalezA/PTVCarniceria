@@ -823,6 +823,7 @@
         @if (receiptPdfDownloaded()) {
           <p class="receipt-file" role="status">Comprobante descargado en Descargas.</p>
         }
+        @if(receiptPreviewError();as previewError){<p class="receipt-file" role="alert">{{previewError}}</p>}
         @if (receiptPdfError(); as error) {
           <p class="pos-error" role="alert">{{ error }}</p>
         }
@@ -857,11 +858,14 @@
                 {{ serialPrintBusy() ? 'Imprimiendo…' : serialPrintResult() ? 'Comprobante enviado' : 'Reintentar impresión' }}
               </button>
             }
+            <button class="receipt-pdf-button preview-receipt-button" type="button" [disabled]="receiptPreviewBusy()" (click)="previewReceipt(sale)">
+              {{receiptPreviewBusy()?'Abriendo…':'Ver comprobante'}}
+            </button>
             <button class="receipt-pdf-button save-pdf-button" type="button" [disabled]="receiptPdfBusy()" (click)="saveReceiptPdf(sale)">
               {{ receiptPdfBusy() ? 'Descargando…' : 'Descargar comprobante' }}
             </button>
           }
-          <button class="finish-button" type="button" [disabled]="receiptPdfBusy() || serialPrintBusy() || fiscalBusy()" (click)="confirmedSale.set(null)">Nueva venta</button>
+          <button class="finish-button" type="button" [disabled]="receiptPreviewBusy() || receiptPdfBusy() || serialPrintBusy() || fiscalBusy()" (click)="confirmedSale.set(null)">Nueva venta</button>
         </div>
       </section>
     </div>

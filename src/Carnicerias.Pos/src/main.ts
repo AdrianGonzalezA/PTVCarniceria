@@ -1,3 +1,4 @@
+import {createReceiptPreviewHtml} from './receipt-preview';
 import path from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -70,6 +71,24 @@ function validateIpcSender(event: IpcMainInvokeEvent): void {
 
 function registerNativeApi(devices: TerminalDevices,
   synchronizeDevices: () => Promise<AssignedDevices>): void {
+  let receiptPreviewWindow:BrowserWindow|undefined;
+  ipcMain.handle(NativeChannel.PreviewReceipt,async(event,payload:unknown)=>{
+    validateIpcSender(event);
+    const html=await createReceiptPreviewHtml(payload);
+    receiptPreviewWindow?.destroy();
+    const parent=BrowserWindow.fromWebContents(event.sender)??undefined;
+    const preview=new BrowserWindow({parent,width:940,height:900,minWidth:420,minHeight:400,
+      show:false,autoHideMenuBar:true,title:'Comprobante de compra',backgroundColor:'#e5e7eb',
+      webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
+    receiptPreviewWindow=preview;
+    preview.once('closed',()=>{if(receiptPreviewWindow===preview)receiptPreviewWindow=undefined;});
+    preview.webContents.on('will-navigate',e=>e.preventDefault());
+    preview.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    try{
+      await preview.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
+      if(!preview.isDestroyed()){preview.show();preview.focus();}
+    }catch(error){if(!preview.isDestroyed())preview.destroy();throw error;}
+  });
   let hasarBusy = false;
   async function withHasar<T>(use: (session: HasarSerialSession, port: string) => Promise<T>): Promise<T> {
     const printer = devices.hasarPrinter();

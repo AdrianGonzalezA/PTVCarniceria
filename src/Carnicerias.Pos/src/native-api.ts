@@ -12,6 +12,7 @@ export interface NativeDiagnostic {
 
 export interface CarniceriasNativeApi {
   readonly getDiagnostic: () => Promise<NativeDiagnostic>;
+  readonly previewReceipt: (request: ReceiptRequest) => Promise<void>;
   readonly saveReceiptPdf: (request: ReceiptRequest) => Promise<{ readonly path: string }>;
   readonly saveShiftReportPdf: (report: ShiftClosingReport) => Promise<{ readonly path: string }>;
   readonly printShiftReport: (report: ShiftClosingReport) => Promise<{ readonly port: string }>;
@@ -34,6 +35,7 @@ export interface CarniceriasNativeApi {
 
 export const enum NativeChannel {
   Diagnostic = 'carnicerias:diagnostic',
+  PreviewReceipt = 'carnicerias:preview-receipt',
   SaveReceiptPdf = 'carnicerias:save-receipt-pdf',
   SaveShiftReportPdf = 'carnicerias:save-shift-report-pdf',
   PrintShiftReport = 'carnicerias:print-shift-report',

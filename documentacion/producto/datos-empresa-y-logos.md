@@ -29,3 +29,13 @@ Migración aplicada a la única base autorizada `carnicerias_test_visual`: `2026
 ## Verificación
 
 322 pruebas Web, 130 de arquitectura y 115 Electron aprobadas; compilaciones del servidor, Web y Electron correctas. Lint Web aprobado. Se conserva el aviso existente de tamaños SCSS y dependencias CommonJS; no se relajaron límites. Prueba local `company-branding-smoke.cjs`: credencial existente de Caja A, empresa correcta, ambos PNG válidos, HTML y raster térmico 58/80 mm. API de perfil sin sesión rechaza con 401. Sin creación de otra base, sin ventas de prueba, sin capturas ni inspección de ventanas. Validación visual y papel real a cargo del usuario.
+
+## Ajuste de factura y vista previa — 07/12/2026
+
+El logo de impresión de las facturas A/B se coloca **dentro del recuadro del emisor, a la derecha del nombre**, junto a la sucursal; ya no hay un encabezado de marca duplicado encima. Se conserva el nombre fiscal y su tamaño de 20 pt. El logo ocupa hasta 26 × 26 mm, sin deformarse. Sin logo, el recuadro sigue mostrando el nombre y los datos del emisor.
+
+Al confirmar una compra, **Ver comprobante** abre una ventana de vista previa del POS, tanto para ticket no fiscal como para ticket fiscal o factura electrónica autorizada. No descarga archivos, no confirma otra venta y no solicita otro CAE. **Descargar comprobante** permanece como una acción separada. Los fiscales pendientes no habilitan ninguna de las dos opciones; un error de apertura conserva la venta y permite reintentar. El envío por correo es una posibilidad futura y no se implementó ni se envió ningún correo.
+
+La vista previa usa el mismo generador que el PDF y un canal nativo separado, con remitente IPC validado y payload validado. La ventana no expone el puente del POS ni Node; usa aislamiento, sandbox y política de contenido sin recursos externos. No acepta rutas ni URL aportadas por la pantalla.
+
+Validación del ajuste: pruebas rojas/verdes para ubicación del logo en A/B, ticket escapado y bloqueo de factura pendiente; 119 pruebas Electron y 322 Web aprobadas. Pruebas de interacción de Ver comprobante para factura autorizada y ticket, con reintento ante fallo y sin descargar ni duplicar confirmación. Build Web/Electron y lint aprobados. PDF ficticio generado sin base de datos ni impresión física, renderizado e inspeccionado: logo dentro del recuadro y factura B en una página. La comprobación de la ventana real de caja queda al usuario.

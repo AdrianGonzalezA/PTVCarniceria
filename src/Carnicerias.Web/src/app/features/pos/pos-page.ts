@@ -433,6 +433,8 @@ export class PosPage implements OnInit {
   protected readonly fiscalDocument = signal<AuthorizedFiscalDocument | null>(null);
   protected readonly fiscalBusy = signal(false);
   protected readonly fiscalError = signal<string | null>(null);
+  protected readonly receiptPreviewBusy = signal(false);
+  protected readonly receiptPreviewError = signal<string|null>(null);
   protected readonly receiptPdfBusy = signal(false);
   protected readonly receiptPdfDownloaded = signal(false);
   protected readonly receiptPdfError = signal<string | null>(null);
@@ -3061,6 +3063,7 @@ export class PosPage implements OnInit {
     this.confirmedSale.set(sale);
     this.fiscalDocument.set(null);
     this.fiscalError.set(null);
+    this.receiptPreviewError.set(null);
     this.receiptPdfDownloaded.set(false);
     this.receiptPdfError.set(null);
     this.serialPrintResult.set(null);
@@ -3129,6 +3132,16 @@ export class PosPage implements OnInit {
             : `No se pudo emitir en ARCA (${code ?? 'conexión'}). La venta sigue registrada; podés reintentar.`);
       },
     });
+  }
+
+  protected previewReceipt(sale:ConfirmedSale):void{
+    const fiscal=this.fiscalDocument();
+    if(this.receiptPreviewBusy()||((sale.documentType==='fiscalTicket'||sale.documentType==='electronicInvoice')&&fiscal?.status!=='Authorized'))return;
+    this.receiptPreviewBusy.set(true);this.receiptPreviewError.set(null);
+    const branch=this.session()?.context?.branchName??'Sucursal',terminal=this.terminal()?.name??'Caja',cashier=this.session()?.username??'Cajero';
+    const preview=fiscal?this.receiptPdfClient.preview(sale,branch,terminal,cashier,fiscal):this.receiptPdfClient.preview(sale,branch,terminal,cashier);
+    void preview.catch(()=>this.receiptPreviewError.set('No se pudo abrir el comprobante. La venta sigue confirmada; podés reintentar.'))
+      .finally(()=>this.receiptPreviewBusy.set(false));
   }
 
   protected saveReceiptPdf(sale: ConfirmedSale): void {

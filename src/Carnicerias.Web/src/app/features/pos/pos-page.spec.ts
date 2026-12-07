@@ -893,6 +893,7 @@ describe('PosPage', () => {
 
   it('requires fiscal recipient details before confirming an electronic invoice and keeps it pending', async () => {
     const issued = new Subject<AuthorizedFiscalDocument>();
+    const receiptPreview = vi.fn().mockResolvedValue(undefined);
     const receiptPdf = vi.fn().mockResolvedValue('C:\\Users\\cajero\\Downloads\\factura.pdf');
     const session: CurrentSession = {
       userId: 'user-id', username: 'cajero', expiresAtUtc: '2026-10-06T20:00:00Z',
@@ -908,7 +909,7 @@ describe('PosPage', () => {
     TestBed.configureTestingModule({ providers: [
       provideRouter([]),
       { provide: FiscalDocumentClient, useValue: { issue: () => issued.asObservable() } },
-      { provide: ReceiptPdfClient, useValue: { save: receiptPdf } },
+      { provide: ReceiptPdfClient, useValue: { save: receiptPdf, preview: receiptPreview } },
       { provide: SessionClient, useValue: { current: () => of(session) } },
       { provide: CatalogClient, useValue: { priceLists: () => of([{ id: 'list-id', name: 'Mostrador' }]),
         categories: () => of([]) } },
@@ -980,6 +981,7 @@ describe('PosPage', () => {
     expect(fixture.nativeElement.querySelector('.sale-receipt').textContent).toContain('pendiente de emisión');
     expect(fixture.nativeElement.querySelector('.serial-print-button')).toBeNull();
     expect(fixture.nativeElement.querySelector('.save-pdf-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.preview-receipt-button')).toBeNull();
     issued.next({
       saleId: 'sale-id', status: 'Authorized', saleDocumentType: 'ElectronicInvoice',
       issuerCuit: '30000000001', issuerName: 'Emisor', issuerAddress: 'Calle 1',
@@ -993,6 +995,11 @@ describe('PosPage', () => {
     const download = fixture.nativeElement.querySelector('.save-pdf-button') as HTMLButtonElement;
     expect(download.textContent).toContain('Descargar comprobante');
     expect(receiptPdf).not.toHaveBeenCalled();
+    (fixture.nativeElement.querySelector('.preview-receipt-button') as HTMLButtonElement).click();
+    await fixture.whenStable();fixture.detectChanges();
+    expect(receiptPreview).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({id:'sale-id'}),
+      'Sucursal','Caja 1','cajero',expect.objectContaining({cae:'12345678901234'}));
+    expect(receiptPdf).not.toHaveBeenCalled();expect(confirm).toHaveBeenCalledTimes(1);
     download.click();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -1403,6 +1410,7 @@ describe('PosPage', () => {
     let saveAttempts = 0;
     let confirmationAttempts = 0;
     let printerAssigned = true;
+    const receiptPreview = vi.fn().mockResolvedValue(undefined);
     const receiptPdf = vi.fn().mockResolvedValue('C:\\Users\\cajero\\Downloads\\ticket-test.pdf');
     const serialPrint = vi.fn().mockResolvedValue({ port: 'COM3', bytesWritten: 480,
       confirmation: 'write-only' });
@@ -1411,7 +1419,7 @@ describe('PosPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: ReceiptPdfClient, useValue: { save: receiptPdf } },
+        { provide: ReceiptPdfClient, useValue: { save: receiptPdf, preview: receiptPreview } },
         { provide: PosDeviceClient, useValue: { print: serialPrint, deviceAvailability } },
         { provide: SessionClient, useValue: { current: () => of(session) } },
         { provide: CatalogClient, useValue: {
@@ -1520,6 +1528,15 @@ describe('PosPage', () => {
     expect(receipt.textContent).not.toContain('ticket-test.pdf');
     expect((receipt.querySelector('.save-pdf-button') as HTMLButtonElement).textContent)
       .toContain('Descargar comprobante');
+    const preview = receipt.querySelector('.preview-receipt-button') as HTMLButtonElement;
+    expect(preview.textContent).toContain('Ver comprobante');
+    receiptPreview.mockRejectedValueOnce(new Error('preview unavailable'));
+    preview.click();await fixture.whenStable();fixture.detectChanges();
+    expect(receipt.textContent).toContain('No se pudo abrir el comprobante');
+    expect(receipt.textContent).toContain('Venta confirmada');
+    preview.click();await fixture.whenStable();fixture.detectChanges();
+    expect(receiptPreview).toHaveBeenLastCalledWith(expect.objectContaining({id:'sale-id'}),'Sucursal','Caja 1','cajero');
+    expect(confirmationAttempts).toBe(1);expect(receiptPdf).not.toHaveBeenCalled();
     (receipt.querySelector('.save-pdf-button') as HTMLButtonElement).click();
     await fixture.whenStable();
     fixture.detectChanges();

@@ -15,9 +15,9 @@
       @if (isMenuOpen()) {
         <nav id="pos-account-menu" class="account-menu" aria-label="Menú de la caja">
           @if (canOperate()) {
-            <button class="refund-menu-button" type="button" disabled>
+            <button class="refund-menu-button" type="button" [disabled]="!canReturnSales()" (click)="isMenuOpen.set(false); saleReturnDialog.set(true)">
               Devoluciones / Notas de crédito
-              <small>Próximamente</small>
+              @if (!canReturnSales()) { <small>Requiere permiso del responsable</small> }
             </button>
           }
           @if (canOperate() && canChargeToAccount()) {
@@ -1111,6 +1111,9 @@
         }
       </section>
     </div>
+  }
+  @if (saleReturnDialog()) {
+    <app-sale-return-dialog (closed)="saleReturnDialog.set(false)" (changed)="loadCashierShift(); refreshLiveData()" />
   }
   @if (collectionDialog()) {
     <app-account-collection-dialog [scopeKey]="collectionScopeKey()" (closed)="collectionDialog.set(false)"

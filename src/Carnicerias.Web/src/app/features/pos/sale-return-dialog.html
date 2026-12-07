@@ -1,0 +1,441 @@
+<app-admin-detail-dialog
+  labelledBy="sale-return-title"
+  initialFocusId="return-search"
+  [canClose]="!busy()"
+  (closed)="closed.emit()"
+>
+  <section class="return-workspace" [attr.aria-busy]="busy()">
+    <header class="return-heading">
+      <div>
+        <p class="return-eyebrow">CAJA · VENTA ORIGINAL</p>
+        <h2 id="sale-return-title">Devoluciones y notas de crédito</h2>
+      </div>
+      <button type="button" [disabled]="busy()" (click)="closed.emit()">Cerrar</button>
+    </header>
+    @if (error(); as message) {
+      <p class="return-error" role="alert">{{ message }}</p>
+    }
+    @if (busy()) {
+      <p role="status">Procesando…</p>
+    }
+    @if (!sale() && !returned()) {
+      <section aria-labelledby="return-search-title">
+        <h3 id="return-search-title">Buscar venta original</h3>
+        <div class="return-search-fields">
+          <label for="return-search"
+            >Cliente, CUIT o número de comprobante<input
+              id="return-search"
+              type="search"
+              maxlength="100"
+              autocomplete="off"
+              [value]="searchText()"
+              (input)="searchText.set(input($event))"
+              (keydown.enter)="search()"
+          /></label>
+          <label for="return-from"
+            >Desde<input
+              id="return-from"
+              type="date"
+              [value]="from()"
+              (change)="from.set(input($event))" /></label
+          ><label for="return-to"
+            >Hasta<input id="return-to" type="date" [value]="to()" (change)="to.set(input($event))"
+          /></label>
+          <button type="button" [disabled]="busy()" (click)="search()">Buscar</button>
+        </div>
+        <div class="return-sale-list">
+          @for (sale of sales(); track sale.id) {
+            <button
+              type="button"
+              class="return-sale-option"
+              [disabled]="busy()"
+              (click)="selectSale(sale.id)"
+            >
+              <span
+                ><strong>{{ sale.receipt }}</strong> · {{ sale.customer
+                }}<small
+                  >{{ sale.date | date: 'dd/MM/yyyy HH:mm' }} ·
+                  {{ sale.fiscal ? 'Comprobante fiscal' : 'Ticket interno' }}</small
+                ></span
+              ><strong>{{ money(sale.total) }}</strong>
+            </button>
+          } @empty {
+            <p>No se encontraron ventas con esos datos.</p>
+          }
+        </div>
+      </section>
+      <section class="return-recent" aria-labelledby="return-recent-title">
+        <h3 id="return-recent-title">Devoluciones recientes</h3>
+        <p>Retomá una solicitud guardada antes de registrar otra para la misma devolución.</p>
+        @for (item of recent(); track item.id) {
+          <button
+            class="return-recent-option"
+            type="button"
+            [disabled]="busy()"
+            (click)="openRecent(item.id)"
+          >
+            <span
+              ><strong>DEV {{ item.number }}</strong> · {{ item.reason
+              }}<small
+                >{{
+                  item.canceledAtUtc
+                    ? 'Descartada'
+                    : item.completedAtUtc
+                      ? 'Finalizada'
+                      : 'Pendiente'
+                }}
+                · {{ item.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }}</small
+              ></span
+            ><strong>{{ money(item.total) }}</strong>
+          </button>
+        } @empty {
+          <p>Todavía no hay devoluciones registradas.</p>
+        }
+      </section>
+    } @else if (returned(); as r) {
+      <div class="return-summary">
+        <div>
+          <strong>DEV {{ r.number }}</strong
+          ><span>{{ r.customer }}</span>
+        </div>
+        <strong>{{ money(r.total) }}</strong>
+      </div>
+      <p><strong>Motivo:</strong> {{ r.reason }}</p>
+      @if (r.completedAtUtc) {
+        <p class="return-success" role="status">
+          Devolución finalizada · {{ r.completedAtUtc | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+      }
+      @if (r.canceledAtUtc) {
+        <p role="status">Solicitud descartada. No se procesará ningún reintegro ni reposición.</p>
+      }
+      <section class="return-stage">
+        <h3>1. Comprobante</h3>
+        @if (!r.fiscalRequired) {
+          <p>Devolución interna de un ticket no fiscal. No genera una nota de crédito fiscal.</p>
+        } @else if (r.fiscalStatus === 'Authorized') {
+          <p class="return-success">
+            Nota de crédito
+            {{ r.fiscal?.voucherType === 3 ? 'A' : r.fiscal?.voucherType === 8 ? 'B' : 'C' }}
+            autorizada · {{ r.fiscal?.pointOfSale }}-{{ r.fiscal?.number }}
+          </p>
+          <p>CAE {{ r.fiscal?.cae }} · Homologación ARCA · Sin validez fiscal productiva.</p>
+        } @else {
+          <p>
+            {{
+              r.fiscalStatus === 'Rejected'
+                ? 'ARCA rechazó la solicitud de nota de crédito.'
+                : r.fiscalStatus === 'NotRequested'
+                  ? 'Todavía no se solicitó la nota de crédito.'
+                  : 'Nota de crédito pendiente de consulta o conciliación.'
+            }}
+          </p>
+          @if (r.fiscal?.errorCodes) {
+            <p>Observaciones de ARCA: {{ r.fiscal.errorCodes }}</p>
+          }
+          @if (!r.canceledAtUtc) {
+            <button
+              class="return-credit-note-button"
+              type="button"
+              [disabled]="busy()"
+              (click)="perform('credit-note')"
+            >
+              {{
+                r.fiscalStatus === 'NotRequested'
+                  ? 'Emitir NC en homologación'
+                  : 'Consultar / reintentar NC'
+              }}
+            </button>
+          }
+        }
+      </section>
+      <section class="return-stage">
+        <h3>2. Dinero y cuenta corriente</h3>
+        <p>La nota de crédito y el reintegro del dinero se confirman por separado.</p>
+        @for (refund of r.refunds; track refund.id) {
+          <div class="return-refund-row">
+            <div class="return-summary">
+              <strong>{{ method(refund.method) }}</strong
+              ><strong>{{ money(refund.amount) }}</strong>
+            </div>
+            @if (refund.status === 'Completed') {
+              <p class="return-success">Reintegro confirmado · {{ refund.reference }}</p>
+            } @else if (refund.status === 'Failed') {
+              <p class="return-error">
+                Mercado Pago rechazó o canceló este reintegro. No se registró dinero devuelto. La
+                devolución requiere conciliación antes de continuar; este intento no bloquea el
+                cierre de caja.
+              </p>
+            } @else if (!r.canceledAtUtc && !r.completedAtUtc) {
+              @if (refund.method === 'mercadoPago') {
+                <p>
+                  {{
+                    refund.status === 'Pending'
+                      ? 'Se solicitará el reintegro sobre el pago original.'
+                      : 'El reintegro todavía requiere confirmación de Mercado Pago. No devuelvas este importe por otro medio.'
+                  }}
+                </p>
+                <button
+                  type="button"
+                  [disabled]="busy() || !fiscalReady()"
+                  (click)="confirmRefund(refund.id)"
+                >
+                  {{ refund.status === 'Pending' ? 'Solicitar reintegro' : 'Consultar reintegro' }}
+                </button>
+              } @else {
+                @if (refund.method !== 'cash') {
+                  <label [for]="'return-proof-' + refund.id"
+                    >Referencia de la devolución realizada<input
+                      [id]="'return-proof-' + refund.id"
+                      maxlength="200"
+                      autocomplete="off"
+                      [disabled]="busy() || !fiscalReady()"
+                      [value]="proofs()[refund.id] ?? ''"
+                      (input)="updateProof(refund.id, $event)"
+                  /></label>
+                  <p>
+                    El POS registra la constancia. La devolución por este medio se gestiona
+                    externamente.
+                  </p>
+                }
+                <label class="return-checkbox" [for]="'return-ack-' + refund.id"
+                  ><input
+                    type="checkbox"
+                    [id]="'return-ack-' + refund.id"
+                    [disabled]="busy() || !fiscalReady()"
+                    [checked]="acknowledged()[refund.id] ?? false"
+                    (change)="updateAcknowledgement(refund.id, $event)"
+                  />{{
+                    refund.method === 'cash'
+                      ? 'Confirmo que entrego este efectivo al cliente'
+                      : 'Confirmo que el importe fue devuelto por este medio'
+                  }}</label
+                >
+                <button
+                  type="button"
+                  [disabled]="
+                    busy() ||
+                    !fiscalReady() ||
+                    !acknowledged()[refund.id] ||
+                    (refund.method !== 'cash' && proofValue(refund.id).trim().length < 3)
+                  "
+                  (click)="confirmRefund(refund.id)"
+                >
+                  Registrar reintegro
+                </button>
+              }
+            }
+          </div>
+        }
+        @if (r.accountAmount > 0) {
+          <p>
+            <strong>Cuenta corriente: {{ money(r.accountAmount) }}</strong
+            >. Al finalizar, se reduce la deuda pendiente de esta venta y el resto queda como saldo
+            a favor. No se retira efectivo por este ajuste.
+          </p>
+        }
+      </section>
+      <section class="return-stage">
+        <h3>3. Mercadería</h3>
+        <p>La reposición indicada se aplica una sola vez al finalizar.</p>
+        <ul>
+          @for (line of r.lines; track line.id) {
+            <li>
+              <strong>{{ line.name }}</strong> · {{ line.quantity }} · {{ money(line.total)
+              }}<small>{{ line.restock ? 'Reponer al stock' : 'Sin reposición al stock' }}</small>
+            </li>
+          }
+        </ul>
+      </section>
+      <footer class="return-actions">
+        @if (canCancel()) {
+          <button
+            class="return-secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="perform('cancel')"
+          >
+            Descartar solicitud
+          </button>
+        }
+        <button class="return-secondary" type="button" [disabled]="busy()" (click)="reset()">
+          Volver a ventas
+        </button>
+        @if (!r.completedAtUtc && !r.canceledAtUtc) {
+          <button
+            class="return-complete-button"
+            type="button"
+            [disabled]="busy() || !canComplete()"
+            (click)="perform('complete')"
+          >
+            Finalizar devolución
+          </button>
+        }
+      </footer>
+      @if (!r.completedAtUtc && !r.canceledAtUtc) {
+        <p class="return-help">
+          La solicitud queda guardada. Podés cerrar esta ventana y retomarla desde Devoluciones
+          recientes.
+        </p>
+      }
+    } @else if (sale(); as sale) {
+      <div class="return-summary">
+        <div>
+          <strong>{{ sale.receipt }}</strong
+          ><span>{{ sale.customer }} · {{ sale.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <strong>{{ money(sale.total) }}</strong>
+      </div>
+      @if (sale.fiscalRequired && !sale.originalAuthorized) {
+        <p class="return-error">
+          Primero debe autorizarse o conciliarse el comprobante original para emitir su nota de
+          crédito.
+        </p>
+      }
+      <section aria-labelledby="related-returns-title">
+        <h3 id="related-returns-title">Devoluciones de esta venta</h3>
+        @for (item of related(); track item.id) {
+          <button
+            type="button"
+            class="return-related-option"
+            [disabled]="busy()"
+            (click)="openRecent(item.id)"
+          >
+            DEV {{ item.number }} · {{ item.reason }} ·
+            {{
+              item.completedAtUtc ? 'Finalizada' : item.canceledAtUtc ? 'Descartada' : 'Pendiente'
+            }}
+            · {{ money(item.total) }}
+          </button>
+        } @empty {
+          <p>Sin devoluciones anteriores.</p>
+        }
+        @if (relatedMore()) {
+          <button type="button" [disabled]="busy()" (click)="loadRelated()">
+            Ver más devoluciones de esta venta
+          </button>
+        }
+      </section>
+      <h3>Artículos a devolver</h3>
+      <p>
+        Se conservan los precios, descuentos e impuestos originales. La reposición al stock se elige
+        por separado.
+      </p>
+      <button type="button" [disabled]="busy() || !!pendingCreate()" (click)="chooseAll()">
+        Seleccionar todo lo disponible
+      </button>
+      <div class="return-items">
+        @for (line of sale.lines; track line.id) {
+          <div class="return-item">
+            <div>
+              <strong>{{ line.name }}</strong
+              ><small
+                >{{ line.code }} · Vendido {{ line.quantity }} {{ line.unit }} · Disponible para
+                devolver {{ line.availableQuantity }} {{ line.unit }}</small
+              >
+            </div>
+            <label [for]="'return-quantity-' + line.id"
+              >Cantidad a devolver<input
+                [id]="'return-quantity-' + line.id"
+                type="text"
+                inputmode="decimal"
+                [appLocalizedDecimal]="quantities()[line.id] ?? ''"
+                [decimalPlaces]="line.unitSale ? 0 : 3"
+                [disabled]="busy() || !!pendingCreate() || line.availableQuantity <= 0"
+                (input)="updateQuantity(line.id, $event)"
+            /></label>
+            <label class="return-checkbox" [for]="'return-restock-' + line.id"
+              ><input
+                [id]="'return-restock-' + line.id"
+                type="checkbox"
+                [checked]="restock()[line.id] ?? false"
+                [disabled]="busy() || !!pendingCreate() || line.availableQuantity <= 0"
+                (change)="updateRestock(line.id, $event)"
+              />Reponer al stock</label
+            >
+            @if (line.trackedPiece) {
+              <small>Una pieza trazable solo puede reponerse íntegra.</small>
+            }
+          </div>
+        }
+      </div>
+      <button
+        class="return-preview-button"
+        type="button"
+        [disabled]="busy() || !!pendingCreate()"
+        (click)="calculate()"
+      >
+        Calcular devolución
+      </button>
+      @if (preview(); as preview) {
+        <div class="return-total">
+          Total a devolver <strong>{{ money(preview.total) }}</strong>
+        </div>
+        <label for="return-reason"
+          >Motivo de la devolución<input
+            id="return-reason"
+            type="text"
+            minlength="5"
+            maxlength="240"
+            required
+            [value]="reason()"
+            [disabled]="busy() || !!pendingCreate()"
+            (input)="reason.set(input($event))"
+        /></label>
+        <h3>Distribuir el reintegro</h3>
+        <p>Cada importe está limitado al saldo del pago original.</p>
+        <div class="return-refund-inputs">
+          @for (payment of sale.payments; track payment.id) {
+            <label [for]="'return-payment-' + payment.id"
+              >{{ method(payment.method) }} · Disponible {{ money(payment.available)
+              }}<input
+                [id]="'return-payment-' + payment.id"
+                type="text"
+                inputmode="decimal"
+                [appLocalizedDecimal]="refundAmounts()[payment.id] ?? ''"
+                [disabled]="busy() || !!pendingCreate() || payment.available <= 0"
+                (input)="updateRefund(payment.id, $event)"
+            /></label>
+          }
+          @if (sale.accountAvailable > 0) {
+            <label for="return-account"
+              >Ajustar cuenta corriente · Disponible {{ money(sale.accountAvailable)
+              }}<input
+                id="return-account"
+                type="text"
+                inputmode="decimal"
+                [appLocalizedDecimal]="accountAmount()"
+                [disabled]="busy() || !!pendingCreate()"
+                (input)="accountAmount.set(input($event))"
+            /></label>
+          }
+        </div>
+        <p [class.return-error]="!distributionBalanced()">
+          Distribuido: {{ money(assigned() / 100) }} · Pendiente:
+          {{ money(preview.total - assigned() / 100) }}
+        </p>
+        <p class="return-help">
+          Registrar guarda la solicitud. Después se autoriza el comprobante y se confirma cada
+          reintegro.
+        </p>
+        <button
+          class="return-create-button"
+          type="button"
+          [disabled]="
+            busy() ||
+            (!pendingCreate() && !canCreate()) ||
+            (sale.fiscalRequired && !sale.originalAuthorized)
+          "
+          (click)="create()"
+        >
+          {{ pendingCreate() ? 'Reintentar registro' : 'Registrar devolución' }}
+        </button>
+      }
+      <footer class="return-actions">
+        <button class="return-secondary" type="button" [disabled]="busy()" (click)="reset()">
+          Volver a ventas
+        </button>
+      </footer>
+    }
+  </section>
+</app-admin-detail-dialog>

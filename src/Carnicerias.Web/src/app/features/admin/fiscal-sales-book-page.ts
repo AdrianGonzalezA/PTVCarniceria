@@ -145,8 +145,8 @@ export class FiscalSalesBookPage implements OnInit {
   }
 
   protected voucher(item: FiscalBookItem): string {
-    const kind = item.documentType === 'fiscalTicket' ? 'Ticket fiscal' : 'Factura electrónica';
-    const letter = { 1: 'A', 6: 'B', 11: 'C' }[item.voucherType];
+    const kind = item.documentType === 'creditNote' ? 'Nota de crédito' : item.documentType === 'fiscalTicket' ? 'Ticket fiscal' : 'Factura electrónica';
+    const letter = { 1: 'A', 3: 'A', 6: 'B', 8: 'B', 11: 'C', 13: 'C' }[item.voucherType];
     return `${kind} ${letter ?? `tipo ${item.voucherType}`}`;
   }
 

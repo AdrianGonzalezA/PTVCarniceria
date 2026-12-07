@@ -36,21 +36,21 @@ public static class FiscalSalesBookEndpoints
         var complete = await completeQuery.GroupBy(_ => 1).Select(group => new
         {
             Count = group.Count(),
-            Total = group.Sum(document => document.Snapshot!.Total),
-            TaxableBase = group.Sum(document => document.Snapshot!.TaxableBase),
-            VatAmount = group.Sum(document => document.Snapshot!.VatAmount),
-            ExemptAmount = group.Sum(document => document.Snapshot!.ExemptAmount),
-            NotTaxedAmount = group.Sum(document => document.Snapshot!.NotTaxedAmount)
+            Total = group.Sum(document => document.SaleReturnId == null ? document.Snapshot!.Total : -document.Snapshot!.Total),
+            TaxableBase = group.Sum(document => document.SaleReturnId == null ? document.Snapshot!.TaxableBase : -document.Snapshot!.TaxableBase),
+            VatAmount = group.Sum(document => document.SaleReturnId == null ? document.Snapshot!.VatAmount : -document.Snapshot!.VatAmount),
+            ExemptAmount = group.Sum(document => document.SaleReturnId == null ? document.Snapshot!.ExemptAmount : -document.Snapshot!.ExemptAmount),
+            NotTaxedAmount = group.Sum(document => document.SaleReturnId == null ? document.Snapshot!.NotTaxedAmount : -document.Snapshot!.NotTaxedAmount)
         }).SingleOrDefaultAsync(cancellationToken);
         var incomplete = await query.Where(document => document.Snapshot == null ||
                 document.Snapshot.Total != document.Total)
             .GroupBy(_ => 1).Select(group => new
             {
-                Count = group.Count(), KnownTotal = group.Sum(document => document.Total)
+                Count = group.Count(), KnownTotal = group.Sum(document => document.SaleReturnId == null ? document.Total : -document.Total)
             }).SingleOrDefaultAsync(cancellationToken);
         var rateAggregates = await db.FiscalDocumentVatLines.AsNoTracking()
             .Join(completeQuery, line => line.FiscalDocumentId,
-                document => document.Id, (line, _) => line)
+                document => document.Id, (line, document) => new {line.ArcaRateCode,line.RatePercent,TaxableBase=document.SaleReturnId==null?line.TaxableBase:-line.TaxableBase,TaxAmount=document.SaleReturnId==null?line.TaxAmount:-line.TaxAmount})
             .GroupBy(line => new { line.ArcaRateCode, line.RatePercent })
             .Select(group => new
             {
@@ -155,9 +155,10 @@ public static class FiscalSalesBookEndpoints
             var sale = sales[document.SaleId];
             var snapshot = document.Snapshot;
             var complete = snapshot is not null && snapshot.Total == document.Total;
+            var sign=document.SaleReturnId is null?1m:-1m;
             return new FiscalSalesBookItem(document.Id, document.IssueDate,
                 branches.GetValueOrDefault(sale.BranchId, ""),
-                sale.DocumentType == SaleDocumentType.FiscalTicket
+                document.SaleReturnId is not null ? "creditNote" : sale.DocumentType == SaleDocumentType.FiscalTicket
                     ? "fiscalTicket" : "electronicInvoice",
                 document.VoucherType, document.PointOfSale, document.Number,
                 document.ReceiverDocumentType == 99 ? "0" :
@@ -166,13 +167,13 @@ public static class FiscalSalesBookEndpoints
                 sale.RecipientName, complete ? snapshot!.ReceiverVatConditionCode : null,
                 document.Cae!, complete ? "complete" :
                     snapshot is null ? "legacyIncomplete" : "inconsistent",
-                document.Total, complete ? snapshot!.TaxableBase : null,
-                complete ? snapshot!.VatAmount : null,
-                complete ? snapshot!.ExemptAmount : null,
-                complete ? snapshot!.NotTaxedAmount : null,
+                sign*document.Total, complete ? sign*snapshot!.TaxableBase : null,
+                complete ? sign*snapshot!.VatAmount : null,
+                complete ? sign*snapshot!.ExemptAmount : null,
+                complete ? sign*snapshot!.NotTaxedAmount : null,
                 complete ? snapshot!.VatLines.OrderBy(line => line.ArcaRateCode)
                     .Select(line => new FiscalVatBreakdown(line.ArcaRateCode,
-                        line.RatePercent, line.TaxableBase, line.TaxAmount)).ToArray() : []);
+                        line.RatePercent, sign*line.TaxableBase, sign*line.TaxAmount)).ToArray() : []);
         }).ToArray();
     }
 

@@ -10,6 +10,7 @@ public static class PlatformPermissionCatalog
     public const string InventoryTransfersManage = "inventory.transfers.manage";
     public const string CatalogManage = "catalog.manage";
     public const string OrganizationManage = "organization.manage";
+    public const string PosSalesReturn = "pos.sales.return";
     public const string PosAccountCharge = "pos.account.charge";
     public const string PosAccountCorrect = "pos.account.correct";
     public const string PosDiscountApply = "pos.discount.apply";
@@ -27,6 +28,7 @@ public static class PlatformPermissionCatalog
         new PermissionDefinition(InventoryTransfersManage, "Preparar y despachar transferencias por remito"),
         new PermissionDefinition(CatalogManage, "Administrar el catálogo de productos y precios"),
         new PermissionDefinition(OrganizationManage, "Administrar empresas, sucursales y terminales"),
+        new PermissionDefinition(PosSalesReturn, "Registrar devoluciones, notas de crédito y reintegros de ventas"),
         new PermissionDefinition(PosAccountCharge, "Cargar el saldo de una venta a la cuenta corriente de un cliente"),
         new PermissionDefinition(PosAccountCorrect, "Corregir cobranzas de cuenta corriente con constancia interna"),
         new PermissionDefinition(PosDiscountApply, "Aplicar descuentos comerciales al ticket"),

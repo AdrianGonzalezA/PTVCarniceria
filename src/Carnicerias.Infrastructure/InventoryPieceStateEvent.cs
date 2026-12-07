@@ -14,7 +14,8 @@ public enum InventoryPieceEventKind
     ProductionReserved,
     ProductionReleased,
     ProductionConsumed,
-    Produced
+    Produced,
+    SaleReturned
 }
 
 public sealed class InventoryPieceStateEvent

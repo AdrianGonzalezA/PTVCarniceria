@@ -1,3 +1,4 @@
+using Carnicerias.Api.Customers;
 using System.Data;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Api.Security;
@@ -319,6 +320,7 @@ public static class SaleCheckoutEndpoints
                     .Where(item => item.CompanyId == accessor.Context.CompanyId &&
                         item.CustomerId == terms.CustomerId)
                     .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+                received += await db.ReturnCreditAsync(accessor.Context.CompanyId,terms.CustomerId!.Value,cancellationToken);
                 if (terms.CreditAppliedAmount > received - used)
                     return Error(409, "CUSTOMER_CREDIT_INSUFFICIENT");
             }

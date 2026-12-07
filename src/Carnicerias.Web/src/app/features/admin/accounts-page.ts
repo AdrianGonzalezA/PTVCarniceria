@@ -216,7 +216,9 @@ export class AccountsPage implements OnInit {
       error: (response: HttpErrorResponse) => {
         this.correctionBusy.set(false);
         const code = response.error?.error?.code;
-        this.correctionError.set(code === 'COLLECTION_CREDIT_ALREADY_USED'
+        this.correctionError.set(code === 'COLLECTION_RETURN_CREDIT_LINKED'
+          ? 'Esta cobranza respalda saldo a favor generado por una devolución. Requiere conciliación antes de anularla o reasignarla.'
+          : code === 'COLLECTION_CREDIT_ALREADY_USED'
           ? 'Parte del anticipo ya se aplicó a una venta. No se puede revertir este recibo sin compensarla.'
           : code === 'CASHIER_SHIFT_REQUIRED' || code === 'POS_TERMINAL_REQUIRED'
             ? 'Esta corrección requiere ingresar como administrador en una caja Electron con una apertura activa.'

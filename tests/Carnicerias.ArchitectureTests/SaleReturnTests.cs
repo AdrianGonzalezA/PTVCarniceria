@@ -32,4 +32,10 @@ public sealed class SaleReturnTests
         Assert.Throws<InvalidOperationException>(()=>r.Confirm("Otra",DateTimeOffset.UtcNow));
         Assert.Throws<ArgumentException>(()=>new SaleReturnRefund(Guid.NewGuid(),PaymentMethod.Cash,0));
     }
+    [Fact] public void FailedProviderRefundKeepsEvidenceWithoutBecomingMoneyOrRestartingAnAttempt()
+    {
+        var refund=new SaleReturnRefund(Guid.NewGuid(),PaymentMethod.MercadoPago,25);refund.BeginProcessing();refund.RecordProviderRefund("REFFAILED");refund.MarkFailed();
+        Assert.Equal(SaleReturnRefundStatus.Failed,refund.Status);Assert.Null(refund.ConfirmedAtUtc);Assert.Equal("REFFAILED",refund.ProviderRefundId);
+        Assert.Throws<InvalidOperationException>(()=>refund.BeginProcessing());Assert.Throws<InvalidOperationException>(()=>refund.Confirm("Incorrect confirmation",DateTimeOffset.UtcNow));
+    }
 }

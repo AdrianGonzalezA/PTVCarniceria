@@ -87,7 +87,7 @@
               <tbody>@for (sale of account.sales.items; track sale.saleId) {
                 <tr><td>{{ sale.chargedAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
                   <td><small>Venta {{ sale.saleId.slice(0, 8) }} · sucursal {{ sale.branchId.slice(0, 8) }} · apertura de caja {{ sale.cashierShiftId.slice(0, 8) }}</small></td>
-                  <td class="numeric-value">{{ money(sale.originalAmount) }}</td><td class="numeric-value">{{ money(sale.outstandingAmount) }}</td></tr>
+                  <td class="numeric-value">{{ money(sale.originalAmount) }}@if(sale.returnedAmount){<small>Devuelto: {{money(sale.returnedAmount)}}</small>}</td><td class="numeric-value">{{ money(sale.outstandingAmount) }}</td></tr>
               }</tbody>
             </table></div> }
             <div class="account-pages">
@@ -141,6 +141,7 @@
           </section>
 
           <section class="account-ledger-section" aria-labelledby="account-credits-title">
+            @if(account.returnCredits?.length){<section aria-labelledby="account-return-credits-title"><h3 id="account-return-credits-title">Devoluciones y notas de crédito</h3><div class="table-wrap"><table><thead><tr><th>Comprobante</th><th>Fecha</th><th>Reducción de deuda</th><th>Saldo a favor generado</th></tr></thead><tbody>@for(item of account.returnCredits;track item.saleReturnId){<tr><td>DEV {{item.number}}</td><td>{{item.createdAtUtc|date:'dd/MM/yyyy HH:mm'}}</td><td>{{money(item.debtReduction)}}</td><td>{{money(item.creditIncrease)}}</td></tr>}</tbody></table></div></section>}
             <h3 id="account-credits-title">Anticipos aplicados a ventas · {{ account.creditApplications.total }}</h3>
             @if (account.creditApplications.total === 0) { <p class="state-message">Sin anticipos aplicados.</p> }
             @else { <div class="table-wrap"><table>

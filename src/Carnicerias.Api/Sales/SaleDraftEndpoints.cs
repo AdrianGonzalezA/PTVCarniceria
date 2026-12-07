@@ -222,7 +222,7 @@ public static class SaleDraftEndpoints
                             item.BranchId == context.BranchId && item.SaleDraftId == draft.Id &&
                             item.Kind == InventoryPieceEventKind.AdminReleased, cancellationToken))
                         return Error(StatusCodes.Status409Conflict, "PIECE_RELEASED_BY_ADMIN");
-                    if (await db.ConfirmedSaleLines.AnyAsync(line => line.InventoryPieceId == pieceId, cancellationToken) ||
+                    if (await db.ActiveInventoryPieceSaleLines().AnyAsync(line => line.InventoryPieceId == pieceId, cancellationToken) ||
                         await db.Set<SaleDraftLine>().AnyAsync(line => line.InventoryPieceId == pieceId &&
                             line.SaleDraftId != currentDraftId && db.SaleDrafts.Any(other =>
                                 other.Id == line.SaleDraftId && other.Status == SaleDraftStatus.Draft), cancellationToken))

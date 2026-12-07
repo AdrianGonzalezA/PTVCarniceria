@@ -27,3 +27,9 @@ Cada devolución conserva venta, comprador, precios e impuestos originales, oper
 Comandos: dotnet test tests/Carnicerias.ArchitectureTests/Carnicerias.ArchitectureTests.csproj --configuration ReturnsProfile; pruebas puras filtradas de WSFE y retornos; npm test -- --watch=false, npm run lint y npm run build en Carnicerias.Web. Migración aditiva con respaldo previo. No ejecutar suites que creen otras bases, ni abrir Electron hasta nuevo pedido del usuario.
 
 Fuentes: manual WSFEv1 v4.8 (01/12/2026), https://www.arca.gob.ar/fe/ayuda/documentos/wsfev1-RG-4291.pdf ; devoluciones Orders Point/QR, https://www.mercadopago.com.ar/developers/es/docs/mp-point/payment-processing y https://www.mercadopago.com.ar/developers/es/docs/qr-code/payment-processing .
+
+## Estado de primera versión
+
+Implementación disponible para revisión desde el menú. Ver [guía y límites de laboratorio](documentacion/producto/devoluciones-y-notas-de-credito.md). Los pendientes antiguos se recuperan buscando la venta y recorriendo sus devoluciones por páginas. Un reintegro confirmado como failed/canceled conserva evidencia, no contabiliza dinero y no bloquea el cierre; requiere conciliación para continuar. Las piezas completas repuestas pueden venderse nuevamente sin reusar tickets QR ni modificar ventas anteriores. Las correcciones de cobranzas vinculadas a crédito por devolución se bloquean hasta conciliación.
+
+Pendientes explícitos: prueba externa ARCA/MP, PDF/impresión de NC, envío por correo y conciliación asistida de resultados inciertos. El permiso del cajero de La Rústica no se concedió porque la revisión automática requirió autorización específica.

@@ -1013,10 +1013,6 @@ namespace Carnicerias.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InventoryPieceId")
-                        .IsUnique()
-                        .HasFilter("\"InventoryPieceId\" IS NOT NULL");
-
                     b.HasIndex("SaleId");
 
                     b.HasIndex("ScaleManualOverrideId")
@@ -1024,6 +1020,10 @@ namespace Carnicerias.Infrastructure.Migrations
                         .HasFilter("\"ScaleManualOverrideId\" IS NOT NULL");
 
                     b.HasIndex("CompanyId", "ProductId");
+
+                    b.HasIndex("InventoryPieceId", "SaleId")
+                        .IsUnique()
+                        .HasFilter("\"InventoryPieceId\" IS NOT NULL");
 
                     b.ToTable("confirmed_sale_lines", "pos_sales", t =>
                         {
@@ -1468,6 +1468,44 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.ToTable("sale_charges", "customers_credit", t =>
                         {
                             t.HasCheckConstraint("CK_sale_charges_amount_positive", "\"Amount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.CustomerSaleReturnCredit", b =>
+                {
+                    b.Property<Guid>("SaleReturnId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CreditIncrease")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("DebtReduction")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<Guid>("SaleId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("SaleReturnId");
+
+                    b.HasIndex("CompanyId", "CustomerId");
+
+                    b.HasIndex("CompanyId", "SaleId", "SaleReturnId")
+                        .IsUnique();
+
+                    b.ToTable("sale_return_credits", "customers_credit", t =>
+                        {
+                            t.HasCheckConstraint("CK_sale_return_credits_amount", "\"DebtReduction\" >= 0 AND \"CreditIncrease\" >= 0 AND \"DebtReduction\" + \"CreditIncrease\" > 0");
                         });
                 });
 
@@ -1924,7 +1962,7 @@ namespace Carnicerias.Infrastructure.Migrations
 
                     b.ToTable("piece_state_events", "inventory", t =>
                         {
-                            t.HasCheckConstraint("CK_piece_state_events_kind", "\"Kind\" BETWEEN 0 AND 12");
+                            t.HasCheckConstraint("CK_piece_state_events_kind", "\"Kind\" BETWEEN 0 AND 13");
 
                             t.HasCheckConstraint("CK_piece_state_events_reconciliation_evidence", "(\"Kind\" = 8 AND \"PreviousStatus\" IS NOT NULL AND \"PreviousStatus\" = 5 AND \"Status\" IN (0, 6) AND \"ActorUserId\" IS NOT NULL AND \"ReconciliationOperationId\" IS NOT NULL AND \"EvidenceReference\" IS NOT NULL AND \"ObservedWeightKg\" IS NOT NULL AND \"CountedOnHand\" IS NOT NULL AND \"CountedAtUtc\" IS NOT NULL) OR (\"Kind\" <> 8 AND \"ReconciliationOperationId\" IS NULL AND \"EvidenceReference\" IS NULL AND \"EvidenceSha256\" IS NULL AND \"ObservedWeightKg\" IS NULL AND \"CountedOnHand\" IS NULL AND \"CountedAtUtc\" IS NULL AND \"InventoryMovementId\" IS NULL)");
 
@@ -4081,6 +4119,12 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("CompletedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CompletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompletedCashierShiftId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -4205,8 +4249,18 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("ConfirmedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("ConfirmedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Method")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("ProcessingShiftId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderRefundId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Reference")
                         .HasMaxLength(200)
@@ -4217,6 +4271,9 @@ namespace Carnicerias.Infrastructure.Migrations
 
                     b.Property<Guid>("SaleReturnId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -4230,7 +4287,7 @@ namespace Carnicerias.Infrastructure.Migrations
 
                     b.ToTable("sale_return_refunds", "pos_sales", t =>
                         {
-                            t.HasCheckConstraint("CK_sale_return_refunds_amount", "\"Amount\" > 0 AND \"Status\" IN (0,1,2,3)");
+                            t.HasCheckConstraint("CK_sale_return_refunds_amount", "\"Amount\" > 0 AND \"Status\" IN (0,1,2,3,4)");
                         });
                 });
 
@@ -5335,6 +5392,23 @@ namespace Carnicerias.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CompanyId", "SaleId")
                         .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.CustomerSaleReturnCredit", b =>
+                {
+                    b.HasOne("Carnicerias.Infrastructure.CustomerAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "CustomerId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.SaleReturn", null)
+                        .WithOne()
+                        .HasForeignKey("Carnicerias.Infrastructure.CustomerSaleReturnCredit", "CompanyId", "SaleId", "SaleReturnId")
+                        .HasPrincipalKey("Carnicerias.Infrastructure.SaleReturn", "CompanyId", "SaleId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

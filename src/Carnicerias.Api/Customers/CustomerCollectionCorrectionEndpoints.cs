@@ -68,6 +68,10 @@ public static class CustomerCollectionCorrectionEndpoints
                 original.Payments.Any(payment => payment.Method == PaymentMethod.MercadoPago))
                 return Error(StatusCodes.Status409Conflict, "MERCADO_PAGO_REFUND_REQUIRED");
 
+            var allocatedSales=original.Allocations.Select(a=>a.SaleId).ToArray();
+            if(await db.CustomerSaleReturnCredits.AnyAsync(c=>c.CompanyId==context.CompanyId&&allocatedSales.Contains(c.SaleId)&&c.CreditIncrease>0,cancellationToken))
+                return Error(StatusCodes.Status409Conflict,"COLLECTION_RETURN_CREDIT_LINKED");
+
             var availableCredit = await db.CustomerCollectionReceipts.AsNoTracking()
                 .Where(item => item.CompanyId == context.CompanyId &&
                     item.CustomerId == original.CustomerId && !item.IsVoided)
@@ -75,6 +79,7 @@ public static class CustomerCollectionCorrectionEndpoints
             availableCredit -= await db.CustomerCreditApplications.AsNoTracking()
                 .Where(item => item.CompanyId == context.CompanyId && item.CustomerId == original.CustomerId)
                 .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+            availableCredit += await db.ReturnCreditAsync(context.CompanyId,original.CustomerId,cancellationToken);
             if (availableCredit < original.CreditAmount)
                 return Error(StatusCodes.Status409Conflict, "COLLECTION_CREDIT_ALREADY_USED");
 
@@ -86,7 +91,7 @@ public static class CustomerCollectionCorrectionEndpoints
                 if (!await db.CustomerAccounts.AsNoTracking().AnyAsync(item =>
                         item.CompanyId == context.CompanyId && item.Id == targetCustomerId,
                         cancellationToken)) return Error(StatusCodes.Status404NotFound, "CUSTOMER_NOT_FOUND");
-                var charges = await db.CustomerSaleCharges.AsNoTracking().Where(item =>
+                var charges = await db.EffectiveCustomerSaleCharges().Where(item =>
                         item.CompanyId == context.CompanyId && item.CustomerId == targetCustomerId)
                     .OrderBy(item => item.CreatedAtUtc).ThenBy(item => item.Id)
                     .Select(item => new { item.SaleId, item.CreatedAtUtc, item.Amount })

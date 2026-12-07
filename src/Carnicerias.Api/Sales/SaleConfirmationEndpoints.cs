@@ -1,3 +1,4 @@
+using Carnicerias.Api.Customers;
 using System.Data;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -200,6 +201,7 @@ public static class SaleConfirmationEndpoints
                     var usedCredit = await db.CustomerCreditApplications.AsNoTracking()
                         .Where(item => item.CompanyId == context.CompanyId && item.CustomerId == request.CustomerId)
                         .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+                    receivedCredit += await db.ReturnCreditAsync(context.CompanyId,request.CustomerId!.Value,cancellationToken);
                     if (request.CreditAppliedAmount > receivedCredit - usedCredit)
                         return Error(StatusCodes.Status409Conflict, "CUSTOMER_CREDIT_INSUFFICIENT");
                 }
@@ -283,7 +285,7 @@ public static class SaleConfirmationEndpoints
             foreach (var pieceId in draft.Lines.Where(line => line.InventoryPieceId is not null)
                          .Select(line => line.InventoryPieceId!.Value).Order())
             {
-                if (await db.ConfirmedSaleLines.AnyAsync(line => line.InventoryPieceId == pieceId, cancellationToken))
+                if (await db.ActiveInventoryPieceSaleLines().AnyAsync(line => line.InventoryPieceId == pieceId, cancellationToken))
                     return Error(StatusCodes.Status409Conflict, "PIECE_ALREADY_USED");
                 var piece = await db.InventoryPieces.AsNoTracking().SingleOrDefaultAsync(item =>
                     item.Id == pieceId && item.CompanyId == context.CompanyId &&

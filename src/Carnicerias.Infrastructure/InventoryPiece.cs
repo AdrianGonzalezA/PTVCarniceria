@@ -125,6 +125,13 @@ public sealed class InventoryPiece
         StateChangedAtUtc = now.ToUniversalTime();
     }
 
+    public void ReturnFromSale(DateTimeOffset now)
+    {
+        if(Status!=InventoryPieceStatus.Sold||ReservedBySaleDraftId is not null||ReservedByProductionOrderId is not null)
+            throw new InvalidOperationException("RETURN_PIECE_NOT_SOLD");
+        Status=InventoryPieceStatus.Available;StateChangedAtUtc=now.ToUniversalTime();
+    }
+
     public void ReserveForProduction(Guid orderId, DateTimeOffset now)
     {
         if (orderId == Guid.Empty) throw new ArgumentException("An order is required.", nameof(orderId));

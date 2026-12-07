@@ -42,12 +42,9 @@ describe('administrator areas', () => {
     }
     harness.detectChanges();
     if (url === '/admin/configuracion') {
-      TestBed.inject(HttpTestingController).expectOne('/api/admin/company-profile').flush({
-        companyId:'company-id', legalName:'Empresa Visual', displayName:'Empresa Visual',
-        screenLogoDataUrl:null, printLogoDataUrl:null, address:null, phone:null,
-        email:null, website:null, updatedAtUtc:null, fiscal:null,
-      });
-      harness.detectChanges();
+      TestBed.inject(HttpTestingController).expectNone('/api/admin/company-profile');
+      expect(harness.routeNativeElement?.querySelector('app-company-profile-panel')).toBeNull();
+      expect(harness.routeNativeElement?.querySelector('a[href="/admin/organization"]')).not.toBeNull();
     }
     return harness.routeNativeElement as HTMLElement;
   }

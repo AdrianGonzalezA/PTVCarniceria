@@ -113,11 +113,11 @@ public static class FiscalSalesBookWorkbook
         sheet.Cell(row, 1).Value = item.IssueDate.ToDateTime(TimeOnly.MinValue);
         sheet.Cell(row, 1).Style.DateFormat.Format = "dd/MM/yyyy";
         sheet.Cell(row, 2).Value = item.BranchName;
-        var kind = item.DocumentType == "fiscalTicket"
+        var kind = item.DocumentType == "creditNote" ? "Nota de crédito" : item.DocumentType == "fiscalTicket"
             ? "Ticket fiscal" : "Factura electrónica";
         var voucher = item.VoucherType switch
         {
-            1 => "A", 6 => "B", 11 => "C",
+            1 or 3 => "A", 6 or 8 => "B", 11 or 13 => "C",
             _ => $"tipo {item.VoucherType.ToString(CultureInfo.InvariantCulture)}"
         };
         sheet.Cell(row, 3).Value = $"{kind} {voucher}";

@@ -67,13 +67,13 @@ public static class AdminAccountEndpoints
         var balance = (await GetBalancesAsync(db, companyId, [customerId], cancellationToken))
             .GetValueOrDefault(customerId);
 
-        var charges = db.CustomerSaleCharges.AsNoTracking().Where(item =>
+        var charges = db.EffectiveCustomerSaleCharges().Where(item =>
             item.CompanyId == companyId && item.CustomerId == customerId);
         var saleCount = await charges.CountAsync(cancellationToken);
         var saleRows = await charges.OrderByDescending(item => item.CreatedAtUtc).ThenByDescending(item => item.Id)
             .Skip((salePage - 1) * PageSize).Take(PageSize)
             .Select(item => new { item.SaleId, item.BranchId, item.CashierShiftId,
-                item.CreatedAtUtc, item.Amount })
+                item.CreatedAtUtc, item.Amount, item.OriginalAmount })
             .ToArrayAsync(cancellationToken);
         var saleIds = saleRows.Select(item => item.SaleId).ToArray();
         var applied = await db.CustomerCollectionAllocations.AsNoTracking()
@@ -108,12 +108,15 @@ public static class AdminAccountEndpoints
                 item.CashierShiftId, item.Amount, item.CreatedAtUtc))
             .ToArrayAsync(cancellationToken);
 
+        var returns=await db.CustomerSaleReturnCredits.AsNoTracking().Where(r=>r.CompanyId==companyId&&r.CustomerId==customerId)
+            .OrderByDescending(r=>r.CreatedAtUtc).Take(50).Select(r=>new ReturnCreditRow(r.SaleReturnId,
+                db.SaleReturns.Where(d=>d.Id==r.SaleReturnId).Select(d=>d.Number).First(),r.CreatedAtUtc,r.DebtReduction,r.CreditIncrease)).ToArrayAsync(cancellationToken);
         return Results.Ok(new AccountDetailResponse(customer.Id, customer.Code, customer.Name,
             customer.IsActive, customer.CreditEnabled, balance.Debt, balance.Credit,
             new AccountPage<ChargeRow>(salePage, PageSize, saleCount,
                 saleRows.Select(item => new ChargeRow(item.SaleId, item.BranchId,
-                    item.CashierShiftId, item.CreatedAtUtc, item.Amount,
-                    item.Amount - applied.GetValueOrDefault(item.SaleId))).ToArray()),
+                    item.CashierShiftId, item.CreatedAtUtc, item.OriginalAmount,
+                    item.Amount - applied.GetValueOrDefault(item.SaleId),item.OriginalAmount-item.Amount)).ToArray()),
             new AccountPage<ReceiptRow>(receiptPage, PageSize, receiptCount,
                 receiptRows.Select(item =>
                 {
@@ -133,7 +136,7 @@ public static class AdminAccountEndpoints
                         item.ChangeAmount);
                 }).ToArray()),
             new AccountPage<CreditApplicationRow>(applicationPage, PageSize, applicationCount,
-                applicationRows)));
+                applicationRows),returns));
     }
 
     private static async Task<Dictionary<Guid, AccountBalance>> GetBalancesAsync(
@@ -141,7 +144,7 @@ public static class AdminAccountEndpoints
         CancellationToken cancellationToken)
     {
         if (customerIds.Length == 0) return [];
-        var charges = await db.CustomerSaleCharges.AsNoTracking()
+        var charges = await db.EffectiveCustomerSaleCharges()
             .Where(item => item.CompanyId == companyId && customerIds.Contains(item.CustomerId))
             .GroupBy(item => item.CustomerId)
             .Select(group => new { CustomerId = group.Key, Amount = group.Sum(item => item.Amount) })
@@ -163,9 +166,11 @@ public static class AdminAccountEndpoints
             .GroupBy(item => item.CustomerId)
             .Select(group => new { CustomerId = group.Key, Amount = group.Sum(item => item.Amount) })
             .ToDictionaryAsync(item => item.CustomerId, item => item.Amount, cancellationToken);
+        var returnCredits=await db.CustomerSaleReturnCredits.AsNoTracking().Where(r=>r.CompanyId==companyId&&customerIds.Contains(r.CustomerId))
+            .GroupBy(r=>r.CustomerId).Select(g=>new{Id=g.Key,Amount=g.Sum(r=>r.CreditIncrease)}).ToDictionaryAsync(r=>r.Id,r=>r.Amount,cancellationToken);
         return customerIds.ToDictionary(id => id, id => new AccountBalance(
             charges.GetValueOrDefault(id) - allocations.GetValueOrDefault(id),
-            receipts.GetValueOrDefault(id) - applications.GetValueOrDefault(id)));
+            receipts.GetValueOrDefault(id) + returnCredits.GetValueOrDefault(id) - applications.GetValueOrDefault(id)));
     }
 
     private static string EscapeLike(string value) =>
@@ -195,10 +200,10 @@ public static class AdminAccountEndpoints
     private sealed record AccountDetailResponse(Guid CustomerId, string Code, string Name,
         bool IsActive, bool CreditEnabled, decimal TotalDebt, decimal CreditAvailable,
         AccountPage<ChargeRow> Sales, AccountPage<ReceiptRow> Receipts,
-        AccountPage<CreditApplicationRow> CreditApplications);
+        AccountPage<CreditApplicationRow> CreditApplications,IReadOnlyList<ReturnCreditRow> ReturnCredits);
     private sealed record AccountPage<T>(int Page, int PageSize, int Total, IReadOnlyList<T> Items);
     private sealed record ChargeRow(Guid SaleId, Guid BranchId, Guid CashierShiftId,
-        DateTimeOffset ChargedAtUtc, decimal OriginalAmount, decimal OutstandingAmount);
+        DateTimeOffset ChargedAtUtc, decimal OriginalAmount, decimal OutstandingAmount,decimal ReturnedAmount);
     private sealed record ReceiptRow(Guid Id, long ReceiptNumber, Guid BranchId, Guid CashierShiftId,
         DateTimeOffset CreatedAtUtc, decimal Amount, decimal CreditAmount, string Method,
         string Origin, bool IsVoided, Guid? ReplacesReceiptId, CorrectionRow? Correction,
@@ -208,6 +213,7 @@ public static class AdminAccountEndpoints
     private sealed record AllocationRow(Guid SaleId, decimal Amount);
     private sealed record CorrectionRow(long CorrectionNumber, string Kind, string Reason,
         Guid? ReplacementReceiptId, DateTimeOffset CreatedAtUtc);
+    private sealed record ReturnCreditRow(Guid SaleReturnId,long Number,DateTimeOffset CreatedAtUtc,decimal DebtReduction,decimal CreditIncrease);
     private sealed record CreditApplicationRow(Guid Id, Guid SaleId, Guid BranchId,
         Guid CashierShiftId, decimal Amount, DateTimeOffset CreatedAtUtc);
 }

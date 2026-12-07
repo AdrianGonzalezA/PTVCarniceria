@@ -261,7 +261,7 @@ export class HistoryPage implements OnInit {
     return { opening: 'Apertura', salePayment: 'Cobro de venta', change: 'Vuelto de venta',
       accountCollection: 'Cobro de cuenta', accountCollectionRefund: 'Devolución de cuenta',
       accountCollectionChange: 'Vuelto de cuenta',
-      extraordinaryWithdrawal: 'Retiro extraordinario' }[kind];
+      saleReturnRefund: 'Reintegro de venta', extraordinaryWithdrawal: 'Retiro extraordinario' }[kind];
   }
 
   protected stockKindLabel(kind: StockHistoryItem['kind']): string {
@@ -270,7 +270,7 @@ export class HistoryPage implements OnInit {
       transferOut: 'Transferencia enviada', transferIn: 'Transferencia recibida',
       physicalCountAdjustment: 'Ajuste por conteo físico',
       productionInput: 'Consumo de producción',
-      productionOutput: 'Producto de producción' }[kind];
+      saleReturn: 'Devolución de venta', productionOutput: 'Producto de producción' }[kind];
   }
 
   protected viewStockMovement(movement: StockHistoryItem): void {

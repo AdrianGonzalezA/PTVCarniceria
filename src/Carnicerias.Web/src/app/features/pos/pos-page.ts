@@ -1,3 +1,4 @@
+import { SaleReturnDialog } from './sale-return-dialog';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
@@ -137,7 +138,7 @@ const catalogRefreshIntervalMs = 15_000;
 
 @Component({
   selector: 'app-pos-page',
-  imports: [CompanyBrand, RouterLink, AccountCollectionDialog, DatePipe, SelectOnFocusDirective, LocalizedDecimalInputDirective],
+  imports: [CompanyBrand, RouterLink, SaleReturnDialog, AccountCollectionDialog, DatePipe, SelectOnFocusDirective, LocalizedDecimalInputDirective],
   templateUrl: './pos-page.html',
 })
 export class PosPage implements OnInit {
@@ -492,6 +493,8 @@ export class PosPage implements OnInit {
   protected readonly canChargeToAccount = computed(() =>
     !!this.session()?.context?.permissions.includes('pos.account.charge'));
   protected readonly collectionDialog = signal(false);
+  protected readonly saleReturnDialog = signal(false);
+  protected readonly canReturnSales = computed(() => !!this.session()?.context?.permissions.includes('pos.sales.return'));
   protected readonly collectionScopeKey = computed(() => [this.session()?.userId,
     this.session()?.context?.companyId, this.session()?.context?.branchId, this.terminal()?.id].join(':'));
   protected readonly paymentMethods: readonly { readonly id: SalePaymentMethod; readonly label: string }[] = [
@@ -2343,6 +2346,8 @@ export class PosPage implements OnInit {
         this.shiftBusy.set(false);
         this.shiftError.set(error.error?.error?.code === 'CASHIER_SHIFT_HAS_DRAFT'
           ? 'Hay un ticket guardado pendiente. Confirmalo o cancelalo antes de cerrar la caja.'
+          : error.error?.error?.code === 'CASHIER_SHIFT_HAS_PENDING_RETURN'
+            ? 'Hay un reintegro pendiente de confirmación. Revisalo en Devoluciones / Notas de crédito antes de cerrar la caja.'
           : error.error?.error?.code === 'CASHIER_SHIFT_HAS_PENDING_WITHDRAWAL'
             ? 'Hay un retiro pendiente de aprobación. Un administrador debe aprobarlo o rechazarlo antes del cierre.'
           : error.status === 409 ? 'La caja cambió. Actualizá su estado e intentá de nuevo.'

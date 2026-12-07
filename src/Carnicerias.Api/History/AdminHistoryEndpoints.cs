@@ -82,6 +82,8 @@ public static class AdminHistoryEndpoints
         companyCredit -= await db.CustomerCreditApplications.AsNoTracking()
             .Where(item => item.CompanyId == companyId)
             .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+        companyCredit += await db.CustomerSaleReturnCredits.Where(r=>r.CompanyId==companyId).SumAsync(r=>r.CreditIncrease,cancellationToken);
+        var returnedDebt=await db.CustomerSaleReturnCredits.Where(r=>r.CompanyId==companyId&&chargeSales.Contains(r.SaleId)).SumAsync(r=>r.DebtReduction,cancellationToken);
         var collections = await db.CashLedgerMovements.AsNoTracking()
             .Where(item => item.CompanyId == companyId &&
                 (!branchId.HasValue || item.BranchId == branchId) &&
@@ -114,7 +116,7 @@ public static class AdminHistoryEndpoints
         return Results.Ok(new BusinessSummary(window.FromUtc, window.ToUtc, branchId,
             saleTotals?.Count ?? 0, saleTotals?.Total ?? 0, payments.Sum(payment => payment.Amount),
             payments, newCharges, registeredCharges, creditApplied,
-            registeredCharges - allocatedToCharges, companyCredit,
+            registeredCharges - allocatedToCharges - returnedDebt, companyCredit,
             collections?.Received ?? 0, collections?.Refunded ?? 0,
             collections?.CashNet ?? 0, collections?.NonCashNet ?? 0,
             openShiftCount, openShiftCash));
@@ -320,6 +322,7 @@ public static class AdminHistoryEndpoints
                 CashLedgerMovementKind.AccountCollectionRefund => "accountCollectionRefund",
                 CashLedgerMovementKind.AccountCollectionChange => "accountCollectionChange",
                 CashLedgerMovementKind.ExtraordinaryWithdrawal => "extraordinaryWithdrawal",
+                CashLedgerMovementKind.SaleReturnRefund => "saleReturnRefund",
                 _ => "unknown"
             }, PaymentMethodName(row.Method), row.AmountDelta)).ToArray(), page, pageSize, total));
     }

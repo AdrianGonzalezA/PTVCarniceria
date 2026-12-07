@@ -149,6 +149,8 @@ public static class CashierShiftEndpoints
                     item.Status == CashWithdrawalStatus.Pending, cancellationToken))
                 return Error(StatusCodes.Status409Conflict, "CASHIER_SHIFT_HAS_PENDING_WITHDRAWAL");
 
+            if(await db.SaleReturnRefunds.AnyAsync(r=>r.ProcessingShiftId==shift.Id&&(r.Status==SaleReturnRefundStatus.Processing||r.Status==SaleReturnRefundStatus.Uncertain),cancellationToken))
+                return Error(StatusCodes.Status409Conflict,"CASHIER_SHIFT_HAS_PENDING_RETURN");
             var now = timeProvider.GetUtcNow();
             shift.Close(context.UserId, now);
             var response = await ToResponseAsync(db, shift, cancellationToken);
@@ -225,6 +227,7 @@ public static class CashierShiftEndpoints
                 Method = group.Key,
                 Balance = group.Sum(movement => movement.AmountDelta),
                 Sales = group.Where(movement =>
+                    movement.Kind == CashLedgerMovementKind.SaleReturnRefund ||
                     movement.Kind == CashLedgerMovementKind.SalePayment ||
                     movement.Kind == CashLedgerMovementKind.Change)
                     .Sum(movement => movement.AmountDelta),

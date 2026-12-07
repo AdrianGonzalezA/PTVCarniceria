@@ -152,7 +152,7 @@ export interface CashHistoryItem {
   readonly shiftId: string;
   readonly saleId: string | null;
   readonly kind: 'opening' | 'salePayment' | 'change' | 'accountCollection' |
-    'accountCollectionRefund' | 'accountCollectionChange' | 'extraordinaryWithdrawal';
+    'accountCollectionRefund' | 'accountCollectionChange' | 'extraordinaryWithdrawal' | 'saleReturnRefund';
   readonly method: string;
   readonly amountDelta: number;
 }
@@ -168,7 +168,7 @@ export interface StockHistoryItem {
   readonly unit: string;
   readonly userId: string;
   readonly username: string;
-  readonly kind: 'openingBalance' | 'adjustment' | 'sale' | 'pieceReceipt' | 'receipt' | 'transferOut' | 'transferIn' | 'physicalCountAdjustment' | 'productionInput' | 'productionOutput';
+  readonly kind: 'openingBalance' | 'adjustment' | 'sale' | 'pieceReceipt' | 'receipt' | 'transferOut' | 'transferIn' | 'physicalCountAdjustment' | 'productionInput' | 'productionOutput' | 'saleReturn';
   readonly quantityDelta: number;
   readonly reason: string;
   readonly operationId: string;

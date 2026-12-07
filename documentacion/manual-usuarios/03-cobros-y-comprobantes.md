@@ -63,4 +63,4 @@ Base técnica: [cobro y turno](../../SPEC-pos-checkout.md), [Mercado Pago](../..
 
 ## Accesos del menú de caja
 
-La cabecera mantiene como botones amarillos **Cierre de caja** (o Abrir caja cuando corresponde) y **Retirar dinero**. El menú superior reúne **Cobrar cuenta corriente**, **Stock** cuando el usuario tiene permiso y **Cerrar sesión**, además de los accesos administrativos que correspondan. **Devoluciones / Notas de crédito** figura deshabilitado como **Próximamente**: el circuito RF-18 todavía no está implementado. Seleccionar una operación disponible cierra el menú y abre su pantalla habitual.
+La cabecera mantiene como botones amarillos **Cierre de caja** (o Abrir caja cuando corresponde) y **Retirar dinero**. El menú superior reúne **Cobrar cuenta corriente**, **Stock** cuando el usuario tiene permiso y **Cerrar sesión**, además de los accesos administrativos que correspondan. **Devoluciones / Notas de crédito** abre el circuito de devolución para usuarios con permiso específico; ver [guía de devoluciones](../producto/devoluciones-y-notas-de-credito.md). Seleccionar una operación disponible cierra el menú y abre su pantalla habitual.

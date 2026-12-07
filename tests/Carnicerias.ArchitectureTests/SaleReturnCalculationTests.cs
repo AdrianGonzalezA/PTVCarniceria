@@ -29,12 +29,16 @@ public sealed class SaleReturnCalculationTests
         Assert.Equal(120m,previous.Sum(l=>l.Total));Assert.Equal(line.TaxableBase,previous.Sum(l=>l.TaxableBase));
         Assert.Equal(line.TaxAmount,previous.Sum(l=>l.TaxAmount));Assert.All(previous,l=>Assert.Equal(l.Total,l.TaxableBase+l.TaxAmount));
     }
-    [Fact] public void ManyTinyWeightReturnsKeepVatNonnegativeAndExact()
+    [Theory]
+    [InlineData(1.21)]
+    [InlineData(1.99)]
+    [InlineData(12.34)]
+    public void ManyTinyWeightReturnsKeepVatNonnegativeAndExact(decimal price)
     {
-        var line=Line(1m,1.21m,ProductSaleMode.Weight);var rule=new ProductTaxRule(line.CompanyId,line.ProductId,SaleTaxTreatment.Taxed,21m,Guid.NewGuid(),DateTimeOffset.UtcNow);
-        line.SetAmountSnapshot(SaleAmountCalculator.Calculate([new SaleAmountInput(line.Id,1,1.21m,0,SaleTaxTreatment.Taxed,21m)],0).Lines[0],rule);
+        var line=Line(1m,price,ProductSaleMode.Weight);var rule=new ProductTaxRule(line.CompanyId,line.ProductId,SaleTaxTreatment.Taxed,21m,Guid.NewGuid(),DateTimeOffset.UtcNow);
+        line.SetAmountSnapshot(SaleAmountCalculator.Calculate([new SaleAmountInput(line.Id,1,price,0,SaleTaxTreatment.Taxed,21m)],0).Lines[0],rule);
         var previous=new List<ReturnLineAmounts>();for(var i=0;i<100;i++)previous.Add(SaleReturnCalculation.Line(line,0.01m,false,previous));
-        Assert.Equal(1.21m,previous.Sum(l=>l.Total));Assert.Equal(0.21m,previous.Sum(l=>l.TaxAmount));Assert.All(previous,l=>Assert.True(l.TaxAmount>=0));
+        Assert.Equal(price,previous.Sum(l=>l.Total));Assert.Equal(line.TaxAmount,previous.Sum(l=>l.TaxAmount));Assert.All(previous,l=>Assert.True(l.TaxAmount>=0));
     }
     [Fact] public void RejectsDuplicateChoicesAndChangedPaymentLimits()
     {

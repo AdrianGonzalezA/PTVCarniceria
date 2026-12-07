@@ -112,6 +112,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
 
     public DbSet<ConfirmedSale> ConfirmedSales => Set<ConfirmedSale>();
 
+    public DbSet<CustomerSaleReturnCredit> CustomerSaleReturnCredits => Set<CustomerSaleReturnCredit>();
     public DbSet<SaleReturn> SaleReturns => Set<SaleReturn>();
     public DbSet<SaleReturnLine> SaleReturnLines => Set<SaleReturnLine>();
     public DbSet<SaleReturnRefund> SaleReturnRefunds => Set<SaleReturnRefund>();
@@ -833,7 +834,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.ToTable("piece_state_events", "inventory", table =>
             {
                 table.HasCheckConstraint("CK_piece_state_events_status", "\"Status\" BETWEEN 0 AND 6 AND (\"PreviousStatus\" IS NULL OR \"PreviousStatus\" BETWEEN 0 AND 6)");
-                table.HasCheckConstraint("CK_piece_state_events_kind", "\"Kind\" BETWEEN 0 AND 12");
+                table.HasCheckConstraint("CK_piece_state_events_kind", "\"Kind\" BETWEEN 0 AND 13");
                 table.HasCheckConstraint("CK_piece_state_events_reconciliation_evidence", "(\"Kind\" = 8 AND \"PreviousStatus\" IS NOT NULL AND \"PreviousStatus\" = 5 AND \"Status\" IN (0, 6) AND \"ActorUserId\" IS NOT NULL AND \"ReconciliationOperationId\" IS NOT NULL AND \"EvidenceReference\" IS NOT NULL AND \"ObservedWeightKg\" IS NOT NULL AND \"CountedOnHand\" IS NOT NULL AND \"CountedAtUtc\" IS NOT NULL) OR (\"Kind\" <> 8 AND \"ReconciliationOperationId\" IS NULL AND \"EvidenceReference\" IS NULL AND \"EvidenceSha256\" IS NULL AND \"ObservedWeightKg\" IS NULL AND \"CountedOnHand\" IS NULL AND \"CountedAtUtc\" IS NULL AND \"InventoryMovementId\" IS NULL)");
             });
             entity.HasKey(item => item.Id);
@@ -1245,6 +1246,13 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<CustomerSaleReturnCredit>(entity=>
+        {
+            entity.ToTable("sale_return_credits","customers_credit",t=>t.HasCheckConstraint("CK_sale_return_credits_amount","\"DebtReduction\" >= 0 AND \"CreditIncrease\" >= 0 AND \"DebtReduction\" + \"CreditIncrease\" > 0"));
+            entity.HasKey(c=>c.SaleReturnId);entity.Property(c=>c.DebtReduction).HasPrecision(12,2);entity.Property(c=>c.CreditIncrease).HasPrecision(12,2);
+            entity.HasOne<SaleReturn>().WithOne().HasForeignKey<CustomerSaleReturnCredit>(c=>new{c.CompanyId,c.SaleId,c.SaleReturnId}).HasPrincipalKey<SaleReturn>(r=>new{r.CompanyId,r.SaleId,r.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<CustomerAccount>().WithMany().HasForeignKey(c=>new{c.CompanyId,c.CustomerId}).HasPrincipalKey(c=>new{c.CompanyId,c.Id}).OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<SaleReturn>(entity =>
         {
             entity.ToTable("sale_returns","pos_sales",table=>table.HasCheckConstraint("CK_sale_returns_total","\"Total\" > 0 AND \"AccountAmount\" >= 0 AND \"AccountAmount\" <= \"Total\""));
@@ -1273,9 +1281,9 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
         });
         modelBuilder.Entity<SaleReturnRefund>(entity=>
         {
-            entity.ToTable("sale_return_refunds","pos_sales",t=>t.HasCheckConstraint("CK_sale_return_refunds_amount","\"Amount\" > 0 AND \"Status\" IN (0,1,2,3)"));entity.HasKey(r=>r.Id);
+            entity.ToTable("sale_return_refunds","pos_sales",t=>t.HasCheckConstraint("CK_sale_return_refunds_amount","\"Amount\" > 0 AND \"Status\" IN (0,1,2,3,4)"));entity.HasKey(r=>r.Id);
             entity.Property(r=>r.Amount).HasPrecision(12,2);entity.Property(r=>r.Method).HasConversion<int>();entity.Property(r=>r.Status).HasConversion<int>();
-            entity.Property(r=>r.Reference).HasMaxLength(200);
+            entity.Property(r=>r.Reference).HasMaxLength(200);entity.Property(r=>r.ProviderRefundId).HasMaxLength(100);
             entity.HasOne<SalePayment>().WithMany().HasForeignKey(r=>r.SalePaymentId).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(r=>new{r.SaleReturnId,r.SalePaymentId}).IsUnique();
         });
@@ -1383,7 +1391,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.Property(line => line.PieceCount);
             entity.HasOne<InventoryPiece>().WithMany().HasForeignKey(line => line.InventoryPieceId)
                 .OnDelete(DeleteBehavior.Restrict);
-            entity.HasIndex(line => line.InventoryPieceId).IsUnique()
+            entity.HasIndex(line => new {line.InventoryPieceId,line.SaleId}).IsUnique()
                 .HasFilter("\"InventoryPieceId\" IS NOT NULL");
             entity.HasOne<CatalogProduct>().WithMany()
                 .HasForeignKey(line => new { line.CompanyId, line.ProductId })

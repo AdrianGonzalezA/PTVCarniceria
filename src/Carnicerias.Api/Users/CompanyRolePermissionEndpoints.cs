@@ -13,7 +13,8 @@ public static class CompanyRolePermissionEndpoints
     private static readonly string[] ConfigurablePermissions =
         [PlatformPermissionCatalog.InventoryReceiptsManage,
             PlatformPermissionCatalog.InventoryTransfersManage,
-            PlatformPermissionCatalog.PosScaleOverride];
+            PlatformPermissionCatalog.PosScaleOverride,
+            PlatformPermissionCatalog.PosSalesReturn];
 
     public static IEndpointRouteBuilder MapCompanyRolePermissionEndpoints(
         this IEndpointRouteBuilder endpoints)

@@ -38,6 +38,8 @@ public sealed class SaleReturn
     public Guid? CreditNoteId {get;private set;}
     public DateTimeOffset CreatedAtUtc {get;private set;}
     public DateTimeOffset? CompletedAtUtc {get;private set;}
+    public Guid? CompletedByUserId {get;private set;}
+    public Guid? CompletedCashierShiftId {get;private set;}
     public DateTimeOffset? CanceledAtUtc {get;private set;}
     public Guid? CanceledByUserId {get;private set;}
     public List<SaleReturnLine> Lines {get;private set;}=[];
@@ -49,11 +51,11 @@ public sealed class SaleReturn
             throw new InvalidOperationException("RETURN_FISCAL_STATE_INVALID");
         CreditNoteId=id;
     }
-    public void Complete(DateTimeOffset now)
+    public void Complete(DateTimeOffset now,Guid? actor=null,Guid? shiftId=null)
     {
         if(!FiscalReady||CompletedAtUtc is not null||CanceledAtUtc is not null||
             Refunds.Any(r=>r.Status!=SaleReturnRefundStatus.Completed))throw new InvalidOperationException("RETURN_NOT_READY");
-        CompletedAtUtc=now.ToUniversalTime();
+        CompletedAtUtc=now.ToUniversalTime();CompletedByUserId=actor??CashierId;CompletedCashierShiftId=shiftId??CashierShiftId;
     }
     public void Cancel(DateTimeOffset now,Guid? actor=null)
     {
@@ -84,7 +86,7 @@ public sealed class SaleReturnLine
     public ReturnLineAmounts Amounts()=>new(SaleLineId,Quantity,Restock,Total,TaxableBase,TaxAmount,TaxTreatment,TaxRatePercent);
 }
 
-public enum SaleReturnRefundStatus {Pending,Processing,Completed,Uncertain}
+public enum SaleReturnRefundStatus {Pending,Processing,Completed,Uncertain,Failed}
 public sealed class SaleReturnRefund
 {
     private SaleReturnRefund() { }
@@ -101,17 +103,27 @@ public sealed class SaleReturnRefund
     public decimal Amount {get;private set;}
     public SaleReturnRefundStatus Status {get;private set;}
     public string? Reference {get;private set;}
-    public DateTimeOffset? ConfirmedAtUtc {get;private set;}
-    public void BeginProcessing()
+    public string? ProviderRefundId {get;private set;}
+    public void RecordProviderRefund(string id)
     {
-        if(Status==SaleReturnRefundStatus.Completed)throw new InvalidOperationException("RETURN_ALREADY_REFUNDED");
-        Status=SaleReturnRefundStatus.Processing;
+        if(id.Length is <1 or >100||!id.All(c=>char.IsAsciiLetterOrDigit(c)||c is '_' or '-')||ProviderRefundId is not null&&ProviderRefundId!=id)throw new ArgumentException("RETURN_REFUND_REFERENCE_INVALID");
+        ProviderRefundId=id;
     }
-    public void MarkUncertain(){if(Status!=SaleReturnRefundStatus.Completed)Status=SaleReturnRefundStatus.Uncertain;}
-    public void Confirm(string reference,DateTimeOffset now)
+    public DateTimeOffset? ConfirmedAtUtc {get;private set;}
+    public DateTimeOffset? StartedAtUtc {get;private set;}
+    public Guid? ProcessingShiftId {get;private set;}
+    public Guid? ConfirmedByUserId {get;private set;}
+    public void BeginProcessing(DateTimeOffset? now=null,Guid? shiftId=null)
     {
-        if(Status==SaleReturnRefundStatus.Completed)throw new InvalidOperationException("RETURN_ALREADY_REFUNDED");
+        if(Status is SaleReturnRefundStatus.Completed or SaleReturnRefundStatus.Failed)throw new InvalidOperationException("RETURN_ALREADY_REFUNDED");
+        StartedAtUtc??=now??DateTimeOffset.UtcNow;ProcessingShiftId=shiftId;Status=SaleReturnRefundStatus.Processing;
+    }
+    public void MarkFailed(){if(Status==SaleReturnRefundStatus.Completed||ProviderRefundId is null)throw new InvalidOperationException("RETURN_REFUND_STATE_INVALID");Status=SaleReturnRefundStatus.Failed;}
+    public void MarkUncertain(){if(Status!=SaleReturnRefundStatus.Completed)Status=SaleReturnRefundStatus.Uncertain;}
+    public void Confirm(string reference,DateTimeOffset now,Guid? actor=null)
+    {
+        if(Status is SaleReturnRefundStatus.Completed or SaleReturnRefundStatus.Failed)throw new InvalidOperationException("RETURN_ALREADY_REFUNDED");
         if(string.IsNullOrWhiteSpace(reference)||reference.Trim().Length>200)throw new ArgumentException("RETURN_REFUND_REFERENCE_REQUIRED");
-        Status=SaleReturnRefundStatus.Completed;Reference=reference.Trim();ConfirmedAtUtc=now.ToUniversalTime();
+        Status=SaleReturnRefundStatus.Completed;Reference=reference.Trim();ConfirmedAtUtc=now.ToUniversalTime();ConfirmedByUserId=actor;
     }
 }

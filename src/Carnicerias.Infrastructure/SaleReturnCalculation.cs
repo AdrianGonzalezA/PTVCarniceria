@@ -20,10 +20,17 @@ public static class SaleReturnCalculation
         var cumulative=(usedQuantity+quantity)/original.Quantity;
         var total=Round((original.NetAfterDiscount??original.LineTotal)*cumulative)-prior.Sum(p=>p.Total);
         if(total<=0)throw new ArgumentException("RETURN_AMOUNT_TOO_SMALL");
-        var taxable=original.TaxTreatment==SaleTaxTreatment.Taxed
-            ?Round(original.TaxableBase!.Value*cumulative)-prior.Sum(p=>p.TaxableBase):0m;
-        var tax=original.TaxTreatment==SaleTaxTreatment.Taxed?total-taxable:0m;
-        if(tax<0||taxable<0)throw new ArgumentException("RETURN_TAX_ROUNDING_INVALID");
+        var taxable=0m;var tax=0m;
+        if(original.TaxTreatment==SaleTaxTreatment.Taxed)
+        {
+            if(original.TaxableBase is null||original.TaxAmount is null)throw new ArgumentException("RETURN_TAX_SNAPSHOT_REQUIRED");
+            var remainingBase=original.TaxableBase.Value-prior.Sum(p=>p.TaxableBase);
+            var remainingTax=original.TaxAmount.Value-prior.Sum(p=>p.TaxAmount);
+            var minimumTax=Math.Max(0,total-remainingBase);var maximumTax=Math.Min(total,remainingTax);
+            if(minimumTax>maximumTax)throw new ArgumentException("RETURN_TAX_ROUNDING_INVALID");
+            tax=Math.Clamp(Round(original.TaxAmount.Value*cumulative)-prior.Sum(p=>p.TaxAmount),minimumTax,maximumTax);
+            taxable=total-tax;
+        }
         return new(original.Id,quantity,restock,total,taxable,tax,original.TaxTreatment,original.TaxRatePercent);
     }
     public static void ValidatePayment(decimal original,decimal alreadyReturned,decimal requested)

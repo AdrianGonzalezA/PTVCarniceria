@@ -24,6 +24,7 @@ export interface AccountSale {
   readonly cashierShiftId: string;
   readonly chargedAtUtc: string;
   readonly originalAmount: number;
+  readonly returnedAmount?: number;
   readonly outstandingAmount: number;
 }
 
@@ -63,7 +64,10 @@ export interface AccountCreditApplication {
   readonly createdAtUtc: string;
 }
 
+export interface AccountReturnCredit {saleReturnId:string;number:number;createdAtUtc:string;debtReduction:number;creditIncrease:number;}
+
 export interface AccountDetail {
+  readonly returnCredits?: readonly AccountReturnCredit[];
   readonly customerId: string;
   readonly code: string;
   readonly name: string;

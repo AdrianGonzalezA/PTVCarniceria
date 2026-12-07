@@ -124,7 +124,7 @@ public static class CustomerCollectionEndpoints
                 item.CompanyId == context.CompanyId && item.Id == customerId, cancellationToken);
             if (customer is null) return Results.NotFound();
 
-            var charges = await db.CustomerSaleCharges.AsNoTracking()
+            var charges = await db.EffectiveCustomerSaleCharges()
                 .Where(item => item.CompanyId == context.CompanyId && item.CustomerId == customerId)
                 .OrderBy(item => item.CreatedAtUtc).ThenBy(item => item.Id)
                 .Select(item => new { item.SaleId, item.CreatedAtUtc, item.Amount })

@@ -21,6 +21,7 @@ internal static class StockMovementKindCode
             "physicalCountAdjustment" => InventoryMovementKind.PhysicalCountAdjustment,
             "productionInput" => InventoryMovementKind.ProductionInput,
             "productionOutput" => InventoryMovementKind.ProductionOutput,
+            "saleReturn" => InventoryMovementKind.SaleReturn,
             _ => null
         };
         return string.IsNullOrEmpty(code) || kind.HasValue;
@@ -38,6 +39,7 @@ internal static class StockMovementKindCode
         InventoryMovementKind.PhysicalCountAdjustment => "physicalCountAdjustment",
         InventoryMovementKind.ProductionInput => "productionInput",
         InventoryMovementKind.ProductionOutput => "productionOutput",
+        InventoryMovementKind.SaleReturn => "saleReturn",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 

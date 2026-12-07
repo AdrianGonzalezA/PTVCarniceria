@@ -12,7 +12,7 @@ export interface FiscalBookItem {
   readonly fiscalDocumentId: string;
   readonly issueDate: string;
   readonly branchName: string;
-  readonly documentType: 'fiscalTicket' | 'electronicInvoice';
+  readonly documentType: 'fiscalTicket' | 'electronicInvoice' | 'creditNote';
   readonly voucherType: number;
   readonly pointOfSale: number;
   readonly number: number;

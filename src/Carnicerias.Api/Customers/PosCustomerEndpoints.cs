@@ -50,7 +50,7 @@ public static class PosCustomerEndpoints
             .SingleOrDefaultAsync(cancellationToken);
         if (customer is null) return Results.NotFound();
 
-        var charges = db.CustomerSaleCharges.AsNoTracking().Where(charge =>
+        var charges = db.EffectiveCustomerSaleCharges().Where(charge =>
             charge.CompanyId == companyId && charge.CustomerId == customerId);
         var totalCharges = await charges.SumAsync(charge => (decimal?)charge.Amount, cancellationToken) ?? 0;
         var allocations = db.CustomerCollectionAllocations.AsNoTracking().Where(item =>
@@ -62,10 +62,11 @@ public static class PosCustomerEndpoints
         creditAvailable -= await db.CustomerCreditApplications.AsNoTracking()
             .Where(item => item.CompanyId == companyId && item.CustomerId == customerId)
             .SumAsync(item => (decimal?)item.Amount, cancellationToken) ?? 0;
+        creditAvailable += await db.ReturnCreditAsync(companyId,customerId,cancellationToken);
         var count = await charges.CountAsync(cancellationToken);
         var pageCharges = await charges.OrderBy(charge => charge.CreatedAtUtc).ThenBy(charge => charge.Id)
             .Skip((page - 1) * 50).Take(50)
-            .Select(charge => new { charge.SaleId, charge.CreatedAtUtc, charge.Amount })
+            .Select(charge => new { charge.SaleId, charge.CreatedAtUtc, charge.Amount, charge.OriginalAmount })
             .ToArrayAsync(cancellationToken);
         var saleIds = pageCharges.Select(item => item.SaleId).ToArray();
         var appliedBySale = await allocations.Where(item => saleIds.Contains(item.SaleId))
@@ -73,7 +74,7 @@ public static class PosCustomerEndpoints
             .Select(group => new { SaleId = group.Key, Amount = group.Sum(item => item.Amount) })
             .ToDictionaryAsync(item => item.SaleId, item => item.Amount, cancellationToken);
         var sales = pageCharges.Select(charge => new AccountSale(charge.SaleId,
-            charge.CreatedAtUtc, charge.Amount, charge.Amount - appliedBySale.GetValueOrDefault(charge.SaleId)))
+            charge.CreatedAtUtc, charge.OriginalAmount, charge.Amount - appliedBySale.GetValueOrDefault(charge.SaleId)))
             .ToArray();
         return Results.Ok(new CustomerAccountResponse(customer.Id, customer.Code, customer.Name,
             customer.IsActive, customer.CreditEnabled, totalCharges - totalAllocated,

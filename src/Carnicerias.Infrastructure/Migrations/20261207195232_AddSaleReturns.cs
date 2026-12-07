@@ -9,6 +9,19 @@ namespace Carnicerias.Infrastructure.Migrations
     /// <inheritdoc />
     public partial class AddSaleReturns : Migration
     {
+        private static readonly string[] KeyColumns1 = ["CompanyId", "Id"];
+        private static readonly string[] KeyColumns2 = ["CompanyId", "BranchId", "Id"];
+        private static readonly string[] KeyColumns3 = ["CompanyId", "SaleId"];
+        private static readonly string[] KeyColumns4 = ["CompanyId", "SaleId", "SaleReturnId"];
+        private static readonly string[] KeyColumns5 = ["CompanyId", "SaleReturnId"];
+        private static readonly string[] KeyColumns6 = ["SaleReturnId", "SaleLineId"];
+        private static readonly string[] KeyColumns7 = ["SaleReturnId", "SalePaymentId"];
+        private static readonly string[] KeyColumns8 = ["CompanyId", "BranchId", "CreatedAtUtc"];
+        private static readonly string[] KeyColumns9 = ["CompanyId", "BranchId", "PosTerminalId"];
+        private static readonly string[] KeyColumns10 = ["CompanyId", "CashierShiftId"];
+        private static readonly string[] KeyColumns11 = ["CompanyId", "OperationId"];
+        private static readonly string[] KeyColumns12 = ["CompanyId", "SaleId", "Id"];
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -70,21 +83,21 @@ namespace Carnicerias.Infrastructure.Migrations
                         columns: x => new { x.CompanyId, x.CashierShiftId },
                         principalSchema: "payments_cash",
                         principalTable: "cashier_shifts",
-                        principalColumns: new[] { "CompanyId", "Id" },
+                        principalColumns: KeyColumns1,
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_sale_returns_confirmed_sales_CompanyId_SaleId",
                         columns: x => new { x.CompanyId, x.SaleId },
                         principalSchema: "pos_sales",
                         principalTable: "confirmed_sales",
-                        principalColumns: new[] { "CompanyId", "Id" },
+                        principalColumns: KeyColumns1,
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_sale_returns_pos_terminals_CompanyId_BranchId_PosTerminalId",
                         columns: x => new { x.CompanyId, x.BranchId, x.PosTerminalId },
                         principalSchema: "platform_access",
                         principalTable: "pos_terminals",
-                        principalColumns: new[] { "CompanyId", "BranchId", "Id" },
+                        principalColumns: KeyColumns2,
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_sale_returns_users_CashierId",
@@ -175,7 +188,7 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_fiscal_documents_CompanyId_SaleId",
                 schema: "pos_sales",
                 table: "fiscal_documents",
-                columns: new[] { "CompanyId", "SaleId" },
+                columns: KeyColumns3,
                 unique: true,
                 filter: "\"Status\" <> 2 AND \"SaleReturnId\" IS NULL");
 
@@ -183,13 +196,13 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_fiscal_documents_CompanyId_SaleId_SaleReturnId",
                 schema: "pos_sales",
                 table: "fiscal_documents",
-                columns: new[] { "CompanyId", "SaleId", "SaleReturnId" });
+                columns: KeyColumns4);
 
             migrationBuilder.CreateIndex(
                 name: "IX_fiscal_documents_CompanyId_SaleReturnId",
                 schema: "pos_sales",
                 table: "fiscal_documents",
-                columns: new[] { "CompanyId", "SaleReturnId" },
+                columns: KeyColumns5,
                 unique: true,
                 filter: "\"Status\" <> 2 AND \"SaleReturnId\" IS NOT NULL");
 
@@ -209,7 +222,7 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_sale_return_lines_SaleReturnId_SaleLineId",
                 schema: "pos_sales",
                 table: "sale_return_lines",
-                columns: new[] { "SaleReturnId", "SaleLineId" },
+                columns: KeyColumns6,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -222,7 +235,7 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_sale_return_refunds_SaleReturnId_SalePaymentId",
                 schema: "pos_sales",
                 table: "sale_return_refunds",
-                columns: new[] { "SaleReturnId", "SalePaymentId" },
+                columns: KeyColumns7,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -235,25 +248,25 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_sale_returns_CompanyId_BranchId_CreatedAtUtc",
                 schema: "pos_sales",
                 table: "sale_returns",
-                columns: new[] { "CompanyId", "BranchId", "CreatedAtUtc" });
+                columns: KeyColumns8);
 
             migrationBuilder.CreateIndex(
                 name: "IX_sale_returns_CompanyId_BranchId_PosTerminalId",
                 schema: "pos_sales",
                 table: "sale_returns",
-                columns: new[] { "CompanyId", "BranchId", "PosTerminalId" });
+                columns: KeyColumns9);
 
             migrationBuilder.CreateIndex(
                 name: "IX_sale_returns_CompanyId_CashierShiftId",
                 schema: "pos_sales",
                 table: "sale_returns",
-                columns: new[] { "CompanyId", "CashierShiftId" });
+                columns: KeyColumns10);
 
             migrationBuilder.CreateIndex(
                 name: "IX_sale_returns_CompanyId_OperationId",
                 schema: "pos_sales",
                 table: "sale_returns",
-                columns: new[] { "CompanyId", "OperationId" },
+                columns: KeyColumns11,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -267,10 +280,10 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "FK_fiscal_documents_sale_returns_CompanyId_SaleId_SaleReturnId",
                 schema: "pos_sales",
                 table: "fiscal_documents",
-                columns: new[] { "CompanyId", "SaleId", "SaleReturnId" },
+                columns: KeyColumns4,
                 principalSchema: "pos_sales",
                 principalTable: "sale_returns",
-                principalColumns: new[] { "CompanyId", "SaleId", "Id" },
+                principalColumns: KeyColumns12,
                 onDelete: ReferentialAction.Restrict);
         }
 
@@ -334,7 +347,7 @@ namespace Carnicerias.Infrastructure.Migrations
                 name: "IX_fiscal_documents_CompanyId_SaleId",
                 schema: "pos_sales",
                 table: "fiscal_documents",
-                columns: new[] { "CompanyId", "SaleId" },
+                columns: KeyColumns3,
                 unique: true,
                 filter: "\"Status\" <> 2");
 

@@ -9,7 +9,7 @@
       <span class="context-label">{{ session()?.context?.branchName }}</span>
       <span class="terminal-label">{{ terminal()?.name ?? 'Caja sin configurar' }}</span>
       <span class="cashier-name">{{ session()?.username }}</span>
-      <button class="shift-status" type="button" [disabled]="!terminal()" (click)="openShiftDialog()">{{ cashierShift() ? 'Cierre de turno' : 'Abrir turno' }}</button>
+      <button class="shift-status" type="button" [disabled]="!terminal()" (click)="openShiftDialog()">{{ cashierShift() ? 'Cierre de caja' : 'Abrir caja' }}</button>
       @if (canOperate()) {
         <button class="shift-withdrawal-trigger" type="button" (click)="openWithdrawalDialog()">Retiro de efectivo</button>
       }
@@ -46,19 +46,19 @@
           <h1 id="shift-gate-title">Caja no disponible</h1>
           <p role="alert">{{ error }}</p>
         } @else if (shiftLoadState() === 'loading') {
-          <h1 id="shift-gate-title">Consultando turno</h1>
+          <h1 id="shift-gate-title">Consultando caja</h1>
           <p role="status">Esperá mientras verificamos la caja y el cajero.</p>
         } @else if (shiftLoadState() === 'error') {
-          <h1 id="shift-gate-title">No se pudo consultar el turno</h1>
+          <h1 id="shift-gate-title">No se pudo consultar la caja</h1>
           <p role="alert">{{ shiftError() }}</p>
           <button class="finish-button" type="button" (click)="loadCashierShift()">Reintentar</button>
         } @else {
-          <h1 id="shift-gate-title">Abrir turno</h1>
+          <h1 id="shift-gate-title">Abrir caja</h1>
           <label class="quantity-field" for="opening-cash-gate">Monto que queda en caja
             <input id="opening-cash-gate" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftOpeningCash()" (input)="updateOpeningCash($event)" />
           </label>
           @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
-          <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir turno' }}</button>
+          <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}</button>
         }
       </section>
     </main>
@@ -449,7 +449,7 @@
     <div class="dialog-backdrop">
       <section class="pos-dialog checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
         <button class="dialog-close" type="button" aria-label="Cerrar" [disabled]="checkoutBusy()" (click)="closeCheckout()">×</button>
-        <p class="eyebrow">Cobro · {{ session()?.username }} · turno abierto</p>
+        <p class="eyebrow">Cobro · {{ session()?.username }} · caja abierta</p>
         <h2 id="checkout-title">Cobrar venta</h2>
         <ol class="checkout-steps" aria-label="Pasos para cerrar la venta">
           <li [attr.aria-current]="checkoutStep() === 'customer' ? 'step' : null">1. Cliente</li>
@@ -538,7 +538,7 @@
             (click)="continueDocumentCheckout()">Continuar al cobro</button>
         </div>
         } @else {
-        <p class="checkout-context">El cobro se registra en la sucursal y el turno del cajero actual. El stock se descuenta al confirmar.</p>
+        <p class="checkout-context">El cobro se registra en la sucursal y la caja del cajero actual. El stock se descuenta al confirmar.</p>
         <section class="checkout-review" aria-label="Resumen del cliente y comprobante">
           <span><strong>Cliente:</strong> {{ customerKind() === 'other' ? formatCuit(recipientDocumentNumber()) : 'Consumidor final' }}</span>
           @if (customerKind() === 'other' && recipientName()) { <span><strong>Nombre:</strong> {{ recipientName() }}</span> }
@@ -600,7 +600,7 @@
           }
         </div>
         @if (checkoutCommitted() && checkout(); as process) {
-          <p class="payment-guidance" role="status">Proceso {{ process.status }} · acreditado {{ formatMoney(process.approvedAmount) }} · pendiente {{ formatMoney(process.remainingAmount) }}. El turno permanece abierto hasta resolverlo.</p>
+          <p class="payment-guidance" role="status">Proceso {{ process.status }} · acreditado {{ formatMoney(process.approvedAmount) }} · pendiente {{ formatMoney(process.remainingAmount) }}. La caja permanece abierta hasta resolverlo.</p>
         }
         @if (hasRejectedPayment() && checkout(); as process) {
           <div class="payment-operation">
@@ -860,11 +860,11 @@
   @if (shiftDialog()) {
     <div class="dialog-backdrop">
       <section class="pos-dialog shift-dialog" role="dialog" aria-modal="true" aria-labelledby="shift-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar ventana de turno" (click)="closedShiftReport() ? leaveClosedShift() : shiftDialog.set(false)">×</button>
+        <button class="dialog-close" type="button" aria-label="Cerrar ventana de caja" (click)="closedShiftReport() ? leaveClosedShift() : shiftDialog.set(false)">×</button>
         @if (cashierShift() || closedShiftReport()) {
           <p class="eyebrow">{{ session()?.context?.branchName }} · {{ session()?.username }}</p>
         }
-        <h2 id="shift-title">{{ closedShiftReport() ? 'Rendición de turno' : cashierShift() ? 'Turno de caja activo' : 'Abrir turno de caja' }}</h2>
+        <h2 id="shift-title">{{ closedShiftReport() ? 'Rendición de caja' : cashierShift() ? 'Caja abierta' : 'Abrir caja' }}</h2>
         @if (closedShiftReport(); as report) {
           <div class="shift-summary closed-shift-summary" role="status">
             <span>Caja</span><strong>{{ report.branchName }} · {{ report.terminalName ?? 'Caja histórica' }}</strong>
@@ -872,7 +872,7 @@
             <span>Apertura</span><strong>{{ report.openedAtUtc | date:'dd/MM/yyyy HH:mm' }}</strong>
             <span>Cierre</span><strong>{{ report.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</strong>
             <span>Fondo inicial</span><strong>{{ formatMoney(report.openingCash) }}</strong>
-            <span>Ventas del turno</span><strong>{{ formatMoney(report.salesTotal) }}</strong>
+            <span>Ventas de la caja</span><strong>{{ formatMoney(report.salesTotal) }}</strong>
             <span>De esas ventas, en efectivo</span><strong>{{ formatMoney(report.cashSales) }}</strong>
             <span>De esas ventas, por otros medios</span><strong>{{ formatMoney(report.nonCashSales) }}</strong>
             <span>A cuenta corriente (sin ingreso de caja)</span><strong>{{ formatMoney(report.accountSales) }}</strong>
@@ -892,12 +892,12 @@
           <div class="dialog-actions">
             <button type="button" class="secondary-button shift-report-print" (click)="reprintShiftReport()">Imprimir resumen</button>
             <button type="button" class="secondary-button shift-report-pdf" (click)="downloadShiftReport()">Descargar PDF</button>
-            <button type="button" class="finish-button" (click)="leaveClosedShift()">Salir del turno</button>
+            <button type="button" class="finish-button" (click)="leaveClosedShift()">Salir de la caja</button>
           </div>
         } @else if (cashierShift(); as shift) {
           <div class="shift-summary">
             <span>Fondo inicial</span><strong>{{ formatMoney(shift.openingCash) }}</strong>
-            <span>Ventas del turno</span><strong>{{ formatMoney(shift.salesTotal) }}</strong>
+            <span>Ventas de la caja</span><strong>{{ formatMoney(shift.salesTotal) }}</strong>
             <span>De esas ventas, en efectivo</span><strong>{{ formatMoney(shift.cashSales) }}</strong>
             <span>Otros medios</span><strong>{{ formatMoney(shift.nonCashSales) }}</strong>
             <span>A cuenta corriente (sin ingreso de caja)</span><strong>{{ formatMoney(shift.accountSales) }}</strong>
@@ -913,16 +913,16 @@
             }
             <span>Retiros extraordinarios de efectivo</span><strong>{{ formatMoney(shift.cashWithdrawals ?? 0) }}</strong>
             <span>Efectivo registrado en caja</span><strong>{{ formatMoney(shift.cashBalance) }}</strong>
-            <small>Turno {{ shift.id.slice(0, 8) }} · El saldo no es un arqueo físico.</small>
+            <small>Apertura de caja {{ shift.id.slice(0, 8) }} · El saldo no es un arqueo físico.</small>
           </div>
-          <p class="shift-report-guidance">Resumen provisional del turno en curso. Imprimir o descargar no cierra el turno.</p>
+          <p class="shift-report-guidance">Resumen provisional de la caja abierta. Imprimir o descargar no cierra la caja.</p>
           @if (shiftReportNotice(); as notice) { <p role="status">{{ notice }}</p> }
           <div class="shift-preview-actions">
             <button type="button" class="secondary-button shift-report-print" [disabled]="shiftLoadState() !== 'ready' || shiftBusy()" (click)="reprintShiftReport()">Imprimir resumen</button>
             <button type="button" class="secondary-button shift-report-pdf" [disabled]="shiftLoadState() !== 'ready' || shiftBusy()" (click)="downloadShiftReport()">Descargar PDF</button>
           </div>
-          @if (lines().length > 0) { <p class="price-list-lock">Hay un ticket abierto. Cerralo o cancelalo antes de cerrar el turno.</p> }
-          @if (hasPendingWithdrawal()) { <p class="price-list-lock">Hay un retiro pendiente de aprobación. El turno permanecerá abierto.</p> }
+          @if (lines().length > 0) { <p class="price-list-lock">Hay un ticket abierto. Cerralo o cancelalo antes de cerrar la caja.</p> }
+          @if (hasPendingWithdrawal()) { <p class="price-list-lock">Hay un retiro pendiente de aprobación. La caja permanecerá abierta.</p> }
           <label class="quantity-field" for="shift-counted-cash">Efectivo contado al cierre
             <input id="shift-counted-cash" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftCountedCash()" (input)="updateClosingAmount('counted', $event)" />
           </label>
@@ -932,7 +932,7 @@
           @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
           <div class="dialog-actions">
             <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">Volver al POS</button>
-            <button id="close-shift-button" class="finish-button" type="button" [disabled]="shiftBusy() || lines().length > 0 || hasPendingWithdrawal()" (click)="closeCashierShift()">{{ shiftBusy() ? 'Procesando…' : 'Cerrar turno' }}</button>
+            <button id="close-shift-button" class="finish-button" type="button" [disabled]="shiftBusy() || lines().length > 0 || hasPendingWithdrawal()" (click)="closeCashierShift()">{{ shiftBusy() ? 'Procesando…' : 'Cerrar caja' }}</button>
           </div>
         } @else {
           <label class="quantity-field" for="opening-cash">Monto que queda en caja
@@ -941,7 +941,7 @@
           @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
           <div class="dialog-actions">
             <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">Cancelar</button>
-            <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir turno' }}</button>
+            <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}</button>
           </div>
         }
       </section>
@@ -954,7 +954,7 @@
         <button class="dialog-close" type="button" aria-label="Cerrar ventana de retiro" [disabled]="withdrawalBusy()" (click)="closeWithdrawalDialog()">×</button>
         <p class="eyebrow">{{ session()?.context?.branchName }} · {{ terminal()?.name }} · {{ session()?.username }}</p>
         <h2 id="withdrawals-title">Retiro de efectivo</h2>
-        <section class="shift-withdrawals" aria-label="Retiros del turno">
+        <section class="shift-withdrawals" aria-label="Retiros de la caja">
           <div class="shift-withdrawals-heading">
             <h3>Autorizar y retirar</h3>
             <button type="button" [disabled]="withdrawalLoading() || withdrawalAuthorizersLoading()" (click)="refreshWithdrawals()">Actualizar</button>
@@ -972,9 +972,9 @@
               <p class="withdrawal-balance-note">{{ formatMoney(shift.pendingApprovedCash ?? 0) }} corresponden a cobros de ventas pendientes y no pueden retirarse todavía.</p>
             }
           } @else {
-            <p class="pos-error" role="alert">El turno ya no está abierto. Actualizá el estado de la caja.</p>
+            <p class="pos-error" role="alert">La caja ya no está abierta. Actualizá el estado de la caja.</p>
           }
-          <p>El responsable presente autoriza con su PIN. Al confirmar, el efectivo se descuenta de este turno.</p>
+          <p>El responsable presente autoriza con su PIN. Al confirmar, el efectivo se descuenta de esta apertura de caja.</p>
           <label class="quantity-field" for="withdrawal-amount">Importe
             <input id="withdrawal-amount" type="text" inputmode="decimal" [appLocalizedDecimal]="withdrawalAmount()" (input)="updateWithdrawalAmount($event)" />
           </label>

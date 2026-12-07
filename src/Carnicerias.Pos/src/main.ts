@@ -141,7 +141,7 @@ function registerNativeApi(devices: TerminalDevices,
       });
       const directory = app.getPath('downloads');
       await mkdir(directory, { recursive: true });
-      const prefix = report.isComplete === false ? 'resumen-turno-en-curso' : 'rendicion-turno';
+      const prefix = report.isComplete === false ? 'resumen-caja-en-curso' : 'rendicion-caja';
       const filePath = path.join(directory, `${prefix}-${report.shiftId}-${randomUUID()}.pdf`);
       await writeFile(filePath, pdf, { flag: 'wx' });
       return { path: filePath };

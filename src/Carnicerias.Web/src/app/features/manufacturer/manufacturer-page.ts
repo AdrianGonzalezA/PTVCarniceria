@@ -224,7 +224,7 @@ export class ManufacturerPage implements OnInit {
       },
       error: (response: HttpErrorResponse) => {
         this.error.set(response.status === 409
-          ? 'La empresa tiene turnos o tickets abiertos; no se puede inactivar.'
+          ? 'La empresa tiene aperturas de caja o tickets abiertos; no se puede inactivar.'
           : 'No se pudo cambiar el estado de la empresa.');
         this.busy.set(false);
       },

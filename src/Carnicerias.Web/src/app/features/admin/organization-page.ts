@@ -430,7 +430,7 @@ export class OrganizationPage implements OnInit {
         this.terminalActionId.set(null);
         this.pendingAction.set(null);
         this.actionError.set(error.error?.error?.code === 'TERMINAL_HAS_OPEN_OPERATIONS'
-          ? 'La caja tiene turno o ticket abierto. Cerralo antes de inactivar.'
+          ? 'La caja tiene una apertura activa o un ticket abierto. Resolvé ambos antes de inactivar.'
           : 'No se pudo cambiar el estado de la caja.');
       },
     });
@@ -460,7 +460,7 @@ export class OrganizationPage implements OnInit {
         this.terminalActionId.set(null);
         this.pendingAction.set(null);
         this.actionError.set(error.error?.error?.code === 'TERMINAL_HAS_OPEN_OPERATIONS'
-          ? 'Cerrá el turno y los tickets de esa caja antes de rotar.'
+          ? 'Cerrá los tickets y la caja antes de rotar su credencial.'
           : 'No se pudo rotar la credencial.');
       },
     });
@@ -493,7 +493,7 @@ export class OrganizationPage implements OnInit {
 
   protected actionWarning(action: OrganizationAction): string {
     switch (action.kind) {
-      case 'branch': return action.branch.isActive ? 'No debe tener turnos ni tickets abiertos.' : '';
+      case 'branch': return action.branch.isActive ? 'No debe tener aperturas de caja ni tickets abiertos.' : '';
       case 'terminal': return action.terminal.isActive ? 'Su credencial y sesiones dejarán de funcionar.' :
         'Se emitirá una credencial nueva que deberás guardar.';
       case 'rotate': return 'La credencial anterior y las sesiones de esta caja dejarán de funcionar.';
@@ -585,7 +585,7 @@ export class OrganizationPage implements OnInit {
   private organizationError(error: HttpErrorResponse): string {
     const code = error.error?.error?.code;
     if (code === 'BRANCH_HAS_OPEN_OPERATIONS')
-      return 'Hay turnos o tickets abiertos. Resolvelos antes de inactivar.';
+      return 'Hay cajas o tickets abiertos. Resolvelos antes de inactivar.';
     if (code === 'CURRENT_BRANCH_CANNOT_BE_INACTIVATED')
       return 'No se puede inactivar la sucursal de la sesión actual.';
     return 'No se pudo cambiar el estado. Intentá de nuevo.';

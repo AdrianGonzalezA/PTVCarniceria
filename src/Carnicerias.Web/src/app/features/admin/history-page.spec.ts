@@ -90,7 +90,7 @@ describe('HistoryPage', () => {
   it('opens a stored shift closing report and labels older shifts without one', () => {
     const { fixture, http, page } = load();
     const shiftsTab = Array.from(page.querySelectorAll<HTMLButtonElement>('.history-tabs button'))
-      .find((button) => button.textContent?.includes('Turnos'))!;
+      .find((button) => button.textContent?.includes('Aperturas y cierres'))!;
     shiftsTab.click();
     http.expectOne((request) => request.url === '/api/admin/history/shifts').flush({
       items: [
@@ -379,7 +379,7 @@ describe('HistoryPage', () => {
     fixture.detectChanges();
 
     const shiftsTab = Array.from(page.querySelectorAll<HTMLButtonElement>('.history-tabs button'))
-      .find((button) => button.textContent?.includes('Turnos'))!;
+      .find((button) => button.textContent?.includes('Aperturas y cierres'))!;
     shiftsTab.click();
     const shifts = http.expectOne((request) => request.url === '/api/admin/history/shifts');
     expect(shifts.request.params.has('documentType')).toBe(false);

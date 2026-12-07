@@ -82,7 +82,7 @@
               <div class="summary-card"><span>Saldo a favor aplicado</span><strong>$ {{ formatMoney(result.creditApplied) }}</strong><small>No ingresó otra vez a caja</small></div>
               <div class="summary-card"><span>Cobranzas de cuenta</span><strong>$ {{ formatMoney(result.collectionsReceived) }}</strong><small>Ingreso de dinero del período</small></div>
               <div class="summary-card"><span>Devoluciones de cuenta</span><strong>$ {{ formatMoney(result.collectionsRefunded) }}</strong><small>Salida de dinero del período</small></div>
-              <div class="summary-card"><span>Cajas abiertas</span><strong>{{ result.openShiftCount }}</strong><small>Turnos activos</small></div>
+              <div class="summary-card"><span>Cajas abiertas</span><strong>{{ result.openShiftCount }}</strong><small>Cajas abiertas</small></div>
               <div class="summary-card"><span>Efectivo en cajas abiertas</span><strong>$ {{ formatMoney(result.openShiftCashBalance) }}</strong><small>Incluye fondos iniciales; no es arqueo físico</small></div>
             </div>
             <div class="summary-foot">
@@ -137,7 +137,7 @@
               <a class="module-link" routerLink="/admin/cash-withdrawals"><span><strong>Retiros de efectivo</strong><small>Aprobar o rechazar solicitudes pendientes de las cajas.</small></span><span aria-hidden="true">→</span></a>
             }
             @if (context.permissions.includes('organization.manage')) {
-              <a class="module-link" routerLink="/admin/history"><span><strong>Ventas e historial</strong><small>Consultar tickets, pagos, turnos y movimientos por sucursal y caja.</small></span><span aria-hidden="true">→</span></a>
+              <a class="module-link" routerLink="/admin/history"><span><strong>Ventas e historial</strong><small>Consultar tickets, pagos, aperturas de caja y movimientos por sucursal y caja.</small></span><span aria-hidden="true">→</span></a>
               @if (context.permissions.includes('platform.users.manage')) {
                 <a class="module-link" routerLink="/admin/fiscal-sales-book"><span><strong>Libro IVA Ventas</strong><small>Comprobantes con CAE, desglose fiscal registrado y exportación Excel.</small></span><span aria-hidden="true">→</span></a>
               }

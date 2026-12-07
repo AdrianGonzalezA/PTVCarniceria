@@ -1416,7 +1416,11 @@ describe('PosPage', () => {
         { provide: SessionClient, useValue: { current: () => of(session) } },
         { provide: CatalogClient, useValue: {
           priceLists: () => of([{ id: 'list-id', name: 'Mostrador (datos ficticios)' }]),
-          categories: () => of([{ id: 'category-id', name: 'Almacén', productCount: 1 }]),
+          categories: () => of([
+            { id: 'category-id', name: 'Almacén', productCount: 1 },
+            ...['Vacuna', 'Cerdo', 'Pollos y aves', 'Congelados', 'Bebidas', 'Verdulería']
+              .map((name, index) => ({ id: `rubric-${index}`, name, productCount: 0 })),
+          ]),
           products: () => of({ items: [{
             id: 'product-id', code: '8001', name: 'Pan rallado 1 kg', categoryId: 'category-id',
             saleMode: 'unit' as const, price: 2400, availableStock: 40,
@@ -1462,7 +1466,8 @@ describe('PosPage', () => {
     expect(fixture.nativeElement.querySelector('.product-card').textContent).toContain('Pan rallado');
     expect(fixture.nativeElement.querySelector('.product-card').textContent).toContain('/ unidad');
     expect(fixture.nativeElement.querySelector('.product-card').textContent).toContain('Disponible: 40 unidad');
-    expect(fixture.nativeElement.querySelector('.category-icon').textContent).toContain('🧺');
+    expect(Array.from(fixture.nativeElement.querySelectorAll('.category-icon'),
+      (icon: Element) => icon.textContent?.trim())).toEqual(['🧺', '🐄', '🐖', '🐓', '❄️', '🍾', '🥕']);
     search.dispatchEvent(new KeyboardEvent('keydown', { key: '8', bubbles: true }));
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
@@ -2463,7 +2468,7 @@ describe('PosPage', () => {
     await fixture.whenStable();
     const closeTrigger = fixture.nativeElement.querySelector('.shift-status') as HTMLButtonElement;
     const withdrawalTrigger = fixture.nativeElement.querySelector('.shift-withdrawal-trigger') as HTMLButtonElement;
-    expect(closeTrigger.textContent).toContain('Cierre de turno');
+    expect(closeTrigger.textContent).toContain('Cierre de caja');
     expect(closeTrigger.nextElementSibling).toBe(withdrawalTrigger);
     closeTrigger.click();
     fixture.detectChanges();

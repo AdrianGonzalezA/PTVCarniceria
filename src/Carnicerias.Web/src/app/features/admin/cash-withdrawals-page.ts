@@ -129,9 +129,9 @@ export class CashWithdrawalsPage implements OnInit {
       case 'WITHDRAWAL_SELF_DECISION_FORBIDDEN':
         return 'Un administrador diferente del solicitante debe decidir este retiro.';
       case 'WITHDRAWAL_INSUFFICIENT_CASH':
-        return 'El efectivo registrado en el turno es insuficiente para aprobar el retiro.';
+        return 'El efectivo registrado en la caja es insuficiente para aprobar el retiro.';
       case 'CASHIER_SHIFT_REQUIRED':
-        return 'El turno ya no está abierto. Actualizá la lista.';
+        return 'La caja ya no está abierta. Actualizá la lista.';
       case 'WITHDRAWAL_ALREADY_DECIDED':
       case 'WITHDRAWAL_CONFLICT':
         return 'La solicitud cambió. Actualizá la lista antes de decidir.';

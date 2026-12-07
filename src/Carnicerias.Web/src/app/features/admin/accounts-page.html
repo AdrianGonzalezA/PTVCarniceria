@@ -12,7 +12,7 @@
     <a class="back-link" routerLink="/admin">← Volver a Negocio</a>
     <p class="eyebrow">Negocio · Clientes</p>
     <h1>Estados de cuenta</h1>
-    <p class="intro">Consultá deuda por venta, cobranzas, anticipos y correcciones. Los saldos son de empresa; cada movimiento conserva su sucursal y turno.</p>
+    <p class="intro">Consultá deuda por venta, cobranzas, anticipos y correcciones. Los saldos son de empresa; cada movimiento conserva su sucursal y apertura de caja.</p>
 
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Contexto de consulta">
@@ -84,10 +84,10 @@
             <h3 id="account-sales-title">Ventas a cuenta · {{ account.sales.total }}</h3>
             @if (account.sales.total === 0) { <p class="state-message">Sin ventas a cuenta.</p> }
             @else { <div class="table-wrap"><table>
-              <thead><tr><th scope="col">Fecha</th><th scope="col">Venta / turno</th><th scope="col" class="numeric-value">Cargo original</th><th scope="col" class="numeric-value">Pendiente</th></tr></thead>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Venta / apertura de caja</th><th scope="col" class="numeric-value">Cargo original</th><th scope="col" class="numeric-value">Pendiente</th></tr></thead>
               <tbody>@for (sale of account.sales.items; track sale.saleId) {
                 <tr><td>{{ sale.chargedAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
-                  <td><small>Venta {{ sale.saleId.slice(0, 8) }} · sucursal {{ sale.branchId.slice(0, 8) }} · turno {{ sale.cashierShiftId.slice(0, 8) }}</small></td>
+                  <td><small>Venta {{ sale.saleId.slice(0, 8) }} · sucursal {{ sale.branchId.slice(0, 8) }} · apertura de caja {{ sale.cashierShiftId.slice(0, 8) }}</small></td>
                   <td class="numeric-value">{{ money(sale.originalAmount) }}</td><td class="numeric-value">{{ money(sale.outstandingAmount) }}</td></tr>
               }</tbody>
             </table></div> }
@@ -101,11 +101,11 @@
           <section class="account-ledger-section" aria-labelledby="account-receipts-title">
             <h3 id="account-receipts-title">Recibos internos · {{ account.receipts.total }}</h3>
             @if (session()?.context?.permissions?.includes('pos.account.correct') && !correctionReady()) {
-              <p class="account-note">Para corregir un recibo, ingresá desde una caja Electron y abrí tu propio turno. La consulta permanece disponible sin caja.</p>
+              <p class="account-note">Para corregir un recibo, ingresá desde una caja Electron y abrí tu propia caja. La consulta permanece disponible sin caja.</p>
             }
             @if (account.receipts.total === 0) { <p class="state-message">Sin cobranzas registradas.</p> }
             @else { <div class="table-wrap"><table>
-              <thead><tr><th scope="col">Recibo / fecha</th><th scope="col">Medio / turno</th><th scope="col" class="numeric-value">Recibido</th><th scope="col">Imputación</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+              <thead><tr><th scope="col">Recibo / fecha</th><th scope="col">Medio / apertura de caja</th><th scope="col" class="numeric-value">Recibido</th><th scope="col">Imputación</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
               <tbody>@for (receipt of account.receipts.items; track receipt.id) {
                 <tr>
                   <td><strong>N.º {{ receipt.receiptNumber }}</strong><small>{{ receipt.createdAtUtc | date:'dd/MM/yyyy HH:mm' }}</small></td>
@@ -114,7 +114,7 @@
                       <span>{{ paymentLabel(payment.method) }}: {{ money(payment.appliedAmount) }}</span><br />
                     }
                     @if (receipt.changeAmount > 0) { <small>Vuelto: {{ money(receipt.changeAmount) }}</small> }
-                    <small>{{ receipt.origin === 'reallocation' ? 'Reasignación · ' : '' }}turno {{ receipt.cashierShiftId.slice(0, 8) }}</small>
+                    <small>{{ receipt.origin === 'reallocation' ? 'Reasignación · ' : '' }}apertura de caja {{ receipt.cashierShiftId.slice(0, 8) }}</small>
                   </td>
                   <td class="numeric-value">{{ money(receipt.amount) }}</td>
                   <td><small>
@@ -145,10 +145,10 @@
             <h3 id="account-credits-title">Anticipos aplicados a ventas · {{ account.creditApplications.total }}</h3>
             @if (account.creditApplications.total === 0) { <p class="state-message">Sin anticipos aplicados.</p> }
             @else { <div class="table-wrap"><table>
-              <thead><tr><th scope="col">Fecha</th><th scope="col">Venta / turno</th><th scope="col" class="numeric-value">Importe</th></tr></thead>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Venta / apertura de caja</th><th scope="col" class="numeric-value">Importe</th></tr></thead>
               <tbody>@for (application of account.creditApplications.items; track application.id) {
                 <tr><td>{{ application.createdAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
-                  <td><small>Venta {{ application.saleId.slice(0, 8) }} · turno {{ application.cashierShiftId.slice(0, 8) }}</small></td>
+                  <td><small>Venta {{ application.saleId.slice(0, 8) }} · apertura de caja {{ application.cashierShiftId.slice(0, 8) }}</small></td>
                   <td class="numeric-value">{{ money(application.amount) }}</td></tr>
               }</tbody>
             </table></div> }
@@ -168,7 +168,7 @@
         <h2 id="correction-title">Corregir recibo {{ receipt.receiptNumber }}</h2>
         @if (correctionResult(); as result) {
           <p class="account-correction-success" role="status">Constancia {{ result.correctionNumber }} registrada.
-            {{ result.kind === 'refund' ? 'Se revirtió el dinero en el turno actual.' : 'El dinero permaneció en caja y cambió su asignación.' }}</p>
+            {{ result.kind === 'refund' ? 'Se revirtió el dinero en la caja actual.' : 'El dinero permaneció en caja y cambió su asignación.' }}</p>
           @if (result.replacementReceiptNumber) { <p>Nuevo recibo interno {{ result.replacementReceiptNumber }}.</p> }
           <button class="secondary-button" type="button" (click)="closeCorrection()">Volver al estado de cuenta</button>
         } @else {

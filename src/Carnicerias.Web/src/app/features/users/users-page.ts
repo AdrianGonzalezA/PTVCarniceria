@@ -264,7 +264,7 @@ export class UsersPage implements OnInit {
         this.assignmentSaving.set(false);
         const code = error.error?.error?.code;
         this.actionError.set(code === 'USER_HAS_OPEN_OPERATIONS'
-          ? 'El usuario tiene un turno o ticket abierto que impide cambiar sus accesos.'
+          ? 'El usuario tiene una caja o ticket abierto que impide cambiar sus accesos.'
           : code === 'LAST_ADMINISTRATOR_REQUIRED'
             ? 'La empresa debe conservar al menos un administrador activo.'
             : 'No se pudieron guardar los accesos.');

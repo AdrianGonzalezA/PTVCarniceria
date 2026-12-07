@@ -218,7 +218,7 @@ export class AccountsPage implements OnInit {
         this.correctionError.set(code === 'COLLECTION_CREDIT_ALREADY_USED'
           ? 'Parte del anticipo ya se aplicó a una venta. No se puede revertir este recibo sin compensarla.'
           : code === 'CASHIER_SHIFT_REQUIRED' || code === 'POS_TERMINAL_REQUIRED'
-            ? 'Esta corrección requiere ingresar como administrador en una caja Electron con turno abierto.'
+            ? 'Esta corrección requiere ingresar como administrador en una caja Electron con una apertura activa.'
             : code === 'COLLECTION_ALREADY_CORRECTED'
               ? 'El recibo ya fue corregido. Actualizá el estado de cuenta.'
               : code === 'ACCOUNT_ALLOCATION_CONFLICT'

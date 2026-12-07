@@ -99,10 +99,10 @@ function reportRows(report: ShiftClosingReport): { label: string; amount: number
 
 export function shiftClosingLines(report: ShiftClosingReport): string[] {
   return [
-    report.isComplete === false ? 'RESUMEN DE TURNO EN CURSO - NO FISCAL' :
-      'RENDICION DE TURNO - NO FISCAL', clean(report.companyName),
+    report.isComplete === false ? 'RESUMEN DE CAJA ABIERTA - NO FISCAL' :
+      'RENDICION DE CAJA - NO FISCAL', clean(report.companyName),
     clean(report.branchName), clean(report.terminalName ?? 'Caja historica'),
-    `Cajero: ${clean(report.cashierName)}`, `Turno: ${report.shiftId}`,
+    `Cajero: ${clean(report.cashierName)}`, `Apertura de caja: ${report.shiftId}`,
     `Apertura: ${date(report.openedAtUtc)}`,
     `${report.isComplete === false ? 'Consulta' : 'Cierre'}: ${date(report.closedAtUtc)}`,
     ...reportRows(report).map(({ label, amount }) => `${label}: $ ${money(amount)}`),
@@ -113,7 +113,7 @@ export function shiftClosingLines(report: ShiftClosingReport): string[] {
 export function shiftClosingHtml(report: ShiftClosingReport): string {
   const metadataRows: [string, string][] = [
     ['Sucursal', report.branchName], ['Caja', report.terminalName ?? 'Caja histórica'],
-    ['Cajero', report.cashierName], ['Turno', report.shiftId],
+    ['Cajero', report.cashierName], ['Apertura de caja', report.shiftId],
     ['Apertura', date(report.openedAtUtc)],
     [report.isComplete === false ? 'Consulta' : 'Cierre', date(report.closedAtUtc)],
   ];
@@ -130,9 +130,9 @@ export function shiftClosingHtml(report: ShiftClosingReport): string {
     th{text-align:left;font-weight:normal}td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     tr:last-child th,tr:last-child td{border-top:2px solid #222;font-weight:bold}
     footer{margin-top:18px;color:#555}
-  </style></head><body><h1>${report.isComplete === false ? 'Resumen de turno en curso' : 'Rendición de turno'}</h1><h2>${escapeHtml(clean(report.companyName))}</h2>
+  </style></head><body><h1>${report.isComplete === false ? 'Resumen de caja abierta' : 'Rendición de caja'}</h1><h2>${escapeHtml(clean(report.companyName))}</h2>
   <section class="meta">${metadata}</section><table><tbody>${rows}</tbody></table>
   ${report.countedCash === null ? '<p>Sin arqueo declarado</p>' : ''}
-  <footer>${report.isComplete === false ? 'Consulta provisional. No registra ni reemplaza el cierre de turno.' :
+  <footer>${report.isComplete === false ? 'Consulta provisional. No registra ni reemplaza el cierre de caja.' :
     'Documento interno no fiscal · Generado a partir del cierre registrado.'}</footer></body></html>`;
 }

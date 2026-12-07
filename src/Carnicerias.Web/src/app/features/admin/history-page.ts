@@ -231,7 +231,7 @@ export class HistoryPage implements OnInit {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
-        anchor.download = `rendicion-turno-${id}.pdf`;
+        anchor.download = `rendicion-caja-${id}.pdf`;
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 30_000);
       },

@@ -12,7 +12,7 @@
     <a class="back-link" routerLink="/admin">← Volver a negocio</a>
     <p class="eyebrow">Consultas</p>
     <h1>Historial</h1>
-    <p class="intro">Revisá ventas, turnos y movimientos. Los registros confirmados son de solo lectura.</p>
+    <p class="intro">Revisá ventas, aperturas de caja y movimientos. Los registros confirmados son de solo lectura.</p>
 
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Contexto de consulta">
@@ -29,7 +29,7 @@
 
       <nav class="history-tabs" aria-label="Tipo de historial">
         <button type="button" [attr.aria-current]="tab() === 'sales' ? 'page' : null" (click)="selectTab('sales')">Ventas</button>
-        <button type="button" [attr.aria-current]="tab() === 'shifts' ? 'page' : null" (click)="selectTab('shifts')">Turnos</button>
+        <button type="button" [attr.aria-current]="tab() === 'shifts' ? 'page' : null" (click)="selectTab('shifts')">Aperturas y cierres</button>
         <button type="button" [attr.aria-current]="tab() === 'cash' ? 'page' : null" (click)="selectTab('cash')">Caja y pagos</button>
         <button type="button" [attr.aria-current]="tab() === 'stock' ? 'page' : null" (click)="selectTab('stock')">Movimientos de stock</button>
       </nav>
@@ -280,7 +280,7 @@
     @if (shiftReportId()) {
       <app-admin-detail-dialog labelledBy="shift-report-title" (closed)="closeDetail()">
         <section class="ticket-detail" aria-labelledby="shift-report-title">
-          <header><h2 id="shift-report-title">Rendición de turno</h2><button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button></header>
+          <header><h2 id="shift-report-title">Rendición de caja</h2><button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button></header>
           @if (shiftReportLoading()) { <p role="status">Cargando rendición…</p> }
           @if (shiftReportError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
           @if (shiftReport(); as report) {
@@ -288,7 +288,7 @@
             <p>Apertura {{ report.openedAtUtc | date:'dd/MM/yyyy HH:mm' }} · Cierre {{ report.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</p>
             <table><tbody>
               <tr><th>Fondo inicial</th><td class="numeric-value">$ {{ report.openingCash | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Ventas del turno</th><td class="numeric-value">$ {{ report.salesTotal | number:'1.2-2':'es-AR' }}</td></tr>
+              <tr><th>Ventas de la caja</th><td class="numeric-value">$ {{ report.salesTotal | number:'1.2-2':'es-AR' }}</td></tr>
               <tr><th>Ventas en efectivo</th><td class="numeric-value">$ {{ report.cashSales | number:'1.2-2':'es-AR' }}</td></tr>
               <tr><th>Ventas otros medios</th><td class="numeric-value">$ {{ report.nonCashSales | number:'1.2-2':'es-AR' }}</td></tr>
               <tr><th>Ventas a cuenta corriente</th><td class="numeric-value">$ {{ report.accountSales | number:'1.2-2':'es-AR' }}</td></tr>

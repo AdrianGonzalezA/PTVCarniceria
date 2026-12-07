@@ -31,17 +31,17 @@ public static class ShiftClosingPdf
             table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}
             td:last-child,th:last-child{text-align:right}small{color:#555}
             </style></head><body>
-            <h1>Rendición de turno</h1><p>Comprobante interno no fiscal</p>
+            <h1>Rendición de caja</h1><p>Comprobante interno no fiscal</p>
             """);
         html.Append("<p><strong>").Append(E(report.CompanyName)).Append("</strong><br>")
             .Append(E(report.BranchName)).Append(" · ").Append(E(report.TerminalName ?? "Caja histórica"))
             .Append("<br>Cajero: ").Append(E(report.CashierName))
-            .Append("<br>Turno: ").Append(report.ShiftId)
+            .Append("<br>Apertura de caja: ").Append(report.ShiftId)
             .Append("<br>Apertura: ").Append(Date(report.OpenedAtUtc))
             .Append("<br>Cierre: ").Append(Date(report.ClosedAtUtc)).Append("</p>");
         html.Append("<h2>Movimientos</h2><table><tbody>");
         Row(html, "Fondo inicial", report.OpeningCash);
-        Row(html, "Ventas del turno", report.SalesTotal);
+        Row(html, "Ventas de la caja", report.SalesTotal);
         Row(html, "Ventas cobradas en efectivo", report.CashSales);
         Row(html, "Ventas cobradas por otros medios", report.NonCashSales);
         Row(html, "Ventas a cuenta corriente", report.AccountSales);
@@ -59,7 +59,7 @@ public static class ShiftClosingPdf
             Row(html, "Diferencia de arqueo", report.CashDifference!.Value);
         }
         else html.Append("<tr><td colspan=\"2\">Cierre anterior sin arqueo declarado.</td></tr>");
-        html.Append("</tbody></table><p><small>Informe fijo al cerrar el turno. Versión ")
+        html.Append("</tbody></table><p><small>Informe fijo al cerrar la caja. Versión ")
             .Append(report.Version).Append(".</small></p></body></html>");
         return html.ToString();
     }

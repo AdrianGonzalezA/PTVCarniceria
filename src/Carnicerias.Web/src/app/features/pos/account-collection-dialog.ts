@@ -397,7 +397,7 @@ export class AccountCollectionDialog implements OnInit {
         }
         this.error.set(code === 'ACCOUNT_ALLOCATION_CONFLICT'
           ? 'El saldo cambió o la asignación ya no es válida. Consultá la cuenta y armá un nuevo cobro.'
-          : code === 'CASHIER_SHIFT_REQUIRED' ? 'El turno debe estar abierto para cobrar.'
+          : code === 'CASHIER_SHIFT_REQUIRED' ? 'La caja debe estar abierta para cobrar.'
           : code === 'IDEMPOTENCY_CONFLICT' ? 'La clave del cobro existe con otros datos. Revisá el recibo antes de continuar.'
           : 'No se pudo confirmar el cobro. Reintentá la misma operación para evitar duplicarlo.');
       },

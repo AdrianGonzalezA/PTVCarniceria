@@ -1464,7 +1464,7 @@ export class PosPage implements OnInit {
           ? 'Demasiados intentos. Esperá un minuto.'
           : error.error?.error?.code === 'SCALE_OVERRIDE_AUTHORIZATION_FAILED'
             ? 'El PIN o el permiso del responsable no son válidos.'
-            : 'No se pudo autorizar el peso manual. Verificá el turno y la conexión.');
+            : 'No se pudo autorizar el peso manual. Verificá la caja y la conexión.');
       },
     });
   }
@@ -1770,7 +1770,7 @@ export class PosPage implements OnInit {
     this.errorMessage.set(null);
     if (!this.cashierShift()) {
       this.shiftDialog.set(true);
-      this.shiftError.set('Abrí tu turno de caja para poder cobrar esta venta.');
+      this.shiftError.set('Abrí tu caja para poder cobrar esta venta.');
       return;
     }
     this.selectedPayments.set([this.newPayment('cash', this.subtotal())]);
@@ -1976,11 +1976,13 @@ export class PosPage implements OnInit {
 
   private categoryIcon(name: string): string {
     const normalizedName = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
-    if (normalizedName.includes('vacuno') || normalizedName.includes('res')) return '🐄';
-    if (normalizedName.includes('cerdo') || normalizedName.includes('porcino')) return '🐖';
-    if (normalizedName.includes('pollo') || normalizedName.includes('ave')) return '🐓';
-    if (normalizedName.includes('almacen')) return '🧺';
-    return '▪';
+    if (/\b(vacuna|vacuno|res)\b/.test(normalizedName)) return '🐄';
+    if (/\b(cerdo|porcino)\b/.test(normalizedName)) return '🐖';
+    if (/\b(pollo|pollos|ave|aves)\b/.test(normalizedName)) return '🐓';
+    if (normalizedName.includes('congelad')) return '❄️';
+    if (normalizedName.includes('bebida')) return '🍾';
+    if (normalizedName.includes('verduleria')) return '🥕';
+    return '🧺';
   }
 
   private draftSaveErrorMessage(error: HttpErrorResponse): string {
@@ -2121,7 +2123,7 @@ export class PosPage implements OnInit {
         this.withdrawalError.set(error.status === 0
           ? 'No hay conexión. El retiro puede haberse registrado; reintentá con los mismos datos y pedí el PIN nuevamente.'
           : error.error?.error?.code === 'CASHIER_SHIFT_REQUIRED'
-            ? 'El turno ya no está abierto. Actualizá su estado.'
+            ? 'La caja ya no está abierta. Actualizá su estado.'
             : error.error?.error?.code === 'WITHDRAWAL_INSUFFICIENT_CASH'
               ? 'No hay efectivo registrado suficiente para este retiro.'
               : error.error?.error?.code === 'WITHDRAWAL_AUTHORIZATION_FAILED'
@@ -2144,7 +2146,7 @@ export class PosPage implements OnInit {
       },
       error: () => {
         this.withdrawalLoading.set(false);
-        this.withdrawalError.set('No se pudieron consultar los retiros de este turno. Reintentá.');
+        this.withdrawalError.set('No se pudieron consultar los retiros de esta apertura de caja. Reintentá.');
       },
     });
   }
@@ -2169,7 +2171,7 @@ export class PosPage implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.shiftBusy.set(false);
-        this.shiftError.set(error.status === 409 ? 'Ya hay un turno abierto para tu usuario y esta sucursal.' : 'No se pudo abrir el turno. Revisá la conexión e intentá de nuevo.');
+        this.shiftError.set(error.status === 409 ? 'Ya hay una caja abierta para tu usuario y esta sucursal.' : 'No se pudo abrir la caja. Revisá la conexión e intentá de nuevo.');
         if (error.status === 409) this.loadCashierShift();
       },
     });
@@ -2177,7 +2179,7 @@ export class PosPage implements OnInit {
 
   protected closeCashierShift(): void {
     if (this.lines().length > 0) {
-      this.shiftError.set('Finalizá o cancelá el ticket antes de cerrar el turno.');
+      this.shiftError.set('Finalizá o cancelá el ticket antes de cerrar la caja.');
       return;
     }
     const countedCash = parseLocalizedDecimal(this.shiftCountedCash(), 2);
@@ -2199,17 +2201,17 @@ export class PosPage implements OnInit {
           void this.posDeviceClient.printShiftReport(closedShift.report)
             .then((printed) => this.shiftReportNotice.set(printed
               ? `Rendición enviada a ${printed.port}.` : 'No hay impresora asignada a esta caja.'))
-            .catch(() => this.shiftReportNotice.set('El turno cerró, pero falló la impresión. Podés reintentar.'));
-        } else this.shiftReportNotice.set('El turno cerró sin informe disponible.');
+            .catch(() => this.shiftReportNotice.set('La caja se cerró, pero falló la impresión. Podés reintentar.'));
+        } else this.shiftReportNotice.set('La caja se cerró sin informe disponible.');
       },
       error: (error: HttpErrorResponse) => {
         this.shiftBusy.set(false);
         this.shiftError.set(error.error?.error?.code === 'CASHIER_SHIFT_HAS_DRAFT'
-          ? 'Hay un ticket guardado pendiente. Confirmalo o cancelalo antes de cerrar el turno.'
+          ? 'Hay un ticket guardado pendiente. Confirmalo o cancelalo antes de cerrar la caja.'
           : error.error?.error?.code === 'CASHIER_SHIFT_HAS_PENDING_WITHDRAWAL'
             ? 'Hay un retiro pendiente de aprobación. Un administrador debe aprobarlo o rechazarlo antes del cierre.'
-          : error.status === 409 ? 'El turno cambió. Actualizá su estado e intentá de nuevo.'
-            : 'No se pudo cerrar el turno. Intentá de nuevo.');
+          : error.status === 409 ? 'La caja cambió. Actualizá su estado e intentá de nuevo.'
+            : 'No se pudo cerrar la caja. Intentá de nuevo.');
       },
     });
   }
@@ -2922,7 +2924,7 @@ export class PosPage implements OnInit {
       if (checkout.status !== 'Ready') {
         this.checkoutError.set(checkout.instruments.some((item) => item.status === 'Uncertain')
           ? 'Hay un pago con resultado incierto. Consultá su estado antes de continuar.'
-          : `Venta pendiente: faltan ${this.formatMoney(checkout.remainingAmount)} por acreditar. El turno seguirá abierto.`);
+          : `Venta pendiente: faltan ${this.formatMoney(checkout.remainingAmount)} por acreditar. La caja seguirá abierta.`);
         return;
       }
       const sale = await firstValueFrom(this.saleCheckoutClient.confirm(this.draftId(), checkout.id));
@@ -3086,7 +3088,7 @@ export class PosPage implements OnInit {
   private checkoutConflictMessage(error: HttpErrorResponse): string {
     const code = error.error?.error?.code;
     if (code === 'ARTICLE_RECONCILIATION_IN_PROGRESS') return 'El artículo está temporalmente bloqueado por un conteo físico. El ticket se conserva; reintentá después.';
-    if (code === 'CASHIER_SHIFT_REQUIRED') return 'El turno ya no está abierto. Abrí un nuevo turno para continuar.';
+    if (code === 'CASHIER_SHIFT_REQUIRED') return 'La caja ya no está abierta. Volvé a abrir la caja para continuar.';
     if (code === 'STOCK_RESERVATION_MISSING') return 'El stock reservado cambió. Actualizá el ticket antes de volver a cobrar.';
     if (code === 'PAYMENT_TOTAL_MISMATCH') return 'Los medios de pago no alcanzan a cubrir el total.';
     if (code === 'INVALID_CHANGE') return 'El vuelto solo puede entregarse cuando se paga en efectivo.';
@@ -3123,7 +3125,7 @@ export class PosPage implements OnInit {
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) { void this.router.navigateByUrl('/'); return; }
         this.shiftLoadState.set('error');
-        this.shiftError.set('No se pudo consultar tu turno de caja.');
+        this.shiftError.set('No se pudo consultar tu caja.');
       },
     });
   }

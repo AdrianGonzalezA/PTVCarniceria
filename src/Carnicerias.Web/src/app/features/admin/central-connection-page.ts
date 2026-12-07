@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +10,7 @@ import { AdminAreaTabs } from './admin-area-tabs';
 
 @Component({
   selector: 'app-central-connection-page',
-  imports: [RouterLink, ReactiveFormsModule, AdminAreaTabs],
+  imports: [CompanyBrand, RouterLink, ReactiveFormsModule, AdminAreaTabs],
   templateUrl: './central-connection-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './central-connection-page.scss'],
 })

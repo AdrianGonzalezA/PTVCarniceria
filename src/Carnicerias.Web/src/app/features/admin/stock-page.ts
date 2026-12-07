@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { LocalizedDecimalInputDirective } from '../../shared/localized-decimal-i
 
 @Component({
   selector: 'app-stock-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule, LocalizedDecimalInputDirective],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule, LocalizedDecimalInputDirective],
   templateUrl: './stock-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './stock-page.scss'],
 })

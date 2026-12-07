@@ -1,7 +1,6 @@
 <main class="admin-shell">
   <header class="app-header">
-    <a class="brand" [routerLink]="home()"><span class="brand-mark" aria-hidden="true"></span>
-      <span>Carnicerías <small>· Producción</small></span></a>
+    <a class="brand" [routerLink]="home()"><app-company-brand subtitle="Producción" /></a>
     @if (session(); as current) {
       <div class="account-bar"><span>{{ current.username }}</span>
         <button type="button" (click)="signOut()" [disabled]="saving()">Cerrar sesión</button></div>

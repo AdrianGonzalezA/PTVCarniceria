@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-accounts-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe],
   templateUrl: './accounts-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './history-page.scss', './accounts-page.scss'],
 })

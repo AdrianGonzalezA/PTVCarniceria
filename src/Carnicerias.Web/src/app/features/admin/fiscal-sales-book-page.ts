@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminBranch, AdminOrganizationClient } from '../../core/admin/admin-organization-client';
@@ -17,7 +18,7 @@ function todayInArgentina(): string {
 
 @Component({
   selector: 'app-fiscal-sales-book-page',
-  imports: [RouterLink, AdminAreaTabs],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs],
   templateUrl: './fiscal-sales-book-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './fiscal-sales-book-page.scss'],
 })

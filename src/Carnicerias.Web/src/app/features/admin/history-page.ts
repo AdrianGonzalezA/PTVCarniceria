@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,7 +15,7 @@ type HistoryTab = 'sales' | 'shifts' | 'cash' | 'stock';
 
 @Component({
   selector: 'app-history-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe, DecimalPipe],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe, DecimalPipe],
   templateUrl: './history-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './history-page.scss'],
 })

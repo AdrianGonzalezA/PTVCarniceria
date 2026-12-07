@@ -1,3 +1,4 @@
+import { thermalLogo } from './receipt-branding';
 import { fiscalLineTaxLabel, formatVatRate, type ReceiptRequest } from './receipt-pdf';
 import { createFiscalQrUrl, fiscalInvoiceLineAmount } from './fiscal-invoice';
 import { sendSerialBytes } from './serial-printer';
@@ -81,6 +82,11 @@ export function formatEscPosReceipt(receipt: ReceiptRequest, paperWidthMm: 58 | 
     for (const row of wrap(value, columns)) write(row);
     chunks.push(Buffer.from([0x1b, 0x61, 0x00]));
   };
+  if(receipt.companyBranding){
+    const brand=receipt.companyBranding;
+    if(brand.printLogoDataUrl){chunks.push(Buffer.from([0x1b,0x61,0x01]),thermalLogo(brand.printLogoDataUrl,paperWidthMm===58?384:576),Buffer.from([0x0a,0x1b,0x61,0x00]));}
+    center(brand.displayName); if(brand.address) lines(brand.address); if(brand.phone) lines(brand.phone);
+  }
   const invoice = fiscal?.saleDocumentType === 'ElectronicInvoice';
   const title = invoice ? `FACTURA ${fiscal.voucherType === 1 ? 'A' : 'B'}`
     : fiscal ? 'TICKET FISCAL' : 'TICKET NO FISCAL';

@@ -678,6 +678,52 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.ToTable("clover_oauth_attempts", "payments_cash");
                 });
 
+            modelBuilder.Entity("Carnicerias.Infrastructure.CompanyPresentation", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("PrintLogoDataUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ScreenLogoDataUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("CompanyId");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("company_presentations", "platform_access");
+                });
+
             modelBuilder.Entity("Carnicerias.Infrastructure.ConfirmedSale", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3969,8 +4015,9 @@ namespace Carnicerias.Infrastructure.Migrations
 
                     b.ToTable("scale_manual_overrides", "pos_sales", t =>
                         {
-                            t.HasCheckConstraint("CK_scale_manual_override_weight", "\"AppliedWeightKg\" IS NULL OR \"AppliedWeightKg\" > 0");
                             t.HasCheckConstraint("CK_scale_manual_override_application", "(\"AppliedSaleDraftId\" IS NULL AND \"AppliedWeightKg\" IS NULL AND \"AppliedAtUtc\" IS NULL) OR (\"AppliedSaleDraftId\" IS NOT NULL AND \"AppliedWeightKg\" IS NOT NULL AND \"AppliedAtUtc\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_scale_manual_override_weight", "\"AppliedWeightKg\" IS NULL OR \"AppliedWeightKg\" > 0");
                         });
                 });
 
@@ -4713,6 +4760,21 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.CompanyPresentation", b =>
+                {
+                    b.HasOne("Carnicerias.PlatformAccess.Company", null)
+                        .WithOne()
+                        .HasForeignKey("Carnicerias.Infrastructure.CompanyPresentation", "CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

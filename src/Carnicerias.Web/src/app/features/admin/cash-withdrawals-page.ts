@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
@@ -9,7 +10,7 @@ import { CurrentSession, SessionClient } from '../../core/session/session-client
 
 @Component({
   selector: 'app-cash-withdrawals-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe],
   templateUrl: './cash-withdrawals-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './cash-withdrawals-page.scss'],
 })

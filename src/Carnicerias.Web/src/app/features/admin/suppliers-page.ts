@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +10,7 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-suppliers-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, ReactiveFormsModule],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, ReactiveFormsModule],
   templateUrl: './suppliers-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss'],
 })

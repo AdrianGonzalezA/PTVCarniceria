@@ -1,10 +1,6 @@
 <div class="pos-shell">
   <header class="pos-header">
-    <div class="pos-brand">
-      <span class="brand-mark" aria-hidden="true">ri</span>
-      <span class="brand-name brand-original">Carnicerías <span>· Punto de venta</span></span>
-      <span class="brand-name brand-nocturno">NOCTURNA <span>· MOSTRADOR</span></span>
-    </div>
+    <div class="pos-brand"><app-company-brand subtitle="Punto de venta" /></div>
     <div class="pos-account">
       <span class="context-label">{{ session()?.context?.branchName }}</span>
       <span class="terminal-label">{{ terminal()?.name ?? 'Caja sin configurar' }}</span>

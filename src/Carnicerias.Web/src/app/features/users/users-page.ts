@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -9,7 +10,7 @@ import { OperationalBranchOption, SessionClient } from '../../core/session/sessi
 
 @Component({
   selector: 'app-users-page',
-  imports: [DatePipe, RouterLink, AdminAreaTabs, AdminDetailDialog],
+  imports: [CompanyBrand, DatePipe, RouterLink, AdminAreaTabs, AdminDetailDialog],
   templateUrl: './users-page.html',
   styleUrls: ['./users-theme.scss', './users-page.scss'],
 })

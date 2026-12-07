@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "qrcode": "^1.5.4",
-    "serialport": "13.0.0"
+    "serialport": "13.0.0",
+    "pngjs": "5.0.0"
   }
 }

@@ -19,6 +19,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
     public DbSet<UserAssignment> UserAssignments => Set<UserAssignment>();
 
     public DbSet<Company> Companies => Set<Company>();
+    public DbSet<CompanyPresentation> CompanyPresentations => Set<CompanyPresentation>();
 
     public DbSet<Branch> Branches => Set<Branch>();
 
@@ -328,6 +329,18 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 .HasPrincipalKey(branch => new { branch.CompanyId, branch.Id })
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(device => new { device.CompanyId, device.BranchId, device.Name }).IsUnique();
+        });
+
+        modelBuilder.Entity<CompanyPresentation>(entity =>
+        {
+            entity.ToTable("company_presentations","platform_access");
+            entity.HasKey(p=>p.CompanyId);
+            entity.Property(p=>p.DisplayName).HasMaxLength(200).IsRequired();
+            entity.Property(p=>p.Address).HasMaxLength(300); entity.Property(p=>p.Phone).HasMaxLength(40);
+            entity.Property(p=>p.Email).HasMaxLength(254); entity.Property(p=>p.Website).HasMaxLength(300);
+            entity.Property(p=>p.UpdatedAtUtc).IsConcurrencyToken();
+            entity.HasOne<Company>().WithOne().HasForeignKey<CompanyPresentation>(p=>p.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<UserIdentity>().WithMany().HasForeignKey(p=>p.UpdatedByUserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<ArcaCompanySettings>(entity =>

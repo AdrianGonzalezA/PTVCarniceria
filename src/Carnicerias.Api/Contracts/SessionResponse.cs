@@ -5,7 +5,8 @@ public sealed record SessionResponse(
     string Username,
     DateTimeOffset ExpiresAtUtc,
     OperationalContextResponse? Context,
-    bool BranchBound = false);
+    bool BranchBound = false,
+    CompanyBrandingResponse? Branding = null);
 
 public sealed record OperationalContextResponse(
     Guid UserId,
@@ -22,3 +23,6 @@ public sealed record OperationalCompanyResponse(
     IReadOnlyList<OperationalBranchResponse> Branches);
 
 public sealed record OperationalBranchResponse(Guid BranchId, string BranchName);
+
+public sealed record CompanyBrandingResponse(Guid CompanyId,string DisplayName,string? ScreenLogoDataUrl,
+    string? PrintLogoDataUrl,string? Address,string? Phone);

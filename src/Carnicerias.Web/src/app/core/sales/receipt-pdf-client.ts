@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject,Injectable } from '@angular/core';
+import { CompanyBranding,CompanyBrandingStore } from '../company/company-branding-store';
 import { ConfirmedSale } from './sale-draft-client';
 import { AuthorizedFiscalDocument } from './fiscal-document-client';
 
 export type ReceiptPayload = Omit<ConfirmedSale, 'id'> & {
   readonly saleId: string; readonly branch: string; readonly terminal: string; readonly cashier: string;
   readonly fiscal?: AuthorizedFiscalDocument;
+  readonly companyBranding?: CompanyBranding;
 };
 
 interface ReceiptBridge {
@@ -12,17 +14,18 @@ interface ReceiptBridge {
 }
 
 export function receiptPayload(sale: ConfirmedSale, branch: string, terminal: string,
-  cashier: string, fiscal?: AuthorizedFiscalDocument): ReceiptPayload {
+  cashier: string, fiscal?: AuthorizedFiscalDocument, companyBranding?: CompanyBranding | null): ReceiptPayload {
   const { id, ...detail } = sale;
-  return { ...detail, saleId: id, branch, terminal, cashier, ...(fiscal ? { fiscal } : {}) };
+  return { ...detail, saleId: id, branch, terminal, cashier, ...(fiscal ? { fiscal } : {}), ...(companyBranding ? {companyBranding} : {}) };
 }
 
 @Injectable({ providedIn: 'root' })
 export class ReceiptPdfClient {
+  private readonly branding=inject(CompanyBrandingStore);
   save(sale: ConfirmedSale, branch: string, terminal: string, cashier: string,
     fiscal?: AuthorizedFiscalDocument): Promise<string> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
     if (!bridge) return Promise.reject(new Error('La impresión virtual solo está disponible en Electron.'));
-    return bridge.saveReceiptPdf(receiptPayload(sale, branch, terminal, cashier, fiscal)).then(({ path }) => path);
+    return bridge.saveReceiptPdf(receiptPayload(sale, branch, terminal, cashier, fiscal, this.branding.current())).then(({ path }) => path);
   }
 }

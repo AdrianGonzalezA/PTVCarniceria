@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,7 +17,7 @@ const EAN13_EXAMPLE = {
 
 @Component({
   selector: 'app-barcode-layout-page',
-  imports: [RouterLink, AdminAreaTabs, ReactiveFormsModule],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, ReactiveFormsModule],
   templateUrl: './barcode-layout-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './barcode-layout-page.scss'],
 })

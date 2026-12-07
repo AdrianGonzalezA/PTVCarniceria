@@ -1,3 +1,5 @@
+import { CompanyProfilePanel } from './company-profile-panel';
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,7 +11,7 @@ import { defaultVisualThemeId, selectVisualTheme, visualThemes, VisualThemeId } 
 
 @Component({
   selector: 'app-admin-page',
-  imports: [RouterLink, AdminAreaTabs],
+  imports: [CompanyProfilePanel, CompanyBrand, RouterLink, AdminAreaTabs],
   templateUrl: './admin-page.html',
   styleUrls: ['./admin-page.scss', './admin-theme-picker.scss'],
 })

@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-product-tax-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe, TaxCatalogPanel, TaxAssignmentPanel],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe, TaxCatalogPanel, TaxAssignmentPanel],
   templateUrl: './product-tax-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './accounts-page.scss', './product-tax-page.scss'],
 })

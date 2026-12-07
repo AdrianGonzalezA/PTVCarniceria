@@ -1,3 +1,4 @@
+import { brandingHtml,validateReceiptBranding,type ReceiptBranding } from './receipt-branding';
 export interface FiscalReceipt {
   readonly saleDocumentType: 'FiscalTicket' | 'ElectronicInvoice';
   readonly issuerCuit: string;
@@ -23,6 +24,7 @@ export interface FiscalReceipt {
 }
 
 export interface ReceiptRequest {
+  readonly companyBranding?: ReceiptBranding;
   readonly saleId: string;
   readonly documentType?: 'nonFiscalTicket' | 'fiscalTicket' | 'electronicInvoice';
   readonly branch: string;
@@ -106,6 +108,7 @@ export function validateReceiptRequest(value: unknown): ReceiptRequest {
     throw new Error('Invalid receipt document type');
   const result: ReceiptRequest = {
     saleId: label(data['saleId'], 80),
+    companyBranding: validateReceiptBranding(data['companyBranding']),
     documentType: documentType as ReceiptRequest['documentType'],
     branch: label(data['branch']),
     terminal: label(data['terminal']),
@@ -281,14 +284,14 @@ export function createReceiptHtml(receipt: ReceiptRequest): string {
       <tr><td>IVA ${item.ratePercent}% incluido</td><td>$ ${money(item.taxAmount)}</td></tr>`).join('')}
     ${fiscal.exemptAmount > 0 ? `<tr><td>Exento</td><td>$ ${money(fiscal.exemptAmount)}</td></tr>` : ''}
     ${fiscal.notTaxedAmount > 0 ? `<tr><td>No gravado</td><td>$ ${money(fiscal.notTaxedAmount)}</td></tr>` : ''}</table>` : '';
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Ticket de prueba</title><style>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Ticket de prueba</title><style>
     @page { margin: 3mm; } body { font: 10pt Arial, sans-serif; color: #171717; margin: 0; overflow-wrap: anywhere; }
     h1 { font-size: 15pt; margin: 0 0 4mm; } h2 { font-size: 11pt; margin: 5mm 0 2mm; }
     .warning { border: 2px solid #171717; padding: 2mm; margin: 0 0 5mm; text-align: center; font-weight: bold; font-size: 12pt; }
     .meta { margin: 1mm 0; } table { border-collapse: collapse; width: 100%; } td { padding: 2mm 0; border-bottom: 1px dashed #aaa; vertical-align: top; }
     td:last-child { text-align: right; white-space: nowrap; } small { display: block; font-size: 8pt; color: #555; margin-top: 1mm; }
     .total { font-size: 13pt; font-weight: bold; } .footer { border-top: 1px solid #555; margin-top: 5mm; padding-top: 3mm; font-size: 9pt; }
-  </style></head><body>${fiscalHeader}
+  </style></head><body>${brandingHtml(receipt.companyBranding)}${fiscalHeader}
     <h1>${escapeHtml(receipt.branch)}</h1><p class="meta">${escapeHtml(receipt.terminal)} · ${escapeHtml(receipt.cashier)}</p>
     <p class="meta">Venta ${escapeHtml(receipt.saleId)}</p><p class="meta">${escapeHtml(date)}</p>${customer}
     <h2>Productos</h2><table>${rows}${discount}</table>${fiscalTaxes}<h2>Pagos y saldo a cuenta</h2><table>${payments}${accountCharge}${creditApplied}

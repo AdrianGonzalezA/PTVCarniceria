@@ -3010,11 +3010,20 @@ describe('PosPage', () => {
     } finally { fixture?.destroy(); vi.useRealTimers(); }
   });
 
-  it('provides both visual identities without duplicating the ticket switcher', async () => {
+  it('keeps the company identity across themes without duplicating the ticket switcher', async () => {
     const { fixture } = await liveCatalogFixture();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('.brand-original')?.textContent).toContain('Carnicerías');
-    expect(page.querySelector('.brand-nocturno')?.textContent).toContain('NOCTURNA');
+    const previousTheme = document.documentElement.getAttribute('data-visual-theme');
+    try {
+      for (const theme of ['original', 'nocturno']) {
+        document.documentElement.setAttribute('data-visual-theme', theme);
+        expect(page.querySelectorAll('app-company-brand')).toHaveLength(1);
+        expect(page.querySelector('app-company-brand')?.textContent).toContain('Carnicerías');
+      }
+    } finally {
+      if (previousTheme === null) document.documentElement.removeAttribute('data-visual-theme');
+      else document.documentElement.setAttribute('data-visual-theme', previousTheme);
+    }
     expect(page.querySelectorAll('.ticket-strip')).toHaveLength(1);
     expect(page.querySelectorAll('.ticket-strip .ticket-tab')).toHaveLength(4);
   });

@@ -1,8 +1,7 @@
 <main class="admin-shell">
   <header class="app-header">
     <a class="brand" routerLink="/admin" aria-label="Volver a Negocio">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>Carnicerías <small>· Administración</small></span>
+      <app-company-brand subtitle="Administración" />
     </a>
     @if (session(); as current) { <div class="account-bar"><span>{{ current.username }}</span></div> }
   </header>

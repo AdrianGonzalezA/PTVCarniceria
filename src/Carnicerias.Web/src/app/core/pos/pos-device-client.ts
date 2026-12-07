@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject,Injectable } from '@angular/core';
+import { CompanyBrandingStore } from '../company/company-branding-store';
 import { ConfirmedSale } from '../sales/sale-draft-client';
 import { receiptPayload, ReceiptPayload } from '../sales/receipt-pdf-client';
 import { AuthorizedFiscalDocument } from '../sales/fiscal-document-client';
@@ -41,6 +42,7 @@ export interface SerialPrintResult {
 
 @Injectable({ providedIn: 'root' })
 export class PosDeviceClient {
+  private readonly branding=inject(CompanyBrandingStore);
   async printShiftReport(report: ShiftClosingReport): Promise<{ readonly port: string } | null> {
     const bridge = (window as Window & { carnicerias?: DeviceBridge }).carnicerias;
     const devices = await this.deviceAvailability();
@@ -95,7 +97,7 @@ export class PosDeviceClient {
     if (!devices.printer || (sale.documentType === 'electronicInvoice' &&
         devices.printer.kind === 'hasar')) return null;
     if (!bridge) throw new Error('DEVICE_UNAVAILABLE');
-    const payload = receiptPayload(sale, branch, terminal, cashier, fiscal);
+    const payload = receiptPayload(sale, branch, terminal, cashier, fiscal, this.branding.current());
     if (devices.printer.kind === 'hasar') {
       if (!bridge.printHasarSaleReceipt) throw new Error('DEVICE_UNAVAILABLE');
       return bridge.printHasarSaleReceipt(payload);

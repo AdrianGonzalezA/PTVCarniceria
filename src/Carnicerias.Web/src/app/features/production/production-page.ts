@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -12,7 +13,7 @@ import { ProductionLabelDialog } from './production-label-dialog';
 
 @Component({
   selector: 'app-production-page',
-  imports: [RouterLink, AdminDetailDialog, ProductionLabelDialog, DatePipe],
+  imports: [CompanyBrand, RouterLink, AdminDetailDialog, ProductionLabelDialog, DatePipe],
   templateUrl: './production-page.html',
   styleUrls: ['../admin/admin-page.scss', '../admin/categories-page.scss',
     '../admin/inventory-receipts-page.scss', './production-page.scss'],

@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, ElementRef, inject, HostListener, OnInit, signal, ViewChild } from '@angular/core';
@@ -136,7 +137,7 @@ const catalogRefreshIntervalMs = 15_000;
 
 @Component({
   selector: 'app-pos-page',
-  imports: [RouterLink, AccountCollectionDialog, DatePipe, SelectOnFocusDirective, LocalizedDecimalInputDirective],
+  imports: [CompanyBrand, RouterLink, AccountCollectionDialog, DatePipe, SelectOnFocusDirective, LocalizedDecimalInputDirective],
   templateUrl: './pos-page.html',
 })
 export class PosPage implements OnInit {

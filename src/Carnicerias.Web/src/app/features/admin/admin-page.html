@@ -1,8 +1,7 @@
 <main class="admin-shell">
   <header class="app-header">
     <a class="brand" routerLink="/" aria-label="Volver al inicio">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>Carnicerías <small>· Administración</small></span>
+      <app-company-brand subtitle="Administración" />
     </a>
     @if (session(); as current) {
       <div class="account-bar">
@@ -49,6 +48,10 @@
             }
           </fieldset>
         </section>
+      }
+
+      @if (isConfiguration && context.permissions.includes('organization.manage')) {
+        <app-company-profile-panel />
       }
 
       @if (!isConfiguration && context.permissions.includes('organization.manage')) {

@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ interface EditableLine {
 
 @Component({
   selector: 'app-inventory-transfers-page',
-  imports: [RouterLink, AdminDetailDialog],
+  imports: [CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './inventory-transfers-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss',
     './inventory-receipts-page.scss', './inventory-transfers-page.scss'],

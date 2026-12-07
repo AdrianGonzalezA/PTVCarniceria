@@ -1,0 +1,44 @@
+<section class="company-panel" aria-labelledby="company-profile-title" [attr.aria-busy]="loading() || saving()">
+ <header class="panel-heading"><div><p class="eyebrow">IDENTIDAD DEL COMERCIO</p><h2 id="company-profile-title">Datos de la empresa y logos</h2><p>Personalizá las pantallas y los comprobantes de esta empresa.</p></div>
+ <button type="button" class="secondary-button" [disabled]="saving() || imageBusy()" (click)="load()">Recargar datos</button></header>
+ @if(error();as message){<p class="company-error" role="alert">{{message}}</p>}
+ @if(success();as message){<p class="company-success" role="status">{{message}}</p>}
+ @if(loading()){<p role="status">Cargando empresa…</p>}@else if(profile();as p){
+ <form [formGroup]="form" (ngSubmit)="save()">
+  <fieldset [disabled]="saving()"><legend>Datos comerciales</legend>
+  <div class="company-fields">
+   <label for="company-display-name">Nombre comercial<input id="company-display-name" formControlName="displayName" maxlength="200" required /><small>Se muestra en los encabezados y en los tickets.</small></label>
+   <label for="company-legal-name">Razón social de la empresa<input id="company-legal-name" formControlName="companyName" maxlength="200" required /><small>Código de acceso: {{p.companyCode}}.</small></label>
+   <label for="company-address">Domicilio comercial<input id="company-address" formControlName="address" maxlength="300" autocomplete="street-address" /></label>
+   <label for="company-phone">Teléfono<input id="company-phone" type="tel" formControlName="phone" maxlength="40" autocomplete="tel" /></label>
+   <label for="company-email">Correo electrónico<input id="company-email" type="email" formControlName="email" maxlength="254" autocomplete="email" /></label>
+   <label for="company-website">Sitio web<input id="company-website" type="url" formControlName="website" maxlength="300" placeholder="https://" /></label>
+  </div></fieldset>
+  <div class="logo-grid">
+   <section class="logo-card" aria-labelledby="screen-logo-title"><h3 id="screen-logo-title">Logo para pantalla</h3>
+    <p>Recomendado: 512 × 512 px, fondo transparente. Se ajusta sin deformarse.</p>
+    <div class="logo-preview screen-preview">@if(screenLogo();as logo){<img [src]="logo" alt="Vista previa del logo para pantalla" />}@else{<span>Sin logo</span>}</div>
+    <p class="image-size">{{dimensions().screen}}</p><label for="company-screen-logo">Elegir logo de pantalla</label>
+    <input id="company-screen-logo" type="file" accept="image/png" [disabled]="saving() || imageBusy()" (change)="upload($event,'screen')" />
+    <small>PNG · hasta 1 MB · máximo 2048 × 2048 px.</small>
+    <button type="button" class="secondary-button" [disabled]="!screenLogo() || saving() || imageBusy()" (click)="removeLogo('screen')">Quitar logo de pantalla</button>
+   </section>
+   <section class="logo-card" aria-labelledby="print-logo-title"><h3 id="print-logo-title">Logo para impresión</h3>
+    <p>Recomendado: negro sobre blanco, hasta 384 px de ancho para papel de 58 mm o 576 px para 80 mm.</p>
+    <div class="logo-preview print-preview">@if(printLogo();as logo){<img [src]="logo" alt="Vista previa del logo en un ticket" />}@else{<span>Sin logo de impresión</span>}</div>
+    <p class="image-size">{{dimensions().print}}</p><label for="company-print-logo">Elegir logo de impresión</label>
+    <input id="company-print-logo" type="file" accept="image/png" [disabled]="saving() || imageBusy()" (change)="upload($event,'print')" />
+    <small>PNG · hasta 1 MB · máximo 2048 × 2048 px. Conviene un diseño simple y sin grises.</small>
+    <button type="button" class="secondary-button" [disabled]="!printLogo() || saving() || imageBusy()" (click)="removeLogo('print')">Quitar logo de impresión</button>
+   </section>
+  </div>
+  <p class="company-hint">El logo de impresión se usa en PDF y en impresoras térmicas ESC/POS. La impresión de texto y la controladora fiscal dependen de las capacidades de su equipo.</p>
+  @if(imageBusy()){<p role="status">Comprobando imagen…</p>}
+  @if(form.invalid && form.touched){<p class="company-error" role="alert">Revisá los nombres obligatorios, el correo y las longitudes de los datos.</p>}
+  <button class="save-company" type="submit" [disabled]="saving() || imageBusy() || form.invalid">{{saving()?'Guardando…':'Guardar datos y logos'}}</button>
+ </form>
+ <section class="company-fiscal" aria-labelledby="company-fiscal-title"><h3 id="company-fiscal-title">Datos fiscales de emisión</h3>
+ @if(p.fiscal;as fiscal){<dl><div><dt>Razón social fiscal</dt><dd>{{fiscal.name}}</dd></div><div><dt>CUIT</dt><dd>{{fiscal.cuit}}</dd></div><div><dt>Domicilio fiscal</dt><dd>{{fiscal.address}}</dd></div><div><dt>Ingresos Brutos</dt><dd>{{fiscal.iibb || 'Sin informar'}}</dd></div><div><dt>Inicio de actividad</dt><dd>{{fiscal.activityStartDate || 'Sin informar'}}</dd></div></dl>}@else{<p>Todavía no hay datos fiscales configurados.</p>}
+ <a routerLink="/admin/arca">Editar datos fiscales en ARCA</a><p>Los datos de emisión se mantienen en su configuración fiscal. Cambiar un logo no modifica los datos fiscales de comprobantes emitidos. Las reimpresiones usan la marca vigente.</p></section>
+ }
+</section>

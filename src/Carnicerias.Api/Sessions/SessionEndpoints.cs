@@ -1,3 +1,4 @@
+using Carnicerias.Api.Organization;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Api.Federation;
 using Carnicerias.Api.Security;
@@ -88,7 +89,7 @@ public static class SessionEndpoints
             created.User.Username,
             created.Session.ExpiresAtUtc,
             null,
-            branchBinding.IsEnabled));
+            branchBinding.IsEnabled, await CompanyProfileEndpoints.BrandAsync(db,companyId,cancellationToken)));
     }
 
     private static async Task<IResult> GetCurrentSessionAsync(
@@ -96,6 +97,7 @@ public static class SessionEndpoints
         PosTerminalAuthenticationService terminals,
         OperationalContextAccessService contexts,
         BranchServiceSettings branchBinding,
+        PlatformAccessDbContext db,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -119,7 +121,7 @@ public static class SessionEndpoints
             current.User.Username,
             current.Session.ExpiresAtUtc,
             ToResponse(context),
-            branchBinding.IsEnabled));
+            branchBinding.IsEnabled, await CompanyProfileEndpoints.BrandAsync(db,companyId,cancellationToken)));
     }
 
     private static async Task<IResult> GetOperationalContextsAsync(
@@ -174,6 +176,7 @@ public static class SessionEndpoints
         OperationalContextAccessService contexts,
         OperationalContextChangeGuard contextChangeGuard,
         BranchServiceSettings branchBinding,
+        PlatformAccessDbContext db,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -260,7 +263,7 @@ public static class SessionEndpoints
             current.User.Username,
             current.Session.ExpiresAtUtc,
             ToResponse(context),
-            branchBinding.IsEnabled));
+            branchBinding.IsEnabled, await CompanyProfileEndpoints.BrandAsync(db,request.CompanyId,cancellationToken)));
     }
 
     private static async Task<IResult> DeleteCurrentSessionAsync(

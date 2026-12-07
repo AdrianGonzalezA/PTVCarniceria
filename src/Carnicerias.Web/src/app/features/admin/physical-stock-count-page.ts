@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-physical-stock-count-page',
-  imports: [RouterLink, AdminDetailDialog],
+  imports: [CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './physical-stock-count-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss',
     './inventory-receipts-page.scss'],

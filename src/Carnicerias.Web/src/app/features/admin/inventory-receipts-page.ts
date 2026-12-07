@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ interface EditableLine {
 
 @Component({
   selector: 'app-inventory-receipts-page',
-  imports: [RouterLink, AdminDetailDialog],
+  imports: [CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './inventory-receipts-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss',
     './admin-excel-import-actions.scss', './inventory-receipts-page.scss'],

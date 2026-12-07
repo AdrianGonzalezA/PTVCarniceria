@@ -1,3 +1,4 @@
+import { brandingHtml } from './receipt-branding';
 import QRCode from 'qrcode';
 import { fiscalLineTaxLabel, formatVatRate, type FiscalReceipt,
   type ReceiptRequest } from './receipt-pdf';
@@ -179,7 +180,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     .invoice-b .lower { padding-top: 5mm; }
     .invoice-b .authorization { margin-top: 6mm; }
     .invoice-b .footer { margin-top: 4mm; }
-    </style></head><body><main class="invoice${isA ? '' : ' invoice-b'}">
+    </style></head><body>${brandingHtml(receipt.companyBranding)}<main class="invoice${isA ? '' : ' invoice-b'}">
     <div class="environment">HOMOLOGACIÓN ARCA · SIN VALIDEZ FISCAL</div>
     <header class="heading"><section class="seller">
       <div class="issuer">${escapeHtml(fiscal.issuerName)}</div>

@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { CurrentSession, SessionClient } from '../../core/session/session-client
 
 @Component({
   selector: 'app-piece-receipt-page',
-  imports: [RouterLink, AdminAreaTabs, ReactiveFormsModule],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, ReactiveFormsModule],
   templateUrl: './piece-receipt-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './piece-receipt-page.scss'],
 })

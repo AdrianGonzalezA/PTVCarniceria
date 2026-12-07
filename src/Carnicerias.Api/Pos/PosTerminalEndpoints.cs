@@ -1,3 +1,4 @@
+using Carnicerias.Api.Organization;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -53,9 +54,10 @@ public static class PosTerminalEndpoints
 
         return Results.Ok(new TerminalResponse(
             terminal.Id, terminal.Name, terminal.CompanyId, identity.CompanyName,
-            terminal.BranchId, identity.BranchName, devices));
+            terminal.BranchId, identity.BranchName, devices,
+            await CompanyProfileEndpoints.BrandAsync(db,terminal.CompanyId,cancellationToken)));
     }
 
     private sealed record TerminalResponse(Guid Id, string Name, Guid CompanyId,
-        string CompanyName, Guid BranchId, string BranchName, PosTerminalDevices Devices);
+        string CompanyName, Guid BranchId, string BranchName, PosTerminalDevices Devices, CompanyBrandingResponse? Branding);
 }

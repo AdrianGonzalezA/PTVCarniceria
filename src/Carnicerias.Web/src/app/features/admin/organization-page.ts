@@ -1,3 +1,4 @@
+import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,7 +17,7 @@ type OrganizationAction =
 
 @Component({
   selector: 'app-organization-page',
-  imports: [RouterLink, AdminAreaTabs, AdminDetailDialog, ReactiveFormsModule],
+  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, ReactiveFormsModule],
   templateUrl: './organization-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './organization-page.scss'],
 })

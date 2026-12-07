@@ -167,6 +167,7 @@ app.MapAdminProductCodeEndpoints();
 app.MapAdminPriceListEndpoints();
 app.MapAdminProductPriceEndpoints();
 app.MapAdminOrganizationEndpoints();
+app.MapCompanyProfileEndpoints();
 app.MapAdminArcaSettingsEndpoints();
 app.MapAdminMercadoPagoSettingsEndpoints();
 app.MapAdminCloverOAuthEndpoints();

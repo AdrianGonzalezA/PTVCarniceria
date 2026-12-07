@@ -23,6 +23,7 @@ export function formatSerialReceipt(receipt: ReceiptRequest): string {
   const fiscal = receipt.fiscal;
   const lines = [
     '========================================',
+    ...(receipt.companyBranding ? [printable(receipt.companyBranding.displayName)] : []),
     fiscal ? (fiscal.saleDocumentType === 'FiscalTicket'
       ? 'TICKET FISCAL DE PRUEBA' : 'FACTURA ELECTRONICA DE PRUEBA') : 'COMPROBANTE DE PRUEBA',
     fiscal ? 'HOMOLOGACION - SIN VALIDEZ FISCAL' : 'NO FISCAL',

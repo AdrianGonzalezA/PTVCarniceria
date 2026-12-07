@@ -186,6 +186,9 @@ export class PosPage implements OnInit {
   private scaleReadFailures = 0;
   private scannedCode = '';
   private lastScanKeyAt = 0;
+  private catalogSearchTimer: ReturnType<typeof setTimeout> | null = null;
+  private catalogSearchRevision = 0;
+  private catalogSearchMode: 'text' | 'code' = 'code';
   private pendingKretzQr: { lines: string[]; expected: number; startedAt: number;
     viewRevision: number } | null = null;
   protected readonly scaleScanBusy = signal(false);
@@ -244,9 +247,12 @@ export class PosPage implements OnInit {
       })));
   protected readonly canSearchCatalog = computed(() =>
     this.isDemoPriceList() || (this.selectedPriceListId().length > 0 && !this.liveDataProblem() &&
-      this.catalogLoadState() === 'ready'),
+      (this.catalogLoadState() === 'ready' || this.catalogCategories().length > 0 ||
+        this.searchText().trim().length > 0)),
   );
   protected readonly activeCategory = signal<string>('res');
+  protected readonly defaultCategoryId = signal('');
+  protected readonly defaultCategoryNotice = signal<string | null>(null);
   protected readonly searchText = signal('');
   protected readonly lines = signal<readonly SaleLine[]>([]);
   private readonly persistedLines = signal<readonly SaleLine[]>([]);
@@ -575,6 +581,7 @@ export class PosPage implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.clearMercadoPagoPoll();
       this.stopAutomaticScaleRead();
+      this.cancelCatalogSearch();
       if (this.liveRefreshTimer) clearInterval(this.liveRefreshTimer);
     });
     this.draftOperations.pipe(
@@ -774,13 +781,14 @@ export class PosPage implements OnInit {
           category.id === items[index].id && category.name === items[index].name &&
           category.productCount === items[index].productCount)) return;
         this.catalogCategories.set(items);
+        this.resolveDefaultCategory(items);
         const activeIds = new Set(items.map((category) => category.id));
         this.realProducts.update((products) => {
           const visible = products.filter((product) => activeIds.has(product.category));
           return visible.length === products.length ? products : visible;
         });
         if (!activeIds.has(this.activeCategory())) {
-          const nextCategoryId = items[0]?.id ?? '';
+          const nextCategoryId = this.resolveDefaultCategory(items);
           this.activeCategory.set(nextCategoryId);
           if (!this.searchReady()) {
             this.realProducts.set([]);
@@ -883,6 +891,7 @@ export class PosPage implements OnInit {
   }
 
   private resetCatalogForPriceList(priceListId: string): void {
+    this.cancelCatalogSearch();
     this.ticketViewRevision++;
     this.searchText.set('');
     this.selectedProduct.set(null);
@@ -898,9 +907,62 @@ export class PosPage implements OnInit {
   }
 
   protected updateSearch(event: Event): void {
+    this.cancelCatalogSearch();
     const value = (event.target as HTMLInputElement).value;
     this.searchText.set(value.slice(0, value.includes(';') ? 1500 : 80));
-    if (!this.isDemoPriceList()) this.realSearchSubmitted.set(false);
+    if (this.isDemoPriceList()) return;
+    this.realSearchSubmitted.set(false);
+    const query = this.searchText().trim();
+    const priceListId = this.selectedPriceListId();
+    if (!this.canOperate() || !priceListId || this.liveDataProblem()) return;
+    if (!query) {
+      if (this.activeCategory()) this.loadProducts(priceListId, this.activeCategory());
+      return;
+    }
+    if (query.length < 3) {
+      this.catalogLoadState.set('ready');
+      return;
+    }
+    this.catalogLoadState.set('loading');
+    const viewRevision = this.ticketViewRevision;
+    const searchRevision = this.catalogSearchRevision;
+    this.catalogSearchTimer = setTimeout(() => {
+      this.catalogSearchTimer = null;
+      if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision) &&
+          this.searchText().trim() === query && this.canOperate() && !this.liveDataProblem())
+        this.searchRealTextProducts(priceListId, query);
+    }, 250);
+  }
+
+  private cancelCatalogSearch(): void {
+    this.catalogSearchRevision++;
+    if (this.catalogSearchTimer) clearTimeout(this.catalogSearchTimer);
+    this.catalogSearchTimer = null;
+  }
+
+  private isCurrentCatalogSearch(priceListId: string, viewRevision: number, searchRevision: number): boolean {
+    return this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision &&
+      searchRevision === this.catalogSearchRevision;
+  }
+
+  private searchRealTextProducts(priceListId: string, query: string): void {
+    const viewRevision = this.ticketViewRevision;
+    const searchRevision = this.catalogSearchRevision;
+    this.catalogSearchMode = 'text';
+    this.realSearchSubmitted.set(true);
+    this.catalogLoadState.set('loading');
+    this.catalogClient.products({ priceListId, q: query }).pipe(
+      timeout(4000), takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: page => {
+        if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision) &&
+            this.searchText().trim() === query) this.setRealProducts(page.items);
+      },
+      error: () => {
+        if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision) &&
+            this.searchText().trim() === query) this.catalogLoadState.set('error');
+      },
+    });
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -928,6 +990,7 @@ export class PosPage implements OnInit {
 
   protected selectPriceList(event: Event): void {
     if (this.lines().length > 0) return;
+    this.cancelCatalogSearch();
     const priceListId = (event.target as HTMLSelectElement).value;
     this.selectedPriceListId.set(priceListId);
     this.unavailablePriceListName.set('');
@@ -953,6 +1016,7 @@ export class PosPage implements OnInit {
 
   protected submitSearch(event: Event): void {
     event.preventDefault();
+    this.cancelCatalogSearch();
     if (!this.canOperate()) return;
     if (this.scaleScanBusy()) return;
     const code = this.searchText().trim();
@@ -1105,6 +1169,7 @@ export class PosPage implements OnInit {
 
   protected selectCategory(id: string): void {
     if (!this.canOperate()) return;
+    this.cancelCatalogSearch();
     this.activeCategory.set(id);
     this.searchText.set('');
     this.realSearchSubmitted.set(false);
@@ -1115,17 +1180,23 @@ export class PosPage implements OnInit {
     const priceListId = this.selectedPriceListId();
     if (!priceListId || this.isDemoPriceList()) return;
     const query = this.searchText().trim();
-    if (this.realSearchSubmitted() && query) this.searchRealProducts(priceListId, query);
+    if (this.realSearchSubmitted() && query) {
+      this.cancelCatalogSearch();
+      if (this.catalogSearchMode === 'text') this.searchRealTextProducts(priceListId, query);
+      else this.searchRealProducts(priceListId, query);
+    }
     else if (this.activeCategory()) this.loadProducts(priceListId, this.activeCategory());
     else this.loadCategories(priceListId);
   }
 
   private searchRealProducts(priceListId: string, query: string): void {
     const viewRevision = this.ticketViewRevision;
+    const searchRevision = this.catalogSearchRevision;
+    this.catalogSearchMode = 'code';
     this.catalogLoadState.set('loading');
     this.catalogClient.products({ priceListId, code: query }).subscribe({
       next: (page) => {
-        if (this.selectedPriceListId() !== priceListId || viewRevision !== this.ticketViewRevision) return;
+        if (!this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision)) return;
         if (page.totalItems === 1) {
           const product = this.mapCatalogProduct(page.items[0]);
           this.lastProductRefreshAt = Date.now();
@@ -1136,7 +1207,7 @@ export class PosPage implements OnInit {
           return;
         }
         if (page.totalItems === 0 && /^\d+$/.test(query)) {
-          this.searchReceivedPiece(priceListId, query, viewRevision);
+          this.searchReceivedPiece(priceListId, query, viewRevision, searchRevision);
           return;
         }
         if (page.totalItems > 0 || query.length < 3) {
@@ -1145,33 +1216,33 @@ export class PosPage implements OnInit {
         }
         this.catalogClient.products({ priceListId, q: query }).subscribe({
           next: (searchPage) => {
-            if (this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision)
+            if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision))
               this.setRealProducts(searchPage.items);
           },
           error: () => {
-            if (this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision)
+            if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision))
               this.catalogLoadState.set('error');
           },
         });
       },
       error: () => {
-        if (this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision)
+        if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision))
           this.catalogLoadState.set('error');
       },
     });
   }
 
-  private searchReceivedPiece(priceListId: string, barcode: string, viewRevision: number): void {
+  private searchReceivedPiece(priceListId: string, barcode: string, viewRevision: number, searchRevision: number): void {
     this.pieceClient.lookup(barcode).subscribe({
       next: (piece) => {
-        if (this.selectedPriceListId() !== priceListId || viewRevision !== this.ticketViewRevision) return;
+        if (!this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision)) return;
         if (!this.validPieceLookup(piece, barcode)) {
           this.pieceLookupError('La etiqueta recibida contiene un peso inválido.');
           return;
         }
         this.catalogClient.products({ priceListId, code: piece.productCode }).subscribe({
           next: (page) => {
-            if (this.selectedPriceListId() !== priceListId || viewRevision !== this.ticketViewRevision) return;
+            if (!this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision)) return;
             const item = page.items[0];
             if (page.totalItems !== 1 || !item || item.id !== piece.productId || item.saleMode !== 'weight') {
               this.pieceLookupError('El artículo de esta pieza no está disponible en la lista de precios.');
@@ -1185,13 +1256,13 @@ export class PosPage implements OnInit {
             this.openProduct(product, piece.receivedWeightKg, piece.externalIdentifier, piece.id);
           },
           error: () => {
-            if (viewRevision === this.ticketViewRevision)
+            if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision))
               this.pieceLookupError('No se pudo consultar el artículo de la pieza.');
           },
         });
       },
       error: (error: HttpErrorResponse) => {
-        if (viewRevision !== this.ticketViewRevision) return;
+        if (!this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision)) return;
         this.pieceLookupError(error.status === 409
           ? error.error?.error?.code === 'PIECE_ALREADY_SOLD'
             ? 'Esta pieza ya fue vendida y no se puede agregar a otro ticket.'
@@ -1222,6 +1293,37 @@ export class PosPage implements OnInit {
     this.errorMessage.set(message);
   }
 
+  private defaultCategoryStorageKey(): string | null {
+    const context = this.session()?.context;
+    const terminalId = this.terminal()?.id;
+    return context && terminalId
+      ? 'carnicerias:default-category:' + context.companyId + ':' + context.branchId + ':' + terminalId : null;
+  }
+
+  private resolveDefaultCategory(items: readonly CatalogCategory[]): string {
+    const key = this.defaultCategoryStorageKey();
+    let saved: string | null = null;
+    try { saved = key ? window.localStorage.getItem(key) : null; }
+    catch { /* The default remains usable when local storage is unavailable. */ }
+    const preferred = items.find(category => category.id === saved) ?? items.find(category =>
+      /^(vacuna|vacuno)$/i.test(category.name.trim())) ?? items[0];
+    this.defaultCategoryId.set(preferred?.id ?? '');
+    return preferred?.id ?? '';
+  }
+
+  protected rememberDefaultCategory(): void {
+    const key = this.defaultCategoryStorageKey();
+    const category = this.catalogCategories().find(item => item.id === this.activeCategory());
+    if (!key || !category || !this.canOperate()) return;
+    try {
+      window.localStorage.setItem(key, category.id);
+      this.defaultCategoryId.set(category.id);
+      this.defaultCategoryNotice.set('Esta caja abrirá en ' + category.name + '.');
+    } catch {
+      this.defaultCategoryNotice.set('No se pudo guardar la categoría inicial. Podés seguir vendiendo y reintentar.');
+    }
+  }
+
   private loadCategories(priceListId: string): void {
     const viewRevision = this.ticketViewRevision;
     this.catalogLoadState.set('loading');
@@ -1232,8 +1334,8 @@ export class PosPage implements OnInit {
         this.lastCategoryRefreshAt = Date.now();
         this.catalogCategories.set(items);
         this.catalogLoadState.set('ready');
-        const firstCategory = items[0]?.id;
-        this.activeCategory.set(firstCategory ?? '');
+        const firstCategory = this.resolveDefaultCategory(items);
+        this.activeCategory.set(firstCategory);
         this.realProducts.set([]);
         if (firstCategory) this.loadProducts(priceListId, firstCategory);
       },
@@ -1246,15 +1348,16 @@ export class PosPage implements OnInit {
 
   private loadProducts(priceListId: string, categoryId?: string): void {
     const viewRevision = this.ticketViewRevision;
+    const searchRevision = this.catalogSearchRevision;
     this.catalogLoadState.set('loading');
     this.catalogClient.products({ priceListId, ...(categoryId ? { categoryId } : {}) }).subscribe({
       next: (page) => {
-        if (this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision &&
+        if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision) &&
             this.activeCategory() === (categoryId ?? ''))
           this.setRealProducts(page.items);
       },
       error: () => {
-        if (this.selectedPriceListId() === priceListId && viewRevision === this.ticketViewRevision)
+        if (this.isCurrentCatalogSearch(priceListId, viewRevision, searchRevision))
           this.catalogLoadState.set('error');
       },
     });
@@ -3276,6 +3379,7 @@ export class PosPage implements OnInit {
   }
 
   private loadSavedDraft(): void {
+    this.cancelCatalogSearch();
     const slot = this.activeTicketSlot();
     this.draftStatus.set('loading');
     this.saleDraftClient.current(slot).subscribe({

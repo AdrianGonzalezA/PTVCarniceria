@@ -72,7 +72,7 @@
             #scanInput
             id="product-search"
             type="search"
-            placeholder="Buscar o escanear código"
+            placeholder="Buscar por nombre o escanear código"
             autocomplete="off"
             [disabled]="!canSearchCatalog()"
             [value]="searchText()"
@@ -109,6 +109,16 @@
         <section class="product-browser" aria-labelledby="product-list-title">
           <div class="browser-heading">
             <h1 id="product-list-title">{{ searchReady() ? 'Resultados de búsqueda' : activeCategoryName() }}</h1>
+            @if (!isDemoPriceList() && !searchText().trim() && activeCategory() && defaultCategoryId()) {
+              <button type="button" class="default-category-button"
+                [disabled]="defaultCategoryId() === activeCategory()"
+                [attr.aria-label]="defaultCategoryId() === activeCategory()
+                  ? 'Categoría predeterminada: ' + activeCategoryName()
+                  : 'Usar ' + activeCategoryName() + ' al abrir esta caja'"
+                title="Se guarda para esta caja en esta computadora" (click)="rememberDefaultCategory()">
+                {{ defaultCategoryId() === activeCategory() ? '★ Predeterminada' : '☆ Usar al abrir' }}
+              </button>
+            }
             @if (!searchReady() && searchText().trim().length > 0) {
               <span class="search-hint">Escribí al menos 3 caracteres para buscar</span>
             }
@@ -116,6 +126,10 @@
               <span class="result-count">{{ visibleProducts().length }} resultados</span>
             }
           </div>
+
+          @if (defaultCategoryNotice(); as notice) {
+            <p class="search-hint" role="status">{{ notice }}</p>
+          }
 
           @if (!selectedPriceListId()) {
             <div class="catalog-empty" role="status">

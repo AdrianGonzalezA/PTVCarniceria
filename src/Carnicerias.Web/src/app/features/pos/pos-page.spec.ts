@@ -2773,7 +2773,7 @@ describe('PosPage', () => {
     }
   });
 
-  async function liveCatalogFixture() {
+  async function liveCatalogFixture(initialCategories = [{ id: 'meat', name: 'Carnes', productCount: 1 }]) {
     const session: CurrentSession = {
       userId: 'user-id', username: 'cajero', expiresAtUtc: '2026-10-14T20:00:00Z',
       context: { userId: 'user-id', companyId: 'company-id', companyName: 'Empresa',
@@ -2789,12 +2789,12 @@ describe('PosPage', () => {
     let categoriesFail = false;
     let productsFail = false;
     let asadoPrice = 1000;
-    let categoryRows = [{ id: 'meat', name: 'Carnes', productCount: 1 }];
+    let categoryRows = initialCategories;
     const priceLists = vi.fn(() => listsFail
       ? throwError(() => new HttpErrorResponse({ status: 503 })) : of(lists));
     const categories = vi.fn(() => categoriesFail
       ? throwError(() => new HttpErrorResponse({ status: 503 })) : of(categoryRows));
-    const products = vi.fn((filters: { categoryId?: string; code?: string }) => {
+    const products = vi.fn((filters: { categoryId?: string; code?: string; q?: string }) => {
       if (productsFail) return throwError(() => new HttpErrorResponse({ status: 503 }));
       const items = filters.categoryId === 'pork' || filters.code === '2001'
         ? [{ id: 'bondiola', code: '2001', name: 'Bondiola', categoryId: 'pork',
@@ -2836,6 +2836,179 @@ describe('PosPage', () => {
       failStock: () => { stockFails = true; },
       failLists: () => { listsFail = true; } };
   }
+
+
+  it('starts with Vacuna and remembers an explicitly chosen initial category after reopening', async () => {
+    const setup = await liveCatalogFixture([
+      { id: 'pork', name: 'Almacén', productCount: 1 },
+      { id: 'meat', name: 'Vacuna', productCount: 1 },
+    ]);
+    const page = setup.fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.category-button.active')?.textContent).toContain('Vacuna');
+    expect(page.querySelector('.default-category-button')?.textContent).toContain('Predeterminada');
+    [...page.querySelectorAll<HTMLButtonElement>('.category-button')]
+      .find(button => button.textContent?.includes('Almacén'))!.click();
+    setup.fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.default-category-button')!.click();
+    setup.fixture.detectChanges();
+    expect(window.localStorage.getItem('carnicerias:default-category:company-id:branch-id:terminal-id'))
+      .toBe('pork');
+    expect(setup.save).not.toHaveBeenCalled();
+    setup.fixture.destroy();
+    const reopened = TestBed.createComponent(PosPage);
+    try {
+      reopened.detectChanges();
+      await reopened.whenStable();
+      reopened.detectChanges();
+      expect((reopened.nativeElement as HTMLElement).querySelector('.category-button.active')?.textContent)
+        .toContain('Almacén');
+    } finally { reopened.destroy(); }
+  });
+
+  it('falls back to Vacuna when the preferred category is no longer available', async () => {
+    window.localStorage.setItem('carnicerias:default-category:company-id:branch-id:terminal-id', 'removed');
+    const { fixture } = await liveCatalogFixture([
+      { id: 'pork', name: 'Almacén', productCount: 1 },
+      { id: 'meat', name: 'Vacuna', productCount: 1 },
+    ]);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.category-button.active')?.textContent)
+      .toContain('Vacuna');
+  });
+
+  it('searches by partial text after typing without Enter or opening the matching product', async () => {
+    vi.useFakeTimers();
+    let fixture: ComponentFixture<PosPage> | undefined;
+    try {
+      const setup = await liveCatalogFixture();
+      fixture = setup.fixture;
+      const page = fixture.nativeElement as HTMLElement;
+      const input = page.querySelector<HTMLInputElement>('#product-search')!;
+      input.value = 'Asa'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(100);
+      input.value = 'Asad'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(249);
+      expect(setup.products).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      fixture.detectChanges();
+      expect(setup.products).toHaveBeenLastCalledWith({ priceListId: 'list-id', q: 'Asad' });
+      expect(page.querySelector('.product-grid')?.textContent).toContain('Asado');
+      expect(page.querySelector('#product-dialog-title')).toBeNull();
+      expect(setup.save).not.toHaveBeenCalled();
+    } finally { fixture?.destroy(); vi.useRealTimers(); }
+  });
+
+  it('keeps search editable and ignores an earlier text response after the query changes', async () => {
+    vi.useFakeTimers();
+    let fixture: ComponentFixture<PosPage> | undefined;
+    try {
+      const setup = await liveCatalogFixture(); fixture = setup.fixture;
+      const page = fixture.nativeElement as HTMLElement;
+      const input = page.querySelector<HTMLInputElement>('#product-search')!;
+      const oldResult = { items: [{ id: 'old', code: '9001', name: 'Asado anterior', categoryId: 'meat',
+        saleMode: 'unit', unit: 'unidad', price: 1000, availableStock: 10 }],
+        page: 1, pageSize: 50, totalItems: 1 };
+      const pending = new Subject<typeof oldResult>();
+      setup.products.mockReturnValueOnce(pending);
+      input.value = 'Asa'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(250); fixture.detectChanges();
+      expect(input.disabled).toBe(false);
+      setup.products.mockReturnValueOnce(of({ ...oldResult,
+        items: [{ ...oldResult.items[0], id: 'new', name: 'Bondiola', categoryId: 'pork' }] }));
+      input.value = 'Bon'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(250);
+      pending.next(oldResult); pending.complete(); fixture.detectChanges();
+      expect(page.querySelector('.product-grid')?.textContent).toContain('Bondiola');
+      expect(page.querySelector('.product-grid')?.textContent).not.toContain('Asado anterior');
+      expect(page.querySelector('#product-dialog-title')).toBeNull();
+    } finally { fixture?.destroy(); vi.useRealTimers(); }
+  });
+
+  it('restores the active category on clear and ignores its pending text search', async () => {
+    vi.useFakeTimers();
+    let fixture: ComponentFixture<PosPage> | undefined;
+    try {
+      const setup = await liveCatalogFixture(); fixture = setup.fixture;
+      const page = fixture.nativeElement as HTMLElement;
+      const input = page.querySelector<HTMLInputElement>('#product-search')!;
+      const oldResult = { items: [{ id: 'other', code: '2001', name: 'Bondiola', categoryId: 'pork',
+        saleMode: 'unit', unit: 'unidad', price: 1200, availableStock: 10 }],
+        page: 1, pageSize: 50, totalItems: 1 };
+      const pending = new Subject<typeof oldResult>(); setup.products.mockReturnValueOnce(pending);
+      input.value = 'Bon'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(250);
+      input.value = ''; input.dispatchEvent(new Event('input'));
+      pending.next(oldResult); pending.complete(); fixture.detectChanges();
+      expect(page.querySelector('.category-button.active')?.textContent).toContain('Carnes');
+      expect(page.querySelector('.product-grid')?.textContent).toContain('Asado');
+      expect(page.querySelector('.product-grid')?.textContent).not.toContain('Bondiola');
+    } finally { fixture?.destroy(); vi.useRealTimers(); }
+  });
+
+  it('keeps Enter as an exact code read and cancels the queued text search', async () => {
+    vi.useFakeTimers();
+    let fixture: ComponentFixture<PosPage> | undefined;
+    try {
+      const setup = await liveCatalogFixture(); fixture = setup.fixture;
+      const page = fixture.nativeElement as HTMLElement;
+      const input = page.querySelector<HTMLInputElement>('#product-search')!;
+      input.value = '1002'; input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await vi.advanceTimersByTimeAsync(500); fixture.detectChanges();
+      expect(page.querySelector('#product-dialog-title')?.textContent).toContain('Asado');
+      expect(setup.products.mock.calls.some(([filters]) => !!filters.q)).toBe(false);
+    } finally { fixture?.destroy(); vi.useRealTimers(); }
+  });
+
+
+  it('keeps the current category usable when saving its default preference fails', async () => {
+    const setup = await liveCatalogFixture([
+      { id: 'meat', name: 'Vacuna', productCount: 1 },
+      { id: 'pork', name: 'Almacén', productCount: 1 },
+    ]);
+    const page = setup.fixture.nativeElement as HTMLElement;
+    [...page.querySelectorAll<HTMLButtonElement>('.category-button')]
+      .find(button => button.textContent?.includes('Almacén'))!.click();
+    setup.fixture.detectChanges();
+    const storage = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('storage unavailable');
+    });
+    try {
+      page.querySelector<HTMLButtonElement>('.default-category-button')!.click();
+      setup.fixture.detectChanges();
+      expect(page.textContent).toContain('No se pudo guardar la categoría inicial');
+      expect(page.querySelector('.product-grid')?.textContent).toContain('Bondiola');
+      expect(page.querySelector<HTMLInputElement>('#product-search')!.disabled).toBe(false);
+      expect(setup.save).not.toHaveBeenCalled();
+    } finally { storage.mockRestore(); }
+  });
+
+  it('does not open a late barcode match after the cashier starts typing another search', async () => {
+    vi.useFakeTimers();
+    let fixture: ComponentFixture<PosPage> | undefined;
+    try {
+      const setup = await liveCatalogFixture(); fixture = setup.fixture;
+      const page = fixture.nativeElement as HTMLElement;
+      const input = page.querySelector<HTMLInputElement>('#product-search')!;
+      const oldResult = { items: [{ id: 'old', code: '1002', name: 'Asado anterior', categoryId: 'meat',
+        saleMode: 'unit', unit: 'unidad', price: 1000, availableStock: 10 }],
+        page: 1, pageSize: 50, totalItems: 1 };
+      const pending = new Subject<typeof oldResult>(); setup.products.mockReturnValueOnce(pending);
+      input.value = '1002'; input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      setup.products.mockReturnValueOnce(of({ ...oldResult,
+        items: [{ ...oldResult.items[0], id: 'new', name: 'Bondiola', categoryId: 'pork' }] }));
+      input.value = 'Bon'; input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(250);
+      pending.next(oldResult); pending.complete(); fixture.detectChanges();
+      expect(page.querySelector('.product-grid')?.textContent).toContain('Bondiola');
+      expect(page.querySelector('#product-dialog-title')).toBeNull();
+      input.value = 'Asado'; input.dispatchEvent(new Event('input'));
+      const callsBeforeDestroy = setup.products.mock.calls.length;
+      fixture.destroy(); fixture = undefined;
+      await vi.advanceTimersByTimeAsync(500);
+      expect(setup.products).toHaveBeenCalledTimes(callsBeforeDestroy);
+    } finally { fixture?.destroy(); vi.useRealTimers(); }
+  });
 
   it('provides both visual identities without duplicating the ticket switcher', async () => {
     const { fixture } = await liveCatalogFixture();

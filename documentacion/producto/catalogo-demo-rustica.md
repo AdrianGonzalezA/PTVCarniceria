@@ -123,3 +123,9 @@ Se compilaron Web y Electron y se preparó el bundle conservando los archivos an
 - Lint Web, build Web, build Electron y stage Web aprobados. El build conserva avisos anteriores de tamaño SCSS y módulos CommonJS; no se bajaron umbrales.
 - En la primera regresión completa se detectaron referencias de pruebas al texto Turnos, una expectativa de noviembre ligada al calendario y timeouts por concurrencia. Se actualizaron las referencias; la prueba fiscal ahora verifica que se mantengan las dos fechas aplicadas al paginar, independientemente del mes actual. La regresión completa pasó con dos procesos.
 - Revisión de alcance: sin nuevas dependencias, sin migraciones, sin modificación de cobros/ventas, sin EAN de peso variable copiados como códigos globales. Se conservaron los cambios locales anteriores ajenos a esta tarea.
+
+## Navegación de catálogo · actualización del 07/12
+
+Vacuna queda como categoría inicial cuando no existe una preferencia local válida. Usar al abrir permite cambiarla explícitamente para esta caja en esta computadora. El buscador ahora consulta por texto parcial sin Enter desde tres caracteres, con 250 ms de pausa, sin abrir ni agregar productos automáticamente. Se conservan las lecturas exactas con Enter. Es un cambio de interfaz: no agrega datos ni requiere migraciones. Contrato: [navegación del catálogo](../../SPEC-pos-catalog-navigation.md).
+
+Verificación de navegación: **90 pruebas POS y 316 Web aprobadas**, lint/build/stage correctos. Categoría preferida, su ausencia, fallo de almacenamiento, escritura sin Enter, respuesta antigua de texto/código, limpiar y destruir la pantalla cubiertos. La ventana abierta no fue recargada ni inspeccionada por el agente.

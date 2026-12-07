@@ -430,3 +430,8 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 07/12/2026 | 15:27:45 | 15:30:35 | 2 min 50 s medidos | Mover datos de empresa y logo al menú Organización | Se retiró el formulario de la raíz de Configuración y se agregó la opción Datos de empresa y logo en Organización, con pantalla propia, retorno a Organización y permiso existente. Se conserva la misma ficha y logos. 17 pruebas de Administración/Organización/perfil aprobadas y build correcto; documentación actualizada. Interfaz instalada en Electron, requiere recarga del usuario para verla en la ventana abierta. Sin control ni inspección de ventanas y sin cambios de base. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2569 min 40 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 07/12/2026 | 15:34:10 | 15:37:06 | 2 min 55 s medidos | CUIT primero en Comprobantes con foco automático | Se movió el CUIT/CUIL de Otro al principio, antes del tipo de comprobante y la búsqueda. Foco al montar el campo, también al volver desde cobro, sin redirigirlo si ya se salió de la pantalla. Se amplió la prueba existente: falló antes del cambio y pasó después junto con las 94 pruebas de caja. Lint/build/stage correctos, guía actualizada. No se controlaron ventanas. |
+| 07/12/2026 | Sin marca independiente | Durante el tramo anterior | Incluido en tramo anterior | Aclaración de foco automático en CUIT | Implementada y verificada en la misma prueba de orden del formulario. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2572 min 35 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

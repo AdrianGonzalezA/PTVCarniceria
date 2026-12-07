@@ -181,7 +181,11 @@ describe('PosPage', () => {
     expect((page.querySelector('.customer-continue-button') as HTMLButtonElement).disabled).toBe(false);
     continueToDocument(fixture);
     expect(page.querySelector('.sale-document #checkout-customer-search')).not.toBeNull();
-    expect(page.querySelector('.sale-document #checkout-cuit')).not.toBeNull();
+    const cuit=page.querySelector<HTMLInputElement>('.sale-document #checkout-cuit');
+    expect(cuit).not.toBeNull();
+    expect(page.querySelector('.sale-document input, .sale-document select')).toBe(cuit);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(cuit);
   });
 
   it('keeps fiscal ticket B and invoice B when a final consumer has no stored fiscal profile',async()=>{

@@ -35,6 +35,8 @@ Para usar **Mercado Pago** en una cobranza, asignale un importe, elegí uno de l
 
 En **Cliente**, elegí únicamente **Consumidor final** u **Otro** y continuá. Todos los datos se piden en **Comprobantes**.
 
+Si elegiste **Otro**, al entrar o volver a **Comprobantes** aparece primero **CUIT / CUIL del cliente**, con el cursor listo para escribir. Después se muestran el tipo de comprobante, la búsqueda y los demás datos.
+
 En **Comprobantes**, podés buscar por nombre, apellido, CUIT/CUIL/DNI, código, email o teléfono. Desde tres caracteres se muestran coincidencias; seleccioná la ficha y revisá sus datos. **Actualizar desde ARCA** vuelve a consultar el padrón aunque ya tengamos una ficha. La respuesta válida actualiza sus datos fiscales; si falla o llega incompleta, se conservan los datos anteriores y se permite completar manualmente. Email y teléfono se cargan manualmente.
 
 En **Comprobantes**, podés corregir contacto, documento y domicilio. **Guardar ficha del cliente** conserva los cambios; al continuar también se guardan las fichas nuevas o corregidas que estén completas. Si otra sesión cambió la ficha se informa y debés volver a buscarla antes de guardar.

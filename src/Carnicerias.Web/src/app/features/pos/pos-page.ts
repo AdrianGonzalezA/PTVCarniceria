@@ -161,6 +161,16 @@ export class PosPage implements OnInit {
   private readonly paymentDetailCatalogClient = inject(PaymentDetailCatalogClient);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  @ViewChild('checkoutCuitInput')
+  private set checkoutCuitInput(input: ElementRef<HTMLInputElement> | undefined) {
+    if (!input) return;
+    queueMicrotask(() => {
+      if (this.checkoutStep() === 'document' && input.nativeElement.isConnected) {
+        input.nativeElement.focus();
+      }
+    });
+  }
+
   @ViewChild('scanInput') private scanInput?: ElementRef<HTMLInputElement>;
   @ViewChild('quantityInput') private quantityInput?: ElementRef<HTMLInputElement>;
   private readonly draftOperations = new Subject<{

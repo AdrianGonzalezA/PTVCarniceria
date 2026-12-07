@@ -483,6 +483,14 @@
         } @else if (checkoutStep() === 'document') {
         <section class="sale-document" aria-labelledby="sale-document-title">
           <h3 id="sale-document-title">Comprobante de la venta</h3>
+            @if (customerKind() === 'other') {
+              <label for="checkout-cuit">CUIT / CUIL del cliente</label>
+              <input #checkoutCuitInput id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
+                placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
+                (input)="updateCheckoutCuit($event)" />
+              @if (customerCuitProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
+            }
+
           <label for="checkout-document-type">Tipo de comprobante</label>
           <select id="checkout-document-type"
             [disabled]="checkoutBusy() || checkoutCommitted()" (change)="selectDocumentType($event)">
@@ -509,13 +517,6 @@
                 @if(customer.email){<span> · {{customer.email}}</span>}
               </button></li>}
             </ul>}
-            @if (customerKind() === 'other') {
-              <label for="checkout-cuit">CUIT / CUIL del cliente</label>
-              <input id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
-                placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
-                (input)="updateCheckoutCuit($event)" />
-              @if (customerCuitProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
-            }
           @if (customerKind() === 'other') {
             <p class="sale-document-choice">CUIT {{ formatCuit(recipientDocumentNumber()) }}</p>
             <label for="checkout-recipient-tax-status">Condición fiscal del cliente</label>

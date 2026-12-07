@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07",
+  "companyId": "102ee262-53e1-48ed-9756-7c2c84bccb44",
+  "authorization": "User explicitly instructed: los pendientes mandalos al 21",
+  "provisional": true,
+  "legalClassificationConfirmed": false,
+  "products": [
+    {
+      "productId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "code": "50035",
+      "name": "Harina Leudante Morixe 1 Kg",
+      "configuredRatePercent": 21,
+      "treatment": "taxed",
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "unresolvedReason": "Clasificación NCM de harina leudante: catálogo antiguo del fabricante y referencias comerciales actuales contradictorios; confirmar ficha arancelaria o factura del proveedor."
+    },
+    {
+      "productId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "code": "50036",
+      "name": "Leche La Serenisima Entera Bot 1l",
+      "configuredRatePercent": 21,
+      "treatment": "taxed",
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "unresolvedReason": "Leche con vitaminas: posible exención para consumidor final; la regla actual del POS no distingue destinatario."
+    },
+    {
+      "productId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "code": "50037",
+      "name": "Leche La Serenisima Liviana Bot 1l",
+      "configuredRatePercent": 21,
+      "treatment": "taxed",
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "unresolvedReason": "Leche con vitaminas: posible exención para consumidor final; la regla actual del POS no distingue destinatario."
+    }
+  ]
+}

@@ -27,7 +27,7 @@ Se reutilizaron los IDs de Vacuno, Porcino y Almacen al renombrarlos; se crearon
 - Al realizar esta carga, cada artículo nuevo recibió el código principal `RD-<id del producto en la fuente>` (luego conservado como alternativo al unificar el principal con su PLU) y PLU interno entre 50000 y 50069. Los PLU anteriores, incluido 00123, se conservaron.
 - Se usa el precio público `Price`: ARS por kg para granel y ARS por envase completo para unidades. El multiplicador de compra del supermercado no se usa para dividir nuevamente el precio por kg. Los 46 envases elegidos tienen multiplicador 1. No se tomaron costos ni precios de lista inflados del campo ListPrice.
 - Existencias **ficticias** de demo: 50 kg o 48 envases por artículo nuevo. Son 70 movimientos iniciales identificados, no compras reales. El costo quedó sin informar y no se habilitó venta sin stock en los artículos nuevos.
-- No se asignaron alícuotas fiscales supuestas. El recorrido base del catálogo nuevo es no fiscal; antes de incluir emisión ARCA deben configurarse y comprobarse los impuestos de los artículos elegidos.
+- Al hacer la carga inicial se dejaron los impuestos nuevos sin asignar. **Actualización del 07/12:** se completó el IVA de los 120 activos (66 al 10,5% y 54 al 21%); tres asignaciones al 21% son provisorias por decisión del usuario. Ver [revisión fiscal y fuentes](iva-productos-rustica-2026-12-07.md). Esto no sustituye los demás requisitos de emisión ARCA ni su aceptación operativa.
 
 ## Productos y fuentes
 

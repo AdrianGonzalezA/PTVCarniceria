@@ -1,0 +1,892 @@
+{
+  "companyId": "102ee262-53e1-48ed-9756-7c2c84bccb44",
+  "date": "2026-12-07",
+  "scope": "Laboratory La Rustica only. Missing VAT assignments only; no commercial or fiscal historical data changes.",
+  "sources": {
+    "law": "https://biblioteca.afip.gob.ar/dcp/TOR_C_020631_1997_03_26",
+    "lawMirror": "https://www.argentina.gob.ar/normativa/nacional/ley-23349-42701/actualizacion",
+    "regulation": "https://www.argentina.gob.ar/normativa/nacional/decreto-692-1998-51323/actualizacion",
+    "foodPreparations": "https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-21-2023-389544/texto",
+    "flourManufacturerOldCatalog": "https://www.ieatpe.org.tw/upload/15_Morixe_Catalogo_Productos_compressed%20%281%29.pdf",
+    "flourCurrentSeller": "https://distribuidoragaslas.com/producto/harina-leudante-morixe"
+  },
+  "classificationNote": "Reduced VAT is 10.5%, not 10%. General VAT 21%; specific food condition matters. Exempt is distinct from taxed zero. Rates are reasoned applications of legislation to catalog presentations; no official ruling issued for this catalog.",
+  "apply": [
+    {
+      "productId": "8e2be625-8819-7e73-a41d-06bc2c4aefa1",
+      "code": "50000",
+      "name": "Asado Del Centro  Novillito",
+      "category": "Vacuna",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "7b802763-ee38-e7e3-8902-78cabb088922",
+      "code": "50001",
+      "name": "Picada Especial",
+      "category": "Vacuna",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7",
+      "code": "50002",
+      "name": "Picada Comun Novillito",
+      "category": "Vacuna",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48",
+      "code": "50003",
+      "name": "Vacio De Cerdo",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "e56f8621-e43c-ccd1-10e2-03106471488f",
+      "code": "50004",
+      "name": "Solomillo De Cerdo Fresco",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "49d47d9b-d657-2c8e-a758-5a95a36803b1",
+      "code": "50005",
+      "name": "Pechito De Cerdo Fresco",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "94f22027-3815-6658-fe74-9001a68b60c0",
+      "code": "50006",
+      "name": "Milanesa De Cerdo Rebozada",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95",
+      "code": "50007",
+      "name": "Bondiola de Cerdo Fresca",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "e8ae8824-1d96-80ca-a315-aa41d3d5518b",
+      "code": "50008",
+      "name": "Matambrito de Cerdo Fresco",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "89a4541b-7222-84c9-27b8-64f0b42ed39c",
+      "code": "50009",
+      "name": "Churrasquito De Cerdo Fresco",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "code": "50010",
+      "name": "Carne Picada de Cerdo 500 Grs",
+      "category": "Cerdo",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "4f5377af-c1c2-1f75-d757-306f2c2b702b",
+      "code": "50011",
+      "name": "Milanesas de Pollo",
+      "category": "Pollos y aves",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "79eff48b-ab1a-fd99-761f-b49937eb52bb",
+      "code": "50012",
+      "name": "Pollo Parrillero",
+      "category": "Pollos y aves",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9",
+      "code": "50013",
+      "name": "Medallon De Pollo",
+      "category": "Pollos y aves",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f",
+      "code": "50014",
+      "name": "Muslo De Pollo Cristal",
+      "category": "Pollos y aves",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "e9aa8619-8202-43c4-70b7-c32445444bac",
+      "code": "50015",
+      "name": "Suprema De Pollo Granel Fresca",
+      "category": "Pollos y aves",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-2"
+    },
+    {
+      "productId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "code": "50016",
+      "name": "Mc Cain - Papas Fritas Corte Tradicional X 400 Gr",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "code": "50017",
+      "name": "Filet Merluza Rebozada X 1 Kg Grangys",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "code": "50018",
+      "name": "Arvejas Congeladas 350 Grs Green Life",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "code": "50019",
+      "name": "Espinaca Supercongelada 400 Grs Lucchetti",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "code": "50020",
+      "name": "Hamburguesas Paty De Carne 4 U - 480 Gr",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "f416b501-11f4-6643-d491-512969962d6a",
+      "code": "50021",
+      "name": "Nuggets de Pollo 720 Grs Sadia",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "code": "50022",
+      "name": "Nuggets de Pollo 400 Grs Swift",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "code": "50023",
+      "name": "Supremas de Pollo Rebozadas 480 Grs Sadia",
+      "category": "Congelados",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "code": "50024",
+      "name": "Arroz Ala Grano Largo Fino - 1 Kg",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "code": "50025",
+      "name": "Arroz Ala Doble 500 Gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "code": "50026",
+      "name": "Fideos Lucchetti Foratini X500g",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "code": "50027",
+      "name": "Fideos Guiser Lucchetti Tirabuzon 500gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "code": "50028",
+      "name": "Fideos Guiser Lucchetti Spaghetti 500gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "code": "50029",
+      "name": "Aceite De Girasol 900 Ml Cocinero",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "code": "50030",
+      "name": "Aceite De Girasol Cocinero 1.5 L",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "code": "50031",
+      "name": "Yerba Mate Suave Playadito 500 Gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "code": "50032",
+      "name": "Yerba Mate Suave 1 Kg Playadito",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "code": "50033",
+      "name": "Azúcar Molida 1 Kg Ledesma",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "code": "50034",
+      "name": "Harina 0000 Morixe 1 Kg",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-6"
+    },
+    {
+      "productId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "code": "50038",
+      "name": "Crema La Serenisima Batir 330ml",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "code": "50039",
+      "name": "Dulce De Leche La Serenisima Clasico 400g",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "code": "50040",
+      "name": "Jamon Cocido Fetas Finas 200 Grs Paladini",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "code": "50041",
+      "name": "Jamón Cocido Premium Feteado 150 Grs Paladini",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "code": "50042",
+      "name": "Carbón Premium Las Brasas X 4kgs",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "code": "50043",
+      "name": "Sal Dos Anclas Gruesa 500gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "code": "50044",
+      "name": "Sal Fina Dos Anclas 500 Gr",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "92558157-7a97-d3f0-9b34-5069504ef187",
+      "code": "50045",
+      "name": "Queso Cremon Cremoso La Serenisima Fraccionado Aprox 1 Kg",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "code": "50046",
+      "name": "Gaseosa Coca-cola Sabor Original 2.25 L",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "code": "50047",
+      "name": "Gaseosa Sprite Lima-limón 2,25 Lt",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "962ed790-a586-a657-b936-178ff3f185ef",
+      "code": "50048",
+      "name": "Gaseosa Cola Sin Azúcar 1.75 Lts Coca Cola",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "code": "50049",
+      "name": "Gaseosa Schweppes Tónica 1.5 L",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "code": "50050",
+      "name": "Agua Sin Gas Villavicencio 2 L",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "code": "50051",
+      "name": "Agua Villavicencio Con Gas 1.5lt",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "code": "50052",
+      "name": "Agua Mineral Sin Gas 500 Ml Villavicencio",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "code": "50053",
+      "name": "Agua Villavicencio Pet Sin Gas 750 Ml",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "code": "50054",
+      "name": "Cerveza Quilmes Clasica 710cc",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "code": "50055",
+      "name": "Vino Tinto Clásico 750 Cc Toro",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "code": "50056",
+      "name": "Vino Blanco 1 Lts Toro",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "code": "50057",
+      "name": "Saborizada Aquarius Manzana 2.25lt",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "a154e806-9065-de4c-5f81-0877929895e8",
+      "code": "50058",
+      "name": "Papa Cepillada Granel Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "df335842-9c59-ab8b-f1cd-13c1e0d13cab",
+      "code": "50059",
+      "name": "Tomate Perita Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2",
+      "code": "50060",
+      "name": "Cebolla Superior Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3",
+      "code": "50061",
+      "name": "Zanahoria Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2",
+      "code": "50062",
+      "name": "Manzana Roja Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "827e318a-b6dd-49d3-729f-15932c784b79",
+      "code": "50063",
+      "name": "Banana Ecuador X Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "5e1e1155-be26-c612-8fce-f940efa259c1",
+      "code": "50064",
+      "name": "Lechuga Capuchina Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "072e055a-ba29-cd9d-87ef-c525d77b680d",
+      "code": "50065",
+      "name": "Zapallo Inglés Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "code": "50066",
+      "name": "Cebolla De Verdeo Por U",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "code": "50067",
+      "name": "Huevos Blancos 12 Un",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "code": "50068",
+      "name": "Huevos Blancos 6 Un",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "code": "50069",
+      "name": "Huevos Blancos 30 Un Maxima",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "34d49baf-c681-a759-eeac-6e97edf562aa",
+      "code": "50070",
+      "name": "Queso Gruyere Horma x 1 Kg La Quesera",
+      "category": "Almacén",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "code": "50071",
+      "name": "Vino Alma Mora Malbec 750cc",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "code": "50072",
+      "name": "Vino Malbec 750 Cc Killka",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "code": "50073",
+      "name": "Vino Cabernet Sauvignon 750 Ml Benjamin",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "code": "50074",
+      "name": "Vino Chardonnay 750 Cc Santa Julia",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "code": "50075",
+      "name": "Vino Sauvignon Blanc X 750 Cc Alambrado",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "code": "50076",
+      "name": "Vino Rosado Malbec 750 Cc La Linda",
+      "category": "Bebidas",
+      "treatment": "taxed",
+      "ratePercent": 21,
+      "taxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "basis": "law-28-general"
+    },
+    {
+      "productId": "618ec3d5-e543-be78-7abf-df77a8794228",
+      "code": "50077",
+      "name": "Naranja Ombligo Elegida Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "a35215eb-daa4-7517-9cf4-d35814297036",
+      "code": "50078",
+      "name": "Mandarina Murcot Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "5562a0d9-cb92-7e38-1436-d13ba2ec9341",
+      "code": "50079",
+      "name": "Limón X Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "8f5f8574-99df-a48a-9184-33724090f516",
+      "code": "50080",
+      "name": "Pera Packhan Elegida Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "bf992283-cbda-0b70-0c0b-acb0860da8e5",
+      "code": "50081",
+      "name": "Zapallo Coreano Dulce Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    },
+    {
+      "productId": "ed09c188-166f-06ae-e10b-1d10631c6e83",
+      "code": "50082",
+      "name": "Repollo Blanco Por Kg",
+      "category": "Verdulería",
+      "treatment": "taxed",
+      "ratePercent": 10.5,
+      "taxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "basis": "law-28-a-3"
+    }
+  ],
+  "deferred": [
+    {
+      "productId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "code": "50035",
+      "name": "Harina Leudante Morixe 1 Kg",
+      "reason": "Clasificación NCM de harina leudante: catálogo antiguo del fabricante y referencias comerciales actuales contradictorios; confirmar ficha arancelaria o factura del proveedor."
+    },
+    {
+      "productId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "code": "50036",
+      "name": "Leche La Serenisima Entera Bot 1l",
+      "reason": "Leche con vitaminas: posible exención para consumidor final; la regla actual del POS no distingue destinatario."
+    },
+    {
+      "productId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "code": "50037",
+      "name": "Leche La Serenisima Liviana Bot 1l",
+      "reason": "Leche con vitaminas: posible exención para consumidor final; la regla actual del POS no distingue destinatario."
+    }
+  ],
+  "preserved": {
+    "activeWithRule": 37,
+    "activeReduced": 35,
+    "activeGeneral": 2,
+    "allExistingRulesIncludingHistoryUnchanged": true
+  },
+  "productEvidence": [
+    {
+      "legacyCode": "RD-211858",
+      "url": "https://www.jumbo.com.ar/harina-leudante-morixe-1-kg/p",
+      "observedAt": "2026-12-07T15:12:37.764Z",
+      "ingredientsSummary": "Trigo con leudantes químicos y nutrientes"
+    },
+    {
+      "legacyCode": "RD-300227",
+      "url": "https://www.jumbo.com.ar/leche-la-serenisima-entera-bot-1l/p",
+      "observedAt": "2026-12-07T15:12:37.514Z",
+      "ingredientsSummary": "Leche entera/parcialmente descremada con vitaminas"
+    },
+    {
+      "legacyCode": "RD-300228",
+      "url": "https://www.jumbo.com.ar/leche-la-serenisima-liviana-bot-1l/p",
+      "observedAt": "2026-12-07T15:12:37.524Z",
+      "ingredientsSummary": "Leche entera/parcialmente descremada con vitaminas"
+    },
+    {
+      "legacyCode": "RD-412581",
+      "url": "https://www.jumbo.com.ar/arveja-green-life-350-gr/p",
+      "observedAt": "2026-12-07T15:12:37.754Z",
+      "ingredientsSummary": "Arvejas verdes como único ingrediente"
+    },
+    {
+      "legacyCode": "RD-396595",
+      "url": "https://www.jumbo.com.ar/espinaca-lucchetti-400-gr/p",
+      "observedAt": "2026-12-07T15:12:37.504Z",
+      "ingredientsSummary": "Espinaca como único ingrediente"
+    },
+    {
+      "legacyCode": "RD-17722",
+      "url": "https://www.jumbo.com.ar/hamburguesas-paty-de-carne-4-u-480-gr/p",
+      "observedAt": "2026-12-07T15:12:37.513Z",
+      "ingredientsSummary": "Carne con sal, condimentos y estabilizantes"
+    },
+    {
+      "legacyCode": "RD-49242",
+      "url": "https://www.jumbo.com.ar/medallon-de-pollo/p",
+      "observedAt": "2026-12-07T15:12:37.772Z",
+      "ingredientsSummary": "Descripción comercial identifica medallón de pollo rebozado"
+    },
+    {
+      "legacyCode": "RD-109355",
+      "url": "https://www.jumbo.com.ar/mc-cain-papas-fritas-corte-tradicional-x-400-gr/p",
+      "observedAt": "2026-12-07T15:12:37.503Z",
+      "ingredientsSummary": "Papa con aceite y otros ingredientes"
+    }
+  ]
+}

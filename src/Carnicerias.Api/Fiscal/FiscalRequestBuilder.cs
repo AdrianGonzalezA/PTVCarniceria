@@ -35,7 +35,7 @@ public static class FiscalRequestBuilder
             _ => throw new FiscalSaleNotReadyException("UNSUPPORTED_RECIPIENT_STATUS")
         };
         var document = sale.RecipientDocumentNumber;
-        var documentType = document is null ? 99 : document.Length == 11 ? 80 : 96;
+        var documentType = document is null ? 99 : sale.RecipientDocumentType switch {"CUIL"=>86,"CDI"=>87,"DNI"=>96,_=>document.Length==11?80:96};
         if (documentType == 99 && sale.RecipientTaxStatus != SaleRecipientTaxStatus.FinalConsumer)
             throw new FiscalSaleNotReadyException("RECIPIENT_ID_REQUIRED");
         if (!long.TryParse(document, out var documentNumber) && document is not null)

@@ -35,7 +35,10 @@ public static class AdminCustomerEndpoints
         {
             var pattern = $"%{EscapeLike(normalizedSearch)}%";
             query = query.Where(customer => EF.Functions.ILike(customer.Name, pattern, "\\") ||
-                EF.Functions.ILike(customer.Code, pattern, "\\"));
+                EF.Functions.ILike(customer.Code, pattern, "\\") ||
+                customer.FiscalDocumentNumber!=null && EF.Functions.ILike(customer.FiscalDocumentNumber,pattern,"\\") ||
+                customer.Email!=null && EF.Functions.ILike(customer.Email,pattern,"\\") ||
+                customer.Phone!=null && EF.Functions.ILike(customer.Phone,pattern,"\\"));
         }
 
         var totalItems = await query.LongCountAsync(cancellationToken);
@@ -65,11 +68,14 @@ public static class AdminCustomerEndpoints
                 request.FiscalAddress, request.FiscalLocality, request.FiscalProvince); }
             catch (ArgumentException) { return Error(StatusCodes.Status400BadRequest, "FISCAL_PROFILE_INVALID"); }
         }
+        try{customer.UpdateContact(request.Email,request.Phone);customer.UpdateFiscalIdentity(request.FiscalDocumentType,request.FiscalPostalCode);}
+        catch(ArgumentException){return Error(400,"CUSTOMER_CONTACT_INVALID");}
         db.CustomerAccounts.Add(customer);
         try
         {
             await db.SaveChangesAsync(cancellationToken);
         }
+        catch(DbUpdateConcurrencyException){return Error(409,"CUSTOMER_CHANGED");}
         catch (DbUpdateException exception) when (IsUniqueViolation(exception))
         {
             return Error(StatusCodes.Status409Conflict, "CUSTOMER_CODE_EXISTS");
@@ -85,7 +91,7 @@ public static class AdminCustomerEndpoints
         if (!AllowedOrigin(httpContext)) return Error(StatusCodes.Status403Forbidden, "CSRF_REJECTED");
         if (customerId == Guid.Empty || request is null ||
             (request.Code is null && request.Name is null && request.IsActive is null &&
-             request.CreditEnabled is null && !request.ClearFiscalProfile &&
+             request.CreditEnabled is null && !request.UpdateContact && !request.UpdateFiscalIdentity && !request.ClearFiscalProfile &&
              !HasFiscalValues(request.FiscalTaxStatus, request.FiscalDocumentNumber,
                  request.FiscalAddress, request.FiscalLocality, request.FiscalProvince)) ||
             (request.Code is not null && !ValidCode(request.Code)) ||
@@ -114,6 +120,10 @@ public static class AdminCustomerEndpoints
                 request.FiscalAddress, request.FiscalLocality, request.FiscalProvince); }
             catch (ArgumentException) { return Error(StatusCodes.Status400BadRequest, "FISCAL_PROFILE_INVALID"); }
         }
+        try{
+            if(request.UpdateContact)customer.UpdateContact(request.Email,request.Phone);
+            if(request.UpdateFiscalIdentity)customer.UpdateFiscalIdentity(request.FiscalDocumentType,request.FiscalPostalCode);
+        }catch(ArgumentException){return Error(400,"CUSTOMER_CONTACT_INVALID");}
         if (request.IsActive is bool active)
         {
             if (active) customer.Activate();
@@ -148,7 +158,8 @@ public static class AdminCustomerEndpoints
                 SaleRecipientTaxStatus.Exempt => "exempt",
                 _ => null
             }, customer.FiscalDocumentNumber, customer.FiscalAddress,
-            customer.FiscalLocality, customer.FiscalProvince);
+            customer.FiscalLocality, customer.FiscalProvince,customer.Email,customer.Phone,
+            customer.FiscalDocumentType,customer.FiscalPostalCode,customer.ProfileUpdatedAtUtc,customer.ArcaUpdatedAtUtc);
 
     private static bool HasFiscalValues(params string?[] values) =>
         values.Any(value => value is not null);
@@ -187,14 +198,17 @@ public static class AdminCustomerEndpoints
 
     private sealed record CustomerCreateRequest(string Code, string Name,
         string? FiscalTaxStatus = null, string? FiscalDocumentNumber = null,
-        string? FiscalAddress = null, string? FiscalLocality = null, string? FiscalProvince = null);
+        string? FiscalAddress = null, string? FiscalLocality = null, string? FiscalProvince = null,
+        string? Email=null,string? Phone=null,string? FiscalDocumentType=null,string? FiscalPostalCode=null);
     private sealed record CustomerUpdateRequest(string? Code, string? Name, bool? IsActive, bool? CreditEnabled,
         string? FiscalTaxStatus = null, string? FiscalDocumentNumber = null,
         string? FiscalAddress = null, string? FiscalLocality = null, string? FiscalProvince = null,
-        bool ClearFiscalProfile = false);
+        bool ClearFiscalProfile = false,bool UpdateContact=false,string? Email=null,string? Phone=null,
+        bool UpdateFiscalIdentity=false,string? FiscalDocumentType=null,string? FiscalPostalCode=null);
     private sealed record CustomerResponse(Guid Id, string Code, string Name, bool IsActive, bool CreditEnabled,
         string? FiscalTaxStatus, string? FiscalDocumentNumber, string? FiscalAddress,
-        string? FiscalLocality, string? FiscalProvince);
+        string? FiscalLocality, string? FiscalProvince,string? Email,string? Phone,
+        string? FiscalDocumentType,string? FiscalPostalCode,DateTimeOffset? ProfileUpdatedAtUtc,DateTimeOffset? ArcaUpdatedAtUtc);
     private sealed record CustomerPage(IReadOnlyList<CustomerResponse> Items, int Page, int PageSize,
         long TotalItems, long TotalPages);
 }

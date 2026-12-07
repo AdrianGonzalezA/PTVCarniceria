@@ -10,14 +10,16 @@ public enum SaleRecipientTaxStatus { FinalConsumer, Registered, SmallTaxpayer, E
 public sealed record SaleDocumentChoice(
     SaleDocumentType Type, SaleRecipientTaxStatus RecipientTaxStatus,
     string? RecipientName, string? RecipientDocumentNumber, string? RecipientAddress,
-    string? RecipientLocality = null, string? RecipientProvince = null)
+    string? RecipientLocality = null, string? RecipientProvince = null,
+    string? RecipientEmail=null,string? RecipientPhone=null,bool EmailCopyRequested=false,string? RecipientDocumentType=null)
 {
     // ARCA's published identification threshold for final consumers, checked again before issuance.
     public const decimal FinalConsumerIdentificationThreshold = 10_000_000m;
 
     public static SaleDocumentChoice Create(string? type, string? taxStatus, string? name,
         string? documentNumber, string? address, decimal saleTotal,
-        string? locality = null, string? province = null)
+        string? locality = null, string? province = null,string? recipientEmail=null,string? recipientPhone=null,
+        bool emailCopyRequested=false,string? recipientDocumentType=null)
     {
         var documentType = type switch
         {
@@ -40,8 +42,9 @@ public sealed record SaleDocumentChoice(
         if (documentType == SaleDocumentType.FiscalTicket &&
             recipientTaxStatus != SaleRecipientTaxStatus.FinalConsumer)
             throw new ArgumentException("Fiscal ticket is supported only for final consumers.", nameof(taxStatus));
+        var contact=ReceiptContactDetails.Create(recipientEmail,recipientPhone,emailCopyRequested);
         if (documentType == SaleDocumentType.NonFiscalTicket)
-            return new(documentType, recipientTaxStatus, null, null, null);
+            return new(documentType, recipientTaxStatus, null, null, null,RecipientEmail:contact.Email,RecipientPhone:contact.Phone,EmailCopyRequested:contact.EmailCopyRequested);
 
         var normalizedName = Normalize(name);
         var normalizedAddress = Normalize(address);
@@ -55,8 +58,13 @@ public sealed record SaleDocumentChoice(
             normalizedLocality?.Length > 100 || normalizedProvince?.Length > 100)
             throw new ArgumentException("Recipient details are too long.");
 
+        var identityType=string.IsNullOrWhiteSpace(recipientDocumentType)?null:recipientDocumentType;
+        if(identityType is not null && identityType is not ("DNI" or "CUIT" or "CUIL" or "CDI"))throw new ArgumentException("Invalid recipient document type.");
+        if(!string.IsNullOrEmpty(digits)&&identityType=="DNI"&&digits.Length is not (7 or 8))throw new ArgumentException("Invalid DNI.");
+        if(!string.IsNullOrEmpty(digits)&&identityType is "CUIT" or "CUIL" or "CDI"&&!ValidCuit(digits))throw new ArgumentException("Invalid recipient identity.");
         if (recipientTaxStatus != SaleRecipientTaxStatus.FinalConsumer)
         {
+            if(identityType is not null and not "CUIT")throw new ArgumentException("This recipient needs CUIT.");
             if (string.IsNullOrWhiteSpace(normalizedName) || string.IsNullOrWhiteSpace(normalizedAddress) ||
                 digits is null || !ValidCuit(digits))
                 throw new ArgumentException("Identified fiscal recipients need name, valid CUIT and address.");
@@ -68,7 +76,8 @@ public sealed record SaleDocumentChoice(
 
         return new(documentType, recipientTaxStatus, normalizedName,
             string.IsNullOrEmpty(digits) ? null : digits, normalizedAddress,
-            normalizedLocality, normalizedProvince);
+            normalizedLocality, normalizedProvince,contact.Email,contact.Phone,contact.EmailCopyRequested,
+            string.IsNullOrEmpty(digits)?null:identityType??(digits.Length==11?"CUIT":"DNI"));
     }
 
     private static string? Normalize(string? value) =>

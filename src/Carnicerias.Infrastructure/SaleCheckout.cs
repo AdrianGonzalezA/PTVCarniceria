@@ -14,7 +14,8 @@ public sealed record SaleCheckoutTerms(Guid? CustomerId, decimal AccountChargeAm
     string RecipientTaxStatus, string? RecipientName = null, string? RecipientDocumentNumber = null,
     string? RecipientAddress = null, string? RecipientLocality = null, string? RecipientProvince = null,
     Guid? FiscalCustomerId = null, string? PurchaseOrderNumber = null,
-    string? AccountChargeReference = null);
+    string? AccountChargeReference = null,string? RecipientEmail=null,string? RecipientPhone=null,
+    bool EmailCopyRequested=false,string? RecipientDocumentType=null);
 
 public sealed record SalePaymentInstrumentDetails(
     string? CardBrand = null, string? Processor = null, string? Terminal = null,

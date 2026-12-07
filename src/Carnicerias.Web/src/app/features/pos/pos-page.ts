@@ -386,6 +386,12 @@ export class PosPage implements OnInit {
   protected readonly recipientAddress = signal('');
   protected readonly recipientLocality = signal('');
   protected readonly recipientProvince = signal('');
+  protected readonly recipientEmail=signal('');protected readonly recipientPhone=signal('');
+  protected readonly recipientDocumentType=signal('');protected readonly recipientPostalCode=signal('');
+  protected readonly emailCopyRequested=signal(false);protected readonly customerProfileBusy=signal(false);
+  protected readonly customerProfileNotice=signal<string|null>(null);private customerProfileId='';
+  private customerProfileRevision:string|null=null;private savedCustomerFingerprint='';
+  private customerSearchTimer:ReturnType<typeof setTimeout>|undefined;private customerSearchRevision=0;
   protected readonly purchaseOrderNumber = signal('');
   protected readonly fiscalCustomerSearch = signal('');
   protected readonly fiscalCustomerOptions = signal<readonly FiscalCustomerOption[]>([]);
@@ -399,6 +405,11 @@ export class PosPage implements OnInit {
     !this.validCuit(this.recipientDocumentNumber().replace(/\D/g, ''))
     ? 'Ingresá un CUIT válido con dígito verificador.' : null);
   protected readonly documentProblem = computed(() => {
+    const email=this.recipientEmail().trim();
+    if(this.emailCopyRequested()&&!email)return 'Ingresá el email para la copia del comprobante.';
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return 'Ingresá un correo electrónico válido.';
+    if(email.length>254||this.recipientPhone().length>40)return 'El correo o teléfono es demasiado extenso.';
+    if(this.customerProfileBusy())return 'Guardando la ficha del cliente…';
     if (this.customerKind() === 'other') {
       if (this.customerCuitProblem()) return this.customerCuitProblem();
       if (this.fiscalRegistryLoading()) return 'Esperá la consulta fiscal del cliente.';
@@ -407,10 +418,13 @@ export class PosPage implements OnInit {
     if (this.documentType() === 'fiscalTicket' && !this.fiscalTicketAvailable())
       return 'El ticket fiscal de esta caja solo admite consumidor final. Seleccioná factura electrónica.';
     if (this.documentType() === 'nonFiscalTicket') return null;
+    const selectedIdentity=this.recipientDocumentType(),identityDigits=this.recipientDocumentNumber().replace(/[- ]/g,'');
+    if(identityDigits&&selectedIdentity==='DNI'&&!/^\d{7,8}$/.test(identityDigits))return 'Revisá el número de DNI.';
+    if(identityDigits&&['CUIT','CUIL','CDI'].includes(selectedIdentity)&&!this.validCuit(identityDigits))return 'Revisá el CUIT, CUIL o CDI.';
     const name = this.recipientName().trim();
     const address = this.recipientAddress().trim();
     const document = this.recipientDocumentNumber().replace(/[- ]/g, '');
-    if (this.customerKind() === 'other' || this.recipientTaxStatus() !== 'finalConsumer') {
+    if (this.recipientTaxStatus() !== 'finalConsumer') {
       if (!name || !address || !document)
         return 'Para este cliente necesitás nombre o razón social, CUIT y domicilio.';
       if (!this.validCuit(document)) return 'Ingresá un CUIT válido para el comprobante fiscal.';
@@ -1906,6 +1920,7 @@ export class PosPage implements OnInit {
     this.recipientAddress.set('');
     this.recipientLocality.set('');
     this.recipientProvince.set('');
+    this.resetRecipientContact();
     this.purchaseOrderNumber.set('');
     this.fiscalCustomerId.set('');
     this.fiscalCustomerSearch.set('');
@@ -2016,6 +2031,8 @@ export class PosPage implements OnInit {
     this.recipientAddress.set(terms.recipientAddress ?? '');
     this.recipientLocality.set(terms.recipientLocality ?? '');
     this.recipientProvince.set(terms.recipientProvince ?? '');
+    this.recipientEmail.set(terms.recipientEmail??'');this.recipientPhone.set(terms.recipientPhone??'');
+    this.emailCopyRequested.set(terms.emailCopyRequested??false);this.recipientDocumentType.set(terms.recipientDocumentType??'');
     this.fiscalCustomerId.set(terms.fiscalCustomerId ?? '');
     this.purchaseOrderNumber.set(terms.purchaseOrderNumber ?? '');
     for (const payment of checkout.instruments.filter((item) => item.pointPaymentIntentId)) {
@@ -2039,7 +2056,9 @@ export class PosPage implements OnInit {
       recipientAddress: this.recipientAddress().trim() || null,
       recipientLocality: this.recipientLocality().trim() || null,
       recipientProvince: this.recipientProvince().trim() || null,
-      fiscalCustomerId: this.fiscalCustomerId() || null,
+      recipientEmail:this.recipientEmail().trim()||null,recipientPhone:this.recipientPhone().trim()||null,
+      emailCopyRequested:this.emailCopyRequested(),recipientDocumentType:this.recipientTaxStatus()==='finalConsumer'?this.recipientDocumentType()||null:'CUIT',
+      fiscalCustomerId: this.documentType()==='nonFiscalTicket'?null:this.fiscalCustomerId()||null,
       purchaseOrderNumber: this.purchaseOrderNumber().trim() || null,
     };
   }
@@ -2699,6 +2718,7 @@ export class PosPage implements OnInit {
       this.fiscalRegistryLoading.set(false);
       this.fiscalRegistryNotice.set('Condición fiscal ingresada manualmente; verificá los datos antes de emitir.');
     }
+    this.fiscalLookupRequestId++;this.fiscalRegistryLoading.set(false);
     this.recipientTaxStatus.set(status as SaleRecipientTaxStatus);
     this.customerTaxStatusKnown.set(true);
     this.reconcileDocumentType();
@@ -2766,6 +2786,9 @@ export class PosPage implements OnInit {
 
   protected continueDocumentCheckout(): void {
     if (this.documentProblem()) return;
+    const hasDetails=!!(this.recipientEmail().trim()||this.recipientPhone().trim()||this.recipientName().trim()||this.recipientDocumentNumber().trim());
+    const canSave=this.recipientTaxStatus()==='finalConsumer'||!!(this.recipientName().trim()&&this.recipientAddress().trim()&&this.validCuit(this.recipientDocumentNumber()));
+    if(hasDetails&&canSave&&this.customerFingerprint()!==this.savedCustomerFingerprint){this.saveCustomerProfile(()=>this.checkoutStep.set('payment'));return;}
     this.checkoutStep.set('payment');
   }
 
@@ -2811,24 +2834,60 @@ export class PosPage implements OnInit {
     this.fiscalCustomerId.set('');
   }
 
+  private resetRecipientContact():void{
+    this.recipientEmail.set('');this.recipientPhone.set('');this.recipientDocumentType.set('');this.recipientPostalCode.set('');
+    this.emailCopyRequested.set(false);this.customerProfileId='';this.customerProfileRevision=null;this.savedCustomerFingerprint='';
+    this.customerProfileNotice.set(null);this.fiscalCustomerOptions.set([]);this.customerSearchRevision++;
+    if(this.customerSearchTimer)clearTimeout(this.customerSearchTimer);
+  }
+  private customerFingerprint():string{return JSON.stringify([this.recipientName(),this.recipientTaxStatus(),this.recipientDocumentNumber(),this.recipientAddress(),this.recipientLocality(),this.recipientProvince(),this.recipientEmail(),this.recipientPhone(),this.recipientDocumentType(),this.recipientPostalCode()]);}
+  protected updateRecipientEmail(event:Event):void{this.recipientEmail.set((event.target as HTMLInputElement).value.slice(0,254));}
+  protected updateRecipientPhone(event:Event):void{this.recipientPhone.set((event.target as HTMLInputElement).value.slice(0,40));}
+  protected updateEmailCopyRequested(event:Event):void{this.emailCopyRequested.set((event.target as HTMLInputElement).checked);}
+  protected updateRecipientIdentityType(event:Event):void{this.recipientDocumentType.set((event.target as HTMLSelectElement).value);this.fiscalCustomerId.set('');}
+  protected updateRecipientPostalCode(event:Event):void{this.recipientPostalCode.set((event.target as HTMLInputElement).value.slice(0,16));}
+  protected saveCustomerProfile(continued?:()=>void):void{
+    if(this.customerProfileBusy()||this.documentProblem())return;
+    const request={customerId:this.customerProfileId||null,name:this.recipientName().trim(),fiscalTaxStatus:this.recipientTaxStatus(),
+      documentNumber:this.recipientDocumentNumber().trim()||null,address:this.recipientAddress().trim()||null,locality:this.recipientLocality().trim()||null,
+      province:this.recipientProvince().trim()||null,email:this.recipientEmail().trim()||null,phone:this.recipientPhone().trim()||null,
+      documentType:this.recipientTaxStatus()==='finalConsumer'?this.recipientDocumentType()||null:'CUIT',postalCode:this.recipientPostalCode().trim()||null,expectedUpdatedAtUtc:this.customerProfileRevision,emailCopyRequested:this.emailCopyRequested()};
+    const before=this.customerFingerprint();this.customerProfileBusy.set(true);this.customerProfileNotice.set(null);
+    this.creditCustomerClient.saveFiscal(request).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:customer=>{
+      this.customerProfileBusy.set(false);this.customerProfileId=customer.id;this.customerProfileRevision=customer.profileUpdatedAtUtc??null;
+      this.savedCustomerFingerprint=before;this.customerProfileNotice.set('Datos del cliente guardados.');
+      if(before===this.customerFingerprint()){
+        this.fiscalCustomerId.set(this.documentType()!=='nonFiscalTicket'&&customer.name===this.recipientName().trim()?customer.id:'');continued?.();
+      }else this.customerProfileNotice.set('La ficha se guardó, pero seguiste editando. Revisá los cambios antes de continuar.');
+    },error:(e:HttpErrorResponse)=>{this.customerProfileBusy.set(false);this.customerProfileNotice.set(e.status===409?'La ficha cambió o el documento ya existe. Buscá nuevamente el cliente antes de guardar.':'No se pudo guardar la ficha. Revisá los datos y reintentá.');}});
+  }
+
   protected updatePurchaseOrderNumber(event: Event): void {
     this.purchaseOrderNumber.set((event.target as HTMLInputElement).value.slice(0, 81));
   }
 
   protected updateFiscalCustomerSearch(event: Event): void {
-    this.fiscalCustomerSearch.set((event.target as HTMLInputElement).value.slice(0, 100));
+    this.fiscalCustomerSearch.set((event.target as HTMLInputElement).value.slice(0,100));
+    if(this.customerSearchTimer)clearTimeout(this.customerSearchTimer);
+    this.customerSearchRevision++;
+    if(this.fiscalCustomerSearch().trim().length<3){this.fiscalCustomerOptions.set([]);return;}
+    this.customerSearchTimer=setTimeout(()=>this.searchFiscalCustomers(),250);
   }
 
   protected searchFiscalCustomers(): void {
+    if(this.customerSearchTimer)clearTimeout(this.customerSearchTimer);
+    const revision=++this.customerSearchRevision;
     this.fiscalCustomerLoading.set(true);
     this.fiscalCustomerError.set(null);
     this.creditCustomerClient.searchFiscal(this.fiscalCustomerSearch().trim()).subscribe({
       next: (customers) => {
+        if(revision!==this.customerSearchRevision||!this.checkoutNotice())return;
         this.fiscalCustomerOptions.set(customers);
         this.fiscalCustomerLoading.set(false);
       },
       error: () => {
         this.fiscalCustomerLoading.set(false);
+        if(revision!==this.customerSearchRevision)return;
         this.fiscalCustomerError.set('No se pudieron consultar las fichas fiscales.');
       },
     });
@@ -2844,7 +2903,7 @@ export class PosPage implements OnInit {
     }
     const before = [this.documentType(), this.recipientTaxStatus(), this.customerTaxStatusKnown(), this.fiscalCustomerSearch(),
       this.recipientName(), this.recipientDocumentNumber(), this.recipientAddress(),
-      this.recipientLocality(), this.recipientProvince()].join('\u0000');
+      this.recipientLocality(), this.recipientProvince(),this.recipientEmail(),this.recipientPhone(),this.recipientDocumentType(),this.recipientPostalCode()].join('\u0000');
     const requestId = ++this.fiscalLookupRequestId;
     this.fiscalRegistryLoading.set(true);
     this.fiscalRegistryNotice.set(null);
@@ -2855,7 +2914,7 @@ export class PosPage implements OnInit {
         this.fiscalRegistryLoading.set(false);
         const current = [this.documentType(), this.recipientTaxStatus(), this.customerTaxStatusKnown(), this.fiscalCustomerSearch(),
           this.recipientName(), this.recipientDocumentNumber(), this.recipientAddress(),
-          this.recipientLocality(), this.recipientProvince()].join('\u0000');
+          this.recipientLocality(), this.recipientProvince(),this.recipientEmail(),this.recipientPhone(),this.recipientDocumentType(),this.recipientPostalCode()].join('\u0000');
         if (current !== before) {
           this.fiscalRegistryNotice.set('Los datos se editaron durante la consulta; no se reemplazaron.');
           return;
@@ -2865,12 +2924,18 @@ export class PosPage implements OnInit {
         this.recipientAddress.set(result.address ?? this.recipientAddress());
         this.recipientLocality.set(result.locality ?? this.recipientLocality());
         this.recipientProvince.set(result.province ?? this.recipientProvince());
+        this.recipientEmail.set(result.email??this.recipientEmail());this.recipientPhone.set(result.phone??this.recipientPhone());
+        this.recipientDocumentType.set(result.documentType??this.recipientDocumentType());this.recipientPostalCode.set(result.postalCode??this.recipientPostalCode());
+        this.customerProfileId=result.customerId??'';this.customerProfileRevision=result.profileUpdatedAtUtc??null;
+        this.customerTaxStatusKnown.set(!!result.taxStatus);
         if (result.taxStatus) {
+          if(result.taxStatus!=='finalConsumer')this.customerKind.set('other');
           this.recipientTaxStatus.set(result.taxStatus);
           this.customerTaxStatusKnown.set(true);
           this.reconcileDocumentType();
         }
-        this.fiscalCustomerId.set(result.source === 'local' ? result.customerId ?? '' : '');
+        this.fiscalCustomerId.set(result.source==='local'||result.profileUpdatedFromArca?result.customerId??'':'');
+        if(result.customerId&&(result.source==='local'||result.source==='manual'||result.profileUpdatedFromArca))this.savedCustomerFingerprint=this.customerFingerprint();
         if (result.source === 'local' && result.customerId && result.customerCode && result.taxStatus) {
           const option: FiscalCustomerOption = {
             id: result.customerId, code: result.customerCode, name: result.name ?? '',
@@ -2894,28 +2959,29 @@ export class PosPage implements OnInit {
     });
   }
 
-  protected selectFiscalCustomer(event: Event): void {
-    const id = (event.target as HTMLSelectElement).value;
-    const customer = this.fiscalCustomerOptions().find((option) => option.id === id);
-    this.fiscalCustomerId.set(customer?.id ?? '');
-    if (!customer) return;
-    this.recipientTaxStatus.set(customer.fiscalTaxStatus);
-    this.customerTaxStatusKnown.set(true);
-    this.reconcileDocumentType();
-    this.recipientName.set(customer.name);
-    this.recipientDocumentNumber.set(customer.fiscalDocumentNumber ?? '');
-    this.recipientAddress.set(customer.fiscalAddress ?? '');
-    this.recipientLocality.set(customer.fiscalLocality ?? '');
-    this.recipientProvince.set(customer.fiscalProvince ?? '');
-    this.rememberDocumentChoice();
+  protected selectFiscalCustomer(event:Event):void{
+    const customer=this.fiscalCustomerOptions().find(c=>c.id===(event.target as HTMLSelectElement).value);
+    if(customer)this.chooseFiscalCustomer(customer);
   }
-
   private validCuit(value: string): boolean {
     if (!/^\d{11}$/.test(value)) return false;
     const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
     const sum = weights.reduce((total, weight, index) => total + Number(value[index]) * weight, 0);
     const check = 11 - sum % 11;
     return (check === 11 ? 0 : check === 10 ? 9 : check) === Number(value[10]);
+  }
+
+  protected chooseFiscalCustomer(customer:FiscalCustomerOption):void{
+    this.fiscalLookupRequestId++;this.fiscalRegistryLoading.set(false);
+    this.customerKind.set(this.validCuit(customer.fiscalDocumentNumber??'')||customer.fiscalTaxStatus&&customer.fiscalTaxStatus!=='finalConsumer'?'other':'finalConsumer');
+    this.customerProfileId=customer.id;this.customerProfileRevision=customer.profileUpdatedAtUtc??null;
+    this.recipientTaxStatus.set(customer.fiscalTaxStatus??'finalConsumer');this.customerTaxStatusKnown.set(!!customer.fiscalTaxStatus);
+    this.reconcileDocumentType();this.recipientName.set(customer.name);this.recipientDocumentNumber.set(customer.fiscalDocumentNumber??'');
+    this.recipientAddress.set(customer.fiscalAddress??'');this.recipientLocality.set(customer.fiscalLocality??'');this.recipientProvince.set(customer.fiscalProvince??'');
+    this.recipientEmail.set(customer.email??'');this.recipientPhone.set(customer.phone??'');
+    this.recipientDocumentType.set(customer.fiscalDocumentType??'');this.recipientPostalCode.set(customer.fiscalPostalCode??'');
+    this.fiscalCustomerId.set(customer.fiscalTaxStatus?customer.id:'');this.savedCustomerFingerprint=this.customerFingerprint();
+    this.fiscalRegistryNotice.set('Cliente seleccionado. Podés revisar y corregir sus datos.');this.rememberDocumentChoice();
   }
 
   protected updateCreditSearch(event: Event): void {
@@ -3014,8 +3080,12 @@ export class PosPage implements OnInit {
             recipientAddress: this.recipientAddress().trim() || undefined,
             recipientLocality: this.recipientLocality().trim() || undefined,
             recipientProvince: this.recipientProvince().trim() || undefined,
+            ...(this.recipientEmail().trim()?{recipientEmail:this.recipientEmail().trim()}:{}),
+            ...(this.recipientPhone().trim()?{recipientPhone:this.recipientPhone().trim()}:{}),
+            ...(this.emailCopyRequested()?{emailCopyRequested:true}:{}),
+            ...(this.recipientDocumentType()?{recipientDocumentType:this.recipientDocumentType()}:{}),
             purchaseOrderNumber: this.purchaseOrderNumber().trim() || undefined,
-            fiscalCustomerId: this.fiscalCustomerId() || undefined },
+            fiscalCustomerId:this.documentType()==='nonFiscalTicket'?undefined:this.fiscalCustomerId()||undefined },
           this.mercadoPagoIntent()?.approved ? this.mercadoPagoIntent()!.id : undefined));
         this.finishConfirmedSale(sale);
         return;

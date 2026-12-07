@@ -178,6 +178,7 @@ app.MapFiscalSalesBookEndpoints();
 app.MapAdminCustomerEndpoints();
 app.MapAdminExcelImportEndpoints();
 app.MapPosCustomerEndpoints();
+app.MapPosCustomerProfileEndpoints();
 app.MapCustomerCollectionEndpoints();
 app.MapCustomerCollectionCorrectionEndpoints();
 app.MapAdminAccountEndpoints();

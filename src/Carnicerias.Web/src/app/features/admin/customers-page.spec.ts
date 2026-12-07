@@ -97,13 +97,15 @@ describe('CustomersPage dialogs', () => {
     };
     fill('#customer-code', 'B2B-1');
     fill('#customer-name', 'Carnicería Cliente');
+    fill('#customer-email','ventas@cliente.com');
+    fill('#customer-phone','3511234567');
     fill('#customer-fiscal-status', 'registered');
     fill('#customer-fiscal-document', '30000000007');
     fill('#customer-fiscal-address', 'Calle 123');
     page.querySelector<HTMLButtonElement>('.editor-actions button[type="submit"]')!.click();
     const create = http.expectOne('/api/admin/customers');
     expect(create.request.body).toMatchObject({ code: 'B2B-1', name: 'Carnicería Cliente',
-      fiscalTaxStatus: 'registered', fiscalDocumentNumber: '30000000007', fiscalAddress: 'Calle 123' });
+      fiscalTaxStatus: 'registered', fiscalDocumentNumber: '30000000007', fiscalAddress: 'Calle 123',email:'ventas@cliente.com',phone:'3511234567' });
     create.flush({ id: 'new', code: 'B2B-1', name: 'Carnicería Cliente', isActive: true,
       creditEnabled: false, fiscalTaxStatus: 'registered', fiscalDocumentNumber: '30000000007',
       fiscalAddress: 'Calle 123' });

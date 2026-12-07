@@ -498,6 +498,12 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.Property(customer => customer.FiscalAddress).HasMaxLength(200);
             entity.Property(customer => customer.FiscalLocality).HasMaxLength(100);
             entity.Property(customer => customer.FiscalProvince).HasMaxLength(100);
+            entity.Property(customer=>customer.Email).HasMaxLength(254);
+            entity.Property(customer=>customer.Phone).HasMaxLength(40);
+            entity.Property(customer=>customer.FiscalPostalCode).HasMaxLength(16);
+            entity.Property(customer=>customer.FiscalDocumentType).HasMaxLength(8);
+            entity.Property(customer=>customer.ArcaDataJson).HasColumnType("jsonb");
+            entity.Property(customer=>customer.ProfileUpdatedAtUtc).IsConcurrencyToken();
             entity.Ignore(customer => customer.CanChargeToAccount);
             entity.HasOne<Company>().WithMany().HasForeignKey(customer => customer.CompanyId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -1180,6 +1186,9 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.Property(sale => sale.RecipientAddress).HasMaxLength(200);
             entity.Property(sale => sale.RecipientLocality).HasMaxLength(100);
             entity.Property(sale => sale.RecipientProvince).HasMaxLength(100);
+            entity.Property(sale=>sale.RecipientEmail).HasMaxLength(254);
+            entity.Property(sale=>sale.RecipientPhone).HasMaxLength(40);
+            entity.Property(sale=>sale.RecipientDocumentType).HasMaxLength(8);
             entity.Property(sale => sale.PaymentRequestHash).HasMaxLength(64).IsRequired();
             entity.HasOne<CustomerAccount>().WithMany()
                 .HasForeignKey(sale => new { sale.CompanyId, sale.CustomerId })

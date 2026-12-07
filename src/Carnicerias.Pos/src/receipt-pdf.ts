@@ -197,7 +197,7 @@ function validateFiscal(value: unknown, saleId: unknown, total: number): FiscalR
       !Number.isSafeInteger(fiscal['number']) || Number(fiscal['number']) < 1 ||
       Number(fiscal['number']) > 99999999 ||
       ![1, 6].includes(Number(fiscal['voucherType'])) ||
-      ![80, 96, 99].includes(Number(fiscal['receiverDocumentType'])) ||
+      ![80, 86, 87, 96, 99].includes(Number(fiscal['receiverDocumentType'])) ||
       !['finalConsumer', 'registered', 'smallTaxpayer', 'exempt'].includes(receiverTaxStatus) ||
       !Number.isSafeInteger(fiscal['receiverDocumentNumber']) ||
       Number(fiscal['receiverDocumentNumber']) < 0 ||

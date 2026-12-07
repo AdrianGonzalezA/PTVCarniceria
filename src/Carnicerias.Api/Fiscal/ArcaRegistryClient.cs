@@ -1,11 +1,13 @@
 using System.Text;
+using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
 
 namespace Carnicerias.Api.Fiscal;
 
 public sealed record ArcaRegistryPerson(string Cuit, string? Name, string? Address,
-    string? Locality, string? Province, string? TaxStatus);
+    string? Locality, string? Province, string? TaxStatus, string? PostalCode=null,
+    string? DocumentType=null,string? RegistryDataJson=null);
 
 public enum ArcaRegistryUnavailability
 {
@@ -105,7 +107,18 @@ public sealed class ArcaRegistryClient(HttpClient httpClient)
         return new(new ArcaRegistryPerson(cuit, Bounded(name, 200),
             Bounded(Read(address, "direccion"), 200),
             Bounded(Read(address, "localidad"), 100),
-            Bounded(Read(address, "descripcionProvincia"), 100), status), null, statusNotice);
+            Bounded(Read(address, "descripcionProvincia"), 100), status,
+            Bounded(Read(address,"codPostal"),16),Bounded(Read(general,"tipoClave"),8),
+            JsonSerializer.Serialize(result.Elements().Where(e=>e.Name.LocalName is "datosGenerales" or "datosRegimenGeneral" or "datosMonotributo" or "errorRegimenGeneral" or "errorMonotributo")
+                .GroupBy(e=>e.Name.LocalName).ToDictionary(g=>g.Key,g=>ToRegistryValue(g.First())))), null, statusNotice);
+    }
+
+    private static object ToRegistryValue(XElement element,int depth=0)
+    {
+        if(depth>16)throw new InvalidDataException("Registry nesting too deep.");
+        if(!element.HasElements)return element.Value.Trim();
+        return element.Elements().GroupBy(e=>e.Name.LocalName).ToDictionary(g=>g.Key,
+            g=>g.Count()==1?ToRegistryValue(g.First(),depth+1):(object)g.Select(e=>ToRegistryValue(e,depth+1)).ToArray());
     }
 
     private static bool HasActiveTax(XElement? group, string id) =>

@@ -79,7 +79,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
   };
   const receiverDocument = fiscal.receiverDocumentType === 99 && fiscal.receiverDocumentNumber === 0
     ? 'Documento: NR'
-    : `${fiscal.receiverDocumentType === 80 ? 'CUIT' : 'DNI'}: ${fiscal.receiverDocumentNumber}`;
+    : `${({80:'CUIT',86:'CUIL',87:'CDI',96:'DNI'} as Record<number,string>)[fiscal.receiverDocumentType]??'Documento'}: ${fiscal.receiverDocumentNumber}`;
   const paymentMethods: Record<string, string> = {
     cash: 'Efectivo', debit: 'Débito', credit: 'Crédito', transfer: 'Transferencia',
     mercadoPago: 'Mercado Pago', cheque: 'Cheque',

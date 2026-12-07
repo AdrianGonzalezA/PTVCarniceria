@@ -50,7 +50,8 @@ public static class SaleConfirmationEndpoints
             terms.CreditAppliedAmount, terms.DocumentType, terms.RecipientTaxStatus,
             terms.RecipientName, terms.RecipientDocumentNumber, terms.RecipientAddress,
             null, terms.FiscalCustomerId, terms.RecipientLocality, terms.RecipientProvince,
-            terms.PurchaseOrderNumber, checkout.Id, approved.Select(item => item.Id).ToArray());
+            terms.PurchaseOrderNumber, checkout.Id, approved.Select(item => item.Id).ToArray(),
+            terms.RecipientEmail,terms.RecipientPhone,terms.EmailCopyRequested,terms.RecipientDocumentType);
         return await ConfirmAsync(draftId, request, db, accessor, timeProvider, cancellationToken);
     }
 
@@ -155,7 +156,7 @@ public static class SaleConfirmationEndpoints
             {
                 documentChoice = SaleDocumentChoice.Create(request.DocumentType, request.RecipientTaxStatus,
                     request.RecipientName, request.RecipientDocumentNumber, request.RecipientAddress, total,
-                    request.RecipientLocality, request.RecipientProvince);
+                    request.RecipientLocality, request.RecipientProvince,request.RecipientEmail,request.RecipientPhone,request.EmailCopyRequested,request.RecipientDocumentType);
             }
             catch (ArgumentException)
             {
@@ -448,6 +449,10 @@ public static class SaleConfirmationEndpoints
             canonical += $"|commercial:{EncodeCommercial(request.PurchaseOrderNumber)}:" +
                 $"{EncodeCommercial(request.RecipientLocality)}:{EncodeCommercial(request.RecipientProvince)}";
         }
+        if(request.RecipientEmail is not null||request.RecipientPhone is not null||request.EmailCopyRequested||request.RecipientDocumentType is not null){
+            var contact=System.Text.Json.JsonSerializer.Serialize(new{request.RecipientEmail,request.RecipientPhone,request.EmailCopyRequested,request.RecipientDocumentType});
+            canonical+="|contact:"+Convert.ToBase64String(Encoding.UTF8.GetBytes(contact));
+        }
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
     }
 
@@ -489,7 +494,8 @@ public static class SaleConfirmationEndpoints
                 line.TaxableBase, line.TaxAmount, line.TaxRatePercent,
                 TaxTreatmentName(line.TaxTreatment), line.ScaleLabelReference)).ToArray(),
         sale.Payments.Select(payment => new SaleConfirmationPaymentResponse(
-            MethodName(payment.Method), payment.TenderedAmount, payment.AppliedAmount)).ToArray());
+            MethodName(payment.Method), payment.TenderedAmount, payment.AppliedAmount)).ToArray(),
+        sale.RecipientEmail,sale.RecipientPhone,sale.EmailCopyRequested,sale.RecipientDocumentType);
 
     private static string MethodName(PaymentMethod method) => method switch
     {
@@ -547,7 +553,8 @@ public static class SaleConfirmationEndpoints
         Guid? MercadoPagoIntentId = null, Guid? FiscalCustomerId = null,
         string? RecipientLocality = null, string? RecipientProvince = null,
         string? PurchaseOrderNumber = null, Guid? CheckoutId = null,
-        IReadOnlyList<Guid>? CheckoutInstrumentIds = null);
+        IReadOnlyList<Guid>? CheckoutInstrumentIds = null,string? RecipientEmail=null,string? RecipientPhone=null,
+        bool EmailCopyRequested=false,string? RecipientDocumentType=null);
     private sealed record PaymentRequest(string? Method, decimal Amount);
     private sealed record SaleConfirmationResponse(Guid Id, decimal Total, decimal ChangeAmount,
         DateTimeOffset ConfirmedAtUtc, Guid? CustomerId, decimal AccountChargeAmount,
@@ -557,7 +564,8 @@ public static class SaleConfirmationEndpoints
         string DocumentType, string RecipientTaxStatus, string? RecipientName,
         string? RecipientLocality, string? RecipientProvince,
         IReadOnlyList<SaleConfirmationLineResponse> Lines,
-        IReadOnlyList<SaleConfirmationPaymentResponse> Payments);
+        IReadOnlyList<SaleConfirmationPaymentResponse> Payments,string? RecipientEmail,string? RecipientPhone,
+        bool EmailCopyRequested,string? RecipientDocumentType);
     private sealed record SaleConfirmationLineResponse(string Code, string Name, string Unit,
         decimal Quantity, decimal UnitPrice, decimal LineTotal, string? PieceIdentifier,
         int? PieceCount,

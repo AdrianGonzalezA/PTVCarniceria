@@ -1,4 +1,6 @@
 using System.Text;
+using System.Data;
+using Npgsql;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Api.Fiscal;
 using Carnicerias.Api.Security;
@@ -27,6 +29,7 @@ public static class PosCustomerEndpoints
             .RequireOperationalContext();
         endpoints.MapGet("/api/customers/fiscal-lookup", FiscalLookupAsync)
             .RequireOperationalContext();
+        endpoints.MapPost("/api/customers/fiscal-lookup", FiscalLookupAsync).RequireOperationalContext();
         endpoints.MapGet("/api/customers/{customerId:guid}/account", AccountAsync)
             .RequireOperationalPermission(PlatformPermissionCatalog.PosAccountCharge);
         return endpoints;
@@ -131,16 +134,16 @@ public static class PosCustomerEndpoints
             return Results.Json(new ErrorResponse(new ApiError("VALIDATION_ERROR",
                 "No se pudo completar la solicitud", [])), statusCode: StatusCodes.Status400BadRequest);
         var query = db.CustomerAccounts.AsNoTracking().Where(customer =>
-            customer.CompanyId == accessor.Context.CompanyId && customer.IsActive &&
-            customer.FiscalTaxStatus != null);
-        var normalized = search?.Trim().Normalize(NormalizationForm.FormKC);
-        if (!string.IsNullOrEmpty(normalized))
-        {
-            var pattern = $"%{EscapeLike(normalized)}%";
-            query = query.Where(customer => EF.Functions.ILike(customer.Code, pattern, "\\") ||
-                EF.Functions.ILike(customer.Name, pattern, "\\") ||
-                (customer.FiscalDocumentNumber != null &&
-                 EF.Functions.ILike(customer.FiscalDocumentNumber, pattern, "\\")));
+            customer.CompanyId == accessor.Context.CompanyId && customer.IsActive);
+        var normalized=search?.Trim().Normalize(NormalizationForm.FormKC);
+        if(!string.IsNullOrWhiteSpace(normalized)){
+            if(normalized.All(c=>char.IsAsciiDigit(c)||c is '-' or ' '))normalized=new string(normalized.Where(char.IsAsciiDigit).ToArray());
+            foreach(var term in normalized.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(8)){
+                var pattern=$"%{EscapeLike(term)}%";
+                query=query.Where(c=>EF.Functions.ILike(c.Code,pattern,"\\")||EF.Functions.ILike(c.Name,pattern,"\\")||
+                    c.FiscalDocumentNumber!=null&&EF.Functions.ILike(c.FiscalDocumentNumber,pattern,"\\")||
+                    c.Email!=null&&EF.Functions.ILike(c.Email,pattern,"\\")||c.Phone!=null&&EF.Functions.ILike(c.Phone,pattern,"\\"));
+            }
         }
         var rows = await query.OrderBy(customer => customer.Name).ThenBy(customer => customer.Id)
             .Take(20).ToArrayAsync(cancellationToken);
@@ -151,17 +154,21 @@ public static class PosCustomerEndpoints
                 SaleRecipientTaxStatus.Registered => "registered",
                 SaleRecipientTaxStatus.SmallTaxpayer => "smallTaxpayer",
                 SaleRecipientTaxStatus.Exempt => "exempt",
-                _ => throw new InvalidOperationException("Unknown customer tax status")
+                _ => null
             }, customer.FiscalDocumentNumber, customer.FiscalAddress,
-            customer.FiscalLocality, customer.FiscalProvince)).ToArray());
+            customer.FiscalLocality, customer.FiscalProvince,customer.Email,customer.Phone,
+            customer.FiscalDocumentType,customer.FiscalPostalCode,customer.ProfileUpdatedAtUtc,customer.ArcaUpdatedAtUtc)).ToArray());
     }
 
     private static async Task<IResult> FiscalLookupAsync(string? cuit,
         PlatformAccessDbContext db, OperationalContextAccessor accessor,
         ArcaSettingsResolver settingsResolver, ArcaHomologationTicketProvider ticketProvider,
         ArcaRegistryClient registry, ILoggerFactory loggerFactory,
-        CancellationToken cancellationToken)
+        HttpContext http,TimeProvider time,CancellationToken cancellationToken)
     {
+        http.Response.Headers.CacheControl="no-store";
+        var origin=http.Request.Headers.Origin.ToString();
+        if(HttpMethods.IsPost(http.Request.Method)&&!string.IsNullOrEmpty(origin)&&!RequestOriginValidator.IsAllowed(origin,http.Request))return Results.StatusCode(403);
         if (!FiscalCuit.IsValid(cuit))
             return Results.Json(new ErrorResponse(new ApiError("VALIDATION_ERROR",
                 "Ingresá un CUIT válido de 11 dígitos", [])),
@@ -171,13 +178,6 @@ public static class PosCustomerEndpoints
                 customer.CompanyId == accessor.Context.CompanyId && customer.IsActive &&
                 customer.FiscalDocumentNumber == cuit)
             .OrderBy(customer => customer.Id).FirstOrDefaultAsync(cancellationToken);
-        if (local is not null && local.FiscalTaxStatus is not null &&
-            !string.IsNullOrWhiteSpace(local.Name) &&
-            !string.IsNullOrWhiteSpace(local.FiscalAddress))
-            return Results.Ok(new FiscalLookupResponse("local", local.Id, local.Code, local.Name,
-                cuit!, local.FiscalAddress, local.FiscalLocality, local.FiscalProvince,
-                TaxStatus(local.FiscalTaxStatus), null));
-
         var logger = loggerFactory.CreateLogger("Carnicerias.ArcaFiscalLookup");
         var stage = "settings";
         try
@@ -213,15 +213,32 @@ public static class PosCustomerEndpoints
                     _ => "ARCA devolvió una ficha incompleta. Completá y verificá los datos manualmente."
                 });
             }
-            return Results.Ok(new FiscalLookupResponse("arca", null, null,
-                local?.Name ?? person.Name, cuit!, local?.FiscalAddress ?? person.Address,
-                local?.FiscalLocality ?? person.Locality,
-                local?.FiscalProvince ?? person.Province,
-                TaxStatus(local?.FiscalTaxStatus) ?? person.TaxStatus,
-                person.TaxStatus is null || string.IsNullOrWhiteSpace(person.Name) ||
-                string.IsNullOrWhiteSpace(person.Address)
-                    ? lookup.Detail ?? "ARCA devolvió datos incompletos o ambiguos; verificá la ficha antes de emitir."
-                    : null));
+            var updated=false;string? updateNotice=null;
+            if(HttpMethods.IsPost(http.Request.Method)){
+                try{
+                    await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
+                    var matches=await db.CustomerAccounts.Where(c=>c.CompanyId==accessor.Context.CompanyId&&c.IsActive&&c.FiscalDocumentNumber==cuit).Take(2).ToArrayAsync(cancellationToken);
+                    var target=matches.Length==1?matches[0]:null;
+                    if(matches.Length>1)updateNotice="Hay varias fichas con este documento; seleccioná la correcta para editarla.";
+                    else if(target is not null&&(local is null||target.ProfileUpdatedAtUtc!=local.ProfileUpdatedAtUtc))updateNotice="La ficha cambió durante la consulta; no se sobrescribieron esos cambios.";
+                    else{
+                        if(target is null&&!string.IsNullOrWhiteSpace(person.Name)&&!string.IsNullOrWhiteSpace(person.Address)&&person.TaxStatus is not null)
+                            target=new CustomerAccount(accessor.Context.CompanyId,"C-"+Guid.NewGuid().ToString("N"),person.Name);
+                        if(target is not null&&CustomerRegistryUpdater.Apply(target,person,time.GetUtcNow())){
+                            if(matches.Length==0)db.CustomerAccounts.Add(target);
+                            await db.SaveChangesAsync(cancellationToken);await tx.CommitAsync(cancellationToken);local=target;updated=true;
+                        }
+                    }
+                }catch(DbUpdateConcurrencyException){updateNotice="La ficha cambió; recargá los datos antes de guardarla.";}
+                catch(DbUpdateException e)when(e.InnerException is PostgresException {SqlState:"23505" or "40001" or "40P01"}){updateNotice="Otra sesión modificó la ficha; recargá los datos.";}
+                catch(PostgresException e)when(e.SqlState is "40001" or "40P01"){updateNotice="Otra sesión modificó la ficha; recargá los datos.";}
+            }
+            return Results.Ok(new FiscalLookupResponse("arca",local?.Id,local?.Code,
+                person.Name??local?.Name,cuit!,person.Address??local?.FiscalAddress,
+                person.Locality??local?.FiscalLocality,person.Province??local?.FiscalProvince,person.TaxStatus,
+                updateNotice??lookup.Detail??(updated?"Ficha actualizada con los datos de ARCA.":null),
+                local?.Email,local?.Phone,person.DocumentType??local?.FiscalDocumentType,
+                person.PostalCode??local?.FiscalPostalCode,local?.ProfileUpdatedAtUtc,local?.ArcaUpdatedAtUtc,updated));
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested &&
             error is HttpRequestException or TaskCanceledException or InvalidDataException or
@@ -229,7 +246,7 @@ public static class PosCustomerEndpoints
                 System.Security.Cryptography.CryptographicException or ArcaWsaaFaultException or IOException)
         {
             var reason = error is ArcaWsaaFaultException fault ? $"WSAA_{fault.Code}" :
-                error is HttpRequestException http ? $"HTTP_{http.HttpRequestError}" :
+                error is HttpRequestException httpFailure ? $"HTTP_{httpFailure.HttpRequestError}" :
                 error.GetType().Name;
             LogFiscalLookupFailure(logger, stage, reason, null);
             return ManualFallback(local, cuit!, error is ArcaWsaaFaultException authorization
@@ -243,10 +260,11 @@ public static class PosCustomerEndpoints
     }
 
     private static IResult ManualFallback(CustomerAccount? local, string cuit, string? notice = null) =>
-        Results.Ok(new FiscalLookupResponse("manual", null, null, local?.Name, cuit,
+        Results.Ok(new FiscalLookupResponse("manual", local?.Id, local?.Code, local?.Name, cuit,
             local?.FiscalAddress, local?.FiscalLocality, local?.FiscalProvince,
             TaxStatus(local?.FiscalTaxStatus),
-            notice ?? "No se obtuvieron datos de ARCA. Completá y verificá la ficha manualmente."));
+            notice ?? "No se obtuvieron datos de ARCA. Completá y verificá la ficha manualmente.",
+            local?.Email,local?.Phone,local?.FiscalDocumentType,local?.FiscalPostalCode,local?.ProfileUpdatedAtUtc,local?.ArcaUpdatedAtUtc));
 
     private static string? TaxStatus(SaleRecipientTaxStatus? status) => status switch
     {
@@ -264,11 +282,13 @@ public static class PosCustomerEndpoints
 
     private sealed record CustomerOption(Guid Id, string Code, string Name);
     private sealed record FiscalCustomerOption(Guid Id, string Code, string Name,
-        string FiscalTaxStatus, string? FiscalDocumentNumber, string? FiscalAddress,
-        string? FiscalLocality, string? FiscalProvince);
+        string? FiscalTaxStatus, string? FiscalDocumentNumber, string? FiscalAddress,
+        string? FiscalLocality, string? FiscalProvince,string? Email=null,string? Phone=null,
+        string? FiscalDocumentType=null,string? FiscalPostalCode=null,DateTimeOffset? ProfileUpdatedAtUtc=null,DateTimeOffset? ArcaUpdatedAtUtc=null);
     internal sealed record FiscalLookupResponse(string Source, Guid? CustomerId, string? CustomerCode,
         string? Name, string DocumentNumber, string? Address, string? Locality, string? Province,
-        string? TaxStatus, string? Notice);
+        string? TaxStatus, string? Notice,string? Email=null,string? Phone=null,
+        string? DocumentType=null,string? PostalCode=null,DateTimeOffset? ProfileUpdatedAtUtc=null,DateTimeOffset? ArcaUpdatedAtUtc=null,bool ProfileUpdatedFromArca=false);
     private sealed record AccountSale(Guid SaleId, DateTimeOffset ChargedAtUtc,
         decimal OriginalAmount, decimal OutstandingAmount);
     private sealed record CustomerAccountResponse(Guid CustomerId, string CustomerCode, string CustomerName,

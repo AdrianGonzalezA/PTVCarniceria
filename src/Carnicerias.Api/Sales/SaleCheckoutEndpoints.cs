@@ -297,7 +297,7 @@ public static class SaleCheckoutEndpoints
         {
             document = SaleDocumentChoice.Create(terms.DocumentType, terms.RecipientTaxStatus,
                 terms.RecipientName, terms.RecipientDocumentNumber, terms.RecipientAddress,
-                total, terms.RecipientLocality, terms.RecipientProvince);
+                total, terms.RecipientLocality, terms.RecipientProvince,terms.RecipientEmail,terms.RecipientPhone,terms.EmailCopyRequested,terms.RecipientDocumentType);
         }
         catch (ArgumentException) { return Error(400, "DOCUMENT_DETAILS_INVALID"); }
         if (terms.AccountChargeAmount > 0 || terms.CreditAppliedAmount > 0)

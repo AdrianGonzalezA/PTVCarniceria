@@ -786,6 +786,7 @@ describe('PosPage', () => {
       }) } },
       { provide: InventoryPieceClient, useValue: { lookup: () => throwError(() => new HttpErrorResponse({ status: 404 })) } },
       { provide: CreditCustomerClient, useValue: { searchFiscal: () => of([]),
+        saveFiscal:(request:Parameters<CreditCustomerClient['saveFiscal']>[0])=>of({id:'saved-customer',code:'AUTO',name:request.name||'A CONSUMIDOR FINAL',fiscalTaxStatus:request.fiscalTaxStatus}),
         lookupFiscal: () => of({ source: 'manual', customerId: null, customerCode: null,
           name: null, documentNumber: '20164755100', address: null,
           locality: null, province: null, taxStatus: null, notice: null }),
@@ -799,6 +800,33 @@ describe('PosPage', () => {
         { provider: 'mercadoPago', modes: ['qr', 'point'] },
       ] }) } },
     ] });
+  });
+
+  it('finds a buyer by surname and keeps editable contact fields in checkout',async()=>{
+    const fixture=await checkoutWithGateways(null,false,[],2500,undefined,false,false);
+    const client=TestBed.inject(CreditCustomerClient);
+    const search=vi.spyOn(client,'searchFiscal').mockReturnValue(of([{id:'buyer-1',code:'C1',name:'Pérez Juan',fiscalTaxStatus:'finalConsumer',fiscalDocumentNumber:null,fiscalAddress:null,fiscalLocality:null,fiscalProvince:null,email:'juan@example.com',phone:'3511234567'}]));
+    const input=fixture.nativeElement.querySelector('#checkout-customer-search') as HTMLInputElement;
+    input.value='Pérez';input.dispatchEvent(new Event('input',{bubbles:true}));
+    (fixture.nativeElement.querySelector('.customer-search-button') as HTMLButtonElement).click();fixture.detectChanges();
+    expect(search).toHaveBeenCalledWith('Pérez');
+    (fixture.nativeElement.querySelector('.customer-search-result') as HTMLButtonElement).click();fixture.detectChanges();
+    continueToDocument(fixture);
+    expect((fixture.nativeElement.querySelector('#receipt-email') as HTMLInputElement).value).toBe('juan@example.com');
+    expect((fixture.nativeElement.querySelector('#receipt-phone') as HTMLInputElement).value).toBe('3511234567');
+  });
+
+  it('requires only a valid email for a consumer copy while preserving fiscal identification rules',async()=>{
+    const fixture=await checkoutWithGateways(null,false,[],2500,undefined,false,false);
+    continueToDocument(fixture);
+    const copy=fixture.nativeElement.querySelector('#receipt-email-requested') as HTMLInputElement;
+    copy.click();fixture.detectChanges();
+    const next=fixture.nativeElement.querySelector('.document-continue-button') as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    const email=fixture.nativeElement.querySelector('#receipt-email') as HTMLInputElement;
+    email.value='comprador@example.com';email.dispatchEvent(new Event('input',{bubbles:true}));fixture.detectChanges();
+    expect(next.disabled).toBe(false);expect(fixture.nativeElement.textContent).not.toContain('CUIT (obligatorio)');
+    next.click();fixture.detectChanges();expect(fixture.nativeElement.querySelector('.checkout-review')).not.toBeNull();
   });
 
   it('loads an exact local CUIT profile without changing the open ticket', async () => {

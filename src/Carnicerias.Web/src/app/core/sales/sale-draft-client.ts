@@ -42,6 +42,7 @@ export interface SaleDocumentRequest {
   readonly recipientAddress?: string;
   readonly recipientLocality?: string;
   readonly recipientProvince?: string;
+  readonly recipientEmail?:string|null;readonly recipientPhone?:string|null;readonly emailCopyRequested?:boolean;readonly recipientDocumentType?:string|null;
   readonly fiscalCustomerId?: string;
   readonly purchaseOrderNumber?: string;
 }
@@ -63,6 +64,7 @@ export interface ConfirmedSale {
   readonly recipientName?: string | null;
   readonly recipientLocality?: string | null;
   readonly recipientProvince?: string | null;
+  readonly recipientEmail?:string|null;readonly recipientPhone?:string|null;readonly emailCopyRequested?:boolean;readonly recipientDocumentType?:string|null;
   readonly fiscalCustomerId?: string | null;
   readonly fiscalCustomerCode?: string | null;
   readonly purchaseOrderNumber?: string | null;

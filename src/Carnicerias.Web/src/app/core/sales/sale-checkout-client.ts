@@ -37,6 +37,7 @@ export interface CheckoutTerms {
   readonly recipientAddress?: string | null;
   readonly recipientLocality?: string | null;
   readonly recipientProvince?: string | null;
+  readonly recipientEmail?:string|null;readonly recipientPhone?:string|null;readonly emailCopyRequested?:boolean;readonly recipientDocumentType?:string|null;
   readonly fiscalCustomerId?: string | null;
   readonly purchaseOrderNumber?: string | null;
 }

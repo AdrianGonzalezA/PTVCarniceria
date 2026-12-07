@@ -39,7 +39,7 @@
       <form class="search-form" (submit)="$event.preventDefault(); search()">
         <label for="customer-search">Buscar cliente</label>
         <div>
-          <input id="customer-search" type="search" maxlength="100" [value]="searchDraft()" (input)="updateSearch($event)" placeholder="Código o nombre" />
+          <input id="customer-search" type="search" maxlength="100" [value]="searchDraft()" (input)="updateSearch($event)" placeholder="Código, nombre, apellido, documento, email o teléfono" />
           <button type="submit" [disabled]="isLoading()">Buscar</button>
         </div>
       </form>
@@ -92,11 +92,16 @@
           @if (editorForm.controls.code.touched && editorForm.controls.code.invalid) {
             <p class="field-error" role="alert">Ingresá un código de hasta 80 caracteres.</p>
           }
-          <label for="customer-name">Nombre o razón social</label>
+          <label for="customer-name">Nombre y apellido o razón social</label>
           <input id="customer-name" formControlName="name" maxlength="200" autocomplete="off" required />
           @if (editorForm.controls.name.touched && editorForm.controls.name.invalid) {
             <p class="field-error" role="alert">Ingresá un nombre de hasta 200 caracteres.</p>
           }
+          <label for="customer-email">Correo electrónico (opcional)</label>
+          <input id="customer-email" type="email" formControlName="email" maxlength="254" autocomplete="email" />
+          <label for="customer-phone">Teléfono (opcional)</label>
+          <input id="customer-phone" type="tel" formControlName="phone" maxlength="40" autocomplete="tel" />
+          @if(editorForm.controls.email.touched&&editorForm.controls.email.invalid){<p class="field-error" role="alert">Ingresá un correo válido.</p>}
           <label for="customer-fiscal-status">Condición IVA (opcional)</label>
           <select id="customer-fiscal-status" formControlName="fiscalTaxStatus">
             <option value="">Sin ficha fiscal</option>
@@ -105,14 +110,20 @@
             <option value="smallTaxpayer">Monotributista</option>
             <option value="exempt">Exento</option>
           </select>
-          <label for="customer-fiscal-document">CUIT o DNI</label>
+          <label for="customer-document-type">Tipo de documento</label>
+          <select id="customer-document-type" formControlName="fiscalDocumentType"><option value="">Según documento</option><option value="CUIT">CUIT</option><option value="CUIL">CUIL</option><option value="CDI">CDI</option><option value="DNI">DNI</option></select>
+          <label for="customer-fiscal-document">CUIT, CUIL, CDI o DNI</label>
           <input id="customer-fiscal-document" formControlName="fiscalDocumentNumber" maxlength="20" autocomplete="off" />
+          <button type="button" class="secondary-button" [disabled]="registryBusy()||isSaving()" (click)="consultRegistry()">{{registryBusy()?'Consultando ARCA…':'Actualizar desde ARCA'}}</button>
+          @if(registryNotice();as notice){<p role="status">{{notice}}</p>}
           <label for="customer-fiscal-address">Domicilio fiscal</label>
           <input id="customer-fiscal-address" formControlName="fiscalAddress" maxlength="200" autocomplete="off" />
           <label for="customer-fiscal-locality">Localidad</label>
           <input id="customer-fiscal-locality" formControlName="fiscalLocality" maxlength="100" autocomplete="off" />
           <label for="customer-fiscal-province">Provincia</label>
           <input id="customer-fiscal-province" formControlName="fiscalProvince" maxlength="100" autocomplete="off" />
+          <label for="customer-postal-code">Código postal (opcional)</label>
+          <input id="customer-postal-code" formControlName="fiscalPostalCode" maxlength="16" autocomplete="postal-code" />
           @if (!editingId()) { <p>El cliente se crea sin cuenta corriente; podés habilitarla después desde la lista.</p> }
           @if (actionError(); as error) { <p class="field-error" role="alert">{{ error }}</p> }
           <div class="editor-actions">

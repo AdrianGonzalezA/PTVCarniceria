@@ -64,6 +64,8 @@ public sealed class ConfirmedSale
         RecipientAddress = documentChoice?.RecipientAddress;
         RecipientLocality = documentChoice?.RecipientLocality;
         RecipientProvince = documentChoice?.RecipientProvince;
+        RecipientEmail=documentChoice?.RecipientEmail;RecipientPhone=documentChoice?.RecipientPhone;
+        EmailCopyRequested=documentChoice?.EmailCopyRequested??false;RecipientDocumentType=documentChoice?.RecipientDocumentType;
     }
 
     public Guid Id { get; private set; }
@@ -94,6 +96,10 @@ public sealed class ConfirmedSale
     public string? RecipientAddress { get; private set; }
     public string? RecipientLocality { get; private set; }
     public string? RecipientProvince { get; private set; }
+    public string? RecipientEmail {get;private set;}
+    public string? RecipientPhone {get;private set;}
+    public bool EmailCopyRequested {get;private set;}
+    public string? RecipientDocumentType {get;private set;}
     public List<ConfirmedSaleLine> Lines { get; private set; } = [];
     public List<SalePayment> Payments { get; private set; } = [];
 }

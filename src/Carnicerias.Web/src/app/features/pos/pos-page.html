@@ -469,13 +469,26 @@
         @if (checkoutStep() === 'customer') {
           <section class="checkout-customer" aria-labelledby="checkout-customer-title">
             <h3 id="checkout-customer-title">Cliente de la venta</h3>
+            <label for="checkout-customer-search">Buscar por nombre, apellido, documento, email o teléfono</label>
+            <div class="customer-search-controls">
+              <input id="checkout-customer-search" type="search" maxlength="100" autocomplete="off" [value]="fiscalCustomerSearch()" (input)="updateFiscalCustomerSearch($event)" placeholder="Escribí al menos 3 caracteres" />
+              <button class="customer-search-button" type="button" [disabled]="fiscalCustomerLoading()" (click)="searchFiscalCustomers()">Buscar</button>
+            </div>
+            @if(fiscalCustomerLoading()){<p role="status">Buscando clientes…</p>}
+            @if(fiscalCustomerError();as error){<p class="pos-error" role="alert">{{error}}</p>}
+            @if(fiscalCustomerOptions().length){<ul class="customer-search-results" aria-label="Clientes encontrados">
+              @for(customer of fiscalCustomerOptions();track customer.id){<li><button class="customer-search-result" type="button" (click)="chooseFiscalCustomer(customer)">
+                <strong>{{customer.name}}</strong> · {{customer.fiscalDocumentNumber||customer.code}}
+                @if(customer.email){<span> · {{customer.email}}</span>}
+              </button></li>}
+            </ul>}
             <label for="checkout-customer-kind">Tipo de cliente</label>
             <select id="checkout-customer-kind" [value]="customerKind()" (change)="selectCustomerKind($event)">
               <option value="finalConsumer">Consumidor final</option>
               <option value="other">Otro</option>
             </select>
             @if (customerKind() === 'other') {
-              <label for="checkout-cuit">CUIT del cliente</label>
+              <label for="checkout-cuit">CUIT / CUIL del cliente</label>
               <input id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
                 placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
                 (input)="updateCheckoutCuit($event)" />
@@ -515,7 +528,7 @@
               <option value="exempt">Exento</option>
             </select>
             @if (fiscalRegistryLoading()) { <p class="payment-guidance" role="status">Consultando la ficha fiscal… Podés elegir la condición fiscal manualmente para continuar.</p> }
-            @if (fiscalRegistryNotice() && !customerTaxStatusKnown()) {
+            @if (fiscalRegistryNotice()) {
               <p class="payment-guidance fiscal-lookup-notice" role="status">{{ fiscalRegistryNotice() }}</p>
             }
             @if (!checkoutCommitted()) {
@@ -524,9 +537,13 @@
           }
           @if (documentType() !== 'nonFiscalTicket') {
             <div class="sale-document-fields">
-              <label for="sale-recipient-name">Nombre o razón social @if (customerKind() === 'other' || recipientTaxStatus() !== 'finalConsumer') { (obligatorio) }</label>
+              <label for="sale-recipient-name">Nombre o razón social @if (recipientTaxStatus() !== 'finalConsumer') { (obligatorio) }</label>
               <input id="sale-recipient-name" maxlength="200" autocomplete="off" [value]="recipientName()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientName($event)" />
-              <label for="sale-recipient-document-number">{{ customerKind() === 'other' || recipientTaxStatus() !== 'finalConsumer' ? 'CUIT (obligatorio)' : 'DNI o CUIT' }}</label>
+              @if(recipientTaxStatus()==='finalConsumer'){
+                <label for="sale-recipient-document-type">Tipo de documento (si corresponde)</label>
+                <select id="sale-recipient-document-type" [value]="recipientDocumentType()" (change)="updateRecipientIdentityType($event)" [disabled]="checkoutBusy()||checkoutCommitted()"><option value="">Según documento</option><option value="DNI">DNI</option><option value="CUIT">CUIT</option><option value="CUIL">CUIL</option><option value="CDI">CDI</option></select>
+              }
+              <label for="sale-recipient-document-number">{{ recipientTaxStatus() !== 'finalConsumer' ? 'CUIT (obligatorio)' : 'DNI, CUIT o CUIL' }}</label>
               <input id="sale-recipient-document-number" inputmode="numeric" maxlength="20" autocomplete="off"
                 [value]="customerKind() === 'other' ? formatCuit(recipientDocumentNumber()) : recipientDocumentNumber()"
                 [disabled]="checkoutBusy() || checkoutCommitted() || customerKind() === 'other'" (input)="updateRecipientDocumentNumber($event)" />
@@ -536,9 +553,27 @@
               <input id="sale-recipient-locality" maxlength="100" autocomplete="off" [value]="recipientLocality()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientLocality($event)" />
               <label for="sale-recipient-province">Provincia (opcional)</label>
               <input id="sale-recipient-province" maxlength="100" autocomplete="off" [value]="recipientProvince()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientProvince($event)" />
+              <label for="sale-recipient-postal-code">Código postal (opcional)</label>
+              <input id="sale-recipient-postal-code" maxlength="16" autocomplete="postal-code" [value]="recipientPostalCode()" (input)="updateRecipientPostalCode($event)" [disabled]="checkoutBusy()||checkoutCommitted()" />
               <label for="sale-purchase-order">Pedido u orden de compra (opcional)</label>
               <input id="sale-purchase-order" maxlength="80" autocomplete="off" [value]="purchaseOrderNumber()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updatePurchaseOrderNumber($event)" />
             </div>
+          }
+          @if(!checkoutCommitted()){
+            <fieldset class="receipt-contact-fields"><legend>Contacto para el comprobante</legend>
+              @if(documentType()==='nonFiscalTicket'){
+                <label for="sale-recipient-name">Nombre y apellido (opcional)</label><input id="sale-recipient-name" maxlength="200" autocomplete="name" [value]="recipientName()" (input)="updateRecipientName($event)" />
+              }
+              <label for="receipt-email-requested"><input id="receipt-email-requested" type="checkbox" [checked]="emailCopyRequested()" (change)="updateEmailCopyRequested($event)" /> El cliente solicita copia por correo</label>
+              <label for="receipt-email">Email {{emailCopyRequested()?'(obligatorio para la copia)':'(opcional)'}}</label>
+              <input id="receipt-email" type="email" maxlength="254" autocomplete="email" [value]="recipientEmail()" (input)="updateRecipientEmail($event)" />
+              <label for="receipt-phone">Teléfono (opcional)</label>
+              <input id="receipt-phone" type="tel" maxlength="40" autocomplete="tel" [value]="recipientPhone()" (input)="updateRecipientPhone($event)" />
+              @if(emailCopyRequested()){<p class="payment-guidance">Se guarda el email de destino. El envío por correo todavía no está habilitado.</p>}
+              @if(recipientDocumentNumber().replaceAll('-','').replaceAll(' ','').length===11){<button type="button" class="change-customer-button" [disabled]="fiscalRegistryLoading()||customerProfileBusy()" (click)="lookupFiscalCuit()">Actualizar desde ARCA</button>}
+              <button type="button" class="change-customer-button save-customer-profile" [disabled]="!!documentProblem()" (click)="saveCustomerProfile()">{{customerProfileBusy()?'Guardando ficha…':'Guardar ficha del cliente'}}</button>
+              @if(customerProfileNotice();as notice){<p class="payment-guidance" role="status">{{notice}}</p>}
+            </fieldset>
           }
           @if (documentProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
         </section>

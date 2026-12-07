@@ -1,4 +1,6 @@
 using System.Text;
+using System.Net.Mail;
+using System.Text.Json;
 
 namespace Carnicerias.Infrastructure;
 
@@ -30,12 +32,45 @@ public sealed class CustomerAccount
     public string Name { get; private set; } = string.Empty;
     public bool IsActive { get; private set; }
     public bool CreditEnabled { get; private set; }
+    public string? Email { get; private set; }
+    public string? Phone { get; private set; }
+    public string? FiscalPostalCode { get; private set; }
+    public string? FiscalDocumentType { get; private set; }
+    public string? ArcaDataJson { get; private set; }
+    public DateTimeOffset? ArcaUpdatedAtUtc { get; private set; }
+    public DateTimeOffset? ProfileUpdatedAtUtc { get; private set; }
     public bool CanChargeToAccount => IsActive && CreditEnabled;
     public SaleRecipientTaxStatus? FiscalTaxStatus { get; private set; }
     public string? FiscalDocumentNumber { get; private set; }
     public string? FiscalAddress { get; private set; }
     public string? FiscalLocality { get; private set; }
     public string? FiscalProvince { get; private set; }
+
+    public void UpdateContact(string? email,string? phone)
+    {
+        var nextEmail=NormalizeOptional(email,254);var nextPhone=NormalizeOptional(phone,40);
+        if(nextEmail is not null && (!MailAddress.TryCreate(nextEmail,out var parsed) || parsed.Address!=nextEmail))
+            throw new ArgumentException("Invalid customer email.");
+        if(new[]{nextEmail,nextPhone}.Any(value=>value?.Any(char.IsControl)==true))
+            throw new ArgumentException("Invalid customer contact.");
+        Email=nextEmail;Phone=nextPhone;Touch();
+    }
+    public void UpdateFiscalIdentity(string? documentType,string? postalCode)
+    {
+        if(documentType is not null && documentType is not ("CUIT" or "CUIL" or "CDI" or "DNI"))
+            throw new ArgumentException("Invalid customer document type.");
+        var postal=NormalizeOptional(postalCode,16);
+        if(postal?.Any(char.IsControl)==true)throw new ArgumentException("Invalid postal code.");
+        FiscalDocumentType=documentType;FiscalPostalCode=postal;Touch();
+    }
+    public void RecordArcaData(string json,DateTimeOffset at)
+    {
+        if(json.Length>1_000_000)throw new ArgumentException("Registry data too large.");
+        using var parsed=JsonDocument.Parse(json);
+        if(parsed.RootElement.ValueKind!=JsonValueKind.Object)throw new ArgumentException("Invalid registry data.");
+        ArcaDataJson=json;ArcaUpdatedAtUtc=at.ToUniversalTime();Touch();
+    }
+    private void Touch(){var now=DateTimeOffset.UtcNow;ProfileUpdatedAtUtc=new DateTimeOffset(now.Ticks-now.Ticks%10,TimeSpan.Zero);}
 
     public void UpdateFiscalProfile(SaleRecipientTaxStatus? taxStatus, string? documentNumber,
         string? address, string? locality, string? province)
@@ -50,6 +85,7 @@ public sealed class CustomerAccount
             FiscalAddress = null;
             FiscalLocality = null;
             FiscalProvince = null;
+            FiscalPostalCode=null;FiscalDocumentType=null;Touch();
             return;
         }
 
@@ -72,6 +108,7 @@ public sealed class CustomerAccount
         FiscalAddress = fiscal.RecipientAddress;
         FiscalLocality = normalizedLocality;
         FiscalProvince = normalizedProvince;
+        Touch();
     }
 
     private static string? NormalizeOptional(string? value, int maximum)
@@ -93,6 +130,7 @@ public sealed class CustomerAccount
         Code = trimmedCode;
         NormalizedCode = trimmedCode.ToUpperInvariant();
         Name = trimmedName;
+        Touch();
     }
 
     public void EnableCredit()

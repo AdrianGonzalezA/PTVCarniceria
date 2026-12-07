@@ -12,6 +12,8 @@ export interface AdminCustomer {
   readonly fiscalAddress?: string | null;
   readonly fiscalLocality?: string | null;
   readonly fiscalProvince?: string | null;
+  readonly email?:string|null;readonly phone?:string|null;readonly fiscalDocumentType?:string|null;readonly fiscalPostalCode?:string|null;
+  readonly profileUpdatedAtUtc?:string|null;readonly arcaUpdatedAtUtc?:string|null;
 }
 
 export interface AdminCustomerFiscalProfile {
@@ -36,6 +38,8 @@ export interface AdminCustomerUpdate {
   readonly isActive?: boolean;
   readonly creditEnabled?: boolean;
   readonly clearFiscalProfile?: boolean;
+  readonly updateContact?:boolean;readonly email?:string|null;readonly phone?:string|null;
+  readonly updateFiscalIdentity?:boolean;readonly fiscalDocumentType?:string|null;readonly fiscalPostalCode?:string|null;
   readonly fiscalTaxStatus?: AdminCustomerFiscalProfile['fiscalTaxStatus'];
   readonly fiscalDocumentNumber?: string;
   readonly fiscalAddress?: string;
@@ -54,8 +58,8 @@ export class AdminCustomerClient {
     return this.http.get<AdminCustomerPage>(this.endpoint, { params, withCredentials: true });
   }
 
-  create(code: string, name: string, fiscal?: AdminCustomerFiscalProfile) {
-    return this.http.post<AdminCustomer>(this.endpoint, { code, name, ...fiscal }, { withCredentials: true });
+  create(code: string, name: string, fiscal?: AdminCustomerFiscalProfile,contact?:Pick<AdminCustomer,'email'|'phone'|'fiscalDocumentType'|'fiscalPostalCode'>) {
+    return this.http.post<AdminCustomer>(this.endpoint, { code, name, ...fiscal,...contact }, { withCredentials: true });
   }
 
   update(id: string, changes: AdminCustomerUpdate) {

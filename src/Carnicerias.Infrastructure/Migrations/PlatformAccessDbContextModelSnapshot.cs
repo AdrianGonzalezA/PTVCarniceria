@@ -775,6 +775,9 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<int>("DocumentType")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("EmailCopyRequested")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("FiscalCustomerCode")
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
@@ -805,6 +808,14 @@ namespace Carnicerias.Infrastructure.Migrations
                         .HasMaxLength(11)
                         .HasColumnType("character varying(11)");
 
+                    b.Property<string>("RecipientDocumentType")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("RecipientEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
                     b.Property<string>("RecipientLocality")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -812,6 +823,10 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<string>("RecipientName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RecipientPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("RecipientProvince")
                         .HasMaxLength(100)
@@ -979,6 +994,12 @@ namespace Carnicerias.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ArcaDataJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset?>("ArcaUpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -990,6 +1011,10 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<bool>("CreditEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
                     b.Property<string>("FiscalAddress")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -998,9 +1023,17 @@ namespace Carnicerias.Infrastructure.Migrations
                         .HasMaxLength(11)
                         .HasColumnType("character varying(11)");
 
+                    b.Property<string>("FiscalDocumentType")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.Property<string>("FiscalLocality")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FiscalPostalCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<string>("FiscalProvince")
                         .HasMaxLength(100)
@@ -1021,6 +1054,14 @@ namespace Carnicerias.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("ProfileUpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 

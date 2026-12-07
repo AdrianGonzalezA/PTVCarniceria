@@ -8,11 +8,13 @@ export interface CreditCustomerOption {
 }
 
 export interface FiscalCustomerOption extends CreditCustomerOption {
-  readonly fiscalTaxStatus: 'finalConsumer' | 'registered' | 'smallTaxpayer' | 'exempt';
+  readonly fiscalTaxStatus: 'finalConsumer' | 'registered' | 'smallTaxpayer' | 'exempt' | null;
   readonly fiscalDocumentNumber: string | null;
   readonly fiscalAddress: string | null;
   readonly fiscalLocality: string | null;
   readonly fiscalProvince: string | null;
+  readonly email?:string|null;readonly phone?:string|null;readonly fiscalDocumentType?:string|null;readonly fiscalPostalCode?:string|null;
+  readonly profileUpdatedAtUtc?:string|null;readonly arcaUpdatedAtUtc?:string|null;
 }
 
 export interface FiscalLookupResult {
@@ -26,6 +28,9 @@ export interface FiscalLookupResult {
   readonly province: string | null;
   readonly taxStatus: FiscalCustomerOption['fiscalTaxStatus'] | null;
   readonly notice: string | null;
+  readonly profileUpdatedFromArca?:boolean;
+  readonly email?:string|null;readonly phone?:string|null;readonly documentType?:string|null;readonly postalCode?:string|null;
+  readonly profileUpdatedAtUtc?:string|null;readonly arcaUpdatedAtUtc?:string|null;
 }
 
 export interface CreditCustomerAccount {
@@ -91,10 +96,16 @@ export class CreditCustomerClient {
   }
 
   lookupFiscal(cuit: string) {
-    return this.http.get<FiscalLookupResult>('/api/customers/fiscal-lookup',
+    return this.http.post<FiscalLookupResult>('/api/customers/fiscal-lookup',null,
       { params: new HttpParams().set('cuit', cuit), withCredentials: true });
   }
 
+
+  saveFiscal(request:{customerId?:string|null;name:string;fiscalTaxStatus:string;documentNumber?:string|null;
+    address?:string|null;locality?:string|null;province?:string|null;email?:string|null;phone?:string|null;
+    documentType?:string|null;postalCode?:string|null;expectedUpdatedAtUtc?:string|null;emailCopyRequested?:boolean}){
+    return this.http.post<FiscalCustomerOption>('/api/customers/fiscal-profile',request,{withCredentials:true});
+  }
 
   account(customerId: string, page = 1) {
     return this.http.get<CreditCustomerAccount>(`/api/customers/${encodeURIComponent(customerId)}/account`,

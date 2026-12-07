@@ -1,3 +1,4 @@
+import {CreditCustomerClient} from '../../core/customers/credit-customer-client';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -17,6 +18,8 @@ import { CurrentSession, SessionClient } from '../../core/session/session-client
   styleUrls: ['./admin-page.scss', './categories-page.scss'],
 })
 export class CustomersPage implements OnInit {
+  private readonly registry=inject(CreditCustomerClient);
+  protected readonly registryBusy=signal(false);protected readonly registryNotice=signal<string|null>(null);
   private readonly customers = inject(AdminCustomerClient);
   private readonly sessions = inject(SessionClient);
   private readonly router = inject(Router);
@@ -25,6 +28,8 @@ export class CustomersPage implements OnInit {
   protected readonly editorForm = this.formBuilder.nonNullable.group({
     code: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(80)]],
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
+    email:['',[Validators.email,Validators.maxLength(254)]],phone:['',[Validators.maxLength(40)]],
+    fiscalDocumentType:[''],fiscalPostalCode:['',[Validators.maxLength(16)]],
     fiscalTaxStatus: [''],
     fiscalDocumentNumber: ['', [Validators.maxLength(20)]],
     fiscalAddress: ['', [Validators.maxLength(200)]],
@@ -85,7 +90,7 @@ export class CustomersPage implements OnInit {
   protected startCreate(): void {
     this.editingId.set(null);
     this.editorForm.reset({ code: '', name: '', fiscalTaxStatus: '', fiscalDocumentNumber: '',
-      fiscalAddress: '', fiscalLocality: '', fiscalProvince: '' });
+      fiscalAddress: '', fiscalLocality: '', fiscalProvince: '',email:'',phone:'',fiscalDocumentType:'',fiscalPostalCode:'' });
     this.actionMessage.set(null);
     this.actionError.set(null);
     this.editorOpen.set(true);
@@ -98,7 +103,8 @@ export class CustomersPage implements OnInit {
       fiscalDocumentNumber: customer.fiscalDocumentNumber ?? '',
       fiscalAddress: customer.fiscalAddress ?? '',
       fiscalLocality: customer.fiscalLocality ?? '',
-      fiscalProvince: customer.fiscalProvince ?? '' });
+      fiscalProvince: customer.fiscalProvince ?? '',email:customer.email??'',phone:customer.phone??'',
+      fiscalDocumentType:customer.fiscalDocumentType??'',fiscalPostalCode:customer.fiscalPostalCode??'' });
     this.actionMessage.set(null);
     this.actionError.set(null);
     this.editorOpen.set(true);
@@ -141,9 +147,11 @@ export class CustomersPage implements OnInit {
     this.actionError.set(null);
     this.actionMessage.set(null);
     const id = this.editingId();
-    const operation = id ? this.customers.update(id, { code, name, ...fiscal,
+    const contact={email:this.editorForm.controls.email.value.trim(),phone:this.editorForm.controls.phone.value.trim(),
+      fiscalDocumentType:this.editorForm.controls.fiscalDocumentType.value||null,fiscalPostalCode:this.editorForm.controls.fiscalPostalCode.value.trim()};
+    const operation = id ? this.customers.update(id, { code, name, ...fiscal,...contact,updateContact:true,updateFiscalIdentity:true,
       ...(!fiscal && this.pageData()?.items.some((item) => item.id === id && item.fiscalTaxStatus)
-        ? { clearFiscalProfile: true } : {}) }) : this.customers.create(code, name, fiscal);
+        ? { clearFiscalProfile: true } : {}) }) : this.customers.create(code, name, fiscal,contact);
     operation.subscribe({
       next: (customer) => {
         this.isSaving.set(false);
@@ -158,6 +166,24 @@ export class CustomersPage implements OnInit {
         this.actionError.set(this.errorMessage(error));
       },
     });
+  }
+
+  protected consultRegistry():void{
+    if(this.registryBusy()||this.isSaving())return;
+    const cuit=this.editorForm.controls.fiscalDocumentNumber.value.replace(/[- ]/g,'');
+    if(!/^\d{11}$/.test(cuit)){this.registryNotice.set('Ingresá un CUIT o CUIL de 11 dígitos para consultar.');return;}
+    const before=JSON.stringify(this.editorForm.getRawValue());this.registryBusy.set(true);this.registryNotice.set(null);
+    this.registry.lookupFiscal(cuit).subscribe({next:r=>{
+      this.registryBusy.set(false);
+      if(!this.editorOpen()||JSON.stringify(this.editorForm.getRawValue())!==before){this.registryNotice.set('Editaste los datos durante la consulta; se conservaron tus cambios.');return;}
+      this.editorForm.patchValue({name:r.name??this.editorForm.controls.name.value,
+        fiscalTaxStatus:r.taxStatus??this.editorForm.controls.fiscalTaxStatus.value,
+        fiscalDocumentNumber:r.documentNumber,fiscalAddress:r.address??this.editorForm.controls.fiscalAddress.value,
+        fiscalLocality:r.locality??this.editorForm.controls.fiscalLocality.value,fiscalProvince:r.province??this.editorForm.controls.fiscalProvince.value,
+        email:r.email??this.editorForm.controls.email.value,phone:r.phone??this.editorForm.controls.phone.value,
+        fiscalDocumentType:r.documentType??this.editorForm.controls.fiscalDocumentType.value,fiscalPostalCode:r.postalCode??this.editorForm.controls.fiscalPostalCode.value});
+      this.registryNotice.set(r.notice??'Datos de ARCA cargados; revisalos antes de guardar.');
+    },error:()=>{this.registryBusy.set(false);this.registryNotice.set('No se pudo consultar ARCA. Completá los datos manualmente.');}});
   }
 
   protected toggleActive(customer: AdminCustomer): void {

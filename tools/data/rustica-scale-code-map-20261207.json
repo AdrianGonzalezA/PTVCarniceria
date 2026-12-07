@@ -1,0 +1,855 @@
+{
+  "companyId": "102ee262-53e1-48ed-9756-7c2c84bccb44",
+  "date": "2026-12-07",
+  "profile": "Kretz Report NX/LT laboratory EAN13 2-5-5",
+  "policy": "Visible code equals existing numeric five-digit ScalePlu; legacy codes remain sale alternatives; commercial EAN unchanged.",
+  "products": [
+    {
+      "productId": "b99bd694-51db-4d62-ae68-baa7fe5fbc80",
+      "name": "TAPA DE ASADO",
+      "legacyCode": "72.000",
+      "code": "00123",
+      "scalePlu": "00123"
+    },
+    {
+      "productId": "e20712a2-5b28-4daf-badc-06c926e1bd95",
+      "name": "AGUJA",
+      "legacyCode": "71.000",
+      "code": "10000",
+      "scalePlu": "10000"
+    },
+    {
+      "productId": "42f793b1-e283-4a85-a07e-64a56832fd88",
+      "name": "AGUJA PORC.",
+      "legacyCode": "71.001",
+      "code": "10001",
+      "scalePlu": "10001"
+    },
+    {
+      "productId": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3",
+      "name": "AZOTILLO",
+      "legacyCode": "71.100",
+      "code": "10002",
+      "scalePlu": "10002"
+    },
+    {
+      "productId": "1c775a29-7f47-480e-9b67-7b67b9496cad",
+      "name": "BIFE ANCHO",
+      "legacyCode": "71.152",
+      "code": "10003",
+      "scalePlu": "10003"
+    },
+    {
+      "productId": "c0622028-cd30-49f8-b8e7-b6310bf5eed4",
+      "name": "BIFE ANGOSTO CARNI",
+      "legacyCode": "71.154",
+      "code": "10004",
+      "scalePlu": "10004"
+    },
+    {
+      "productId": "56dbbb85-2c7b-4b21-bbc7-43701274129b",
+      "name": "BIFE CON HUESO",
+      "legacyCode": "71.155",
+      "code": "10005",
+      "scalePlu": "10005"
+    },
+    {
+      "productId": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f",
+      "name": "BOLA DE LOMO",
+      "legacyCode": "71.250",
+      "code": "10006",
+      "scalePlu": "10006"
+    },
+    {
+      "productId": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75",
+      "name": "COLITA DE CUADRIL",
+      "legacyCode": "71.350",
+      "code": "10007",
+      "scalePlu": "10007"
+    },
+    {
+      "productId": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5",
+      "name": "CUADRADA",
+      "legacyCode": "71.400",
+      "code": "10008",
+      "scalePlu": "10008"
+    },
+    {
+      "productId": "d2a68ba1-b523-4811-9017-e614b688b755",
+      "name": "CUADRADA PORCIONADA CARNI",
+      "legacyCode": "71.401",
+      "code": "10009",
+      "scalePlu": "10009"
+    },
+    {
+      "productId": "80d509a1-b5e3-49e5-8829-4e1230f9b32d",
+      "name": "CUADRADA FET.",
+      "legacyCode": "71.402",
+      "code": "10010",
+      "scalePlu": "10010"
+    },
+    {
+      "productId": "c6c0d0b3-947b-4025-9003-b6e51725fe7c",
+      "name": "CUADRIL",
+      "legacyCode": "71.450",
+      "code": "10011",
+      "scalePlu": "10011"
+    },
+    {
+      "productId": "e1767fee-554a-4995-af33-b41dddb487ae",
+      "name": "CUADRIL PORCIONADO",
+      "legacyCode": "71.451",
+      "code": "10012",
+      "scalePlu": "10012"
+    },
+    {
+      "productId": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba",
+      "name": "LOMO",
+      "legacyCode": "71.600",
+      "code": "10013",
+      "scalePlu": "10013"
+    },
+    {
+      "productId": "8b1f6814-b262-4ccb-9ea1-299feed28534",
+      "name": "MATAMBRE",
+      "legacyCode": "71.650",
+      "code": "10014",
+      "scalePlu": "10014"
+    },
+    {
+      "productId": "c9878f64-c935-4010-99b7-6e729eb15307",
+      "name": "NALGA",
+      "legacyCode": "71.700",
+      "code": "10015",
+      "scalePlu": "10015"
+    },
+    {
+      "productId": "8437e334-e0be-4d0c-94e5-e37c985c5cbe",
+      "name": "NALGA PORCIONADA",
+      "legacyCode": "71.701",
+      "code": "10016",
+      "scalePlu": "10016"
+    },
+    {
+      "productId": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6",
+      "name": "NALGA FETEADA",
+      "legacyCode": "71.702",
+      "code": "10017",
+      "scalePlu": "10017"
+    },
+    {
+      "productId": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe",
+      "name": "OSOBUCO",
+      "legacyCode": "71.750",
+      "code": "10018",
+      "scalePlu": "10018"
+    },
+    {
+      "productId": "767a417b-4a56-4afa-90c0-e19ff68a456f",
+      "name": "PALETA",
+      "legacyCode": "71.801",
+      "code": "10019",
+      "scalePlu": "10019"
+    },
+    {
+      "productId": "5c20ef48-f719-42c8-90fb-988b0585114c",
+      "name": "PALETA PORC.",
+      "legacyCode": "71.802",
+      "code": "10020",
+      "scalePlu": "10020"
+    },
+    {
+      "productId": "423e1363-b321-4e9b-9352-1cfad633f3ff",
+      "name": "PALOMITA",
+      "legacyCode": "71.850",
+      "code": "10021",
+      "scalePlu": "10021"
+    },
+    {
+      "productId": "6208658c-328f-4578-85e0-a15412b04157",
+      "name": "PECETO",
+      "legacyCode": "71.900",
+      "code": "10022",
+      "scalePlu": "10022"
+    },
+    {
+      "productId": "11256c4d-1f67-4f13-8c01-280261943d05",
+      "name": "PECETO PORC.",
+      "legacyCode": "71.901",
+      "code": "10023",
+      "scalePlu": "10023"
+    },
+    {
+      "productId": "da99b938-655b-4087-a1c0-233c8bb47f19",
+      "name": "PECETO FET.",
+      "legacyCode": "71.902",
+      "code": "10024",
+      "scalePlu": "10024"
+    },
+    {
+      "productId": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb",
+      "name": "TAPA DE BIFE",
+      "legacyCode": "72.050",
+      "code": "10025",
+      "scalePlu": "10025"
+    },
+    {
+      "productId": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124",
+      "name": "PICAÑA",
+      "legacyCode": "72.100",
+      "code": "10026",
+      "scalePlu": "10026"
+    },
+    {
+      "productId": "272e061d-86f3-49e1-9a76-b9bd4641dca0",
+      "name": "TAPA DE NALGA",
+      "legacyCode": "72.150",
+      "code": "10027",
+      "scalePlu": "10027"
+    },
+    {
+      "productId": "adfc298c-a168-45ee-9179-47e656dcfca4",
+      "name": "TORTUGUITA",
+      "legacyCode": "72.200",
+      "code": "10028",
+      "scalePlu": "10028"
+    },
+    {
+      "productId": "2f6313e0-25d9-4027-af0c-3106d87722b8",
+      "name": "VACIO",
+      "legacyCode": "72.250",
+      "code": "10029",
+      "scalePlu": "10029"
+    },
+    {
+      "productId": "ceb5802e-7371-4d22-b17c-e7358303f7bd",
+      "name": "MARUCHA",
+      "legacyCode": "72.350",
+      "code": "10030",
+      "scalePlu": "10030"
+    },
+    {
+      "productId": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3",
+      "name": "ARAÑITA",
+      "legacyCode": "72.500",
+      "code": "10031",
+      "scalePlu": "10031"
+    },
+    {
+      "productId": "3c0e4463-407b-41de-afb2-02dd995d80cb",
+      "name": "ENTRAÑA",
+      "legacyCode": "72.503",
+      "code": "10032",
+      "scalePlu": "10032"
+    },
+    {
+      "productId": "fbbc9782-8683-482f-ab72-79074bb1b075",
+      "name": "COSTELETA",
+      "legacyCode": "94",
+      "code": "10033",
+      "scalePlu": "10033"
+    },
+    {
+      "productId": "29f30be6-47a0-4d65-af52-93e18eeb1c87",
+      "name": "Carbon 5k",
+      "legacyCode": "bcarbon",
+      "code": "10034",
+      "scalePlu": "10034"
+    },
+    {
+      "productId": "6ce89506-3c30-42da-8cb8-38b6d713bdc7",
+      "name": "Vacio",
+      "legacyCode": "vacio",
+      "code": "10035",
+      "scalePlu": "10035"
+    },
+    {
+      "productId": "413a7d78-62c1-4357-a515-48c5b902d189",
+      "name": "Malbec A",
+      "legacyCode": "vn01",
+      "code": "10036",
+      "scalePlu": "10036"
+    },
+    {
+      "productId": "8e2be625-8819-7e73-a41d-06bc2c4aefa1",
+      "name": "Asado Del Centro  Novillito",
+      "legacyCode": "RD-323274",
+      "code": "50000",
+      "scalePlu": "50000"
+    },
+    {
+      "productId": "7b802763-ee38-e7e3-8902-78cabb088922",
+      "name": "Picada Especial",
+      "legacyCode": "RD-323276",
+      "code": "50001",
+      "scalePlu": "50001"
+    },
+    {
+      "productId": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7",
+      "name": "Picada Comun Novillito",
+      "legacyCode": "RD-348327",
+      "code": "50002",
+      "scalePlu": "50002"
+    },
+    {
+      "productId": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48",
+      "name": "Vacio De Cerdo",
+      "legacyCode": "RD-29665",
+      "code": "50003",
+      "scalePlu": "50003"
+    },
+    {
+      "productId": "e56f8621-e43c-ccd1-10e2-03106471488f",
+      "name": "Solomillo De Cerdo Fresco",
+      "legacyCode": "RD-33766",
+      "code": "50004",
+      "scalePlu": "50004"
+    },
+    {
+      "productId": "49d47d9b-d657-2c8e-a758-5a95a36803b1",
+      "name": "Pechito De Cerdo Fresco",
+      "legacyCode": "RD-19397",
+      "code": "50005",
+      "scalePlu": "50005"
+    },
+    {
+      "productId": "94f22027-3815-6658-fe74-9001a68b60c0",
+      "name": "Milanesa De Cerdo Rebozada",
+      "legacyCode": "RD-9011",
+      "code": "50006",
+      "scalePlu": "50006"
+    },
+    {
+      "productId": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95",
+      "name": "Bondiola de Cerdo Fresca",
+      "legacyCode": "RD-33956",
+      "code": "50007",
+      "scalePlu": "50007"
+    },
+    {
+      "productId": "e8ae8824-1d96-80ca-a315-aa41d3d5518b",
+      "name": "Matambrito de Cerdo Fresco",
+      "legacyCode": "RD-33912",
+      "code": "50008",
+      "scalePlu": "50008"
+    },
+    {
+      "productId": "89a4541b-7222-84c9-27b8-64f0b42ed39c",
+      "name": "Churrasquito De Cerdo Fresco",
+      "legacyCode": "RD-33536",
+      "code": "50009",
+      "scalePlu": "50009"
+    },
+    {
+      "productId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "name": "Carne Picada de Cerdo 500 Grs",
+      "legacyCode": "RD-332744",
+      "code": "50010",
+      "scalePlu": "50010"
+    },
+    {
+      "productId": "4f5377af-c1c2-1f75-d757-306f2c2b702b",
+      "name": "Milanesas de Pollo",
+      "legacyCode": "RD-4133",
+      "code": "50011",
+      "scalePlu": "50011"
+    },
+    {
+      "productId": "79eff48b-ab1a-fd99-761f-b49937eb52bb",
+      "name": "Pollo Parrillero",
+      "legacyCode": "RD-36258",
+      "code": "50012",
+      "scalePlu": "50012"
+    },
+    {
+      "productId": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9",
+      "name": "Medallon De Pollo",
+      "legacyCode": "RD-49242",
+      "code": "50013",
+      "scalePlu": "50013"
+    },
+    {
+      "productId": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f",
+      "name": "Muslo De Pollo Cristal",
+      "legacyCode": "RD-332915",
+      "code": "50014",
+      "scalePlu": "50014"
+    },
+    {
+      "productId": "e9aa8619-8202-43c4-70b7-c32445444bac",
+      "name": "Suprema De Pollo Granel Fresca",
+      "legacyCode": "RD-1642",
+      "code": "50015",
+      "scalePlu": "50015"
+    },
+    {
+      "productId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "name": "Mc Cain - Papas Fritas Corte Tradicional X 400 Gr",
+      "legacyCode": "RD-109355",
+      "code": "50016",
+      "scalePlu": "50016"
+    },
+    {
+      "productId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "name": "Filet Merluza Rebozada X 1 Kg Grangys",
+      "legacyCode": "RD-3078381",
+      "code": "50017",
+      "scalePlu": "50017"
+    },
+    {
+      "productId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "name": "Arvejas Congeladas 350 Grs Green Life",
+      "legacyCode": "RD-412581",
+      "code": "50018",
+      "scalePlu": "50018"
+    },
+    {
+      "productId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "name": "Espinaca Supercongelada 400 Grs Lucchetti",
+      "legacyCode": "RD-396595",
+      "code": "50019",
+      "scalePlu": "50019"
+    },
+    {
+      "productId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "name": "Hamburguesas Paty De Carne 4 U - 480 Gr",
+      "legacyCode": "RD-17722",
+      "code": "50020",
+      "scalePlu": "50020"
+    },
+    {
+      "productId": "f416b501-11f4-6643-d491-512969962d6a",
+      "name": "Nuggets de Pollo 720 Grs Sadia",
+      "legacyCode": "RD-341471",
+      "code": "50021",
+      "scalePlu": "50021"
+    },
+    {
+      "productId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "name": "Nuggets de Pollo 400 Grs Swift",
+      "legacyCode": "RD-3073181",
+      "code": "50022",
+      "scalePlu": "50022"
+    },
+    {
+      "productId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "name": "Supremas de Pollo Rebozadas 480 Grs Sadia",
+      "legacyCode": "RD-390129",
+      "code": "50023",
+      "scalePlu": "50023"
+    },
+    {
+      "productId": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "name": "Arroz Ala Grano Largo Fino - 1 Kg",
+      "legacyCode": "RD-5506",
+      "code": "50024",
+      "scalePlu": "50024"
+    },
+    {
+      "productId": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "name": "Arroz Ala Doble 500 Gr",
+      "legacyCode": "RD-15985",
+      "code": "50025",
+      "scalePlu": "50025"
+    },
+    {
+      "productId": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "name": "Fideos Lucchetti Foratini X500g",
+      "legacyCode": "RD-411345",
+      "code": "50026",
+      "scalePlu": "50026"
+    },
+    {
+      "productId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "name": "Fideos Guiser Lucchetti Tirabuzon 500gr",
+      "legacyCode": "RD-407478",
+      "code": "50027",
+      "scalePlu": "50027"
+    },
+    {
+      "productId": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "name": "Fideos Guiser Lucchetti Spaghetti 500gr",
+      "legacyCode": "RD-411356",
+      "code": "50028",
+      "scalePlu": "50028"
+    },
+    {
+      "productId": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "name": "Aceite De Girasol 900 Ml Cocinero",
+      "legacyCode": "RD-34719",
+      "code": "50029",
+      "scalePlu": "50029"
+    },
+    {
+      "productId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "name": "Aceite De Girasol Cocinero 1.5 L",
+      "legacyCode": "RD-4251",
+      "code": "50030",
+      "scalePlu": "50030"
+    },
+    {
+      "productId": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "name": "Yerba Mate Suave Playadito 500 Gr",
+      "legacyCode": "RD-316570",
+      "code": "50031",
+      "scalePlu": "50031"
+    },
+    {
+      "productId": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "name": "Yerba Mate Suave 1 Kg Playadito",
+      "legacyCode": "RD-316566",
+      "code": "50032",
+      "scalePlu": "50032"
+    },
+    {
+      "productId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "name": "Azúcar Molida 1 Kg Ledesma",
+      "legacyCode": "RD-3065740",
+      "code": "50033",
+      "scalePlu": "50033"
+    },
+    {
+      "productId": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "name": "Harina 0000 Morixe 1 Kg",
+      "legacyCode": "RD-211762",
+      "code": "50034",
+      "scalePlu": "50034"
+    },
+    {
+      "productId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "name": "Harina Leudante Morixe 1 Kg",
+      "legacyCode": "RD-211858",
+      "code": "50035",
+      "scalePlu": "50035"
+    },
+    {
+      "productId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "name": "Leche La Serenisima Entera Bot 1l",
+      "legacyCode": "RD-300227",
+      "code": "50036",
+      "scalePlu": "50036"
+    },
+    {
+      "productId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "name": "Leche La Serenisima Liviana Bot 1l",
+      "legacyCode": "RD-300228",
+      "code": "50037",
+      "scalePlu": "50037"
+    },
+    {
+      "productId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "name": "Crema La Serenisima Batir 330ml",
+      "legacyCode": "RD-293966",
+      "code": "50038",
+      "scalePlu": "50038"
+    },
+    {
+      "productId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "name": "Dulce De Leche La Serenisima Clasico 400g",
+      "legacyCode": "RD-323305",
+      "code": "50039",
+      "scalePlu": "50039"
+    },
+    {
+      "productId": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "name": "Jamon Cocido Fetas Finas 200 Grs Paladini",
+      "legacyCode": "RD-340216",
+      "code": "50040",
+      "scalePlu": "50040"
+    },
+    {
+      "productId": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "name": "Jamón Cocido Premium Feteado 150 Grs Paladini",
+      "legacyCode": "RD-302370",
+      "code": "50041",
+      "scalePlu": "50041"
+    },
+    {
+      "productId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "name": "Carbón Premium Las Brasas X 4kgs",
+      "legacyCode": "RD-320761",
+      "code": "50042",
+      "scalePlu": "50042"
+    },
+    {
+      "productId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "name": "Sal Dos Anclas Gruesa 500gr",
+      "legacyCode": "RD-3090001",
+      "code": "50043",
+      "scalePlu": "50043"
+    },
+    {
+      "productId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "name": "Sal Fina Dos Anclas 500 Gr",
+      "legacyCode": "RD-26997",
+      "code": "50044",
+      "scalePlu": "50044"
+    },
+    {
+      "productId": "92558157-7a97-d3f0-9b34-5069504ef187",
+      "name": "Queso Cremon Cremoso La Serenisima Fraccionado Aprox 1 Kg",
+      "legacyCode": "RD-23057",
+      "code": "50045",
+      "scalePlu": "50045"
+    },
+    {
+      "productId": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "name": "Gaseosa Coca-cola Sabor Original 2.25 L",
+      "legacyCode": "RD-5614",
+      "code": "50046",
+      "scalePlu": "50046"
+    },
+    {
+      "productId": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "name": "Gaseosa Sprite Lima-limón 2,25 Lt",
+      "legacyCode": "RD-5527",
+      "code": "50047",
+      "scalePlu": "50047"
+    },
+    {
+      "productId": "962ed790-a586-a657-b936-178ff3f185ef",
+      "name": "Gaseosa Cola Sin Azúcar 1.75 Lts Coca Cola",
+      "legacyCode": "RD-270147",
+      "code": "50048",
+      "scalePlu": "50048"
+    },
+    {
+      "productId": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "name": "Gaseosa Schweppes Tónica 1.5 L",
+      "legacyCode": "RD-8824",
+      "code": "50049",
+      "scalePlu": "50049"
+    },
+    {
+      "productId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "name": "Agua Sin Gas Villavicencio 2 L",
+      "legacyCode": "RD-410005",
+      "code": "50050",
+      "scalePlu": "50050"
+    },
+    {
+      "productId": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "name": "Agua Villavicencio Con Gas 1.5lt",
+      "legacyCode": "RD-410011",
+      "code": "50051",
+      "scalePlu": "50051"
+    },
+    {
+      "productId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "name": "Agua Mineral Sin Gas 500 Ml Villavicencio",
+      "legacyCode": "RD-410009",
+      "code": "50052",
+      "scalePlu": "50052"
+    },
+    {
+      "productId": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "name": "Agua Villavicencio Pet Sin Gas 750 Ml",
+      "legacyCode": "RD-242331",
+      "code": "50053",
+      "scalePlu": "50053"
+    },
+    {
+      "productId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "name": "Cerveza Quilmes Clasica 710cc",
+      "legacyCode": "RD-1372433",
+      "code": "50054",
+      "scalePlu": "50054"
+    },
+    {
+      "productId": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "name": "Vino Tinto Clásico 750 Cc Toro",
+      "legacyCode": "RD-321618",
+      "code": "50055",
+      "scalePlu": "50055"
+    },
+    {
+      "productId": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "name": "Vino Blanco 1 Lts Toro",
+      "legacyCode": "RD-336571",
+      "code": "50056",
+      "scalePlu": "50056"
+    },
+    {
+      "productId": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "name": "Saborizada Aquarius Manzana 2.25lt",
+      "legacyCode": "RD-277931",
+      "code": "50057",
+      "scalePlu": "50057"
+    },
+    {
+      "productId": "a154e806-9065-de4c-5f81-0877929895e8",
+      "name": "Papa Cepillada Granel Por Kg",
+      "legacyCode": "RD-5152",
+      "code": "50058",
+      "scalePlu": "50058"
+    },
+    {
+      "productId": "df335842-9c59-ab8b-f1cd-13c1e0d13cab",
+      "name": "Tomate Perita Por Kg",
+      "legacyCode": "RD-170146",
+      "code": "50059",
+      "scalePlu": "50059"
+    },
+    {
+      "productId": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2",
+      "name": "Cebolla Superior Por Kg",
+      "legacyCode": "RD-170145",
+      "code": "50060",
+      "scalePlu": "50060"
+    },
+    {
+      "productId": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3",
+      "name": "Zanahoria Por Kg",
+      "legacyCode": "RD-9982",
+      "code": "50061",
+      "scalePlu": "50061"
+    },
+    {
+      "productId": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2",
+      "name": "Manzana Roja Por Kg",
+      "legacyCode": "RD-13018",
+      "code": "50062",
+      "scalePlu": "50062"
+    },
+    {
+      "productId": "827e318a-b6dd-49d3-729f-15932c784b79",
+      "name": "Banana Ecuador X Kg",
+      "legacyCode": "RD-12978",
+      "code": "50063",
+      "scalePlu": "50063"
+    },
+    {
+      "productId": "5e1e1155-be26-c612-8fce-f940efa259c1",
+      "name": "Lechuga Capuchina Por Kg",
+      "legacyCode": "RD-12999",
+      "code": "50064",
+      "scalePlu": "50064"
+    },
+    {
+      "productId": "072e055a-ba29-cd9d-87ef-c525d77b680d",
+      "name": "Zapallo Inglés Por Kg",
+      "legacyCode": "RD-4531",
+      "code": "50065",
+      "scalePlu": "50065"
+    },
+    {
+      "productId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "name": "Cebolla De Verdeo Por U",
+      "legacyCode": "RD-21602",
+      "code": "50066",
+      "scalePlu": "50066"
+    },
+    {
+      "productId": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "name": "Huevos Blancos 12 Un",
+      "legacyCode": "RD-311718",
+      "code": "50067",
+      "scalePlu": "50067"
+    },
+    {
+      "productId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "name": "Huevos Blancos 6 Un",
+      "legacyCode": "RD-311712",
+      "code": "50068",
+      "scalePlu": "50068"
+    },
+    {
+      "productId": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "name": "Huevos Blancos 30 Un Maxima",
+      "legacyCode": "RD-311719",
+      "code": "50069",
+      "scalePlu": "50069"
+    },
+    {
+      "productId": "34d49baf-c681-a759-eeac-6e97edf562aa",
+      "name": "Queso Gruyere Horma x 1 Kg La Quesera",
+      "legacyCode": "RD-38644",
+      "code": "50070",
+      "scalePlu": "50070"
+    },
+    {
+      "productId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "name": "Vino Alma Mora Malbec 750cc",
+      "legacyCode": "RD-16912",
+      "code": "50071",
+      "scalePlu": "50071"
+    },
+    {
+      "productId": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "name": "Vino Malbec 750 Cc Killka",
+      "legacyCode": "RD-402464",
+      "code": "50072",
+      "scalePlu": "50072"
+    },
+    {
+      "productId": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "name": "Vino Cabernet Sauvignon 750 Ml Benjamin",
+      "legacyCode": "RD-397366",
+      "code": "50073",
+      "scalePlu": "50073"
+    },
+    {
+      "productId": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "name": "Vino Chardonnay 750 Cc Santa Julia",
+      "legacyCode": "RD-411720",
+      "code": "50074",
+      "scalePlu": "50074"
+    },
+    {
+      "productId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "name": "Vino Sauvignon Blanc X 750 Cc Alambrado",
+      "legacyCode": "RD-3094623",
+      "code": "50075",
+      "scalePlu": "50075"
+    },
+    {
+      "productId": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "name": "Vino Rosado Malbec 750 Cc La Linda",
+      "legacyCode": "RD-355164",
+      "code": "50076",
+      "scalePlu": "50076"
+    },
+    {
+      "productId": "618ec3d5-e543-be78-7abf-df77a8794228",
+      "name": "Naranja Ombligo Elegida Por Kg",
+      "legacyCode": "RD-13032",
+      "code": "50077",
+      "scalePlu": "50077"
+    },
+    {
+      "productId": "a35215eb-daa4-7517-9cf4-d35814297036",
+      "name": "Mandarina Murcot Por Kg",
+      "legacyCode": "RD-200428",
+      "code": "50078",
+      "scalePlu": "50078"
+    },
+    {
+      "productId": "5562a0d9-cb92-7e38-1436-d13ba2ec9341",
+      "name": "Limón X Kg",
+      "legacyCode": "RD-1060",
+      "code": "50079",
+      "scalePlu": "50079"
+    },
+    {
+      "productId": "8f5f8574-99df-a48a-9184-33724090f516",
+      "name": "Pera Packhan Elegida Por Kg",
+      "legacyCode": "RD-13021",
+      "code": "50080",
+      "scalePlu": "50080"
+    },
+    {
+      "productId": "bf992283-cbda-0b70-0c0b-acb0860da8e5",
+      "name": "Zapallo Coreano Dulce Por Kg",
+      "legacyCode": "RD-509",
+      "code": "50081",
+      "scalePlu": "50081"
+    },
+    {
+      "productId": "ed09c188-166f-06ae-e10b-1d10631c6e83",
+      "name": "Repollo Blanco Por Kg",
+      "legacyCode": "RD-66377",
+      "code": "50082",
+      "scalePlu": "50082"
+    }
+  ]
+}

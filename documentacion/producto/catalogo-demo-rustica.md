@@ -20,9 +20,11 @@ Se reutilizaron los IDs de Vacuno, Porcino y Almacen al renombrarlos; se crearon
 
 ## Códigos, precio y existencias
 
+**Corrección posterior del 07/12:** el código principal de todos los productos de La Rústica ahora es igual a su PLU de cinco dígitos; RD y códigos anteriores siguen como alternativos, con los EAN comerciales intactos. Ver [criterio, equivalencias y validación](codificacion-productos-balanzas.md). Los manifiestos y tablas fechados de las cargas conservan sus datos de procedencia.
+
 - **46 EAN13 comerciales**: publicados en el catálogo del supermercado y con dígito de control validado; se cargaron como códigos alternativos de venta.
 - **24 artículos por kilo**: el supermercado publica códigos de circulación restringida que empiezan con 2. Se conservan únicamente como procedencia en el manifiesto; no se copian como EAN comerciales de La Rústica. Se usan el código interno RD y el PLU de cinco dígitos para operar. No se inventaron EAN.
-- Cada artículo nuevo tiene código principal `RD-<id del producto en la fuente>` y PLU interno entre 50000 y 50069. Los PLU anteriores, incluido 00123, se conservaron.
+- Al realizar esta carga, cada artículo nuevo recibió el código principal `RD-<id del producto en la fuente>` (luego conservado como alternativo al unificar el principal con su PLU) y PLU interno entre 50000 y 50069. Los PLU anteriores, incluido 00123, se conservaron.
 - Se usa el precio público `Price`: ARS por kg para granel y ARS por envase completo para unidades. El multiplicador de compra del supermercado no se usa para dividir nuevamente el precio por kg. Los 46 envases elegidos tienen multiplicador 1. No se tomaron costos ni precios de lista inflados del campo ListPrice.
 - Existencias **ficticias** de demo: 50 kg o 48 envases por artículo nuevo. Son 70 movimientos iniciales identificados, no compras reales. El costo quedó sin informar y no se habilitó venta sin stock en los artículos nuevos.
 - No se asignaron alícuotas fiscales supuestas. El recorrido base del catálogo nuevo es no fiscal; antes de incluir emisión ARCA deben configurarse y comprobarse los impuestos de los artículos elegidos.

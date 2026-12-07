@@ -2,6 +2,8 @@
 
 Aplicada a La Rústica / Alta Córdoba, lista Mostrador, en la única base de laboratorio carnicerias_test_visual. Se agregaron **13 productos**: un gruyere, seis vinos y seis frutas/verduras; se mantuvieron las siete categorías y sus iconos. Vacuna continúa como predeterminada. Las marcas de vinos son una selección real para la demo, no una afirmación de que las fotos permitan identificar esas etiquetas.
 
+**Actualización posterior del 07/12:** se unificó el código principal con el PLU numérico de cinco dígitos. RD permanece como alternativo; los EAN se conservaron. Ver [codificación de balanzas](codificacion-productos-balanzas.md).
+
 ## Altas y fuentes
 
 Referencias públicas online de Jumbo observadas el 07/12/2026. ARS por kg o botella de 750 ml. No son costos de proveedor ni precios específicos de Córdoba. Zapallo coreano dulce es la denominación de la fuente para la referencia elegida del tipo anco.

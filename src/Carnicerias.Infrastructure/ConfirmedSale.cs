@@ -210,7 +210,8 @@ public enum CashLedgerMovementKind
     AccountCollection,
     AccountCollectionRefund,
     AccountCollectionChange,
-    ExtraordinaryWithdrawal
+    ExtraordinaryWithdrawal,
+    SaleReturnRefund
 }
 
 public sealed class CashLedgerMovement

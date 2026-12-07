@@ -160,7 +160,7 @@ public static class AdminHistoryEndpoints
             .Include(document => document.Snapshot)
             .ThenInclude(snapshot => snapshot!.VatLines)
             .Where(document => document.CompanyId == sale.CompanyId &&
-                document.SaleId == sale.Id)
+                document.SaleId == sale.Id && document.SaleReturnId == null)
             .OrderByDescending(document => document.CreatedAtUtc)
             .ThenByDescending(document => document.Number)
             .FirstOrDefaultAsync(cancellationToken);

@@ -303,7 +303,7 @@ public static class FiscalDocumentEndpoints
         ConfirmedSale sale, CancellationToken cancellationToken) => db.FiscalDocuments
             .Include(document => document.Snapshot)
             .ThenInclude(snapshot => snapshot!.VatLines)
-            .Where(document => document.CompanyId == sale.CompanyId && document.SaleId == sale.Id)
+            .Where(document => document.CompanyId == sale.CompanyId && document.SaleId == sale.Id && document.SaleReturnId == null)
             .OrderByDescending(document => document.CreatedAtUtc)
             .ThenByDescending(document => document.Number)
             .FirstOrDefaultAsync(cancellationToken);

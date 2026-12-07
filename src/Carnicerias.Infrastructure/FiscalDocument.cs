@@ -11,21 +11,23 @@ public sealed class FiscalDocument
         int voucherType, long number, DateOnly issueDate, decimal total,
         int receiverDocumentType, long receiverDocumentNumber, DateTimeOffset createdAtUtc,
         string? issuerName = null, string? issuerAddress = null, string? issuerIibb = null,
-        DateOnly? issuerActivityStartDate = null)
+        DateOnly? issuerActivityStartDate = null, Guid? saleReturnId = null)
     {
         if (companyId == Guid.Empty || saleId == Guid.Empty ||
             issuerCuit.Length != 11 || !issuerCuit.All(char.IsAsciiDigit) ||
-            pointOfSale is < 1 or > 99998 || voucherType is not (1 or 6 or 11) ||
+            pointOfSale is < 1 or > 99998 ||
+            (saleReturnId is null ? voucherType is not (1 or 6 or 11) : voucherType is not (3 or 8 or 13)) ||
+            saleReturnId == Guid.Empty ||
             number is < 1 or > 99999999 || issueDate == default ||
             total <= 0 || decimal.Round(total, 2) != total ||
-            receiverDocumentType is not (80 or 96 or 99) ||
+            receiverDocumentType is not (80 or 86 or 87 or 96 or 99) ||
             receiverDocumentNumber < 0 ||
             (receiverDocumentType == 99 && receiverDocumentNumber != 0) ||
             (receiverDocumentType != 99 && receiverDocumentNumber == 0))
             throw new ArgumentException("A complete fiscal numbering attempt is required.");
         Id = Guid.NewGuid();
         CompanyId = companyId;
-        SaleId = saleId;
+        SaleId = saleId;SaleReturnId=saleReturnId;
         IssuerCuit = issuerCuit;
         IssuerName = issuerName;
         IssuerAddress = issuerAddress;
@@ -45,6 +47,7 @@ public sealed class FiscalDocument
     public Guid Id { get; private set; }
     public Guid CompanyId { get; private set; }
     public Guid SaleId { get; private set; }
+    public Guid? SaleReturnId { get; private set; }
     public string IssuerCuit { get; private set; }
     public string? IssuerName { get; private set; }
     public string? IssuerAddress { get; private set; }

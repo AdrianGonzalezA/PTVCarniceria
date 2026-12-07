@@ -112,6 +112,9 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
 
     public DbSet<ConfirmedSale> ConfirmedSales => Set<ConfirmedSale>();
 
+    public DbSet<SaleReturn> SaleReturns => Set<SaleReturn>();
+    public DbSet<SaleReturnLine> SaleReturnLines => Set<SaleReturnLine>();
+    public DbSet<SaleReturnRefund> SaleReturnRefunds => Set<SaleReturnRefund>();
     public DbSet<FiscalDocument> FiscalDocuments => Set<FiscalDocument>();
     public DbSet<FiscalDocumentSnapshot> FiscalDocumentSnapshots => Set<FiscalDocumentSnapshot>();
     public DbSet<FiscalDocumentVatLine> FiscalDocumentVatLines => Set<FiscalDocumentVatLine>();
@@ -1242,6 +1245,41 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<SaleReturn>(entity =>
+        {
+            entity.ToTable("sale_returns","pos_sales",table=>table.HasCheckConstraint("CK_sale_returns_total","\"Total\" > 0 AND \"AccountAmount\" >= 0 AND \"AccountAmount\" <= \"Total\""));
+            entity.HasKey(r=>r.Id);entity.HasAlternateKey(r=>new{r.CompanyId,r.SaleId,r.Id});
+            entity.Property(r=>r.Number).UseIdentityByDefaultColumn();entity.HasIndex(r=>r.Number).IsUnique();
+            entity.Property(r=>r.Total).HasPrecision(12,2);entity.Property(r=>r.AccountAmount).HasPrecision(12,2);
+            entity.Property(r=>r.Reason).HasMaxLength(240);entity.Property(r=>r.RequestHash).HasMaxLength(64);
+            entity.Ignore(r=>r.FiscalReady);
+            entity.HasOne<ConfirmedSale>().WithMany().HasForeignKey(r=>new{r.CompanyId,r.SaleId}).HasPrincipalKey(s=>new{s.CompanyId,s.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<CashierShift>().WithMany().HasForeignKey(r=>new{r.CompanyId,r.CashierShiftId}).HasPrincipalKey(s=>new{s.CompanyId,s.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<PosTerminal>().WithMany().HasForeignKey(r=>new{r.CompanyId,r.BranchId,r.PosTerminalId}).HasPrincipalKey(t=>new{t.CompanyId,t.BranchId,t.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<UserIdentity>().WithMany().HasForeignKey(r=>r.CashierId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(r=>new{r.CompanyId,r.OperationId}).IsUnique();
+            entity.HasIndex(r=>new{r.CompanyId,r.BranchId,r.CreatedAtUtc});
+            entity.HasMany(r=>r.Lines).WithOne().HasForeignKey(l=>l.SaleReturnId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(r=>r.Refunds).WithOne().HasForeignKey(l=>l.SaleReturnId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<SaleReturnLine>(entity=>
+        {
+            entity.ToTable("sale_return_lines","pos_sales",t=>t.HasCheckConstraint("CK_sale_return_lines_amount","\"Quantity\" > 0 AND \"Total\" > 0 AND \"TaxAmount\" >= 0 AND \"TaxableBase\" >= 0"));entity.HasKey(l=>l.Id);
+            entity.Property(l=>l.Quantity).HasPrecision(12,3);entity.Property(l=>l.Total).HasPrecision(12,2);
+            entity.Property(l=>l.TaxableBase).HasPrecision(12,2);entity.Property(l=>l.TaxAmount).HasPrecision(12,2);
+            entity.Property(l=>l.TaxRatePercent).HasPrecision(5,2);entity.Property(l=>l.TaxTreatment).HasConversion<int?>();
+            entity.HasOne<ConfirmedSaleLine>().WithMany().HasForeignKey(l=>l.SaleLineId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(l=>new{l.SaleReturnId,l.SaleLineId}).IsUnique();
+        });
+        modelBuilder.Entity<SaleReturnRefund>(entity=>
+        {
+            entity.ToTable("sale_return_refunds","pos_sales",t=>t.HasCheckConstraint("CK_sale_return_refunds_amount","\"Amount\" > 0 AND \"Status\" IN (0,1,2,3)"));entity.HasKey(r=>r.Id);
+            entity.Property(r=>r.Amount).HasPrecision(12,2);entity.Property(r=>r.Method).HasConversion<int>();entity.Property(r=>r.Status).HasConversion<int>();
+            entity.Property(r=>r.Reference).HasMaxLength(200);
+            entity.HasOne<SalePayment>().WithMany().HasForeignKey(r=>r.SalePaymentId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(r=>new{r.SaleReturnId,r.SalePaymentId}).IsUnique();
+        });
+
         modelBuilder.Entity<FiscalDocument>(entity =>
         {
             entity.ToTable("fiscal_documents", "pos_sales", table =>
@@ -1271,7 +1309,9 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 document.Number
             }).IsUnique().HasFilter("\"Status\" <> 2");
             entity.HasIndex(document => new { document.CompanyId, document.SaleId })
-                .IsUnique().HasFilter("\"Status\" <> 2");
+                .IsUnique().HasFilter("\"Status\" <> 2 AND \"SaleReturnId\" IS NULL");
+            entity.HasOne<SaleReturn>().WithMany().HasForeignKey(d=>new{d.CompanyId,d.SaleId,d.SaleReturnId}).HasPrincipalKey(r=>new{r.CompanyId,r.SaleId,r.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(d=>new{d.CompanyId,d.SaleReturnId}).IsUnique().HasFilter("\"Status\" <> 2 AND \"SaleReturnId\" IS NOT NULL");
         });
 
         modelBuilder.Entity<FiscalDocumentSnapshot>(entity =>
@@ -1514,7 +1554,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.ToTable("cash_ledger", "payments_cash", table =>
             {
                 table.HasCheckConstraint("CK_cash_ledger_amount_nonzero", "\"AmountDelta\" <> 0");
-                table.HasCheckConstraint("CK_cash_ledger_kind", "\"Kind\" IN (0, 1, 2, 3, 4, 5, 6)");
+                table.HasCheckConstraint("CK_cash_ledger_kind", "\"Kind\" IN (0, 1, 2, 3, 4, 5, 6, 7)");
             });
             entity.HasKey(movement => movement.Id);
             entity.Property(movement => movement.Method).HasConversion<int>().IsRequired();
@@ -1617,7 +1657,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.ToTable("inventory_movements", "inventory", table =>
             {
                 table.HasCheckConstraint("CK_inventory_movements_delta_nonzero", "\"QuantityDelta\" <> 0");
-                table.HasCheckConstraint("CK_inventory_movements_kind", "\"Kind\" IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)");
+                table.HasCheckConstraint("CK_inventory_movements_kind", "\"Kind\" IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)");
             });
             entity.HasKey(movement => movement.Id);
             entity.Property(movement => movement.QuantityDelta).HasPrecision(12, 3);

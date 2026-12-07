@@ -33,12 +33,14 @@ public sealed class ArcaWsfeRejectionException(IReadOnlyList<int> codes)
 
 public sealed record ArcaVatAmount(int ArcaRateCode, decimal TaxableBase, decimal TaxAmount);
 
+public sealed record ArcaAssociatedVoucher(int Type,int PointOfSale,long Number,string Cuit,DateOnly IssueDate);
+
 public sealed class ArcaCaeRequest
 {
     public ArcaCaeRequest(int pointOfSale, int voucherType, long number, DateOnly issueDate,
         int receiverDocumentType, long receiverDocumentNumber, int receiverVatConditionCode,
         decimal total, decimal taxableBase, decimal exemptAmount, decimal notTaxedAmount,
-        IReadOnlyList<ArcaVatAmount> vatAmounts)
+        IReadOnlyList<ArcaVatAmount> vatAmounts,ArcaAssociatedVoucher? associatedVoucher=null)
     {
         ArgumentNullException.ThrowIfNull(vatAmounts);
         if (pointOfSale <= 0 || voucherType <= 0 || number <= 0 || issueDate == default ||
@@ -51,6 +53,13 @@ public sealed class ArcaCaeRequest
             vatAmounts.Sum(item => item.TaxableBase) != taxableBase ||
             taxableBase + exemptAmount + notTaxedAmount + vatAmounts.Sum(item => item.TaxAmount) != total)
             throw new ArgumentException("An explicit, balanced fiscal request is required.");
+        if(voucherType is 3 or 8 or 13 && associatedVoucher is null ||
+            associatedVoucher is not null && (associatedVoucher.PointOfSale is <1 or >99998 ||
+            associatedVoucher.Number is <1 or >99999999 || associatedVoucher.Cuit.Length!=11 || !associatedVoucher.Cuit.All(char.IsAsciiDigit) ||
+            associatedVoucher.IssueDate==default || associatedVoucher.IssueDate>issueDate ||
+            (voucherType,associatedVoucher.Type) is not ((3,1) or (8,6) or (13,11))))
+            throw new ArgumentException("A credit note must reference an original voucher of the same class.");
+        AssociatedVoucher=associatedVoucher;
         PointOfSale = pointOfSale;
         VoucherType = voucherType;
         Number = number;
@@ -65,6 +74,7 @@ public sealed class ArcaCaeRequest
         VatAmounts = vatAmounts.ToArray();
     }
 
+    public ArcaAssociatedVoucher? AssociatedVoucher { get; }
     public int PointOfSale { get; }
     public int VoucherType { get; }
     public long Number { get; }
@@ -205,6 +215,11 @@ public sealed class ArcaWsfeClient(HttpClient httpClient)
             new XElement(Wsfe + "MonId", "PES"),
             new XElement(Wsfe + "MonCotiz", 1),
             new XElement(Wsfe + "CondicionIVAReceptorId", request.ReceiverVatConditionCode));
+        if(request.AssociatedVoucher is {} original)
+            details.Add(new XElement(Wsfe+"CbtesAsoc",new XElement(Wsfe+"CbteAsoc",
+                new XElement(Wsfe+"Tipo",original.Type),new XElement(Wsfe+"PtoVta",original.PointOfSale),
+                new XElement(Wsfe+"Nro",original.Number),new XElement(Wsfe+"Cuit",original.Cuit),
+                new XElement(Wsfe+"CbteFch",original.IssueDate.ToString("yyyyMMdd",CultureInfo.InvariantCulture)))));
         if (request.VatAmounts.Count > 0)
             details.Add(new XElement(Wsfe + "Iva", request.VatAmounts.Select(item =>
                 new XElement(Wsfe + "AlicIva",

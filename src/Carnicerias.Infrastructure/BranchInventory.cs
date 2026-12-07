@@ -13,7 +13,8 @@ public enum InventoryMovementKind
     TransferIn,
     PhysicalCountAdjustment,
     ProductionInput,
-    ProductionOutput
+    ProductionOutput,
+    SaleReturn
 }
 
 public sealed class BranchInventoryBalance

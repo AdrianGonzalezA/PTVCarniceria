@@ -173,6 +173,27 @@ describe('PosPage', () => {
     return fixture;
   }
 
+  it('keeps the first step limited to customer type and requests details only in Comprobantes',async()=>{
+    const fixture=await checkoutWithGateways(null,false,[],2500,undefined,false,false),page=fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.checkout-customer input')).toBeNull();
+    const kind=page.querySelector('#checkout-customer-kind') as HTMLSelectElement;kind.value='other';kind.dispatchEvent(new Event('change',{bubbles:true}));fixture.detectChanges();
+    expect(page.querySelector('.checkout-customer input')).toBeNull();
+    expect((page.querySelector('.customer-continue-button') as HTMLButtonElement).disabled).toBe(false);
+    continueToDocument(fixture);
+    expect(page.querySelector('.sale-document #checkout-customer-search')).not.toBeNull();
+    expect(page.querySelector('.sale-document #checkout-cuit')).not.toBeNull();
+  });
+
+  it('keeps fiscal ticket B and invoice B when a final consumer has no stored fiscal profile',async()=>{
+    const fixture=await checkoutWithGateways(null,false,[],2500,undefined,false,false);
+    const instance=fixture.componentInstance as unknown as {chooseFiscalCustomer:(customer:unknown)=>void};
+    instance.chooseFiscalCustomer({id:'contact-only',code:'C1',name:'Consumidor de prueba',fiscalTaxStatus:null,fiscalDocumentNumber:null,fiscalAddress:null,fiscalLocality:null,fiscalProvince:null,email:'cliente@example.com'});
+    continueToDocument(fixture);fixture.detectChanges();
+    const options=Array.from(fixture.nativeElement.querySelectorAll('#checkout-document-type option')) as HTMLOptionElement[];
+    expect(options.map(o=>o.value)).toEqual(['nonFiscalTicket','fiscalTicket','electronicInvoice']);
+    expect(options.find(o=>o.value==='electronicInvoice')?.textContent).toContain('Factura electrónica B');
+  });
+
   it('asks for customer type at the start of checkout instead of the open sale', async () => {
     const fixture = await checkoutWithGateways(null, false, [], 2500, undefined, true, false);
     const page = fixture.nativeElement as HTMLElement;
@@ -185,17 +206,18 @@ describe('PosPage', () => {
     customerKind.value = 'other';
     customerKind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = page.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755101';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    expect((page.querySelector('.customer-continue-button') as HTMLButtonElement).disabled).toBe(true);
+    expect((page.querySelector('.document-continue-button') as HTMLButtonElement).disabled).toBe(true);
     expect(lookup).not.toHaveBeenCalled();
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
     expect(cuit.value).toBe('20-16475510-0');
-    page.querySelector<HTMLButtonElement>('.customer-continue-button')!.click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     expect(lookup).toHaveBeenCalledExactlyOnceWith('20164755100');
     expect(page.querySelector('.payment-methods')).toBeNull();
@@ -217,11 +239,12 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = page.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.customer-continue-button')!.click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     expect((page.querySelector('.document-continue-button') as HTMLButtonElement).disabled).toBe(true);
     const status = page.querySelector('#checkout-recipient-tax-status') as HTMLSelectElement;
@@ -252,11 +275,12 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = page.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.customer-continue-button')!.click();
+    continueToDocument(fixture);
     fixture.detectChanges();
 
     expect((page.querySelector('#checkout-recipient-tax-status') as HTMLSelectElement).value).toBe('registered');
@@ -301,6 +325,7 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = page.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
@@ -332,6 +357,7 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = page.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
@@ -806,6 +832,7 @@ describe('PosPage', () => {
     const fixture=await checkoutWithGateways(null,false,[],2500,undefined,false,false);
     const client=TestBed.inject(CreditCustomerClient);
     const search=vi.spyOn(client,'searchFiscal').mockReturnValue(of([{id:'buyer-1',code:'C1',name:'Pérez Juan',fiscalTaxStatus:'finalConsumer',fiscalDocumentNumber:null,fiscalAddress:null,fiscalLocality:null,fiscalProvince:null,email:'juan@example.com',phone:'3511234567'}]));
+    continueToDocument(fixture);
     const input=fixture.nativeElement.querySelector('#checkout-customer-search') as HTMLInputElement;
     input.value='Pérez';input.dispatchEvent(new Event('input',{bubbles:true}));
     (fixture.nativeElement.querySelector('.customer-search-button') as HTMLButtonElement).click();fixture.detectChanges();
@@ -841,11 +868,12 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = fixture.nativeElement.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     const document = fixture.nativeElement.querySelector('#checkout-document-type') as HTMLSelectElement;
     document.value = 'electronicInvoice';
@@ -867,11 +895,12 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = fixture.nativeElement.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     const document = fixture.nativeElement.querySelector('#checkout-document-type') as HTMLSelectElement;
     document.value = 'electronicInvoice';
@@ -897,11 +926,12 @@ describe('PosPage', () => {
     kind.value = 'other';
     kind.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+    continueToDocument(fixture);
     const cuit = fixture.nativeElement.querySelector('#checkout-cuit') as HTMLInputElement;
     cuit.value = '20164755100';
     cuit.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     const document = fixture.nativeElement.querySelector('#checkout-document-type') as HTMLSelectElement;
     document.value = 'electronicInvoice';
@@ -971,10 +1001,10 @@ describe('PosPage', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement.querySelector('#checkout-customer-kind') as HTMLSelectElement).value).toBe('finalConsumer');
     select('checkout-customer-kind', 'other');
-    expect((fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).disabled).toBe(true);
-    input('checkout-cuit', '20164755100');
     expect((fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).disabled).toBe(false);
-    (fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).click();
+    continueToDocument(fixture);
+    input('checkout-cuit', '20164755100');
+    continueToDocument(fixture);
     fixture.detectChanges();
     select('checkout-document-type', 'electronicInvoice');
     expect(fixture.nativeElement.querySelector('.checkout-dialog #sale-document-type')).toBeNull();
@@ -985,8 +1015,9 @@ describe('PosPage', () => {
     (fixture.nativeElement.querySelector('.sale-footer .finish-button') as HTMLButtonElement).click();
     fixture.detectChanges();
     select('checkout-customer-kind', 'other');
+    continueToDocument(fixture);
     input('checkout-cuit', '20164755100');
-    (fixture.nativeElement.querySelector('.customer-continue-button') as HTMLButtonElement).click();
+    continueToDocument(fixture);
     fixture.detectChanges();
     expect((fixture.nativeElement.querySelector('#checkout-document-type') as HTMLSelectElement).value).toBe('electronicInvoice');
     expect((fixture.nativeElement.querySelector('.document-continue-button') as HTMLButtonElement).disabled).toBe(true);

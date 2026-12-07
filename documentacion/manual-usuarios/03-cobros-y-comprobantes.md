@@ -33,9 +33,11 @@ Para usar **Mercado Pago** en una cobranza, asignale un importe, elegí uno de l
 
 ## Buscar y completar el comprador
 
-En **Cliente**, podés buscar por nombre, apellido, CUIT/CUIL/DNI, código, email o teléfono. Desde tres caracteres se muestran coincidencias; seleccioná la ficha y revisá sus datos. **Actualizar desde ARCA** vuelve a consultar el padrón aunque ya tengamos una ficha. La respuesta válida actualiza sus datos fiscales; si falla o llega incompleta, se conservan los datos anteriores y se permite completar manualmente. Email y teléfono se cargan manualmente.
+En **Cliente**, elegí únicamente **Consumidor final** u **Otro** y continuá. Todos los datos se piden en **Comprobantes**.
 
-En **Comprobante**, podés corregir contacto, documento y domicilio. **Guardar ficha del cliente** conserva los cambios; al continuar también se guardan las fichas nuevas o corregidas que estén completas. Si otra sesión cambió la ficha se informa y debés volver a buscarla antes de guardar.
+En **Comprobantes**, podés buscar por nombre, apellido, CUIT/CUIL/DNI, código, email o teléfono. Desde tres caracteres se muestran coincidencias; seleccioná la ficha y revisá sus datos. **Actualizar desde ARCA** vuelve a consultar el padrón aunque ya tengamos una ficha. La respuesta válida actualiza sus datos fiscales; si falla o llega incompleta, se conservan los datos anteriores y se permite completar manualmente. Email y teléfono se cargan manualmente.
+
+En **Comprobantes**, podés corregir contacto, documento y domicilio. **Guardar ficha del cliente** conserva los cambios; al continuar también se guardan las fichas nuevas o corregidas que estén completas. Si otra sesión cambió la ficha se informa y debés volver a buscarla antes de guardar.
 
 Para consumidor final que solicita copia por email, marcá esa opción e ingresá un correo válido; nombre y teléfono son opcionales y el documento depende de la operación. **El email queda guardado con la compra; el envío por correo todavía no está habilitado.** [Detalle y fuentes](../producto/clientes-datos-arca-y-contacto.md).
 

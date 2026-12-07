@@ -2748,6 +2748,7 @@ export class PosPage implements OnInit {
   protected updateCheckoutCuit(event: Event): void {
     const input = event.target as HTMLInputElement;
     const cuit = input.value.replace(/\D/g, '').slice(0, 11);
+    if(cuit===this.recipientDocumentNumber()){input.value=this.formatCuit(cuit);return;}
     if (cuit !== this.recipientDocumentNumber()) {
       this.recipientName.set('');
       this.recipientAddress.set('');
@@ -2764,6 +2765,7 @@ export class PosPage implements OnInit {
     this.reconcileDocumentType();
     this.fiscalCustomerId.set('');
     input.value = this.formatCuit(cuit);
+    if(this.checkoutStep()==='document'&&this.validCuit(cuit))this.lookupFiscalCuit();
   }
 
   protected formatCuit(value: string): string {
@@ -2774,9 +2776,12 @@ export class PosPage implements OnInit {
   }
 
   protected continueCustomerCheckout(): void {
-    if (this.customerCuitProblem()) return;
+    if(this.checkoutBusy()||this.checkoutCommitted())return;
+    if(this.customerKind()==='finalConsumer'){
+      this.recipientTaxStatus.set('finalConsumer');this.customerTaxStatusKnown.set(true);this.reconcileDocumentType();
+    }
     this.checkoutStep.set('document');
-    if (this.customerKind() === 'other') this.lookupFiscalCuit();
+    if(this.customerKind()==='other'&&this.validCuit(this.recipientDocumentNumber()))this.lookupFiscalCuit();
   }
 
   protected returnToCustomerCheckout(): void {
@@ -2975,7 +2980,7 @@ export class PosPage implements OnInit {
     this.fiscalLookupRequestId++;this.fiscalRegistryLoading.set(false);
     this.customerKind.set(this.validCuit(customer.fiscalDocumentNumber??'')||customer.fiscalTaxStatus&&customer.fiscalTaxStatus!=='finalConsumer'?'other':'finalConsumer');
     this.customerProfileId=customer.id;this.customerProfileRevision=customer.profileUpdatedAtUtc??null;
-    this.recipientTaxStatus.set(customer.fiscalTaxStatus??'finalConsumer');this.customerTaxStatusKnown.set(!!customer.fiscalTaxStatus);
+    this.recipientTaxStatus.set(customer.fiscalTaxStatus??'finalConsumer');this.customerTaxStatusKnown.set(this.customerKind()==='finalConsumer'||!!customer.fiscalTaxStatus);
     this.reconcileDocumentType();this.recipientName.set(customer.name);this.recipientDocumentNumber.set(customer.fiscalDocumentNumber??'');
     this.recipientAddress.set(customer.fiscalAddress??'');this.recipientLocality.set(customer.fiscalLocality??'');this.recipientProvince.set(customer.fiscalProvince??'');
     this.recipientEmail.set(customer.email??'');this.recipientPhone.set(customer.phone??'');

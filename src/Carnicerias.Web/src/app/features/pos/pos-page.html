@@ -469,35 +469,15 @@
         @if (checkoutStep() === 'customer') {
           <section class="checkout-customer" aria-labelledby="checkout-customer-title">
             <h3 id="checkout-customer-title">Cliente de la venta</h3>
-            <label for="checkout-customer-search">Buscar por nombre, apellido, documento, email o teléfono</label>
-            <div class="customer-search-controls">
-              <input id="checkout-customer-search" type="search" maxlength="100" autocomplete="off" [value]="fiscalCustomerSearch()" (input)="updateFiscalCustomerSearch($event)" placeholder="Escribí al menos 3 caracteres" />
-              <button class="customer-search-button" type="button" [disabled]="fiscalCustomerLoading()" (click)="searchFiscalCustomers()">Buscar</button>
-            </div>
-            @if(fiscalCustomerLoading()){<p role="status">Buscando clientes…</p>}
-            @if(fiscalCustomerError();as error){<p class="pos-error" role="alert">{{error}}</p>}
-            @if(fiscalCustomerOptions().length){<ul class="customer-search-results" aria-label="Clientes encontrados">
-              @for(customer of fiscalCustomerOptions();track customer.id){<li><button class="customer-search-result" type="button" (click)="chooseFiscalCustomer(customer)">
-                <strong>{{customer.name}}</strong> · {{customer.fiscalDocumentNumber||customer.code}}
-                @if(customer.email){<span> · {{customer.email}}</span>}
-              </button></li>}
-            </ul>}
             <label for="checkout-customer-kind">Tipo de cliente</label>
             <select id="checkout-customer-kind" [value]="customerKind()" (change)="selectCustomerKind($event)">
               <option value="finalConsumer">Consumidor final</option>
               <option value="other">Otro</option>
             </select>
-            @if (customerKind() === 'other') {
-              <label for="checkout-cuit">CUIT / CUIL del cliente</label>
-              <input id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
-                placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
-                (input)="updateCheckoutCuit($event)" />
-              @if (customerCuitProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
-            }
           </section>
           <div class="dialog-actions">
             <button class="dialog-cancel" type="button" (click)="closeCheckout()">Volver</button>
-            <button class="customer-continue-button" type="button" [disabled]="!!customerCuitProblem()"
+            <button class="customer-continue-button" type="button" [disabled]="checkoutBusy() || checkoutCommitted()"
               (click)="continueCustomerCheckout()">Continuar a comprobante</button>
           </div>
         } @else if (checkoutStep() === 'document') {
@@ -516,6 +496,26 @@
           @if (documentType() === 'nonFiscalTicket') {
             <p class="sale-document-choice">El ticket no fiscal es un comprobante interno; no reemplaza un comprobante fiscal válido ante ARCA.</p>
           }
+            <label for="checkout-customer-search">Buscar por nombre, apellido, documento, email o teléfono</label>
+            <div class="customer-search-controls">
+              <input id="checkout-customer-search" type="search" maxlength="100" autocomplete="off" [value]="fiscalCustomerSearch()" (input)="updateFiscalCustomerSearch($event)" placeholder="Escribí al menos 3 caracteres" />
+              <button class="customer-search-button" type="button" [disabled]="fiscalCustomerLoading()" (click)="searchFiscalCustomers()">Buscar</button>
+            </div>
+            @if(fiscalCustomerLoading()){<p role="status">Buscando clientes…</p>}
+            @if(fiscalCustomerError();as error){<p class="pos-error" role="alert">{{error}}</p>}
+            @if(fiscalCustomerOptions().length){<ul class="customer-search-results" aria-label="Clientes encontrados">
+              @for(customer of fiscalCustomerOptions();track customer.id){<li><button class="customer-search-result" type="button" (click)="chooseFiscalCustomer(customer)">
+                <strong>{{customer.name}}</strong> · {{customer.fiscalDocumentNumber||customer.code}}
+                @if(customer.email){<span> · {{customer.email}}</span>}
+              </button></li>}
+            </ul>}
+            @if (customerKind() === 'other') {
+              <label for="checkout-cuit">CUIT / CUIL del cliente</label>
+              <input id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
+                placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
+                (input)="updateCheckoutCuit($event)" />
+              @if (customerCuitProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
+            }
           @if (customerKind() === 'other') {
             <p class="sale-document-choice">CUIT {{ formatCuit(recipientDocumentNumber()) }}</p>
             <label for="checkout-recipient-tax-status">Condición fiscal del cliente</label>

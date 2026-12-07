@@ -7,19 +7,25 @@
       <span class="cashier-name">{{ session()?.username }}</span>
       <button class="shift-status" type="button" [disabled]="!terminal()" (click)="openShiftDialog()">{{ cashierShift() ? 'Cierre de caja' : 'Abrir caja' }}</button>
       @if (canOperate()) {
-        <button class="shift-withdrawal-trigger" type="button" (click)="openWithdrawalDialog()">Retiro de efectivo</button>
+        <button class="shift-withdrawal-trigger" type="button" (click)="openWithdrawalDialog()">Retirar dinero</button>
       }
-      @if (canOperate() && canChargeToAccount()) {
-        <button class="stock-manage-button" type="button" (click)="collectionDialog.set(true)">Cobrar cuenta</button>
-      }
-      @if (canOperate() && session()?.context?.permissions?.includes('inventory.stock.manage')) {
-        <button class="stock-manage-button" type="button" aria-label="Administrar stock" title="Administrar stock" (click)="openInventory()">Stock</button>
-      }
-      <button class="menu-trigger" type="button" aria-label="Abrir menú" [attr.aria-expanded]="isMenuOpen()" (click)="isMenuOpen.update(value => !value)">
+      <button class="menu-trigger" type="button" aria-label="Abrir menú" [attr.aria-expanded]="isMenuOpen()" aria-controls="pos-account-menu" (click)="isMenuOpen.update(value => !value)">
         <span></span><span></span><span></span>
       </button>
       @if (isMenuOpen()) {
-        <nav class="account-menu" aria-label="Menú de usuario">
+        <nav id="pos-account-menu" class="account-menu" aria-label="Menú de la caja">
+          @if (canOperate()) {
+            <button class="refund-menu-button" type="button" disabled>
+              Devoluciones / Notas de crédito
+              <small>Próximamente</small>
+            </button>
+          }
+          @if (canOperate() && canChargeToAccount()) {
+            <button class="collection-menu-button" type="button" (click)="isMenuOpen.set(false); collectionDialog.set(true)">Cobrar cuenta corriente</button>
+          }
+          @if (canOperate() && session()?.context?.permissions?.includes('inventory.stock.manage')) {
+            <button type="button" aria-label="Administrar stock" (click)="isMenuOpen.set(false); openInventory()">Stock</button>
+          }
           @if (!isPosElectron) {
             <a routerLink="/">Cambiar sucursal</a>
           }

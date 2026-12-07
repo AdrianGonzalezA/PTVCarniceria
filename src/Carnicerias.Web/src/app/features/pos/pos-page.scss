@@ -57,10 +57,11 @@
 .pos-account { position: relative; }
 .menu-trigger { display: grid; width: 2.5rem; gap: 0.25rem; padding: 0.4rem; border: 0; background: transparent; cursor: pointer; }
 .menu-trigger span { height: 0.18rem; border-radius: 2px; background: #fff; }
-.stock-manage-button { padding: 0.42rem 0.65rem; color: #222; background: var(--pos-lime); border: 0; border-radius: 0.3rem; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-.account-menu { position: absolute; top: calc(100% + 0.7rem); right: 0; display: grid; min-width: 12rem; padding: 0.35rem; background: #fff; box-shadow: 0 0.4rem 1.2rem #0004; }
-.account-menu a,.account-menu button { padding: 0.65rem 0.75rem; color: var(--pos-ink); text-align: left; text-decoration: none; border: 0; background: #fff; font: inherit; cursor: pointer; }
-.account-menu a:hover,.account-menu button:hover { background: #eee; }
+.account-menu { position: absolute; top: calc(100% + 0.7rem); right: 0; display: grid; min-width: min(19rem, calc(100vw - 2rem)); padding: 0.35rem; background: var(--pos-panel); box-shadow: 0 0.4rem 1.2rem #0004; }
+.account-menu a,.account-menu button { padding: 0.65rem 0.75rem; color: var(--pos-ink); text-align: left; text-decoration: none; border: 0; background: transparent; font: inherit; cursor: pointer; }
+.account-menu a:hover,.account-menu button:not(:disabled):hover { background: color-mix(in srgb, var(--pos-ink) 8%, var(--pos-panel)); }
+.account-menu button:disabled { color: var(--pos-muted); cursor: default; }
+.account-menu small { display: block; margin-top: 0.2rem; font-size: 0.72rem; }
 
 .pos-workspace {
   display: grid;

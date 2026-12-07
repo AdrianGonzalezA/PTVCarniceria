@@ -59,6 +59,9 @@ builder.Services.AddHttpClient<CloverDeviceInventoryClient>(client => client.Tim
 builder.Services.AddSingleton<ArcaWsaaTicketCache>();
 builder.Services.AddSingleton<ArcaHomologationTicketProvider>();
 builder.Services.AddScoped<ArcaSettingsResolver>();
+builder.Services.AddScoped<ArcaRegistrySettingsResolver>();
+builder.Services.AddScoped<ArcaRegistryAccess>();
+builder.Services.AddSingleton<ArcaProductionRegistryTicketProvider>();
 builder.Services.AddScoped<MercadoPagoSettingsResolver>();
 builder.Services.AddScoped<CloverSettingsProtector>();
 builder.Services.AddScoped<CloverAccessTokenResolver>();
@@ -169,6 +172,7 @@ app.MapAdminProductPriceEndpoints();
 app.MapAdminOrganizationEndpoints();
 app.MapCompanyProfileEndpoints();
 app.MapAdminArcaSettingsEndpoints();
+app.MapAdminArcaRegistryEndpoints();
 app.MapAdminMercadoPagoSettingsEndpoints();
 app.MapAdminCloverOAuthEndpoints();
 app.MapAdminTerminalEndpoints();

@@ -24,6 +24,7 @@ export const routes: Routes = [
   { path: 'admin/price-lists', loadComponent: () => import('./features/admin/price-lists-page').then((page) => page.PriceListsPage), canActivate: [catalogAdminGuard] },
   { path: 'admin/organization', loadComponent: () => import('./features/admin/organization-page').then((page) => page.OrganizationPage), canActivate: [organizationAdminGuard] },
   { path: 'admin/central-connection', loadComponent: () => import('./features/admin/central-connection-page').then((page) => page.CentralConnectionPage), canActivate: [organizationAdminGuard] },
+  { path: 'admin/arca-padron', loadComponent: () => import('./features/admin/arca-registry-page').then((page) => page.ArcaRegistryPage), canActivate: [organizationAdminGuard] },
   { path: 'admin/arca', loadComponent: () => import('./features/admin/arca-settings-page').then((page) => page.ArcaSettingsPage), canActivate: [organizationAdminGuard] },
   { path: 'admin/payment-gateways', loadComponent: () => import('./features/admin/payment-gateways-page').then((page) => page.PaymentGatewaysPage), canActivate: [organizationAdminGuard] },
   { path: 'admin/customers', loadComponent: () => import('./features/admin/customers-page').then((page) => page.CustomersPage), canActivate: [organizationAdminGuard] },

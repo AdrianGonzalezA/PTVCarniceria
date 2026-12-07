@@ -99,6 +99,30 @@ public sealed class ArcaTicketProviderTests
         Assert.Equal(1, handler.Calls);
     }
 
+    [Fact]
+    public async Task ProductionRegistryNeverReusesHomologationTicketEvenForSameCertificate()
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest("CN=EnvironmentIsolation", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        var directory = Path.Combine(Path.GetTempPath(), "carnicerias-wsaa-tests", Guid.NewGuid().ToString("N"));
+        var handler = new Handler();
+        var wsaa = new ArcaWsaaClient(new HttpClient(handler), TimeProvider.System);
+        var companyId = Guid.NewGuid();
+        var settings = new ArcaRuntimeSettings(companyId, "20164755100", 99, "Prueba", "Prueba", null, null,
+            certificate.Export(X509ContentType.Pkcs12), null, null, certificate.Thumbprint);
+        using var productionSettings = new ArcaRegistryRuntimeSettings(companyId, "20164755100", certificate.Export(X509ContentType.Pkcs12), null);
+        using var homologation = new ArcaHomologationTicketProvider(wsaa, TimeProvider.System, CreateCache(directory));
+        await homologation.GetAsync(settings, ArcaWsaaClient.RegistryService, CancellationToken.None);
+        using(var production = new ArcaProductionRegistryTicketProvider(wsaa, TimeProvider.System, CreateCache(directory)))
+            await production.GetAsync(productionSettings, CancellationToken.None);
+        Assert.Equal(2, handler.Calls);
+        using(var restarted = new ArcaProductionRegistryTicketProvider(wsaa, TimeProvider.System, CreateCache(directory)))
+            await restarted.GetAsync(productionSettings, CancellationToken.None);
+        Assert.Equal(2, handler.Calls);
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(directory, "tickets"), "*.ticket").Length);
+    }
+
     private static ArcaWsaaTicketCache CreateCache(string directory)
     {
         var protection = DataProtectionProvider.Create(new DirectoryInfo(Path.Combine(directory, "keys")),

@@ -179,6 +179,21 @@ public sealed class ArcaRegistryClientTests
     public void ValidatesCuitDigit(string? cuit, bool expected) =>
         Assert.Equal(expected, FiscalCuit.IsValid(cuit));
 
+    [Fact]
+    public async Task ProductionLookupUsesRealRegistryAndMarksSnapshotEnvironment()
+    {
+        var handler = new Handler(Response("<datosRegimenGeneral><impuesto><idImpuesto>30</idImpuesto><estadoImpuesto>AC</estadoImpuesto></impuesto></datosRegimenGeneral>"));
+        var lookup = await new ArcaRegistryClient(new HttpClient(handler)).LookupProductionAsync(Ticket, Cuit);
+        Assert.Equal("https://aws.arca.gob.ar/sr-padron/webservices/personaServiceA5", handler.Url);
+        using var snapshot = System.Text.Json.JsonDocument.Parse(lookup.Person!.RegistryDataJson!);
+        Assert.Equal("production", snapshot.RootElement.GetProperty("environment").GetString());
+        Assert.DoesNotContain("token<&", lookup.Person.RegistryDataJson);
+        var homologation = await new ArcaRegistryClient(new HttpClient(handler)).LookupAsync(Ticket, Cuit);
+        Assert.Contains("awshomo.arca.gob.ar", handler.Url);
+        using var homoSnapshot = System.Text.Json.JsonDocument.Parse(homologation.Person!.RegistryDataJson!);
+        Assert.Equal("homologation", homoSnapshot.RootElement.GetProperty("environment").GetString());
+    }
+
     private static string Response(string tax, string? cuit = null) => $"""
         <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
           <soap:Body><getPersona_v2Response><personaReturn>

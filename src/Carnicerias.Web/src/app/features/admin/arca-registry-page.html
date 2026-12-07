@@ -1,0 +1,24 @@
+<main class="admin-shell">
+ <header class="app-header"><a class="brand" routerLink="/admin/configuracion" aria-label="Volver a configuración"><app-company-brand subtitle="Administración" /></a>@if(session();as current){<div class="account-bar"><span>{{current.username}}</span></div>}</header>
+ <div class="workspace"><app-admin-area-tabs area="configuration" /><a class="back-link" routerLink="/admin/configuracion">← Volver a configuración</a>
+ <p class="eyebrow">Consulta del padrón ARCA</p><h1>Consulta de CUIT reales</h1>
+ <p class="intro">Cargá el certificado autorizado para consultar datos reales de clientes. La facturación sigue en Homologación con su certificado propio.</p>
+ <section class="context-bar" aria-label="Separación de servicios"><div><span>Empresa</span><strong>{{session()?.context?.companyName}}</strong></div><div><span>Consulta del padrón</span><strong>Producción, al activar</strong></div><div><span>Facturación</span><strong>Homologación</strong></div></section>
+ @if(error();as message){<p class="arca-error" role="alert">{{message}}</p>}@if(notice();as message){<p class="arca-notice" role="status">{{message}}</p>}
+ @if(loading()){<p class="arca-loading" role="status">Cargando configuración de consulta…</p>}@else{
+ <section class="category-panel" aria-labelledby="registry-settings-title"><header class="panel-heading"><div><h2 id="registry-settings-title">Certificado para consultar el padrón</h2><p>Este bloque administra solamente las consultas. No requiere punto de venta.</p></div></header>
+ <form class="arca-form" [formGroup]="form" (ngSubmit)="save()">
+  <label for="registry-represented-cuit">CUIT / CUIL representado autorizado<input id="registry-represented-cuit" formControlName="representedCuit" inputmode="numeric" maxlength="13" autocomplete="off" (input)="normalizeCuit($event)" required /><small>La identificación habilitada en la relación de ARCA para este certificado.</small></label>
+  <label for="registry-enabled"><input id="registry-enabled" type="checkbox" formControlName="enabled" /> Usar consulta real del padrón para esta empresa</label>
+  @if(settings()?.certificate;as certificate){<div class="certificate-content"><p class="certificate-state" [class.expired]="certificate.isExpired||!certificate.isAccessible">{{certificate.isExpired?'Certificado vencido':!certificate.isAccessible?'Clave no disponible':'PFX cifrado cargado'}}</p><dl><div><dt>Titular</dt><dd>{{certificate.subject}}</dd></div><div><dt>Vence</dt><dd>{{expiry(certificate.expiresAtUtc)}}</dd></div><div><dt>Huella</dt><dd class="thumbprint">{{certificate.thumbprint}}</dd></div></dl><p>La carga del archivo no confirma la habilitación ante ARCA: verificála con Probar consulta.</p></div>}
+  <div class="upload-controls"><label for="registry-pfx-file">Archivo PFX / P12 de producción</label><input #fileInput id="registry-pfx-file" type="file" accept=".pfx,.p12" [disabled]="saving()||probing()" (change)="selectFile($event)" /><small>Hasta 1 MB, con clave privada. Si ya hay uno guardado, elegí archivo solo para renovarlo.</small>
+  <label for="registry-pfx-password">Contraseña del PFX, si tiene</label><input #passwordInput id="registry-pfx-password" type="password" maxlength="1024" autocomplete="new-password" [disabled]="saving()||probing()" /><small>La contraseña se usa para cargar el archivo y no vuelve a mostrarse. No es la clave fiscal del portal.</small></div>
+  <div class="arca-actions"><button class="save-registry-settings" type="submit" [disabled]="saving()||probing()||form.invalid">{{saving()?'Guardando consulta…':'Guardar consulta de padrón'}}</button><button class="secondary-button" type="button" [disabled]="saving()||probing()" (click)="reload()">Recargar datos</button></div>
+ </form></section>
+ <section class="category-panel" aria-labelledby="registry-probe-title"><header class="panel-heading"><div><h2 id="registry-probe-title">Probar consulta</h2><p>Usa la configuración guardada y consulta un CUIT real. No guarda clientes ni emite comprobantes.</p></div></header>
+ <div class="arca-form"><label for="registry-test-cuit">CUIT a consultar<input id="registry-test-cuit" type="text" inputmode="numeric" maxlength="13" [value]="testCuit()" (input)="updateTestCuit($event)" /></label><button class="probe-registry" type="button" [disabled]="probing()||saving()||!settings()?.enabled||form.dirty||!!file()||testCuit().length!==11" (click)="probe()">{{probing()?'Consultando ARCA…':'Probar consulta'}}</button>
+ @if(probeResult();as result){<div class="arca-notice" role="status"><strong>Consulta en producción realizada.</strong>@if(result.found){<p>{{result.name}}</p><p>{{result.address}}</p><p>Condición fiscal: {{result.taxStatus||'Requiere revisión'}}</p>}@else{<p>{{result.notice||'ARCA no devolvió una ficha para este CUIT.'}}</p>}</div>}
+ </div></section><p class="arca-hint"><a routerLink="/admin/arca">Ver configuración de facturación de homologación</a></p>
+ }
+ </div>
+</main>

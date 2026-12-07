@@ -30,6 +30,8 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
     public DbSet<PosTerminal> PosTerminals => Set<PosTerminal>();
     public DbSet<BranchDevice> BranchDevices => Set<BranchDevice>();
 
+    public DbSet<ArcaRegistrySettings> ArcaRegistrySettings => Set<ArcaRegistrySettings>();
+
     public DbSet<ArcaCompanySettings> ArcaCompanySettings => Set<ArcaCompanySettings>();
     public DbSet<MercadoPagoGatewaySettings> MercadoPagoGatewaySettings => Set<MercadoPagoGatewaySettings>();
     public DbSet<MercadoPagoRegisterSettings> MercadoPagoRegisterSettings => Set<MercadoPagoRegisterSettings>();
@@ -341,6 +343,17 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
             entity.Property(p=>p.UpdatedAtUtc).IsConcurrencyToken();
             entity.HasOne<Company>().WithOne().HasForeignKey<CompanyPresentation>(p=>p.CompanyId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<UserIdentity>().WithMany().HasForeignKey(p=>p.UpdatedByUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ArcaRegistrySettings>(entity=>
+        {
+            entity.ToTable("arca_registry_settings","platform_access");entity.HasKey(s=>s.CompanyId);
+            entity.Property(s=>s.RepresentedCuit).HasMaxLength(11).IsRequired();
+            entity.Property(s=>s.CertificateSubject).HasMaxLength(500);
+            entity.Property(s=>s.CertificateThumbprint).HasMaxLength(40);
+            entity.Property(s=>s.UpdatedAtUtc).IsConcurrencyToken();
+            entity.HasOne<Company>().WithOne().HasForeignKey<ArcaRegistrySettings>(s=>s.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<UserIdentity>().WithMany().HasForeignKey(s=>s.UpdatedByUserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<ArcaCompanySettings>(entity =>

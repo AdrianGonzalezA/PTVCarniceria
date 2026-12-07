@@ -126,6 +126,53 @@ namespace Carnicerias.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Carnicerias.Infrastructure.ArcaRegistrySettings", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CertificateNotAfterUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("CertificateNotBeforeUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CertificateSubject")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CertificateThumbprint")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<byte[]>("ProtectedPassword")
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("ProtectedPfx")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("RepresentedCuit")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("arca_registry_settings", "platform_access");
+                });
+
             modelBuilder.Entity("Carnicerias.Infrastructure.BarcodeProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4600,6 +4647,21 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.HasOne("Carnicerias.PlatformAccess.Company", null)
                         .WithOne()
                         .HasForeignKey("Carnicerias.Infrastructure.ArcaCompanySettings", "CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.ArcaRegistrySettings", b =>
+                {
+                    b.HasOne("Carnicerias.PlatformAccess.Company", null)
+                        .WithOne()
+                        .HasForeignKey("Carnicerias.Infrastructure.ArcaRegistrySettings", "CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

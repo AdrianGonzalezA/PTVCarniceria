@@ -162,8 +162,7 @@ public static class PosCustomerEndpoints
 
     private static async Task<IResult> FiscalLookupAsync(string? cuit,
         PlatformAccessDbContext db, OperationalContextAccessor accessor,
-        ArcaSettingsResolver settingsResolver, ArcaHomologationTicketProvider ticketProvider,
-        ArcaRegistryClient registry, ILoggerFactory loggerFactory,
+        ArcaRegistryAccess registryAccess, ILoggerFactory loggerFactory,
         HttpContext http,TimeProvider time,CancellationToken cancellationToken)
     {
         http.Response.Headers.CacheControl="no-store";
@@ -182,26 +181,17 @@ public static class PosCustomerEndpoints
         var stage = "settings";
         try
         {
-            var settings = await settingsResolver.ResolveAsync(accessor.Context.CompanyId,
-                cancellationToken);
-            if (!settings.IsConfigured)
-            {
-                LogFiscalLookupState(logger, "ARCA configuration incomplete", null);
-                return ManualFallback(local, cuit!);
-            }
-            stage = "wsaa";
-            var ticket = await ticketProvider.GetAsync(settings,
-                ArcaWsaaClient.RegistryService, cancellationToken);
-            stage = "registry";
-            var lookup = await registry.LookupAsync(ticket, cuit!, cancellationToken);
+            stage="registry-access";
+            var query=await registryAccess.LookupAsync(accessor.Context.CompanyId,cuit!,cancellationToken);
+            var lookup=query.Lookup;var environmentLabel=query.Environment=="production"?"producción":"homologación";
             if (lookup.Person is not { } person)
             {
                 LogFiscalLookupState(logger,
-                    $"taxpayer unavailable in homologation registry: {lookup.Unavailability}", null);
+                    $"taxpayer unavailable in {query.Environment} registry: {lookup.Unavailability}", null);
                 return ManualFallback(local, cuit!, lookup.Unavailability switch
                 {
                     ArcaRegistryUnavailability.NotFound =>
-                        "El CUIT no figura en el padrón de ARCA homologación. Completá y verificá la ficha manualmente.",
+                        $"El CUIT no figura en el padrón de ARCA {environmentLabel}. Completá y verificá la ficha manualmente.",
                     ArcaRegistryUnavailability.Inactive =>
                         "ARCA informó que el CUIT no está activo. Verificá la situación fiscal antes de emitir.",
                     ArcaRegistryUnavailability.CuitMismatch =>
@@ -236,7 +226,7 @@ public static class PosCustomerEndpoints
             return Results.Ok(new FiscalLookupResponse("arca",local?.Id,local?.Code,
                 person.Name??local?.Name,cuit!,person.Address??local?.FiscalAddress,
                 person.Locality??local?.FiscalLocality,person.Province??local?.FiscalProvince,person.TaxStatus,
-                updateNotice??lookup.Detail??(updated?"Ficha actualizada con los datos de ARCA.":null),
+                updateNotice??lookup.Detail??(updated?$"Ficha actualizada con los datos de ARCA {environmentLabel}.":null),
                 local?.Email,local?.Phone,person.DocumentType??local?.FiscalDocumentType,
                 person.PostalCode??local?.FiscalPostalCode,local?.ProfileUpdatedAtUtc,local?.ArcaUpdatedAtUtc,updated));
         }
@@ -249,6 +239,7 @@ public static class PosCustomerEndpoints
                 error is HttpRequestException httpFailure ? $"HTTP_{httpFailure.HttpRequestError}" :
                 error.GetType().Name;
             LogFiscalLookupFailure(logger, stage, reason, null);
+            if(error is ArcaRegistryConfigurationException)return ManualFallback(local,cuit!,"La consulta real del padrón no está disponible. Revisá su certificado en Configuración o completá la ficha manualmente.");
             return ManualFallback(local, cuit!, error is ArcaWsaaFaultException authorization
                 ? authorization.Code.EndsWith("coe.notAuthorized", StringComparison.OrdinalIgnoreCase)
                     ? "ARCA no autorizó este certificado para consultar el padrón. Avisá al administrador y completá la ficha manualmente."

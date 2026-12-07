@@ -21,7 +21,7 @@ public enum ArcaRegistryUnavailability
 public sealed record ArcaRegistryLookupResult(ArcaRegistryPerson? Person,
     ArcaRegistryUnavailability? Unavailability, string? Detail = null);
 
-/// <summary>Read-only CUIT lookup in ARCA homologation; never changes customer records.</summary>
+/// <summary>Read-only CUIT lookup with explicit, separate homologation and production entry points.</summary>
 public sealed class ArcaRegistryClient(HttpClient httpClient)
 {
     private const string Endpoint = "https://awshomo.arca.gob.ar/sr-padron/webservices/personaServiceA5";
@@ -32,9 +32,18 @@ public sealed class ArcaRegistryClient(HttpClient httpClient)
         string cuit, CancellationToken cancellationToken = default) =>
         (await LookupAsync(ticket, cuit, cancellationToken)).Person;
 
-    public async Task<ArcaRegistryLookupResult> LookupAsync(ArcaAccessTicket ticket,
-        string cuit, CancellationToken cancellationToken = default)
+    public Task<ArcaRegistryLookupResult> LookupAsync(ArcaAccessTicket ticket,
+        string cuit,CancellationToken cancellationToken=default)
+        =>LookupCoreAsync(ticket,cuit,Endpoint,false,cancellationToken);
+
+    public Task<ArcaRegistryLookupResult> LookupProductionAsync(ArcaAccessTicket ticket,
+        string cuit,CancellationToken cancellationToken=default)
+        =>LookupCoreAsync(ticket,cuit,"https://aws.arca.gob.ar/sr-padron/webservices/personaServiceA5",true,cancellationToken);
+
+    private async Task<ArcaRegistryLookupResult> LookupCoreAsync(ArcaAccessTicket ticket,
+        string cuit,string endpoint,bool production,CancellationToken cancellationToken)
     {
+        var environmentName=production?"producción":"homologación";
         ArgumentNullException.ThrowIfNull(ticket);
         if (string.IsNullOrWhiteSpace(ticket.Token) || string.IsNullOrWhiteSpace(ticket.Sign) ||
             !ValidCuit(ticket.Cuit) || !ValidCuit(cuit))
@@ -44,7 +53,7 @@ public sealed class ArcaRegistryClient(HttpClient httpClient)
             new XElement(Soap + "Body", new XElement(Registry + "getPersona_v2",
                 new XElement("token", ticket.Token), new XElement("sign", ticket.Sign),
                 new XElement("cuitRepresentada", ticket.Cuit), new XElement("idPersona", cuit)))));
-        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
             Content = new StringContent(envelope.ToString(SaveOptions.DisableFormatting),
                 Encoding.UTF8, "text/xml")
@@ -100,17 +109,23 @@ public sealed class ArcaRegistryClient(HttpClient httpClient)
             !smallTaxpayerError ? "smallTaxpayer" : null;
         var statusNotice = status is not null ? null :
             (registered ? 1 : 0) + (exempt ? 1 : 0) + (smallTaxpayer ? 1 : 0) > 1
-                ? "ARCA homologación informó más de una condición fiscal activa; verificá la ficha antes de emitir."
+                ? $"ARCA {environmentName} informó más de una condición fiscal activa; verificá la ficha antes de emitir."
                 : generalError || smallTaxpayerError
-                    ? "ARCA homologación no devolvió una condición fiscal verificable y comunicó un error de régimen; verificá la ficha antes de emitir."
-                    : "ARCA homologación no informó IVA, IVA exento ni monotributo activos para este CUIT; verificá la ficha antes de emitir.";
+                    ? $"ARCA {environmentName} no devolvió una condición fiscal verificable y comunicó un error de régimen; verificá la ficha antes de emitir."
+                    : $"ARCA {environmentName} no informó IVA, IVA exento ni monotributo activos para este CUIT; verificá la ficha antes de emitir.";
         return new(new ArcaRegistryPerson(cuit, Bounded(name, 200),
             Bounded(Read(address, "direccion"), 200),
             Bounded(Read(address, "localidad"), 100),
             Bounded(Read(address, "descripcionProvincia"), 100), status,
             Bounded(Read(address,"codPostal"),16),Bounded(Read(general,"tipoClave"),8),
-            JsonSerializer.Serialize(result.Elements().Where(e=>e.Name.LocalName is "datosGenerales" or "datosRegimenGeneral" or "datosMonotributo" or "errorRegimenGeneral" or "errorMonotributo")
-                .GroupBy(e=>e.Name.LocalName).ToDictionary(g=>g.Key,g=>ToRegistryValue(g.First())))), null, statusNotice);
+            RegistrySnapshot(result,production)), null, statusNotice);
+    }
+
+    private static string RegistrySnapshot(XElement result,bool production)
+    {
+        var data=result.Elements().Where(e=>e.Name.LocalName is "datosGenerales" or "datosRegimenGeneral" or "datosMonotributo" or "errorRegimenGeneral" or "errorMonotributo")
+            .GroupBy(e=>e.Name.LocalName).ToDictionary(g=>g.Key,g=>ToRegistryValue(g.First()));
+        data["environment"]=production?"production":"homologation";return JsonSerializer.Serialize(data);
     }
 
     private static object ToRegistryValue(XElement element,int depth=0)

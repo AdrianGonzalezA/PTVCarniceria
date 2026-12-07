@@ -77,6 +77,21 @@ public sealed class ArcaWsaaClientTests
             login.Descendants("service").Single().Value);
     }
 
+    [Fact]
+    public async Task ProductionEntryPointRequestsOnlyRegistryWhileInvoiceDefaultStaysInHomologation()
+    {
+        using var key=RSA.Create(2048);
+        var request=new CertificateRequest("CN=RegistryProductionTest",key,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
+        using var certificate=request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1),DateTimeOffset.UtcNow.AddDays(1));
+        var handler=new FakeHandler();var client=new ArcaWsaaClient(new HttpClient(handler),TimeProvider.System);
+        await client.RequestProductionRegistryTicketAsync(certificate,"20164755100");
+        Assert.Equal("https://wsaa.afip.gov.ar/ws/services/LoginCms",handler.Url);
+        var cms=new SignedCms();cms.Decode(Convert.FromBase64String(XDocument.Parse(handler.Body).Descendants().Single(e=>e.Name.LocalName=="in0").Value));
+        cms.CheckSignature(true);Assert.Equal(ArcaWsaaClient.RegistryService,XDocument.Parse(Encoding.UTF8.GetString(cms.ContentInfo.Content)).Descendants("service").Single().Value);
+        await client.RequestTicketAsync(certificate,"20164755100");
+        Assert.Equal("https://wsaahomo.afip.gov.ar/ws/services/LoginCms",handler.Url);
+    }
+
     private sealed class FakeHandler : HttpMessageHandler
     {
         public string Url { get; private set; } = "";

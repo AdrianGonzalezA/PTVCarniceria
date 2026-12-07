@@ -25,8 +25,17 @@ public sealed class ArcaWsaaClient(HttpClient httpClient, TimeProvider timeProvi
         string cuit, CancellationToken cancellationToken = default)
         => RequestTicketAsync(certificate, cuit, InvoiceService, cancellationToken);
 
-    public async Task<ArcaAccessTicket> RequestTicketAsync(X509Certificate2 certificate,
-        string cuit, string service, CancellationToken cancellationToken = default)
+    public Task<ArcaAccessTicket> RequestTicketAsync(X509Certificate2 certificate,
+        string cuit,string service,CancellationToken cancellationToken=default)
+        =>RequestCoreAsync(certificate,cuit,service,Endpoint,cancellationToken);
+
+    // Production access is deliberately limited to the registry service.
+    public Task<ArcaAccessTicket> RequestProductionRegistryTicketAsync(X509Certificate2 certificate,
+        string cuit,CancellationToken cancellationToken=default)
+        =>RequestCoreAsync(certificate,cuit,RegistryService,"https://wsaa.afip.gov.ar/ws/services/LoginCms",cancellationToken);
+
+    private async Task<ArcaAccessTicket> RequestCoreAsync(X509Certificate2 certificate,
+        string cuit,string service,string endpoint,CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(certificate);
         if (service is not (InvoiceService or RegistryService))
@@ -55,7 +64,7 @@ public sealed class ArcaWsaaClient(HttpClient httpClient, TimeProvider timeProvi
         var envelope = new XDocument(new XElement(Soap + "Envelope",
             new XElement(Soap + "Body", new XElement(Wsaa + "loginCms",
                 new XElement(Wsaa + "in0", Convert.ToBase64String(cms.Encode()))))));
-        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
             Content = new StringContent(envelope.ToString(SaveOptions.DisableFormatting),
                 Encoding.UTF8, "text/xml")

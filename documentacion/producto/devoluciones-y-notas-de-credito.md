@@ -4,7 +4,7 @@ Primera versión de laboratorio: 07/12/2026, La Rústica. La venta original qued
 
 ## Uso desde la caja
 
-1. Abrir el menú superior y elegir **Devoluciones / Notas de crédito**. Requiere el permiso Registrar devoluciones, notas de crédito y reintegros de ventas y una caja abierta para efectuar cambios. El administrador dispone del permiso; la habilitación del cajero de La Rústica quedó pendiente de autorización. Se configura desde Usuarios → Funciones por rol.
+1. Abrir el menú superior y elegir **Devoluciones / Notas de crédito**. Requiere el permiso Registrar devoluciones, notas de crédito y reintegros de ventas y una caja abierta para efectuar cambios. El administrador dispone del permiso y el cajero de La Rústica fue habilitado el 09/12/2026 con autorización explícita del usuario. Se configura desde Usuarios → Funciones por rol.
 2. Buscar la compra por nombre, documento o número de comprobante, con fechas opcionales. Seleccionar la venta y las cantidades a devolver. Se descuentan también las cantidades reservadas por devoluciones pendientes.
 3. Indicar el motivo. **Reponer stock** comienza desmarcado: marcarlo solamente si la mercadería realmente vuelve a estar disponible para vender. Las piezas trazables exigen devolución íntegra y validación del último movimiento de venta.
 4. Calcular y revisar el total, que conserva precio, descuento e IVA originales. Distribuirlo entre los medios de pago originales y la cuenta corriente, sin superar sus saldos. Registrar la devolución.
@@ -28,3 +28,9 @@ Los reintegros confirmados descuentan efectivo o el medio correspondiente en caj
 - Una respuesta incierta de ARCA o un reintegro fallido/indeterminado del proveedor puede requerir conciliación técnica. El fallo definitivo conserva la referencia y permite cerrar caja, sin contabilizar una devolución de dinero. Las cobranzas vinculadas a saldo a favor por devolución no pueden anularse ni reasignarse hasta conciliación. No hay todavía pantalla de conciliación manual ni sustitución automática por otro medio. La protección ante repetición fuera de la ventana de idempotencia bloquea el reenvío.
 
 Diseño: [SPEC-sale-returns](../../SPEC-sale-returns.md). Fuentes oficiales: [WSFEv1 ARCA](https://www.arca.gob.ar/fe/ayuda/documentos/wsfev1-RG-4291.pdf), [devoluciones QR Mercado Pago](https://www.mercadopago.com.ar/developers/es/reference/in-person-payments/qr-code/orders/refund-order/post).
+
+## Aviso sobre el comprobante original y corrección del 09/12/2026
+
+El aviso de comprobante original significa que la compra está marcada como fiscal, pero la aplicación no conserva una autorización con número y CAE para asociar la NC. Consultar o completar la emisión original; no cambiar artificialmente la venta a ticket interno ni inventar una autorización para superar el bloqueo. Si la emisión tuvo respuesta incierta, conciliar primero su resultado. La venta 781969a9 del 30/10/2026 usada en esta prueba no tenía intentos de emisión guardados. Una nueva prueba fiscal debe partir de una venta con CAE autorizado.
+
+Se corrigió la distribución sugerida de reintegros: el formato argentino con separadores de miles se limita a la presentación; el cálculo conserva valores sin agrupación. Esto evita ignorar importes como 50.000,00 y cantidades como 1.350,000. Se mantiene la exigencia del motivo de al menos cinco caracteres y del comprobante fiscal original autorizado.

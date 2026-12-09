@@ -467,3 +467,11 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 07/12/2026 | Sin marca independiente | Incluido en tramo anterior | Incluido, sin duplicar | No abrir la caja | Se mantuvo cerrada; validación visual reservada al usuario. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 07/12/2026:** 2669 min 47 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 09/12/2026 | 07:59:09 | 08:00:48 | 1 min 39 s medidos | Habilitar devoluciones al cajero de La Rústica y abrir Caja 1 | Autorización explícita del usuario aplicada solo a empresa La Rústica y rol cajero, permiso pos.sales.return, con actor y fecha auditados. Verificación de una habilitación activa en base única carnicerias_test_visual. API disponible y rutas protegidas. Electron iniciado con perfil caja-rustica-a, PID 24216. Sin inspeccionar ventanas ni efectuar apertura contable, ventas, reintegros o cierre de caja. Documentación actualizada. Sin pausas conocidas. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2671 min 26 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 09/12/2026 | 08:11:54 | 08:17:19 | 5 min 25 s medidos | Analizar bloqueo de NC de la captura y corregir suma de reintegros | Consulta de solo lectura de venta 781969a9 del 30/10: factura electrónica marcada sin intentos fiscales ni CAE guardados; no se emitió ni alteró ningún comprobante. Se explicó conciliación y se identificó original autorizado 00099-00000030 para probar. Se reprodujeron tres fallos con pruebas: montos grandes sugeridos, selección de cantidades mayores a mil y aviso fiscal poco claro. Se conservan valores internos sin separadores de miles y presentación localizada en la directiva. Se mantiene bloqueo fiscal, motivo mínimo y límites. 335 pruebas web, lint, build y stage aprobados; advertencias de build previas sin cambios. No se inspeccionaron ventanas, no se reinició la caja ni se tocaron pagos/stock. El usuario debe recargar la ventana para ver la corrección. Documentación actualizada. Sin pausas conocidas. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2676 min 51 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

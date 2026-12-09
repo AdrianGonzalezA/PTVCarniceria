@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { AdminDetailDialog } from '../admin/admin-detail-dialog';
 import { LocalizedDecimalInputDirective } from '../../shared/localized-decimal-input.directive';
-import { formatLocalizedDecimal, parseLocalizedDecimal } from '../../shared/localized-decimal';
+import { parseLocalizedDecimal } from '../../shared/localized-decimal';
 import {
   SaleReturnClient,
   ReturnSale,
@@ -189,12 +189,7 @@ export class SaleReturnDialog implements OnInit {
   protected chooseAll(): void {
     if (this.pendingCreate()) return;
     this.quantities.set(
-      Object.fromEntries(
-        this.sale()!.lines.map((l) => [
-          l.id,
-          formatLocalizedDecimal(l.availableQuantity, l.unitSale ? 0 : 3),
-        ]),
-      ),
+      Object.fromEntries(this.sale()!.lines.map((l) => [l.id, String(l.availableQuantity)])),
     );
     this.preview.set(null);
   }
@@ -246,7 +241,7 @@ export class SaleReturnDialog implements OnInit {
       const allocated =
         capacity > 0 ? Math.round(((total * cumulative) / capacity) * 100) - previous : 0;
       previous += allocated;
-      amounts[p.id] = allocated ? formatLocalizedDecimal(allocated / 100, 2) : '';
+      amounts[p.id] = allocated ? String(allocated / 100) : '';
     }
     this.accountAmount.set(amounts['account'] ?? '');
     delete amounts['account'];

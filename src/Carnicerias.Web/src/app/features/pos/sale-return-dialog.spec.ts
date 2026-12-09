@@ -101,6 +101,92 @@ describe('SaleReturnDialog', () => {
     expect(page.textContent).toContain('25,00');
     http.expectNone((r) => r.method === 'POST' && r.url === '/api/pos/returns');
   });
+  it('balances and submits the displayed large mixed refunds without changing their amounts', () => {
+    const { fixture, http, page } = open();
+    page.querySelector<HTMLButtonElement>('.return-sale-option')!.click();
+    const payments = [
+      { id: 'cash1', method: 'cash', amount: 50000, available: 50000 },
+      { id: 'transfer1', method: 'transfer', amount: 398.7, available: 398.7 },
+      { id: 'mp1', method: 'mercadoPago', amount: 19000, available: 19000 },
+      { id: 'debit1', method: 'debit', amount: 10000, available: 10000 },
+    ];
+    http
+      .expectOne('/api/pos/returns/sales/sale1')
+      .flush({
+        ...sale,
+        total: 79398.7,
+        lines: [{ ...sale.lines[0], quantity: 2, availableQuantity: 2, total: 79398.7 }],
+        payments,
+      });
+    http.expectOne('/api/pos/returns?saleId=sale1').flush([]);
+    fixture.detectChanges();
+    Array.from(page.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Seleccionar todo'))!
+      .click();
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.return-preview-button')!.click();
+    const preview = http.expectOne('/api/pos/returns/preview');
+    expect(preview.request.body.lines[0].quantity).toBe(2);
+    preview.flush({ total: 79398.7, lines: [] });
+    fixture.detectChanges();
+    const reason = page.querySelector<HTMLInputElement>('#return-reason')!;
+    reason.value = 'Devolución de prueba';
+    reason.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(page.querySelector<HTMLInputElement>('#return-payment-cash1')!.value).toBe('50.000,00');
+    const button = page.querySelector<HTMLButtonElement>('.return-create-button')!;
+    expect(button.disabled).toBe(false);
+    button.click();
+    const request = http.expectOne('/api/pos/returns');
+    expect(request.request.body.expectedTotal).toBe(79398.7);
+    expect(request.request.body.refunds).toEqual(
+      payments.map((p) => ({ salePaymentId: p.id, amount: p.amount })),
+    );
+    request.flush(
+      { error: { code: 'RETURN_CHANGED_RELOAD' } },
+      { status: 409, statusText: 'Conflict' },
+    );
+  });
+  it('selects quantities above a thousand without dropping their line', () => {
+    const { fixture, http, page } = open();
+    page.querySelector<HTMLButtonElement>('.return-sale-option')!.click();
+    http
+      .expectOne('/api/pos/returns/sales/sale1')
+      .flush({ ...sale, lines: [{ ...sale.lines[0], quantity: 1350, availableQuantity: 1350 }] });
+    http.expectOne('/api/pos/returns?saleId=sale1').flush([]);
+    fixture.detectChanges();
+    Array.from(page.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Seleccionar todo'))!
+      .click();
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.return-preview-button')!.click();
+    const request = http.expectOne('/api/pos/returns/preview');
+    expect(request.request.body.lines[0].quantity).toBe(1350);
+    request.flush({ total: 100, lines: [] });
+  });
+  it('keeps fiscal returns blocked when the original invoice has no authorization and explains why', () => {
+    const { fixture, http, page } = open();
+    page.querySelector<HTMLButtonElement>('.return-sale-option')!.click();
+    http
+      .expectOne('/api/pos/returns/sales/sale1')
+      .flush({ ...sale, fiscalRequired: true, originalAuthorized: false });
+    http.expectOne('/api/pos/returns?saleId=sale1').flush([]);
+    fixture.detectChanges();
+    expect(page.textContent).toContain('no tiene un comprobante original autorizado guardado');
+    const quantity = page.querySelector<HTMLInputElement>('#return-quantity-line1')!;
+    quantity.value = '1';
+    quantity.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.return-preview-button')!.click();
+    http.expectOne('/api/pos/returns/preview').flush({ total: 50, lines: [] });
+    fixture.detectChanges();
+    const reason = page.querySelector<HTMLInputElement>('#return-reason')!;
+    reason.value = 'Devolución de prueba';
+    reason.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(page.querySelector<HTMLButtonElement>('.return-create-button')!.disabled).toBe(true);
+    http.expectNone((r) => r.method === 'POST' && r.url === '/api/pos/returns');
+  });
   it('keeps an electronic refund pending until the provider confirms that refund', () => {
     const record = {
       id: 'return1',

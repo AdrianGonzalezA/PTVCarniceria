@@ -288,8 +288,10 @@
       </div>
       @if (sale.fiscalRequired && !sale.originalAuthorized) {
         <p class="return-error">
-          Primero debe autorizarse o conciliarse el comprobante original para emitir su nota de
-          crédito.
+          Esta venta está marcada como fiscal, pero no tiene un comprobante original autorizado
+          guardado. La nota de crédito necesita el número y el CAE de ese comprobante. Revisá su
+          emisión antes de continuar; si quedó pendiente, hay que consultar su resultado. Para
+          probar el circuito, elegí una venta con CAE autorizado.
         </p>
       }
       <section aria-labelledby="related-returns-title">
@@ -382,6 +384,9 @@
             [disabled]="busy() || !!pendingCreate()"
             (input)="reason.set(input($event))"
         /></label>
+        <p class="return-help">
+          Ingresá un motivo de al menos 5 caracteres para registrar la devolución.
+        </p>
         <h3>Distribuir el reintegro</h3>
         <p>Cada importe está limitado al saldo del pago original.</p>
         <div class="return-refund-inputs">

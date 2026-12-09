@@ -511,3 +511,8 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 09/12/2026 | Incluido | Incluido | Incluido, sin duplicar | Confirmación: Sí, también desde el portal | Autoriza Ver, Reimprimir y PDF desde Chrome, sin requerir abrir la caja. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2823 min 25 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 09/12/2026 | 14:43:41 | 14:44:05 | 24 s medidos | Explicar número 781969a9 mostrado en comprobantes | Se confirmó en el código que, si faltan punto y número fiscales, se muestran los primeros ocho caracteres del identificador interno de la venta. La venta antigua ya diagnosticada no tiene autorización fiscal guardada; no corresponde interpretar la referencia como número de factura. Se explicó la confusión de la etiqueta. Consulta sin operaciones ni cambios funcionales y sin sumar la espera previa. |
+| 09/12/2026 | Incluido | Incluido | Incluido, sin duplicar | Aclaración: ese número | Respuesta incluida en la explicación anterior. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2823 min 49 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

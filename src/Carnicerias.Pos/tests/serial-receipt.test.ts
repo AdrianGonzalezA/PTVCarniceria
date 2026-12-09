@@ -68,7 +68,7 @@ describe('serial receipt', () => {
       cae: '86410975401751', caeExpiry: '2026-10-19',
     } });
     expect(text).toContain('TICKET FISCAL DE PRUEBA\r\n');
-    expect(text).toContain('FACTURA B 00099-00000004');
+    expect(text).toContain('Nro. 00099-00000004');
     expect(text).toContain('CUIT 30710106513');
     expect(text).toContain('CAE 86410975401751');
     expect(text).toContain('IVA 21% incluido');

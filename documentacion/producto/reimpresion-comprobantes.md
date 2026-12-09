@@ -39,3 +39,7 @@ Los tickets del portal (Ver, Reimprimir y PDF) conservan la plantilla de la vent
 Verificación adicional: 136 pruebas nativas, nueve de formato de copias y una HTTP administrativa aprobadas. Se confirmó que el servicio del portal entrega el visor para Chrome y las referencias sin identificadores técnicos. Tras una actualización, recargar con Ctrl+F5 para renovar una pestaña que quedó abierta.
 
 La verificación del PDF comprueba también el MediaBox efectivo (226,8 × 842,4 puntos), tanto en la prueba de formato como en la consulta HTTP del ticket. Confirmación de venta y selección de devolución también omiten el ID técnico. Las horas de sugerencias, selección y listado usan UTC−3.
+
+## Código de tipo de comprobante ARCA
+
+La letra fiscal lleva inmediatamente debajo el texto Codigo XX, con el valor de tipo guardado en el comprobante y al menos dos dígitos: facturas A/B Codigo 01/06 y notas de crédito A/B Codigo 03/08. Aplica a los originales y copias HTML/PDF del POS y portal; las salidas de texto serial y ESC/POS incluyen la línea del código debajo del encabezado con letra. No se modifica el número, CAE, QR ni el tipo fiscal registrado. Los tickets no fiscales no muestran este código. Verificación: seis pruebas nuevas de ubicación/tipo, 142 pruebas nativas aprobadas y nueve pruebas de formato de copias.

@@ -238,7 +238,8 @@ export async function createFiscalInvoiceHtml(
     .seller p, .document p { margin: 0 0 2.5mm; }
     .document { position: relative; padding-left: 9mm; }
     .badge { position: absolute; top: 0; left: -6mm; background: white; border: 1px solid #afc2ba;
-      width: 12mm; height: 12mm; text-align: center; line-height: 11mm; font-size: 20pt; font-weight: bold; }
+      width: 12mm; height: 17mm; text-align: center; line-height: 11mm; font-size: 20pt; font-weight: bold; }
+    .badge .voucher-code { display: block; font-size: 6.5pt; line-height: 4mm; font-weight: normal; color: inherit; margin: 0; white-space: nowrap; }
     .document h1 { font-size: 15pt; margin: 0 0 2mm; }
     .document .serial { font-size: 13pt; font-weight: bold; margin: 3mm 0; }
     .customer { background: #eaf0ed; border: 1px solid #afc2ba; padding: 4mm 6mm; margin-top: 3mm; }
@@ -287,9 +288,8 @@ export async function createFiscalInvoiceHtml(
       <p>IVA: Responsable Inscripto</p>
       <p>CUIT: ${escapeHtml(fiscal.issuerCuit)}</p>
       <p>IIBB: ${escapeHtml(fiscal.issuerIibb ?? "NR")} | Inicio: ${fiscal.issuerActivityStartDate ? date(fiscal.issuerActivityStartDate) : "NR"}</p>
-    </section><section class="document"><span class="badge">${isA ? "A" : "B"}</span>
+    </section><section class="document"><span class="badge">${isA ? "A" : "B"}<small class="voucher-code">Codigo ${fiscal.voucherType.toString().padStart(2, "0")}</small></span>
       <h1>${title} ${isA ? "A" : "B"}</h1>
-      <p>Código Nº ${fiscal.voucherType.toString().padStart(3, "0")}</p>
       <p class="serial">Nº ${number}</p>
       <p>Fecha: ${date(fiscal.issueDate)}</p>
       <p>${receipt.copy ? "COPIA / REIMPRESIÓN" : "ORIGINAL"} | Moneda: ARS</p>

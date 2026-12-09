@@ -512,7 +512,7 @@ export function createReceiptHtml(receipt: ReceiptRequest): string {
   const fiscal = receipt.fiscal;
   const fiscalHeader = fiscal
     ? `<div class="warning">HOMOLOGACIÓN ARCA<br>SIN VALIDEZ FISCAL</div>
-    <h1>${fiscal.saleDocumentType === "FiscalTicket" ? "TICKET FISCAL DE PRUEBA" : "FACTURA ELECTRÓNICA DE PRUEBA"} ${fiscal.voucherType === 1 ? "A" : "B"}</h1>
+    <h1>${fiscal.saleDocumentType === "FiscalTicket" ? "TICKET FISCAL DE PRUEBA" : "FACTURA ELECTRÓNICA DE PRUEBA"} <span class="ticket-letter">${fiscal.voucherType === 1 ? "A" : "B"}<small class="voucher-code">Codigo ${fiscal.voucherType.toString().padStart(2, "0")}</small></span></h1>
     <p class="meta">${escapeHtml(fiscal.issuerName)} · CUIT ${escapeHtml(fiscal.issuerCuit)}</p>
     <p class="meta">${escapeHtml(fiscal.issuerAddress)}</p>
     <p class="meta">Punto de venta ${fiscal.pointOfSale.toString().padStart(5, "0")} · N.º ${fiscal.number.toString().padStart(8, "0")} · ${escapeHtml(argentinaDate(fiscal.issueDate))}</p>

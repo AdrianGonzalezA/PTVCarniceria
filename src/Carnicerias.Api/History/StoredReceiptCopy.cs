@@ -40,7 +40,7 @@ public static partial class StoredReceiptCopy
             @page{size:A4;margin:12mm}body{font:12px Arial,sans-serif;color:#192a28;margin:20px;background:#fff}
             h1{font-size:25px;margin:0 0 6px;color:#285e4c}h2{font-size:19px;margin:0 0 8px}p{margin:5px 0}
             table{border-collapse:collapse;width:100%}td,th{padding:7px;text-align:left;vertical-align:top}
-            .heading>tbody>tr>td{border:1px solid #afc2ba}.badge{font-size:26px;font-weight:bold;text-align:center;width:35px}
+            .heading>tbody>tr>td{border:1px solid #afc2ba}.badge{font-size:26px;font-weight:bold;text-align:center;width:50px}.badge .voucher-code{font-size:9px;font-weight:normal;color:inherit;white-space:nowrap;margin:2px 0 0}
             .copy{text-align:center;border:1px solid #78918b;padding:8px;margin:0 0 10px;font-weight:bold}
             .environment{text-align:right;font-size:10px;color:#275c4b}.customer{background:#eaf0ed;border:1px solid #afc2ba;padding:12px;margin:12px 0}
             .lines th{background:#285e4c;color:white}.lines td{border-bottom:1px solid #afc2ba}.numeric{text-align:right;white-space:nowrap}
@@ -54,8 +54,7 @@ public static partial class StoredReceiptCopy
         if(logo is not null)html.Append("<img alt=\"Logo de la empresa\" style=\"width:90px;height:90px;object-fit:contain\" src=\"").Append(E(logo)).Append("\">");
         html.Append("</td></tr></table><p>").Append(E(hasFiscal?S(fiscal,"issuerAddress"):branding?.Address??"")).Append("</p>");
         if(hasFiscal)html.Append("<p>IVA: Responsable Inscripto</p><p>CUIT: ").Append(E(S(fiscal,"issuerCuit"))).Append("</p><p>IIBB: ").Append(E(S(fiscal,"issuerIibb","NR"))).Append(" · Inicio: ").Append(Date(S(fiscal,"issuerActivityStartDate"))).Append("</p>");
-        html.Append("</td><td class=\"badge\">").Append(hasFiscal?letter:"").Append("</td><td><h2>").Append(E(title)).Append("</h2>").Append(hasFiscal?"<p><strong>Nº "+E(number)+"</strong></p>":"").Append("<p>Fecha: ").Append(hasFiscal?Date(S(fiscal,"issueDate")):Instant(S(sale,"confirmedAtUtc"))).Append("</p><p>COPIA / REIMPRESIÓN · Moneda: ARS</p>");
-        if(hasFiscal)html.Append("<p>Código Nº ").Append(voucher.ToString("000",CultureInfo.InvariantCulture)).Append("</p>");
+        html.Append("</td><td class=\"badge\">").Append(hasFiscal?letter+"<small class=\"voucher-code\">Codigo "+voucher.ToString("00",CultureInfo.InvariantCulture)+"</small>":"").Append("</td><td><h2>").Append(E(title)).Append("</h2>").Append(hasFiscal?"<p><strong>Nº "+E(number)+"</strong></p>":"").Append("<p>Fecha: ").Append(hasFiscal?Date(S(fiscal,"issueDate")):Instant(S(sale,"confirmedAtUtc"))).Append("</p><p>COPIA / REIMPRESIÓN · Moneda: ARS</p>");
         html.Append("</td></tr></tbody></table><section class=\"customer\"><strong>Cliente: ").Append(E(hasFiscal?S(fiscal,"receiverName","Consumidor final"):S(sale,"customerName","Consumidor final"))).Append("</strong>");
         if(hasFiscal)html.Append("<p>Domicilio: ").Append(E(S(fiscal,"receiverAddress","NR"))).Append("</p><p>Condición IVA: ").Append(E(TaxStatus(S(fiscal,"receiverTaxStatus")))).Append(" · Documento: ").Append(N(fiscal,"receiverDocumentNumber").ToString("0",CultureInfo.InvariantCulture)).Append("</p>");
         if(!string.IsNullOrWhiteSpace(S(sale,"recipientLocality"))||!string.IsNullOrWhiteSpace(S(sale,"recipientProvince")))html.Append("<p>Localidad / provincia: ").Append(E(S(sale,"recipientLocality"))).Append(" · ").Append(E(S(sale,"recipientProvince"))).Append("</p>");
@@ -132,7 +131,7 @@ public static partial class StoredReceiptCopy
         }
         var header=hasFiscal?$"""
             <div class="warning">HOMOLOGACIÓN ARCA<br>SIN VALIDEZ FISCAL</div>
-            <h1>TICKET FISCAL DE PRUEBA {(N(fiscal,"voucherType")==1?"A":"B")}</h1>
+            <h1>TICKET FISCAL DE PRUEBA <span class="ticket-letter">{(N(fiscal,"voucherType")==1?"A":"B")}<small class="voucher-code">Codigo {N(fiscal,"voucherType").ToString("00",CultureInfo.InvariantCulture)}</small></span></h1>
             <p class="meta">{E(S(fiscal,"issuerName"))} · CUIT {E(S(fiscal,"issuerCuit"))}</p>
             <p class="meta">{E(S(fiscal,"issuerAddress"))}</p>
             <p class="meta">Punto de venta {N(fiscal,"pointOfSale"):00000} · N.º {N(fiscal,"number"):00000000} · {Date(S(fiscal,"issueDate"))}</p>

@@ -128,14 +128,16 @@ export function formatEscPosReceipt(
   }
   const invoice = fiscal?.saleDocumentType === "ElectronicInvoice";
   const title = invoice
-    ? `FACTURA ${fiscal.voucherType === 1 ? "A" : "B"}`
+    ? (fiscal.voucherType === 3 || fiscal.voucherType === 8 ? "NOTA DE CREDITO" : "FACTURA")
     : fiscal
       ? "TICKET FISCAL"
       : "TICKET NO FISCAL";
   center(fiscal ? "HOMOLOGACION - SIN VALIDEZ FISCAL" : "NO FISCAL");
   chunks.push(Buffer.from([0x1d, 0x21, 0x11]));
   center(title);
+  if (fiscal) center(fiscal.voucherType === 1 || fiscal.voucherType === 3 ? "A" : "B");
   chunks.push(Buffer.from([0x1d, 0x21, 0x00]));
+  if (fiscal) center(`Codigo ${fiscal.voucherType.toString().padStart(2, "0")}`);
   rule();
   if (fiscal) {
     lines(fiscal.issuerName);
@@ -192,7 +194,7 @@ export function formatEscPosReceipt(
     lines(`Descuento incluido $ ${money(receipt.discountAmount)}`);
   rule();
   if (fiscal) {
-    if (fiscal.voucherType === 1) {
+    if (fiscal.voucherType === 1 || fiscal.voucherType === 3) {
       for (const item of fiscal.vatBreakdown) {
         pair(
           `Neto ${formatVatRate(item.ratePercent)}%`,

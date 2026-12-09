@@ -32,7 +32,7 @@ describe('ESC/POS invoice receipt', () => {
       fiscalCustomerCode: 'CLI-100', purchaseOrderNumber: 'OC-22',
       recipientLocality: 'Cordoba', recipientProvince: 'Cordoba' }, 58);
     expect(bytes.subarray(0, 2)).toEqual(Buffer.from([0x1b, 0x40]));
-    expect(bytes.toString('ascii')).toContain('FACTURA B');
+    expect(bytes.toString('ascii')).toContain('FACTURA');
     expect(bytes.toString('ascii')).toContain('00099-00000003');
     expect(bytes.toString('ascii')).toContain('CAE 86410975393203');
     expect(bytes.toString('ascii')).toContain('OC-22');

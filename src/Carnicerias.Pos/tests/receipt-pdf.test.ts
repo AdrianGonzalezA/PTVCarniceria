@@ -168,7 +168,7 @@ describe('virtual receipt PDF content', () => {
       recipientProvince: 'Córdoba', purchaseOrderNumber: 'OC-22' });
     const html = await createFiscalInvoiceHtml(receipt);
     expect(html).toContain('FACTURA B');
-    expect(html).toContain('Código Nº 006');
+    expect(html).toContain('Codigo 06');
     expect(html).toContain('00099-00000003');
     expect(html).toContain('IIBB: 123456789 | Inicio: 15/01/2020');
     expect(html).toContain('CAE: 86410975393203');
@@ -220,7 +220,7 @@ describe('virtual receipt PDF content', () => {
     });
     const html = await createFiscalInvoiceHtml(receipt);
     expect(html).toContain('FACTURA A');
-    expect(html).toContain('Código Nº 001');
+    expect(html).toContain('Codigo 01');
     expect(html).toContain('1.983,47');
     expect(html).toContain('416,53');
     expect(html).toContain('Precios netos sin IVA');

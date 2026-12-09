@@ -43,6 +43,7 @@ public sealed class StoredReceiptCopyTests
             fiscal=new{voucherType=voucher,pointOfSale=99,number=2,issuerName="La Rústica",issuerCuit="20164755100",issuerAddress="Calle de prueba",issueDate="2026-12-09",cae="86491146776380",caeExpiry="2026-12-19",receiverTaxStatus="finalConsumer",receiverDocumentType=99,receiverDocumentNumber=0,vatBreakdown=new[]{new{ratePercent=21m,taxableBase=100m,taxAmount=21m},new{ratePercent=10.5m,taxableBase=100m,taxAmount=10.5m}}}});
         var html=StoredReceiptCopy.Html(root,null);
         Assert.Contains("Piezas físicas: 3",html);Assert.Contains("Localidad / provincia",html);Assert.Contains("DEMO001",html);Assert.Contains("86491146776380",html);Assert.Contains("231,50",html);Assert.Contains("09/12/2026",html);
+        Assert.Contains("<td class=\"badge\">"+(voucher is 1 or 3?"A":"B")+"<small class=\"voucher-code\">Codigo "+voucher.ToString("00",System.Globalization.CultureInfo.InvariantCulture)+"</small></td>",html);
         if(voucher is 6 or 8){Assert.Contains("IVA contenido</td><td class=\"numeric\">$ 31,50",html);}else{Assert.Contains("<td class=\"numeric\">100,00</td>",html);}
         if(note)Assert.Contains("00099-00000030",html);
     }

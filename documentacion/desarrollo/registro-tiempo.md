@@ -516,3 +516,9 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 09/12/2026 | Incluido | Incluido | Incluido, sin duplicar | Aclaración: ese número | Respuesta incluida en la explicación anterior. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2823 min 49 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+
+| 09/12/2026 | 14:45:02 | 15:04:39 | 19 min 37 s medidos | Ocultar identificadores internos y corregir el visor del portal | Se retiraron IDs técnicos de listados, sugerencias, impresiones y archivos; ventas sin autorización se identifican sin número fiscal inventado. Se detectó por HTTP que el portal servía un módulo anterior; reinicio sólo del servicio web y recarga manual configurada. No se inspeccionaron ventanas. Tramo continuo hasta nueva petición, sin sumar esperas previas. |
+| 09/12/2026 | 15:04:39 | 15:24:41 | 20 min 2 s medidos | Conservar el diseño de venta para tickets del portal | Plantilla compartida POS/API, logo y tipografía originales, PDF 80,01 × 297,18 mm y marca de copia. Prueba RED/GREEN, 136 nativas y 20 focalizadas posteriores, diez Web, nueve de formato y una HTTP aprobada en base única con limpieza. MediaBox real 226,8 × 842,4 pt comprobado con Poppler y aserciones; lint/build/stage correctos. Revisión corrigió IDs en confirmación/devolución y hora argentina en grilla. API actualizada PID 7872 healthy; servicio portal entrega visor Chrome y etiquetas nuevas. Sin impresión física ni operaciones de usuario; ensayo visual a cargo del usuario. Documentación actualizada. Tramo sin pausas conocidas. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2863 min 28 s medidos, más diez tramos menores a 1 min y tramos no cuantificables. No incluye el trabajo concurrente de presentación registrado por separado.

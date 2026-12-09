@@ -2,7 +2,7 @@
 
 Actualización 09/12/2026. Desarrollo disponible con pruebas técnicas; ensayo visual del usuario pendiente.
 
-En Administración → Negocio → Comprobantes y reimpresión se consultan tickets, facturas y notas de crédito de la empresa activa. Requiere permiso de administrar organización; no requiere una caja abierta. Filtrar por tipo, sucursal y fechas. Escribir nombre o CUIT del cliente (con o sin guiones), número de comprobante, identificación de venta/devolución o «Devolución 52», por ejemplo; elegir una sugerencia debajo del campo. Las sugerencias incluyen nombre y documento del cliente. «DEV» significa devolución y se conserva como abreviatura compatible para búsquedas antiguas; su número interno es distinto del número fiscal de la NC. Sin texto se mantiene el listado paginado.
+En Administración → Negocio → Comprobantes y reimpresión se consultan tickets, facturas y notas de crédito de la empresa activa. Requiere permiso de administrar organización; no requiere una caja abierta. Filtrar por tipo, sucursal y fechas. Escribir nombre o CUIT del cliente (con o sin guiones), número de comprobante o «Devolución 52», por ejemplo; elegir una sugerencia debajo del campo. Las sugerencias incluyen nombre y documento del cliente. «DEV» significa devolución y se conserva como abreviatura compatible para búsquedas antiguas; su número interno es distinto del número fiscal de la NC. Sin texto se mantiene el listado paginado.
 
 - **Ver** abre la copia en un visor dentro del portal; en Electron conserva el visor nativo.
 - **Reimprimir** abre el diálogo de impresión de Chrome en el portal, o la selección de impresora nativa dentro de Electron; puede cancelarse. No utiliza el comando de emisión fiscal del controlador.
@@ -25,3 +25,17 @@ La entrega nativa anterior requería reiniciar la ventana de Electron. Para las 
 ## Selectores de fecha del portal
 
 Desde y Hasta muestran dd/mm/aaaa y tienen calendario en español. Por ejemplo, 09122026 se interpreta como 09/12/2026. Las fechas imposibles se señalan y bloquean la consulta/confirmación; se mantienen disponibles las acciones de cancelar o volver. El formato de Chrome/Windows no cambia esta presentación.
+
+## Referencias visibles
+
+Los identificadores técnicos de venta no se muestran en listados, sugerencias, copias ni nombres de PDF. Las ventas fiscales sin autorización se identifican como «Venta sin autorización fiscal», sin inventar un número de factura. Los comprobantes autorizados conservan su numeración fiscal. Para distinguir tickets sin número fiscal se muestran cliente, fecha y total. Los IDs siguen existiendo internamente para vincular y auditar las operaciones.
+
+Si un portal de desarrollo muestra mensajes anteriores tras una actualización, comprobar el código que entrega el servicio web y reiniciarlo cuando corresponda. En esta instalación se desactivó la recarga parcial/automática y se usa sondeo de archivos para que los cambios se apliquen al recargar manualmente Administración.
+
+## Diseño del ticket
+
+Los tickets del portal (Ver, Reimprimir y PDF) conservan la plantilla de la venta: papel de 80 mm, tipografía Arial de 10 puntos, logo centrado, productos con cantidad/precio, pagos y total. La plantilla se comparte entre el POS y el servidor para mantener el diseño; la copia agrega la marca REIMPRESIÓN · COPIA. El PDF de ticket usa 80,01 × 297,18 mm, igual que la salida nativa. Las facturas y notas de crédito mantienen su formato A4.
+
+Verificación adicional: 136 pruebas nativas, nueve de formato de copias y una HTTP administrativa aprobadas. Se confirmó que el servicio del portal entrega el visor para Chrome y las referencias sin identificadores técnicos. Tras una actualización, recargar con Ctrl+F5 para renovar una pestaña que quedó abierta.
+
+La verificación del PDF comprueba también el MediaBox efectivo (226,8 × 842,4 puntos), tanto en la prueba de formato como en la consulta HTTP del ticket. Confirmación de venta y selección de devolución también omiten el ID técnico. Las horas de sugerencias, selección y listado usan UTC−3.

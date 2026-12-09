@@ -3,7 +3,11 @@
     <a class="brand" routerLink="/admin" aria-label="Volver a administración">
       <app-company-brand subtitle="Administración" />
     </a>
-    @if (session(); as current) { <div class="account-bar"><span>{{ current.username }}</span></div> }
+    @if (session(); as current) {
+      <div class="account-bar">
+        <span>{{ current.username }}</span>
+      </div>
+    }
   </header>
 
   <div class="workspace">
@@ -11,26 +15,62 @@
     <a class="back-link" routerLink="/admin">← Volver a negocio</a>
     <p class="eyebrow">Consultas</p>
     <h1>Historial</h1>
-    <p class="intro">Revisá ventas, aperturas de caja y movimientos. Los registros confirmados son de solo lectura.</p>
+    <p class="intro">
+      Revisá ventas, aperturas de caja y movimientos. Los registros confirmados son de solo lectura.
+    </p>
 
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Contexto de consulta">
-        <div><span>Empresa</span><strong>{{ context.companyName }}</strong></div>
-        <div><span>Sucursal actual</span><strong>{{ context.branchName }}</strong></div>
+        <div>
+          <span>Empresa</span><strong>{{ context.companyName }}</strong>
+        </div>
+        <div>
+          <span>Sucursal actual</span><strong>{{ context.branchName }}</strong>
+        </div>
       </section>
     }
 
-    <section class="category-panel history-panel" aria-labelledby="history-title" [attr.aria-busy]="loading()">
-      <header class="panel-heading"><div>
-        <h2 id="history-title">Operaciones de la empresa</h2>
-        <p>Filtrá por sucursal, caja y fecha. El inventario no está asociado a una caja.</p>
-      </div></header>
+    <section
+      class="category-panel history-panel"
+      aria-labelledby="history-title"
+      [attr.aria-busy]="loading()"
+    >
+      <header class="panel-heading">
+        <div>
+          <h2 id="history-title">Operaciones de la empresa</h2>
+          <p>Filtrá por sucursal, caja y fecha. El inventario no está asociado a una caja.</p>
+        </div>
+      </header>
 
       <nav class="history-tabs" aria-label="Tipo de historial">
-        <button type="button" [attr.aria-current]="tab() === 'sales' ? 'page' : null" (click)="selectTab('sales')">Ventas</button>
-        <button type="button" [attr.aria-current]="tab() === 'shifts' ? 'page' : null" (click)="selectTab('shifts')">Aperturas y cierres</button>
-        <button type="button" [attr.aria-current]="tab() === 'cash' ? 'page' : null" (click)="selectTab('cash')">Caja y pagos</button>
-        <button type="button" [attr.aria-current]="tab() === 'stock' ? 'page' : null" (click)="selectTab('stock')">Movimientos de stock</button>
+        <button
+          type="button"
+          [attr.aria-current]="tab() === 'sales' ? 'page' : null"
+          (click)="selectTab('sales')"
+        >
+          Ventas
+        </button>
+        <button
+          type="button"
+          [attr.aria-current]="tab() === 'shifts' ? 'page' : null"
+          (click)="selectTab('shifts')"
+        >
+          Aperturas y cierres
+        </button>
+        <button
+          type="button"
+          [attr.aria-current]="tab() === 'cash' ? 'page' : null"
+          (click)="selectTab('cash')"
+        >
+          Caja y pagos
+        </button>
+        <button
+          type="button"
+          [attr.aria-current]="tab() === 'stock' ? 'page' : null"
+          (click)="selectTab('stock')"
+        >
+          Movimientos de stock
+        </button>
       </nav>
 
       <div class="history-filters">
@@ -38,21 +78,34 @@
         <select id="history-branch" [value]="branchId()" (change)="selectBranch($event)">
           <option value="">Todas</option>
           @for (branch of branches(); track branch.id) {
-            <option [value]="branch.id">{{ branch.name }}{{ branch.isActive ? '' : ' (inactiva)' }}</option>
+            <option [value]="branch.id">
+              {{ branch.name }}{{ branch.isActive ? '' : ' (inactiva)' }}
+            </option>
           }
         </select>
         @if (tab() !== 'stock') {
           <label for="history-terminal">Caja</label>
-          <select id="history-terminal" [value]="terminalId()" [disabled]="!branchId()" (change)="selectTerminal($event)">
+          <select
+            id="history-terminal"
+            [value]="terminalId()"
+            [disabled]="!branchId()"
+            (change)="selectTerminal($event)"
+          >
             <option value="">Todas</option>
             @for (terminal of terminals(); track terminal.id) {
-              <option [value]="terminal.id">{{ terminal.name }}{{ terminal.isActive ? '' : ' (inactiva)' }}</option>
+              <option [value]="terminal.id">
+                {{ terminal.name }}{{ terminal.isActive ? '' : ' (inactiva)' }}
+              </option>
             }
           </select>
         }
         @if (tab() === 'sales') {
           <label for="history-document-type">Comprobante</label>
-          <select id="history-document-type" [value]="documentType()" (change)="selectDocumentType($event)">
+          <select
+            id="history-document-type"
+            [value]="documentType()"
+            (change)="selectDocumentType($event)"
+          >
             <option value="">Todos</option>
             <option value="nonFiscalTicket">Ticket no fiscal</option>
             <option value="fiscalTicket">Ticket fiscal</option>
@@ -61,11 +114,38 @@
         }
         @if (tab() === 'stock') {
           <label for="history-product">Artículo</label>
-          <input id="history-product" type="search" [value]="productSearch()" (input)="updateStockFilter('product', $event)" placeholder="Código o nombre" />
+          <input
+            id="history-product"
+            [autocompleteFilter]="false"
+            [appAutocomplete]="productOptions()"
+            [autocompleteFields]="['code', 'name']"
+            (autocompleteQuery)="findStockOptions('products', $event)"
+            (autocompleteValueChange)="productSearch.set($event)"
+            (autocompleteSelected)="productId.set($event.id); applyStockFilters()"
+            type="search"
+            [value]="productSearch()"
+            (input)="updateStockFilter('product', $event)"
+            placeholder="Código o nombre"
+          />
           <label for="history-category">Categoría</label>
-          <input id="history-category" type="search" [value]="categorySearch()" (input)="updateStockFilter('category', $event)" placeholder="Nombre de categoría" />
+          <input
+            id="history-category"
+            [autocompleteFilter]="false"
+            [appAutocomplete]="categoryOptions()"
+            (autocompleteQuery)="findStockOptions('categories', $event)"
+            (autocompleteValueChange)="categorySearch.set($event)"
+            (autocompleteSelected)="applyStockFilters()"
+            type="search"
+            [value]="categorySearch()"
+            (input)="updateStockFilter('category', $event)"
+            placeholder="Nombre de categoría"
+          />
           <label for="history-stock-kind">Movimiento</label>
-          <select id="history-stock-kind" [value]="stockKind()" (change)="updateStockFilter('kind', $event)">
+          <select
+            id="history-stock-kind"
+            [value]="stockKind()"
+            (change)="updateStockFilter('kind', $event)"
+          >
             <option value="">Todos</option>
             <option value="openingBalance">Saldo inicial</option>
             <option value="adjustment">Ajuste</option>
@@ -81,34 +161,158 @@
           <button type="button" (click)="applyStockFilters()">Aplicar stock</button>
         }
         <label for="history-from">Desde</label>
-        <input id="history-from" type="date" [value]="fromDate()" (change)="updateDate('from', $event)" />
+        <input
+          id="history-from"
+          type="date"
+          [value]="fromDate()"
+          (change)="updateDate('from', $event)"
+        />
         <label for="history-to">Hasta</label>
         <input id="history-to" type="date" [value]="toDate()" (change)="updateDate('to', $event)" />
         <button type="button" (click)="applyDates()">Aplicar fechas</button>
-        <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">Actualizar</button>
+        <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">
+          Actualizar
+        </button>
       </div>
 
       @if (tab() === 'stock' && !loading() && !loadError()) {
         @if (stock()?.summary; as summary) {
           <section class="stock-summary" aria-label="Conciliación de stock">
-            <h3>{{ summary.productCode }} · {{ summary.productName }} · {{ selectedBranchName() }}</h3>
-            <p>El saldo incorpora todos los tipos de movimiento del período, aunque la tabla esté filtrada por tipo.</p>
-            <div class="table-wrap"><table>
-              <tbody>
-                <tr><th scope="row">Saldo anterior al período</th><td class="numeric-value">{{ summary.openingBalance | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Saldos iniciales registrados</th><td class="numeric-value">{{ summary.openingMovements | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Recepciones</th><td class="numeric-value">{{ summary.receipts | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Recepciones de piezas</th><td class="numeric-value">{{ summary.pieceReceipts | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Ventas</th><td class="numeric-value">{{ summary.sales | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Transferencias salientes</th><td class="numeric-value">{{ summary.transfersOut | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Transferencias recibidas</th><td class="numeric-value">{{ summary.transfersIn | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Ajustes por conteo</th><td class="numeric-value">{{ summary.physicalCountAdjustments | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Consumo de producción</th><td class="numeric-value">{{ summary.productionInputs | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Productos de producción</th><td class="numeric-value">{{ summary.productionOutputs | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Ajustes netos</th><td class="numeric-value">{{ summary.adjustments | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</td></tr>
-                <tr><th scope="row">Saldo final del período</th><td class="numeric-value"><strong>{{ summary.closingBalance | number:(summary.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ summary.unit }}</strong></td></tr>
-              </tbody>
-            </table></div>
+            <h3>
+              {{ summary.productCode }} · {{ summary.productName }} · {{ selectedBranchName() }}
+            </h3>
+            <p>
+              El saldo incorpora todos los tipos de movimiento del período, aunque la tabla esté
+              filtrada por tipo.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr>
+                    <th scope="row">Saldo anterior al período</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.openingBalance
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Saldos iniciales registrados</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.openingMovements
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Recepciones</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.receipts
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Recepciones de piezas</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.pieceReceipts
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ventas</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.sales
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Transferencias salientes</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.transfersOut
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Transferencias recibidas</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.transfersIn
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ajustes por conteo</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.physicalCountAdjustments
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Consumo de producción</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.productionInputs
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Productos de producción</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.productionOutputs
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ajustes netos</th>
+                    <td class="numeric-value">
+                      {{
+                        summary.adjustments
+                          | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                      }}
+                      {{ summary.unit }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Saldo final del período</th>
+                    <td class="numeric-value">
+                      <strong
+                        >{{
+                          summary.closingBalance
+                            | number: (summary.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                        }}
+                        {{ summary.unit }}</strong
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
         }
       }
@@ -124,59 +328,168 @@
           @switch (tab()) {
             @case ('sales') {
               <table>
-                <thead><tr><th scope="col">Fecha</th><th scope="col">Sucursal / caja</th><th scope="col">Cajero</th><th scope="col" class="numeric-value">Total</th><th scope="col">Ticket</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Sucursal / caja</th>
+                    <th scope="col">Cajero</th>
+                    <th scope="col" class="numeric-value">Total</th>
+                    <th scope="col">Ticket</th>
+                  </tr>
+                </thead>
                 <tbody>
                   @for (sale of sales()?.items ?? []; track sale.id) {
-                    <tr><td>{{ sale.confirmedAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <tr>
+                      <td>{{ sale.confirmedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</td>
                       <td>{{ sale.branchName }} · {{ sale.terminalName ?? 'Caja histórica' }}</td>
-                      <td>{{ sale.cashierName }}</td><td class="numeric-value">$ {{ sale.total | number:'1.2-2' }}</td>
-                      <td><button type="button" class="secondary-button" (click)="viewSale(sale.id)">Ver detalle</button></td></tr>
+                      <td>{{ sale.cashierName }}</td>
+                      <td class="numeric-value">$ {{ sale.total | number: '1.2-2' }}</td>
+                      <td>
+                        <button type="button" class="secondary-button" (click)="viewSale(sale.id)">
+                          Ver detalle
+                        </button>
+                      </td>
+                    </tr>
                   }
                 </tbody>
               </table>
             }
             @case ('shifts') {
               <table>
-                <thead><tr><th scope="col">Apertura</th><th scope="col">Cierre</th><th scope="col">Sucursal / caja</th><th scope="col">Cajero</th><th scope="col" class="numeric-value">Inicial</th><th scope="col">Estado</th><th scope="col">Rendición</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th scope="col">Apertura</th>
+                    <th scope="col">Cierre</th>
+                    <th scope="col">Sucursal / caja</th>
+                    <th scope="col">Cajero</th>
+                    <th scope="col" class="numeric-value">Inicial</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Rendición</th>
+                  </tr>
+                </thead>
                 <tbody>
                   @for (shift of shifts()?.items ?? []; track shift.id) {
-                    <tr><td>{{ shift.openedAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
-                      <td>{{ shift.closedAtUtc ? (shift.closedAtUtc | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+                    <tr>
+                      <td>{{ shift.openedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>
+                        {{
+                          shift.closedAtUtc ? (shift.closedAtUtc | date: 'dd/MM/yyyy HH:mm') : '—'
+                        }}
+                      </td>
                       <td>{{ shift.branchName }} · {{ shift.terminalName ?? 'Caja histórica' }}</td>
-                      <td>{{ shift.cashierName }}</td><td class="numeric-value">$ {{ shift.openingCash | number:'1.2-2' }}</td>
+                      <td>{{ shift.cashierName }}</td>
+                      <td class="numeric-value">$ {{ shift.openingCash | number: '1.2-2' }}</td>
                       <td>{{ shift.status === 'open' ? 'Abierto' : 'Cerrado' }}</td>
-                      <td>@if (shift.hasReport) { <button type="button" class="secondary-button" (click)="viewShiftReport(shift.id)">Ver rendición</button> }
-                        @else if (shift.status === 'closed') { Sin snapshot histórico } @else { — }</td></tr>
+                      <td>
+                        @if (shift.hasReport) {
+                          <button
+                            type="button"
+                            class="secondary-button"
+                            (click)="viewShiftReport(shift.id)"
+                          >
+                            Ver rendición
+                          </button>
+                        } @else if (shift.status === 'closed') {
+                          Sin snapshot histórico
+                        } @else {
+                          —
+                        }
+                      </td>
+                    </tr>
                   }
                 </tbody>
               </table>
             }
             @case ('cash') {
               <table>
-                <thead><tr><th scope="col">Fecha</th><th scope="col">Sucursal / caja</th><th scope="col">Cajero</th><th scope="col">Concepto</th><th scope="col">Medio</th><th scope="col" class="numeric-value">Importe</th><th scope="col">Ticket</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Sucursal / caja</th>
+                    <th scope="col">Cajero</th>
+                    <th scope="col">Concepto</th>
+                    <th scope="col">Medio</th>
+                    <th scope="col" class="numeric-value">Importe</th>
+                    <th scope="col">Ticket</th>
+                  </tr>
+                </thead>
                 <tbody>
                   @for (movement of cash()?.items ?? []; track movement.id) {
-                    <tr><td>{{ movement.createdAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
-                      <td>{{ movement.branchName }} · {{ movement.terminalName ?? 'Caja histórica' }}</td>
-                      <td>{{ movement.cashierName }}</td><td>{{ cashKindLabel(movement.kind) }}</td>
-                      <td>{{ paymentLabel(movement.method) }}</td><td class="numeric-value">$ {{ movement.amountDelta | number:'1.2-2' }}</td>
-                      <td>@if (movement.saleId) { <button type="button" class="secondary-button" (click)="viewSale(movement.saleId)">Ver ticket</button> } @else { — }</td></tr>
+                    <tr>
+                      <td>{{ movement.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>
+                        {{ movement.branchName }} · {{ movement.terminalName ?? 'Caja histórica' }}
+                      </td>
+                      <td>{{ movement.cashierName }}</td>
+                      <td>{{ cashKindLabel(movement.kind) }}</td>
+                      <td>{{ paymentLabel(movement.method) }}</td>
+                      <td class="numeric-value">$ {{ movement.amountDelta | number: '1.2-2' }}</td>
+                      <td>
+                        @if (movement.saleId) {
+                          <button
+                            type="button"
+                            class="secondary-button"
+                            (click)="viewSale(movement.saleId)"
+                          >
+                            Ver ticket
+                          </button>
+                        } @else {
+                          —
+                        }
+                      </td>
+                    </tr>
                   }
                 </tbody>
               </table>
             }
             @case ('stock') {
               <table>
-                <thead><tr><th scope="col">Fecha</th><th scope="col">Sucursal</th><th scope="col">Artículo</th><th scope="col">Usuario</th><th scope="col">Tipo</th><th scope="col" class="numeric-value">Variación</th><th scope="col" class="numeric-value">Saldo</th><th scope="col">Documento</th><th scope="col">Detalle</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Sucursal</th>
+                    <th scope="col">Artículo</th>
+                    <th scope="col">Usuario</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="numeric-value">Variación</th>
+                    <th scope="col" class="numeric-value">Saldo</th>
+                    <th scope="col">Documento</th>
+                    <th scope="col">Detalle</th>
+                  </tr>
+                </thead>
                 <tbody>
                   @for (movement of stock()?.items ?? []; track movement.id) {
-                    <tr><td>{{ movement.createdAtUtc | date:'dd/MM/yyyy HH:mm' }}</td>
-                      <td>{{ movement.branchName }}</td><td>{{ movement.productName }}</td>
-                      <td>{{ movement.username }}</td><td>{{ stockKindLabel(movement.kind) }}</td>
-                      <td class="numeric-value">{{ movement.quantityDelta | number:(movement.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ movement.unit }}</td>
-                      <td class="numeric-value">{{ movement.runningBalance | number:(movement.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ movement.unit }}</td>
+                    <tr>
+                      <td>{{ movement.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      <td>{{ movement.branchName }}</td>
+                      <td>{{ movement.productName }}</td>
+                      <td>{{ movement.username }}</td>
+                      <td>{{ stockKindLabel(movement.kind) }}</td>
+                      <td class="numeric-value">
+                        {{
+                          movement.quantityDelta
+                            | number: (movement.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                        }}
+                        {{ movement.unit }}
+                      </td>
+                      <td class="numeric-value">
+                        {{
+                          movement.runningBalance
+                            | number: (movement.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+                        }}
+                        {{ movement.unit }}
+                      </td>
                       <td>{{ movement.documentNumber ?? '—' }}</td>
-                      <td><button type="button" class="secondary-button" (click)="viewStockMovement(movement)">Ver movimiento</button></td></tr>
+                      <td>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          (click)="viewStockMovement(movement)"
+                        >
+                          Ver movimiento
+                        </button>
+                      </td>
+                    </tr>
                   }
                 </tbody>
               </table>
@@ -186,26 +499,57 @@
         <footer class="list-footer">
           <p>Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ totalItems() }} registros</p>
           <nav aria-label="Paginación del historial">
-            <button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">Anterior</button>
+            <button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">
+              Anterior
+            </button>
             <span>Página {{ page() }}</span>
-            <button type="button" [disabled]="lastItem() >= totalItems() || loading()" (click)="changePage(1)">Siguiente</button>
+            <button
+              type="button"
+              [disabled]="lastItem() >= totalItems() || loading()"
+              (click)="changePage(1)"
+            >
+              Siguiente
+            </button>
           </nav>
         </footer>
       }
-
     </section>
     @if (selectedStockMovement(); as movement) {
       <app-admin-detail-dialog labelledBy="stock-movement-title" (closed)="closeDetail()">
         <section class="ticket-detail" aria-labelledby="stock-movement-title">
-          <header><h2 id="stock-movement-title">Movimiento de stock</h2><button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button></header>
-          <p>{{ movement.createdAtUtc | date:'dd/MM/yyyy HH:mm' }} · {{ movement.branchName }} · {{ movement.productName }} · {{ movement.username }}</p>
+          <header>
+            <h2 id="stock-movement-title">Movimiento de stock</h2>
+            <button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button>
+          </header>
+          <p>
+            {{ movement.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }} · {{ movement.branchName }} ·
+            {{ movement.productName }} · {{ movement.username }}
+          </p>
           <p>Tipo: {{ stockKindLabel(movement.kind) }}. Motivo: {{ movement.reason }}</p>
-          <p>Variación: {{ movement.quantityDelta | number:(movement.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ movement.unit }} · Saldo posterior: {{ movement.runningBalance | number:(movement.saleMode === 'weight' ? '1.3-3' : '1.0-0'):'es-AR' }} {{ movement.unit }}</p>
+          <p>
+            Variación:
+            {{
+              movement.quantityDelta
+                | number: (movement.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+            }}
+            {{ movement.unit }} · Saldo posterior:
+            {{
+              movement.runningBalance
+                | number: (movement.saleMode === 'weight' ? '1.3-3' : '1.0-0') : 'es-AR'
+            }}
+            {{ movement.unit }}
+          </p>
           <p>Operación: {{ movement.operationId }}</p>
           @if (movement.documentId) {
             <p>Documento origen: {{ movement.documentNumber }} · {{ movement.documentId }}</p>
             @if (movement.documentKind === 'sale') {
-              <button type="button" class="secondary-button" (click)="viewSale(movement.documentId)">Ver venta</button>
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="viewSale(movement.documentId)"
+              >
+                Ver venta
+              </button>
             }
           }
         </section>
@@ -214,64 +558,165 @@
     @if (detailSaleId()) {
       <app-admin-detail-dialog labelledBy="ticket-title" (closed)="closeDetail()">
         <section class="ticket-detail" aria-labelledby="ticket-title">
-          <header><h2 id="ticket-title">Ticket {{ detailSaleId() }}</h2><button type="button" class="secondary-button" (click)="closeDetail()">Cerrar detalle</button></header>
-          @if (detailLoading()) { <p class="state-message" role="status">Cargando ticket…</p> }
-          @if (detailError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+          <header>
+            <h2 id="ticket-title">Ticket {{ detailSaleId() }}</h2>
+            <button type="button" class="secondary-button" (click)="closeDetail()">
+              Cerrar detalle
+            </button>
+          </header>
+          @if (detailLoading()) {
+            <p class="state-message" role="status">Cargando ticket…</p>
+          }
+          @if (detailError(); as error) {
+            <p class="error-message" role="alert">{{ error }}</p>
+          }
           @if (detail(); as ticket) {
-          <p>{{ ticket.confirmedAtUtc | date:'dd/MM/yyyy HH:mm' }} · Total $ {{ ticket.total | number:'1.2-2' }}</p>
-          <p>Comprobante solicitado: @switch (ticket.documentType) {
-            @case ('fiscalTicket') { ticket fiscal pendiente de emisión }
-            @case ('electronicInvoice') { factura electrónica pendiente de emisión }
-            @default { ticket interno no fiscal }
-          }</p>
-          @if (ticket.documentType !== 'nonFiscalTicket') {
-            <p>Receptor: {{ ticket.recipientName ?? 'Consumidor final' }}
-              @if (ticket.recipientDocumentNumber) { · {{ ticket.recipientDocumentNumber }} }
-              @if (ticket.recipientAddress) { · {{ ticket.recipientAddress }} }
-              @if (ticket.recipientLocality || ticket.recipientProvince) {
-                · {{ ticket.recipientLocality }} {{ ticket.recipientProvince }}
-              }
-              @if (ticket.fiscalCustomerCode) { · Cliente {{ ticket.fiscalCustomerCode }} }
+            <p>
+              {{ ticket.confirmedAtUtc | date: 'dd/MM/yyyy HH:mm' }} · Total $
+              {{ ticket.total | number: '1.2-2' }}
             </p>
-          }
-          @if (ticket.purchaseOrderNumber) { <p>Pedido / OC: {{ ticket.purchaseOrderNumber }}</p> }
-          @if (ticket.discountAmount > 0) { <p>Descuento global: − $ {{ ticket.discountAmount | number:'1.2-2' }} · {{ ticket.discountReason }}</p> }
-          <h4>Artículos</h4>
-          <ul>@for (line of ticket.lines; track $index) {
-            <li>{{ line.name }} · {{ line.saleMode === 'weight' ? (line.quantity | number:'1.3-3') : (line.quantity | number:'1.0-0') }} {{ line.unit }} × $ {{ line.unitPrice | number:'1.2-2' }} = $ {{ line.lineTotal | number:'1.2-2' }}
-              @if (line.pieceIdentifier) { <br />Pieza trazable: {{ line.pieceIdentifier }} }
-              @if (line.pieceCount !== null && line.pieceCount !== undefined) { <br />Piezas físicas: {{ line.pieceCount }} }
-              @if (line.netAfterDiscount !== null) {
-                <br />Descuento asignado: $ {{ line.orderDiscountAmount | number:'1.2-2' }} · Neto comercial: $ {{ line.netAfterDiscount | number:'1.2-2' }}
+            <p>
+              Comprobante solicitado:
+              @switch (ticket.documentType) {
+                @case ('fiscalTicket') {
+                  ticket fiscal pendiente de emisión
+                }
+                @case ('electronicInvoice') {
+                  factura electrónica pendiente de emisión
+                }
+                @default {
+                  ticket interno no fiscal
+                }
               }
-              @if (line.taxTreatment) {
-                <br />Tratamiento configurado: {{ taxTreatmentLabel(line.taxTreatment) }} · Alícuota {{ line.taxRatePercent | number:'1.0-2' }} % · Base $ {{ line.taxableBase | number:'1.2-2' }} · Impuesto $ {{ line.taxAmount | number:'1.2-2' }}
-              } @else if (line.netAfterDiscount !== null) { <br />Sin clasificación fiscal configurada al confirmar. }
-            </li>
-          }</ul>
-          @if (ticket.taxSnapshotStatus === 'complete') {
-            <p>Snapshot impositivo completo: base gravada $ {{ ticket.taxableBase | number:'1.2-2' }} · impuesto $ {{ ticket.taxAmount | number:'1.2-2' }} · exento $ {{ ticket.exemptAmount | number:'1.2-2' }} · no alcanzado $ {{ ticket.notTaxedAmount | number:'1.2-2' }}. Cálculo informativo, no factura.</p>
-          } @else if (ticket.taxSnapshotStatus === 'unconfigured') {
-            <p>Snapshot impositivo incompleto: uno o más artículos no tenían clasificación fiscal configurada. No emitir factura con este cálculo.</p>
-          } @else { <p>Venta anterior al registro de snapshots impositivos. No recalcularla con reglas actuales.</p> }
-          @if (ticket.fiscalDocument; as fiscal) {
-            <h4>Comprobante fiscal {{ fiscal.voucherType === 1 ? 'A' : fiscal.voucherType === 6 ? 'B' : fiscal.voucherType }}</h4>
-            <p>Intento {{ fiscal.pointOfSale }}-{{ fiscal.number }} · Estado {{ fiscalStatusLabel(fiscal.status) }}
-              @if (fiscal.cae) { · CAE {{ fiscal.cae }} }
             </p>
-            @if (fiscal.snapshotStatus === 'complete') {
-              <p>Base gravada $ {{ fiscal.taxableBase | number:'1.2-2' }} · IVA $ {{ fiscal.taxAmount | number:'1.2-2' }} · Exento $ {{ fiscal.exemptAmount | number:'1.2-2' }} · No gravado $ {{ fiscal.notTaxedAmount | number:'1.2-2' }}.</p>
-              <ul>@for (vat of fiscal.vatLines ?? []; track vat.arcaRateCode) {
-                <li>IVA {{ vat.ratePercent | number:'1.0-2' }} % · Base $ {{ vat.taxableBase | number:'1.2-2' }} · Impuesto $ {{ vat.taxAmount | number:'1.2-2' }}</li>
-              }</ul>
-            } @else { <p>Intento histórico sin snapshot fiscal: importes no reconstruidos.</p> }
-          }
-          <h4>Pagos</h4>
-          <ul>@for (payment of ticket.payments; track payment.method) {
-            <li>{{ paymentLabel(payment.method) }}: $ {{ payment.appliedAmount | number:'1.2-2' }} aplicado
-              @if (payment.tenderedAmount !== payment.appliedAmount) { (entregado $ {{ payment.tenderedAmount | number:'1.2-2' }}) }
-            </li>
-          }</ul>
+            @if (ticket.documentType !== 'nonFiscalTicket') {
+              <p>
+                Receptor: {{ ticket.recipientName ?? 'Consumidor final' }}
+                @if (ticket.recipientDocumentNumber) {
+                  · {{ ticket.recipientDocumentNumber }}
+                }
+                @if (ticket.recipientAddress) {
+                  · {{ ticket.recipientAddress }}
+                }
+                @if (ticket.recipientLocality || ticket.recipientProvince) {
+                  · {{ ticket.recipientLocality }} {{ ticket.recipientProvince }}
+                }
+                @if (ticket.fiscalCustomerCode) {
+                  · Cliente {{ ticket.fiscalCustomerCode }}
+                }
+              </p>
+            }
+            @if (ticket.purchaseOrderNumber) {
+              <p>Pedido / OC: {{ ticket.purchaseOrderNumber }}</p>
+            }
+            @if (ticket.discountAmount > 0) {
+              <p>
+                Descuento global: − $ {{ ticket.discountAmount | number: '1.2-2' }} ·
+                {{ ticket.discountReason }}
+              </p>
+            }
+            <h4>Artículos</h4>
+            <ul>
+              @for (line of ticket.lines; track $index) {
+                <li>
+                  {{ line.name }} ·
+                  {{
+                    line.saleMode === 'weight'
+                      ? (line.quantity | number: '1.3-3')
+                      : (line.quantity | number: '1.0-0')
+                  }}
+                  {{ line.unit }} × $ {{ line.unitPrice | number: '1.2-2' }} = $
+                  {{ line.lineTotal | number: '1.2-2' }}
+                  @if (line.pieceIdentifier) {
+                    <br />Pieza trazable: {{ line.pieceIdentifier }}
+                  }
+                  @if (line.pieceCount !== null && line.pieceCount !== undefined) {
+                    <br />Piezas físicas: {{ line.pieceCount }}
+                  }
+                  @if (line.netAfterDiscount !== null) {
+                    <br />Descuento asignado: $ {{ line.orderDiscountAmount | number: '1.2-2' }} ·
+                    Neto comercial: $ {{ line.netAfterDiscount | number: '1.2-2' }}
+                  }
+                  @if (line.taxTreatment) {
+                    <br />Tratamiento configurado: {{ taxTreatmentLabel(line.taxTreatment) }} ·
+                    Alícuota {{ line.taxRatePercent | number: '1.0-2' }} % · Base $
+                    {{ line.taxableBase | number: '1.2-2' }} · Impuesto $
+                    {{ line.taxAmount | number: '1.2-2' }}
+                  } @else if (line.netAfterDiscount !== null) {
+                    <br />Sin clasificación fiscal configurada al confirmar.
+                  }
+                </li>
+              }
+            </ul>
+            @if (ticket.taxSnapshotStatus === 'complete') {
+              <p>
+                Snapshot impositivo completo: base gravada $
+                {{ ticket.taxableBase | number: '1.2-2' }} · impuesto $
+                {{ ticket.taxAmount | number: '1.2-2' }} · exento $
+                {{ ticket.exemptAmount | number: '1.2-2' }} · no alcanzado $
+                {{ ticket.notTaxedAmount | number: '1.2-2' }}. Cálculo informativo, no factura.
+              </p>
+            } @else if (ticket.taxSnapshotStatus === 'unconfigured') {
+              <p>
+                Snapshot impositivo incompleto: uno o más artículos no tenían clasificación fiscal
+                configurada. No emitir factura con este cálculo.
+              </p>
+            } @else {
+              <p>
+                Venta anterior al registro de snapshots impositivos. No recalcularla con reglas
+                actuales.
+              </p>
+            }
+            @if (ticket.fiscalDocument; as fiscal) {
+              <h4>
+                Comprobante fiscal
+                {{
+                  fiscal.voucherType === 1
+                    ? 'A'
+                    : fiscal.voucherType === 6
+                      ? 'B'
+                      : fiscal.voucherType
+                }}
+              </h4>
+              <p>
+                Intento {{ fiscal.pointOfSale }}-{{ fiscal.number }} · Estado
+                {{ fiscalStatusLabel(fiscal.status) }}
+                @if (fiscal.cae) {
+                  · CAE {{ fiscal.cae }}
+                }
+              </p>
+              @if (fiscal.snapshotStatus === 'complete') {
+                <p>
+                  Base gravada $ {{ fiscal.taxableBase | number: '1.2-2' }} · IVA $
+                  {{ fiscal.taxAmount | number: '1.2-2' }} · Exento $
+                  {{ fiscal.exemptAmount | number: '1.2-2' }} · No gravado $
+                  {{ fiscal.notTaxedAmount | number: '1.2-2' }}.
+                </p>
+                <ul>
+                  @for (vat of fiscal.vatLines ?? []; track vat.arcaRateCode) {
+                    <li>
+                      IVA {{ vat.ratePercent | number: '1.0-2' }} % · Base $
+                      {{ vat.taxableBase | number: '1.2-2' }} · Impuesto $
+                      {{ vat.taxAmount | number: '1.2-2' }}
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p>Intento histórico sin snapshot fiscal: importes no reconstruidos.</p>
+              }
+            }
+            <h4>Pagos</h4>
+            <ul>
+              @for (payment of ticket.payments; track payment.method) {
+                <li>
+                  {{ paymentLabel(payment.method) }}: $
+                  {{ payment.appliedAmount | number: '1.2-2' }} aplicado
+                  @if (payment.tenderedAmount !== payment.appliedAmount) {
+                    (entregado $ {{ payment.tenderedAmount | number: '1.2-2' }})
+                  }
+                </li>
+              }
+            </ul>
           }
         </section>
       </app-admin-detail-dialog>
@@ -279,33 +724,128 @@
     @if (shiftReportId()) {
       <app-admin-detail-dialog labelledBy="shift-report-title" (closed)="closeDetail()">
         <section class="ticket-detail" aria-labelledby="shift-report-title">
-          <header><h2 id="shift-report-title">Rendición de caja</h2><button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button></header>
-          @if (shiftReportLoading()) { <p role="status">Cargando rendición…</p> }
-          @if (shiftReportError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+          <header>
+            <h2 id="shift-report-title">Rendición de caja</h2>
+            <button type="button" class="secondary-button" (click)="closeDetail()">Cerrar</button>
+          </header>
+          @if (shiftReportLoading()) {
+            <p role="status">Cargando rendición…</p>
+          }
+          @if (shiftReportError(); as error) {
+            <p class="error-message" role="alert">{{ error }}</p>
+          }
           @if (shiftReport(); as report) {
-            <p>{{ report.companyName }} · {{ report.branchName }} · {{ report.terminalName ?? 'Caja histórica' }} · {{ report.cashierName }}</p>
-            <p>Apertura {{ report.openedAtUtc | date:'dd/MM/yyyy HH:mm' }} · Cierre {{ report.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</p>
-            <table><tbody>
-              <tr><th>Fondo inicial</th><td class="numeric-value">$ {{ report.openingCash | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Ventas de la caja</th><td class="numeric-value">$ {{ report.salesTotal | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Ventas en efectivo</th><td class="numeric-value">$ {{ report.cashSales | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Ventas otros medios</th><td class="numeric-value">$ {{ report.nonCashSales | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Ventas a cuenta corriente</th><td class="numeric-value">$ {{ report.accountSales | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Saldo a favor aplicado</th><td class="numeric-value">$ {{ report.creditApplied | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Cobranzas en efectivo</th><td class="numeric-value">$ {{ report.cashCollections | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Cobranzas otros medios</th><td class="numeric-value">$ {{ report.nonCashCollections | number:'1.2-2':'es-AR' }}</td></tr>
-              @for (payment of report.paymentBreakdown; track payment.method) {
-                <tr><th>Cobros netos · {{ paymentLabel(payment.method) }}</th><td class="numeric-value">$ {{ payment.amount | number:'1.2-2':'es-AR' }}</td></tr>
-              }
-              <tr><th>Retiros</th><td class="numeric-value">$ {{ report.cashWithdrawals | number:'1.2-2':'es-AR' }}</td></tr>
-              <tr><th>Efectivo esperado</th><td class="numeric-value">$ {{ report.expectedCash | number:'1.2-2':'es-AR' }}</td></tr>
-              @if (report.isComplete) {
-                <tr><th>Efectivo contado</th><td class="numeric-value">$ {{ report.countedCash | number:'1.2-2':'es-AR' }}</td></tr>
-                <tr><th>Efectivo entregado</th><td class="numeric-value">$ {{ report.handedCash | number:'1.2-2':'es-AR' }}</td></tr>
-                <tr><th>Diferencia</th><td class="numeric-value">$ {{ report.cashDifference | number:'1.2-2':'es-AR' }}</td></tr>
-              } @else { <tr><td colspan="2">Cierre legado sin arqueo declarado.</td></tr> }
-            </tbody></table>
-            <button type="button" class="secondary-button" (click)="downloadShiftReport(report.shiftId)">Descargar PDF / reimprimir</button>
+            <p>
+              {{ report.companyName }} · {{ report.branchName }} ·
+              {{ report.terminalName ?? 'Caja histórica' }} · {{ report.cashierName }}
+            </p>
+            <p>
+              Apertura {{ report.openedAtUtc | date: 'dd/MM/yyyy HH:mm' }} · Cierre
+              {{ report.closedAtUtc | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+            <table>
+              <tbody>
+                <tr>
+                  <th>Fondo inicial</th>
+                  <td class="numeric-value">
+                    $ {{ report.openingCash | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Ventas de la caja</th>
+                  <td class="numeric-value">
+                    $ {{ report.salesTotal | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Ventas en efectivo</th>
+                  <td class="numeric-value">
+                    $ {{ report.cashSales | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Ventas otros medios</th>
+                  <td class="numeric-value">
+                    $ {{ report.nonCashSales | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Ventas a cuenta corriente</th>
+                  <td class="numeric-value">
+                    $ {{ report.accountSales | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Saldo a favor aplicado</th>
+                  <td class="numeric-value">
+                    $ {{ report.creditApplied | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Cobranzas en efectivo</th>
+                  <td class="numeric-value">
+                    $ {{ report.cashCollections | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Cobranzas otros medios</th>
+                  <td class="numeric-value">
+                    $ {{ report.nonCashCollections | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                @for (payment of report.paymentBreakdown; track payment.method) {
+                  <tr>
+                    <th>Cobros netos · {{ paymentLabel(payment.method) }}</th>
+                    <td class="numeric-value">
+                      $ {{ payment.amount | number: '1.2-2' : 'es-AR' }}
+                    </td>
+                  </tr>
+                }
+                <tr>
+                  <th>Retiros</th>
+                  <td class="numeric-value">
+                    $ {{ report.cashWithdrawals | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Efectivo esperado</th>
+                  <td class="numeric-value">
+                    $ {{ report.expectedCash | number: '1.2-2' : 'es-AR' }}
+                  </td>
+                </tr>
+                @if (report.isComplete) {
+                  <tr>
+                    <th>Efectivo contado</th>
+                    <td class="numeric-value">
+                      $ {{ report.countedCash | number: '1.2-2' : 'es-AR' }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Efectivo entregado</th>
+                    <td class="numeric-value">
+                      $ {{ report.handedCash | number: '1.2-2' : 'es-AR' }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Diferencia</th>
+                    <td class="numeric-value">
+                      $ {{ report.cashDifference | number: '1.2-2' : 'es-AR' }}
+                    </td>
+                  </tr>
+                } @else {
+                  <tr>
+                    <td colspan="2">Cierre legado sin arqueo declarado.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="downloadShiftReport(report.shiftId)"
+            >
+              Descargar PDF / reimprimir
+            </button>
           }
         </section>
       </app-admin-detail-dialog>

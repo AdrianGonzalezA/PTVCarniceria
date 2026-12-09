@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,8 +7,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from './admin-area-tabs';
 import {
-  AdminPriceHistory, AdminPriceList, AdminPriceListClient, AdminPriceListPage,
-  AdminProductPrice, AdminProductPricePage, BranchPriceListAssignment,
+  AdminPriceHistory,
+  AdminPriceList,
+  AdminPriceListClient,
+  AdminPriceListPage,
+  AdminProductPrice,
+  AdminProductPricePage,
+  BranchPriceListAssignment,
 } from '../../core/admin/admin-price-list-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { AdminDetailDialog } from './admin-detail-dialog';
@@ -17,7 +23,19 @@ import { LocalizedDecimalInputDirective } from '../../shared/localized-decimal-i
 
 @Component({
   selector: 'app-price-lists-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule, DatePipe, DecimalPipe, LocalizedDecimalInputDirective],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    AdminExcelImportActions,
+    ReactiveFormsModule,
+    DatePipe,
+    DecimalPipe,
+    LocalizedDecimalInputDirective,
+  ],
   templateUrl: './price-lists-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './price-lists-page.scss'],
 })
@@ -137,14 +155,21 @@ export class PriceListsPage implements OnInit {
       next: (list) => {
         this.isSaving.set(false);
         this.editorOpen.set(false);
-        this.actionMessage.set(editing ? 'Lista actualizada.' : 'Lista creada. Habilitala en las sucursales correspondientes.');
+        this.actionMessage.set(
+          editing
+            ? 'Lista actualizada.'
+            : 'Lista creada. Habilitala en las sucursales correspondientes.',
+        );
         if (editing) this.replaceList(list);
         else this.load(1);
       },
       error: (error: HttpErrorResponse) => {
         this.isSaving.set(false);
-        this.actionError.set(error.status === 409 ? 'Ya existe una lista con ese nombre.' :
-          'No se pudo guardar la lista. Intentá de nuevo.');
+        this.actionError.set(
+          error.status === 409
+            ? 'Ya existe una lista con ese nombre.'
+            : 'No se pudo guardar la lista. Intentá de nuevo.',
+        );
       },
     });
   }
@@ -168,9 +193,11 @@ export class PriceListsPage implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.actionId.set(null);
-        this.actionError.set(error.error?.error?.code === 'PRICE_LIST_HAS_OPEN_DRAFTS'
-          ? 'No se puede inactivar: hay tickets abiertos con esta lista.'
-          : 'No se pudo cambiar el estado de la lista.');
+        this.actionError.set(
+          error.error?.error?.code === 'PRICE_LIST_HAS_OPEN_DRAFTS'
+            ? 'No se puede inactivar: hay tickets abiertos con esta lista.'
+            : 'No se pudo cambiar el estado de la lista.',
+        );
       },
     });
   }
@@ -188,27 +215,40 @@ export class PriceListsPage implements OnInit {
   protected toggleBranch(branch: BranchPriceListAssignment): void {
     const list = this.selectedList();
     if (!list || this.branchActionId()) return;
-    if (branch.isAssigned && !window.confirm(
-      '¿Deshabilitar esta lista en la sucursal? Los tickets abiertos deben resolverse primero.',
-    )) return;
+    if (
+      branch.isAssigned &&
+      !window.confirm(
+        '¿Deshabilitar esta lista en la sucursal? Los tickets abiertos deben resolverse primero.',
+      )
+    )
+      return;
     this.branchActionId.set(branch.branchId);
     this.branchesError.set(null);
     this.client.assignBranch(list.id, branch.branchId, !branch.isAssigned).subscribe({
       next: (updated) => {
-        this.branches.set(this.branches().map((item) =>
-          item.branchId === updated.branchId ? updated : item));
+        this.branches.set(
+          this.branches().map((item) => (item.branchId === updated.branchId ? updated : item)),
+        );
         this.branchActionId.set(null);
-        const nextList = { ...list, activeBranchCount: this.branches().filter((item) =>
-          item.branchActive && item.isAssigned).length };
+        const nextList = {
+          ...list,
+          activeBranchCount: this.branches().filter((item) => item.branchActive && item.isAssigned)
+            .length,
+        };
         this.replaceList(nextList);
-        this.actionMessage.set(updated.isAssigned ? 'Lista habilitada en la sucursal.' :
-          'Lista deshabilitada en la sucursal.');
+        this.actionMessage.set(
+          updated.isAssigned
+            ? 'Lista habilitada en la sucursal.'
+            : 'Lista deshabilitada en la sucursal.',
+        );
       },
       error: (error: HttpErrorResponse) => {
         this.branchActionId.set(null);
-        this.branchesError.set(error.error?.error?.code === 'PRICE_LIST_HAS_OPEN_DRAFTS'
-          ? 'Hay tickets abiertos con esta lista en la sucursal.'
-          : 'No se pudo cambiar la asignación. Intentá de nuevo.');
+        this.branchesError.set(
+          error.error?.error?.code === 'PRICE_LIST_HAS_OPEN_DRAFTS'
+            ? 'Hay tickets abiertos con esta lista en la sucursal.'
+            : 'No se pudo cambiar la asignación. Intentá de nuevo.',
+        );
       },
     });
   }
@@ -246,8 +286,14 @@ export class PriceListsPage implements OnInit {
     const list = this.selectedList();
     const product = this.priceEditing();
     const amount = parseLocalizedDecimal(this.priceForm.controls.amount.value, 2) ?? NaN;
-    if (!list || !product || this.priceSaving() || this.priceForm.invalid ||
-        !Number.isFinite(amount) || amount <= 0) {
+    if (
+      !list ||
+      !product ||
+      this.priceSaving() ||
+      this.priceForm.invalid ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
       this.priceForm.markAllAsTouched();
       if (amount <= 0) this.priceError.set('Ingresá un precio mayor que cero.');
       return;
@@ -257,12 +303,17 @@ export class PriceListsPage implements OnInit {
     this.client.setPrice(list.id, product.productId, amount).subscribe({
       next: (saved) => {
         const page = this.pricePage();
-        if (page) this.pricePage.set({ ...page, items: page.items.map((item) =>
-          item.productId === product.productId
-            ? { ...item, currentPrice: saved.amount, effectiveFromUtc: saved.effectiveFromUtc }
-            : item) });
-        if (product.currentPrice === null) this.replaceList({ ...list,
-          currentPriceCount: list.currentPriceCount + 1 });
+        if (page)
+          this.pricePage.set({
+            ...page,
+            items: page.items.map((item) =>
+              item.productId === product.productId
+                ? { ...item, currentPrice: saved.amount, effectiveFromUtc: saved.effectiveFromUtc }
+                : item,
+            ),
+          });
+        if (product.currentPrice === null)
+          this.replaceList({ ...list, currentPriceCount: list.currentPriceCount + 1 });
         this.priceEditing.set(null);
         this.priceSaving.set(false);
         this.actionMessage.set('Precio guardado con historial de vigencia.');
@@ -284,14 +335,22 @@ export class PriceListsPage implements OnInit {
     this.historyError.set(null);
     this.client.history(list.id, product.productId).subscribe({
       next: (rows) => {
-        if (revision !== this.historyRevision || this.historyProduct()?.productId !== product.productId ||
-            this.selectedList()?.id !== list.id) return;
+        if (
+          revision !== this.historyRevision ||
+          this.historyProduct()?.productId !== product.productId ||
+          this.selectedList()?.id !== list.id
+        )
+          return;
         this.historyRows.set(rows);
         this.historyLoading.set(false);
       },
       error: () => {
-        if (revision !== this.historyRevision || this.historyProduct()?.productId !== product.productId ||
-            this.selectedList()?.id !== list.id) return;
+        if (
+          revision !== this.historyRevision ||
+          this.historyProduct()?.productId !== product.productId ||
+          this.selectedList()?.id !== list.id
+        )
+          return;
         this.historyLoading.set(false);
         this.historyError.set('No se pudo cargar el historial de precios.');
       },
@@ -314,32 +373,42 @@ export class PriceListsPage implements OnInit {
     this.selectedList.set(null);
   }
 
+  private searchRevision = 0;
+
   protected load(page: number): void {
+    const revision = ++this.searchRevision;
     this.isLoading.set(true);
     this.loadError.set(null);
     this.client.list(page, this.appliedSearch()).subscribe({
       next: (result) => {
+        if (revision !== this.searchRevision) return;
         this.pageData.set(result);
         this.isLoading.set(false);
       },
       error: () => {
+        if (revision !== this.searchRevision) return;
         this.isLoading.set(false);
         this.loadError.set('No se pudieron cargar las listas de precios.');
       },
     });
   }
 
+  private priceSearchRevision = 0;
+
   protected loadPrices(page: number): void {
+    const revision = ++this.priceSearchRevision;
     const list = this.selectedList();
     if (!list) return;
     this.priceLoading.set(true);
     this.priceError.set(null);
     this.client.prices(list.id, page, this.priceAppliedSearch()).subscribe({
       next: (result) => {
+        if (revision !== this.priceSearchRevision || this.selectedList()?.id !== list.id) return;
         this.pricePage.set(result);
         this.priceLoading.set(false);
       },
       error: () => {
+        if (revision !== this.priceSearchRevision || this.selectedList()?.id !== list.id) return;
         this.priceLoading.set(false);
         this.priceError.set('No se pudieron cargar los precios de esta lista.');
       },
@@ -363,8 +432,11 @@ export class PriceListsPage implements OnInit {
 
   private replaceList(list: AdminPriceList): void {
     const page = this.pageData();
-    if (page) this.pageData.set({ ...page,
-      items: page.items.map((item) => item.id === list.id ? list : item) });
+    if (page)
+      this.pageData.set({
+        ...page,
+        items: page.items.map((item) => (item.id === list.id ? list : item)),
+      });
     if (this.selectedList()?.id === list.id) this.selectedList.set(list);
   }
 }

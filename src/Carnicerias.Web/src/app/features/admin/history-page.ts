@@ -1,3 +1,4 @@
+import { AutocompleteDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -5,8 +6,19 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from './admin-area-tabs';
 import { AdminBranch, AdminOrganizationClient } from '../../core/admin/admin-organization-client';
 import { AdminTerminal, AdminTerminalClient } from '../../core/admin/admin-terminal-client';
-import { AdminHistoryClient, CashHistoryItem, FiscalDocumentDetail, HistoryFilters, HistoryPage as HistoryPageData, SaleDetail,
-  SaleHistoryItem, ShiftHistoryItem, StockHistoryItem, StockHistoryPage, HistorySaleDocumentType } from '../../core/admin/admin-history-client';
+import {
+  AdminHistoryClient,
+  CashHistoryItem,
+  FiscalDocumentDetail,
+  HistoryFilters,
+  HistoryPage as HistoryPageData,
+  SaleDetail,
+  SaleHistoryItem,
+  ShiftHistoryItem,
+  StockHistoryItem,
+  StockHistoryPage,
+  HistorySaleDocumentType,
+} from '../../core/admin/admin-history-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { AdminDetailDialog } from './admin-detail-dialog';
 import { ShiftClosingReport } from '../../core/sales/cashier-shift-client';
@@ -15,7 +27,15 @@ type HistoryTab = 'sales' | 'shifts' | 'cash' | 'stock';
 
 @Component({
   selector: 'app-history-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe, DecimalPipe],
+  imports: [
+    AutocompleteDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    DatePipe,
+    DecimalPipe,
+  ],
   templateUrl: './history-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './history-page.scss'],
 })
@@ -34,10 +54,30 @@ export class HistoryPage implements OnInit {
   protected readonly terminals = signal<readonly AdminTerminal[]>([]);
   protected readonly tab = signal<HistoryTab>('sales');
   protected readonly branchId = signal('');
-  protected readonly selectedBranchName = computed(() => this.branches()
-    .find((branch) => branch.id === this.branchId())?.name ?? 'Sucursal');
+  protected readonly selectedBranchName = computed(
+    () => this.branches().find((branch) => branch.id === this.branchId())?.name ?? 'Sucursal',
+  );
   protected readonly terminalId = signal('');
   protected readonly documentType = signal<HistorySaleDocumentType | ''>('');
+  protected readonly productOptions = signal<
+    readonly { id: string; name: string; code?: string }[]
+  >([]);
+  protected readonly categoryOptions = signal<
+    readonly { id: string; name: string; code?: string }[]
+  >([]);
+  private suggestionRevision = { products: 0, categories: 0 };
+  protected findStockOptions(kind: 'products' | 'categories', q: string): void {
+    const revision = ++this.suggestionRevision[kind];
+    const options = kind === 'products' ? this.productOptions : this.categoryOptions;
+    this.client.searchOptions(kind, q).subscribe({
+      next: (rows) => {
+        if (revision === this.suggestionRevision[kind]) options.set(rows);
+      },
+      error: () => {
+        if (revision === this.suggestionRevision[kind]) options.set([]);
+      },
+    });
+  }
   protected readonly productSearch = signal('');
   protected readonly productId = signal('');
   protected readonly categorySearch = signal('');
@@ -62,13 +102,19 @@ export class HistoryPage implements OnInit {
   protected readonly shiftReportError = signal<string | null>(null);
   protected readonly totalItems = computed(() => {
     switch (this.tab()) {
-      case 'sales': return this.sales()?.totalItems ?? 0;
-      case 'shifts': return this.shifts()?.totalItems ?? 0;
-      case 'cash': return this.cash()?.totalItems ?? 0;
-      case 'stock': return this.stock()?.totalItems ?? 0;
+      case 'sales':
+        return this.sales()?.totalItems ?? 0;
+      case 'shifts':
+        return this.shifts()?.totalItems ?? 0;
+      case 'cash':
+        return this.cash()?.totalItems ?? 0;
+      case 'stock':
+        return this.stock()?.totalItems ?? 0;
     }
   });
-  protected readonly firstItem = computed(() => this.totalItems() === 0 ? 0 : (this.page() - 1) * 30 + 1);
+  protected readonly firstItem = computed(() =>
+    this.totalItems() === 0 ? 0 : (this.page() - 1) * 30 + 1,
+  );
   protected readonly lastItem = computed(() => Math.min(this.page() * 30, this.totalItems()));
 
   ngOnInit(): void {
@@ -129,7 +175,9 @@ export class HistoryPage implements OnInit {
   }
 
   protected selectDocumentType(event: Event): void {
-    this.documentType.set((event.target as HTMLSelectElement).value as HistorySaleDocumentType | '');
+    this.documentType.set(
+      (event.target as HTMLSelectElement).value as HistorySaleDocumentType | '',
+    );
     this.page.set(1);
     this.load();
   }
@@ -139,8 +187,7 @@ export class HistoryPage implements OnInit {
     if (field === 'product') {
       this.productSearch.set(value);
       this.productId.set('');
-    }
-    else if (field === 'category') this.categorySearch.set(value);
+    } else if (field === 'category') this.categorySearch.set(value);
     else this.stockKind.set(value as StockHistoryItem['kind'] | '');
   }
 
@@ -242,8 +289,12 @@ export class HistoryPage implements OnInit {
 
   protected paymentLabel(method: string): string {
     const names: Record<string, string> = {
-      cash: 'Efectivo', debit: 'Débito', credit: 'Crédito', transfer: 'Transferencia',
-      mercadoPago: 'Mercado Pago', cheque: 'Cheque',
+      cash: 'Efectivo',
+      debit: 'Débito',
+      credit: 'Crédito',
+      transfer: 'Transferencia',
+      mercadoPago: 'Mercado Pago',
+      cheque: 'Cheque',
     };
     return names[method] ?? method;
   }
@@ -253,24 +304,41 @@ export class HistoryPage implements OnInit {
   }
 
   protected fiscalStatusLabel(status: FiscalDocumentDetail['status']): string {
-    return { Prepared: 'preparado', NeedsReconciliation: 'pendiente de conciliación',
-      Rejected: 'rechazado', Authorized: 'autorizado' }[status];
+    return {
+      Prepared: 'preparado',
+      NeedsReconciliation: 'pendiente de conciliación',
+      Rejected: 'rechazado',
+      Authorized: 'autorizado',
+    }[status];
   }
 
   protected cashKindLabel(kind: CashHistoryItem['kind']): string {
-    return { opening: 'Apertura', salePayment: 'Cobro de venta', change: 'Vuelto de venta',
-      accountCollection: 'Cobro de cuenta', accountCollectionRefund: 'Devolución de cuenta',
+    return {
+      opening: 'Apertura',
+      salePayment: 'Cobro de venta',
+      change: 'Vuelto de venta',
+      accountCollection: 'Cobro de cuenta',
+      accountCollectionRefund: 'Devolución de cuenta',
       accountCollectionChange: 'Vuelto de cuenta',
-      saleReturnRefund: 'Reintegro de venta', extraordinaryWithdrawal: 'Retiro extraordinario' }[kind];
+      saleReturnRefund: 'Reintegro de venta',
+      extraordinaryWithdrawal: 'Retiro extraordinario',
+    }[kind];
   }
 
   protected stockKindLabel(kind: StockHistoryItem['kind']): string {
-    return { openingBalance: 'Saldo inicial', adjustment: 'Ajuste', sale: 'Venta',
-      pieceReceipt: 'Recepción de pieza', receipt: 'Recepción',
-      transferOut: 'Transferencia enviada', transferIn: 'Transferencia recibida',
+    return {
+      openingBalance: 'Saldo inicial',
+      adjustment: 'Ajuste',
+      sale: 'Venta',
+      pieceReceipt: 'Recepción de pieza',
+      receipt: 'Recepción',
+      transferOut: 'Transferencia enviada',
+      transferIn: 'Transferencia recibida',
       physicalCountAdjustment: 'Ajuste por conteo físico',
       productionInput: 'Consumo de producción',
-      saleReturn: 'Devolución de venta', productionOutput: 'Producto de producción' }[kind];
+      saleReturn: 'Devolución de venta',
+      productionOutput: 'Producto de producción',
+    }[kind];
   }
 
   protected viewStockMovement(movement: StockHistoryItem): void {
@@ -280,18 +348,21 @@ export class HistoryPage implements OnInit {
 
   protected load(): void {
     const revision = ++this.requestRevision;
-    const from = this.fromDate() ? new Date(`${this.fromDate()}T00:00:00`) : null;
-    const to = this.toDate() ? new Date(`${this.toDate()}T00:00:00`) : null;
-    if (to) to.setDate(to.getDate() + 1);
+    const from = this.fromDate() ? new Date(`${this.fromDate()}T00:00:00-03:00`) : null;
+    const to = this.toDate() ? new Date(`${this.toDate()}T00:00:00-03:00`) : null;
+    if (to) to.setTime(to.getTime() + 86400000);
     const filters: HistoryFilters = {
-      page: this.page(), pageSize: 30,
+      page: this.page(),
+      pageSize: 30,
       branchId: this.branchId() || undefined,
       terminalId: this.tab() === 'stock' ? undefined : this.terminalId() || undefined,
-      fromUtc: from?.toISOString(), toUtc: to?.toISOString(),
+      fromUtc: from?.toISOString(),
+      toUtc: to?.toISOString(),
       documentType: this.tab() === 'sales' ? this.documentType() || undefined : undefined,
       productSearch: this.tab() === 'stock' ? this.productSearch().trim() || undefined : undefined,
       productId: this.tab() === 'stock' ? this.productId() || undefined : undefined,
-      categorySearch: this.tab() === 'stock' ? this.categorySearch().trim() || undefined : undefined,
+      categorySearch:
+        this.tab() === 'stock' ? this.categorySearch().trim() || undefined : undefined,
       kind: this.tab() === 'stock' ? this.stockKind() || undefined : undefined,
     };
     this.loading.set(true);
@@ -305,25 +376,45 @@ export class HistoryPage implements OnInit {
     switch (this.tab()) {
       case 'sales':
         this.client.sales(filters).subscribe({
-          next: (page) => { if (revision === this.requestRevision) { this.sales.set(page); this.loading.set(false); } },
+          next: (page) => {
+            if (revision === this.requestRevision) {
+              this.sales.set(page);
+              this.loading.set(false);
+            }
+          },
           error: onError,
         });
         break;
       case 'shifts':
         this.client.shifts(filters).subscribe({
-          next: (page) => { if (revision === this.requestRevision) { this.shifts.set(page); this.loading.set(false); } },
+          next: (page) => {
+            if (revision === this.requestRevision) {
+              this.shifts.set(page);
+              this.loading.set(false);
+            }
+          },
           error: onError,
         });
         break;
       case 'cash':
         this.client.cashMovements(filters).subscribe({
-          next: (page) => { if (revision === this.requestRevision) { this.cash.set(page); this.loading.set(false); } },
+          next: (page) => {
+            if (revision === this.requestRevision) {
+              this.cash.set(page);
+              this.loading.set(false);
+            }
+          },
           error: onError,
         });
         break;
       case 'stock':
         this.client.stockMovements(filters).subscribe({
-          next: (page) => { if (revision === this.requestRevision) { this.stock.set(page); this.loading.set(false); } },
+          next: (page) => {
+            if (revision === this.requestRevision) {
+              this.stock.set(page);
+              this.loading.set(false);
+            }
+          },
           error: onError,
         });
         break;

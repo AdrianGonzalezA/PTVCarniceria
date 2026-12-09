@@ -1,6 +1,18 @@
 <div class="dialog-backdrop">
-  <section class="pos-dialog account-collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title">
-    <button class="dialog-close" type="button" aria-label="Cerrar cobro de cuenta" (click)="closed.emit()">×</button>
+  <section
+    class="pos-dialog account-collection-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="collection-title"
+  >
+    <button
+      class="dialog-close"
+      type="button"
+      aria-label="Cerrar cobro de cuenta"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
     <p class="eyebrow">Cuenta corriente · recibo interno no fiscal</p>
     <h2 id="collection-title">{{ receipt() ? 'Cobro registrado' : 'Cobrar cuenta corriente' }}</h2>
 
@@ -8,7 +20,8 @@
       <div class="shift-summary" role="status">
         <span>Recibo interno</span><strong>N.º {{ result.receiptNumber }}</strong>
         <span>Importe recibido</span><strong>{{ formatMoney(result.amount) }}</strong>
-        <span>Aplicado a ventas</span><strong>{{ formatMoney(result.amount - result.creditAmount) }}</strong>
+        <span>Aplicado a ventas</span
+        ><strong>{{ formatMoney(result.amount - result.creditAmount) }}</strong>
         <span>Saldo a favor</span><strong>{{ formatMoney(result.creditAmount) }}</strong>
         @for (payment of result.payments; track payment.method) {
           <span>{{ paymentLabel(payment.method) }}</span>
@@ -24,12 +37,16 @@
         <button class="finish-button" type="button" (click)="newCollection()">Nuevo cobro</button>
       </div>
     } @else if (pending(); as previous) {
-      <p class="payment-guidance">Hay un cobro pendiente de confirmación. Reintentá la misma operación; no se duplicará.</p>
+      <p class="payment-guidance">
+        Hay un cobro pendiente de confirmación. Reintentá la misma operación; no se duplicará.
+      </p>
       <div class="shift-summary">
-        <span>Importe</span><strong>{{ formatMoney(previous.amount) }}</strong>
-        <span>Cliente</span><strong>{{ previous.customerId.slice(0, 8) }}</strong>
+        <span>Importe</span><strong>{{ formatMoney(previous.amount) }}</strong> <span>Cliente</span
+        ><strong>{{ previous.customerId.slice(0, 8) }}</strong>
       </div>
-      @if (error(); as message) { <p class="payment-guidance" role="alert">{{ message }}</p> }
+      @if (error(); as message) {
+        <p class="payment-guidance" role="alert">{{ message }}</p>
+      }
       <div class="dialog-actions">
         <button class="dialog-cancel" type="button" (click)="closed.emit()">Volver al POS</button>
         <button class="finish-button" type="button" [disabled]="busy()" (click)="retryPending()">
@@ -38,20 +55,40 @@
       </div>
     } @else {
       @if (deferredLoadError()) {
-        <p class="payment-guidance" role="alert">No se pudo leer la lista de órdenes pendientes de esta caja.</p>
+        <p class="payment-guidance" role="alert">
+          No se pudo leer la lista de órdenes pendientes de esta caja.
+        </p>
         <button type="button" (click)="retryDeferredRecovery()">Reintentar recuperación</button>
       }
       @if (deferredMercadoPagoDrafts().length > 0) {
-        <section class="account-deferred-payments" aria-label="Cobros de Mercado Pago pendientes de conciliación">
+        <section
+          class="account-deferred-payments"
+          aria-label="Cobros de Mercado Pago pendientes de conciliación"
+        >
           <h3>Mercado Pago · por conciliar</h3>
-          <p class="payment-guidance">Estas órdenes no generaron recibo. Consultá su estado antes de volver a cobrar al mismo cliente.</p>
+          <p class="payment-guidance">
+            Estas órdenes no generaron recibo. Consultá su estado antes de volver a cobrar al mismo
+            cliente.
+          </p>
           @for (draft of deferredMercadoPagoDrafts(); track draft.operationId) {
             <div class="account-deferred-payment">
-              <span>{{ draft.customer.name }} · {{ formatMoney(paymentAmountInDraft(draft, 'mercadoPago')) }}
-                · Orden {{ draft.providerOrderId ?? draft.operationId.slice(0, 8) }}</span>
-              <button type="button" [disabled]="mercadoPagoOrderActive() || mercadoPagoBusy() ||
-                mercadoPagoLoadState() === 'loading' || mercadoPagoLoadState() === 'error'"
-                (click)="resumeDeferredMercadoPago(draft.operationId)">Retomar</button>
+              <span
+                >{{ draft.customer.name }} ·
+                {{ formatMoney(paymentAmountInDraft(draft, 'mercadoPago')) }} · Orden
+                {{ draft.providerOrderId ?? draft.operationId.slice(0, 8) }}</span
+              >
+              <button
+                type="button"
+                [disabled]="
+                  mercadoPagoOrderActive() ||
+                  mercadoPagoBusy() ||
+                  mercadoPagoLoadState() === 'loading' ||
+                  mercadoPagoLoadState() === 'error'
+                "
+                (click)="resumeDeferredMercadoPago(draft.operationId)"
+              >
+                Retomar
+              </button>
             </div>
           }
         </section>
@@ -59,18 +96,42 @@
       <div class="credit-customer-search">
         <label for="collection-search">Cliente, código o nombre</label>
         <div>
-          <input id="collection-search" type="search" [value]="search()" (input)="updateSearch($event)"
-            (keydown.enter)="findCustomers()" placeholder="Buscar cliente" autocomplete="off" />
+          <input
+            id="collection-search"
+            [autocompleteFilter]="false"
+            [appAutocomplete]="options()"
+            [autocompleteFields]="['code', 'name']"
+            [autocompleteLoading]="loading()"
+            (autocompleteQuery)="findCustomers()"
+            (autocompleteValueChange)="search.set($event)"
+            (autocompleteSelected)="chooseCustomer($event.id)"
+            type="search"
+            [value]="search()"
+            (input)="updateSearch($event)"
+            (keydown.enter)="findCustomers()"
+            placeholder="Buscar cliente"
+            autocomplete="off"
+          />
           <button type="button" [disabled]="loading()" (click)="findCustomers()">Buscar</button>
         </div>
       </div>
-      <label class="quantity-field" for="collection-customer">Cliente
-        <select id="collection-customer" [value]="customer()?.id ?? ''"
-          [disabled]="mercadoPagoOrderActive() || mercadoPagoLoadState() === 'loading' || mercadoPagoLoadState() === 'error'"
-          (change)="chooseCustomer($event)">
+      <label class="quantity-field" for="collection-customer"
+        >Cliente
+        <select
+          id="collection-customer"
+          [value]="customer()?.id ?? ''"
+          [disabled]="
+            mercadoPagoOrderActive() ||
+            mercadoPagoLoadState() === 'loading' ||
+            mercadoPagoLoadState() === 'error'
+          "
+          (change)="chooseCustomer($event)"
+        >
           <option value="" [selected]="!customer()">Elegí un cliente</option>
           @for (option of options(); track option.id) {
-            <option [value]="option.id" [selected]="option.id === customer()?.id">{{ option.code }} · {{ option.name }}</option>
+            <option [value]="option.id" [selected]="option.id === customer()?.id">
+              {{ option.code }} · {{ option.name }}
+            </option>
           }
         </select>
       </label>
@@ -78,25 +139,57 @@
       @if (account(); as current) {
         <div class="shift-summary account-balance-summary">
           <span>Deuda pendiente</span><strong>{{ formatMoney(current.totalDebt) }}</strong>
-          <span>Saldo a favor previo</span><strong>{{ formatMoney(current.creditAvailable) }}</strong>
+          <span>Saldo a favor previo</span
+          ><strong>{{ formatMoney(current.creditAvailable) }}</strong>
         </div>
-        <p class="payment-guidance">Podés cobrar parcialmente. La propuesta aplica primero a las ventas más antiguas.</p>
-        <label class="quantity-field" for="collection-amount">Importe a cobrar
-          <input id="collection-amount" type="text" inputmode="decimal" placeholder="0,00"
-            [appLocalizedDecimal]="amount()" [disabled]="mercadoPagoOrderActive()" (input)="updateAmount($event)" />
+        <p class="payment-guidance">
+          Podés cobrar parcialmente. La propuesta aplica primero a las ventas más antiguas.
+        </p>
+        <label class="quantity-field" for="collection-amount"
+          >Importe a cobrar
+          <input
+            id="collection-amount"
+            type="text"
+            inputmode="decimal"
+            placeholder="0,00"
+            [appLocalizedDecimal]="amount()"
+            [disabled]="mercadoPagoOrderActive()"
+            (input)="updateAmount($event)"
+          />
         </label>
         <h3 class="collection-payment-title">Medios de pago</h3>
-        <div class="payment-methods collection-payment-methods" role="group" aria-label="Medios de pago del cobro">
+        <div
+          class="payment-methods collection-payment-methods"
+          role="group"
+          aria-label="Medios de pago del cobro"
+        >
           @for (item of visibleMethods(); track item.id) {
             <label class="payment-option">
-              <span><input type="checkbox" [value]="item.id" [checked]="hasPayment(item.id)"
-                [disabled]="mercadoPagoOrderActive() || mercadoPagoLoadState() === 'loading' || mercadoPagoLoadState() === 'error'"
-                (change)="togglePayment(item.id, $event)" /> {{ item.label }}</span>
+              <span
+                ><input
+                  type="checkbox"
+                  [value]="item.id"
+                  [checked]="hasPayment(item.id)"
+                  [disabled]="
+                    mercadoPagoOrderActive() ||
+                    mercadoPagoLoadState() === 'loading' ||
+                    mercadoPagoLoadState() === 'error'
+                  "
+                  (change)="togglePayment(item.id, $event)"
+                />
+                {{ item.label }}</span
+              >
               @if (hasPayment(item.id)) {
-                <input class="payment-amount" type="text" inputmode="decimal"
-                  [attr.data-method]="item.id" [attr.aria-label]="'Importe en ' + item.label"
-                  [appLocalizedDecimal]="paymentAmount(item.id)" [disabled]="item.id === 'mercadoPago' && mercadoPagoOrderActive()"
-                  (input)="updatePaymentAmount(item.id, $event)" />
+                <input
+                  class="payment-amount"
+                  type="text"
+                  inputmode="decimal"
+                  [attr.data-method]="item.id"
+                  [attr.aria-label]="'Importe en ' + item.label"
+                  [appLocalizedDecimal]="paymentAmount(item.id)"
+                  [disabled]="item.id === 'mercadoPago' && mercadoPagoOrderActive()"
+                  (input)="updatePaymentAmount(item.id, $event)"
+                />
               }
             </label>
           }
@@ -105,56 +198,126 @@
           <p class="payment-guidance" role="status">Consultando pasarelas de esta caja…</p>
         }
         @if (gatewayLoadState() === 'error') {
-          <p class="payment-guidance" role="alert">No se pudieron consultar las pasarelas. Los medios manuales siguen disponibles.</p>
+          <p class="payment-guidance" role="alert">
+            No se pudieron consultar las pasarelas. Los medios manuales siguen disponibles.
+          </p>
         }
-        @if (hasPayment('mercadoPago') || mercadoPagoIntent() || mercadoPagoLoadState() === 'error') {
+        @if (
+          hasPayment('mercadoPago') || mercadoPagoIntent() || mercadoPagoLoadState() === 'error'
+        ) {
           <section class="mercado-pago-panel" aria-labelledby="collection-mercado-pago-title">
             <h3 id="collection-mercado-pago-title">Cobro integrado · Mercado Pago</h3>
-            <p>La cuenta se cobra cuando Mercado Pago confirma la acreditación. El estado se consulta automáticamente cada 5 segundos.</p>
+            <p>
+              La cuenta se cobra cuando Mercado Pago confirma la acreditación. El estado se consulta
+              automáticamente cada 5 segundos.
+            </p>
             @if (hasPayment('mercadoPago')) {
               <label for="collection-mercado-pago-mode">Modo de cobro</label>
-              <select id="collection-mercado-pago-mode" [value]="mercadoPagoMode()"
+              <select
+                id="collection-mercado-pago-mode"
+                [value]="mercadoPagoMode()"
                 [disabled]="mercadoPagoBusy() || mercadoPagoOrderActive()"
-                (change)="selectMercadoPagoMode($event)">
-                @if (visibleMercadoPagoModes().includes('qr')) { <option value="qr">QR dinámico</option> }
-                @if (visibleMercadoPagoModes().includes('qrStatic')) { <option value="qrStatic">QR fijo de la caja</option> }
-                @if (visibleMercadoPagoModes().includes('point')) { <option value="point">Terminal Point</option> }
+                (change)="selectMercadoPagoMode($event)"
+              >
+                @if (visibleMercadoPagoModes().includes('qr')) {
+                  <option value="qr">QR dinámico</option>
+                }
+                @if (visibleMercadoPagoModes().includes('qrStatic')) {
+                  <option value="qrStatic">QR fijo de la caja</option>
+                }
+                @if (visibleMercadoPagoModes().includes('point')) {
+                  <option value="point">Terminal Point</option>
+                }
               </select>
               <div class="mercado-pago-actions">
-                <button type="button" [disabled]="mercadoPagoBusy() || mercadoPagoOrderActive() ||
-                  paymentAmount('mercadoPago') <= 0 || paymentAmount('mercadoPago') > (parsedAmount() ?? 0) ||
-                  !availableMercadoPagoModes().includes(mercadoPagoMode()) || mercadoPagoLoadState() === 'error' ||
-                  !!paymentSplitProblem()"
-                  (click)="startMercadoPago()">{{ mercadoPagoBusy() ? 'Consultando…' : 'Solicitar cobro' }}</button>
+                <button
+                  type="button"
+                  [disabled]="
+                    mercadoPagoBusy() ||
+                    mercadoPagoOrderActive() ||
+                    paymentAmount('mercadoPago') <= 0 ||
+                    paymentAmount('mercadoPago') > (parsedAmount() ?? 0) ||
+                    !availableMercadoPagoModes().includes(mercadoPagoMode()) ||
+                    mercadoPagoLoadState() === 'error' ||
+                    !!paymentSplitProblem()
+                  "
+                  (click)="startMercadoPago()"
+                >
+                  {{ mercadoPagoBusy() ? 'Consultando…' : 'Solicitar cobro' }}
+                </button>
                 @if (mercadoPagoIntent()) {
-                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="checkMercadoPago()">Consultar pago</button>
+                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="checkMercadoPago()">
+                    Consultar pago
+                  </button>
                   @if (mercadoPagoOrderActive() && !mercadoPagoIntent()?.approved) {
-                    <button type="button" [disabled]="mercadoPagoBusy()" (click)="cancelMercadoPago()">Cancelar orden</button>
-                    <button type="button" [disabled]="mercadoPagoBusy() || deferredLoadError()"
-                      (click)="deferMercadoPago()">Dejar pendiente y seguir</button>
+                    <button
+                      type="button"
+                      [disabled]="mercadoPagoBusy()"
+                      (click)="cancelMercadoPago()"
+                    >
+                      Cancelar orden
+                    </button>
+                    <button
+                      type="button"
+                      [disabled]="mercadoPagoBusy() || deferredLoadError()"
+                      (click)="deferMercadoPago()"
+                    >
+                      Dejar pendiente y seguir
+                    </button>
                   }
                 }
               </div>
             }
             @if (mercadoPagoLoadState() === 'error') {
-              <button type="button" (click)="retryMercadoPagoRecovery()">Reintentar consulta de orden</button>
+              <button type="button" (click)="retryMercadoPagoRecovery()">
+                Reintentar consulta de orden
+              </button>
             }
             @if (mercadoPagoIntent(); as intent) {
-              <p class="mercado-pago-state" role="status">Orden {{ intent.providerOrderId || 'pendiente de respuesta' }} ·
-                {{ intent.approved ? 'Acreditado' : intent.status === 'Canceled' ? 'Cancelado' : intent.status === 'Expired' ? 'Vencido' : intent.status === 'Rejected' ? 'Rechazado' : 'Pendiente' }}</p>
-              @if ((intent.mode === 'qr' || intent.mode === 'qrStatic') && intent.providerOrderId &&
-                mercadoPagoOrderActive() && !intent.approved && mercadoPagoQrImage(); as image) {
-                <img class="mercado-pago-qr" [src]="image" alt="QR de Mercado Pago para este cobro"
-                  width="240" height="240" />
+              <p class="mercado-pago-state" role="status">
+                Orden {{ intent.providerOrderId || 'pendiente de respuesta' }} ·
+                {{
+                  intent.approved
+                    ? 'Acreditado'
+                    : intent.status === 'Canceled'
+                      ? 'Cancelado'
+                      : intent.status === 'Expired'
+                        ? 'Vencido'
+                        : intent.status === 'Rejected'
+                          ? 'Rechazado'
+                          : 'Pendiente'
+                }}
+              </p>
+              @if (
+                (intent.mode === 'qr' || intent.mode === 'qrStatic') &&
+                  intent.providerOrderId &&
+                  mercadoPagoOrderActive() &&
+                  !intent.approved &&
+                  mercadoPagoQrImage();
+                as image
+              ) {
+                <img
+                  class="mercado-pago-qr"
+                  [src]="image"
+                  alt="QR de Mercado Pago para este cobro"
+                  width="240"
+                  height="240"
+                />
               } @else if (intent.mode === 'point' && intent.providerOrderId) {
                 <p>La orden se envió a la terminal Point configurada para esta caja.</p>
               }
             }
-            @if (mercadoPagoMessage(); as message) { <p class="mercado-pago-state" role="status">{{ message }}</p> }
+            @if (mercadoPagoMessage(); as message) {
+              <p class="mercado-pago-state" role="status">{{ message }}</p>
+            }
           </section>
         }
-        <p class="payment-balance"><span>Falta cubrir</span><strong>{{ formatMoney(paymentBalance()) }}</strong></p>
-        @if (changePreview() > 0) { <p class="change-preview">Vuelto en efectivo: {{ formatMoney(changePreview()) }}</p> }
+        <p class="payment-balance">
+          <span>Falta cubrir</span><strong>{{ formatMoney(paymentBalance()) }}</strong>
+        </p>
+        @if (changePreview() > 0) {
+          <p class="change-preview">Vuelto en efectivo: {{ formatMoney(changePreview()) }}</p>
+        }
         <label class="account-allocation-toggle">
           <input type="checkbox" [checked]="manual()" (change)="setManual($event)" />
           Asignar importes a ventas manualmente
@@ -164,22 +327,40 @@
             @for (sale of current.sales; track sale.saleId) {
               @if (sale.outstandingAmount > 0) {
                 <label class="account-allocation-row">
-                  <span>Venta {{ sale.saleId.slice(0, 8) }} · {{ sale.chargedAtUtc.slice(0, 10) }}<br />
-                    <small>Pendiente: {{ formatMoney(sale.outstandingAmount) }}</small></span>
-                  <input type="text" inputmode="decimal" [attr.aria-label]="'Asignar a venta ' + sale.saleId.slice(0, 8)"
-                    [appLocalizedDecimal]="allocations()[sale.saleId] ?? ''" (input)="updateAllocation(sale.saleId, $event)"
-                    placeholder="0,00" />
+                  <span
+                    >Venta {{ sale.saleId.slice(0, 8) }} · {{ sale.chargedAtUtc.slice(0, 10)
+                    }}<br />
+                    <small>Pendiente: {{ formatMoney(sale.outstandingAmount) }}</small></span
+                  >
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [attr.aria-label]="'Asignar a venta ' + sale.saleId.slice(0, 8)"
+                    [appLocalizedDecimal]="allocations()[sale.saleId] ?? ''"
+                    (input)="updateAllocation(sale.saleId, $event)"
+                    placeholder="0,00"
+                  />
                 </label>
               }
             }
           </div>
           @if (current.saleCount > current.sales.length) {
             <div class="account-page-controls">
-              <button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">Anterior</button>
+              <button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">
+                Anterior
+              </button>
               <span>Página {{ page() }} de {{ pageCount() }}</span>
-              <button type="button" [disabled]="page() * 50 >= current.saleCount || loading()" (click)="changePage(1)">Siguiente</button>
+              <button
+                type="button"
+                [disabled]="page() * 50 >= current.saleCount || loading()"
+                (click)="changePage(1)"
+              >
+                Siguiente
+              </button>
             </div>
-            <p class="payment-guidance">Al cambiar de página se limpia la asignación manual de esta vista.</p>
+            <p class="payment-guidance">
+              Al cambiar de página se limpia la asignación manual de esta vista.
+            </p>
           }
         }
         <div class="shift-summary account-balance-summary">
@@ -189,12 +370,22 @@
         </div>
       }
 
-      @if (error(); as message) { <p class="payment-guidance" role="alert">{{ message }}</p> }
-      @if (account() && problem(); as issue) { <p class="payment-guidance" role="alert">{{ issue }}</p> }
+      @if (error(); as message) {
+        <p class="payment-guidance" role="alert">{{ message }}</p>
+      }
+      @if (account() && problem(); as issue) {
+        <p class="payment-guidance" role="alert">{{ issue }}</p>
+      }
       <div class="dialog-actions">
         <button class="dialog-cancel" type="button" (click)="closed.emit()">Cancelar</button>
-        <button class="finish-button" type="button" [disabled]="!!problem() || busy() || loading()"
-          (click)="collect()">{{ busy() ? 'Guardando cobro…' : 'Confirmar cobro' }}</button>
+        <button
+          class="finish-button"
+          type="button"
+          [disabled]="!!problem() || busy() || loading()"
+          (click)="collect()"
+        >
+          {{ busy() ? 'Guardando cobro…' : 'Confirmar cobro' }}
+        </button>
       </div>
     }
   </section>

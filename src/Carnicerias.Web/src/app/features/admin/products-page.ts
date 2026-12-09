@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -8,15 +9,36 @@ import { AdminAreaTabs } from './admin-area-tabs';
 import { AdminDetailDialog } from './admin-detail-dialog';
 import { AdminExcelImportActions } from './admin-excel-import-actions';
 import { AdminCategoryClient, AdminCategoryOption } from '../../core/admin/admin-category-client';
-import { AdminProductCode, AdminProductCodeClient } from '../../core/admin/admin-product-code-client';
-import { AdminCostHistory, AdminProduct, AdminProductClient, AdminProductPage, SaleMode } from '../../core/admin/admin-product-client';
+import {
+  AdminProductCode,
+  AdminProductCodeClient,
+} from '../../core/admin/admin-product-code-client';
+import {
+  AdminCostHistory,
+  AdminProduct,
+  AdminProductClient,
+  AdminProductPage,
+  SaleMode,
+} from '../../core/admin/admin-product-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { parseLocalizedDecimal } from '../../shared/localized-decimal';
 import { LocalizedDecimalInputDirective } from '../../shared/localized-decimal-input.directive';
 
 @Component({
   selector: 'app-products-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule, DatePipe, DecimalPipe, LocalizedDecimalInputDirective],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    AdminExcelImportActions,
+    ReactiveFormsModule,
+    DatePipe,
+    DecimalPipe,
+    LocalizedDecimalInputDirective,
+  ],
   templateUrl: './products-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './products-page.scss'],
 })
@@ -139,9 +161,17 @@ export class ProductsPage implements OnInit {
     }
     this.editingProduct.set(null);
     this.alternateCodes.set([]);
-    this.editorForm.reset({ categoryId: this.categories()[0].id, code: '', name: '',
-      unit: 'kg', saleMode: 'weight', cost: '', allowSaleWithoutStock: true,
-      anatomicalGroup: '', scalePlu: '' });
+    this.editorForm.reset({
+      categoryId: this.categories()[0].id,
+      code: '',
+      name: '',
+      unit: 'kg',
+      saleMode: 'weight',
+      cost: '',
+      allowSaleWithoutStock: true,
+      anatomicalGroup: '',
+      scalePlu: '',
+    });
     this.actionError.set(null);
     this.actionMessage.set(null);
     this.editorOpen.set(true);
@@ -149,10 +179,17 @@ export class ProductsPage implements OnInit {
 
   protected startEdit(product: AdminProduct): void {
     this.editingProduct.set(product);
-    this.editorForm.reset({ categoryId: product.categoryId, code: product.code, name: product.name,
-      unit: product.unit, saleMode: product.saleMode, cost: product.cost?.toFixed(2) ?? '',
+    this.editorForm.reset({
+      categoryId: product.categoryId,
+      code: product.code,
+      name: product.name,
+      unit: product.unit,
+      saleMode: product.saleMode,
+      cost: product.cost?.toFixed(2) ?? '',
       allowSaleWithoutStock: product.allowSaleWithoutStock,
-      anatomicalGroup: product.anatomicalGroup ?? '', scalePlu: product.scalePlu ?? '' });
+      anatomicalGroup: product.anatomicalGroup ?? '',
+      scalePlu: product.scalePlu ?? '',
+    });
     this.actionError.set(null);
     this.actionMessage.set(null);
     this.editorOpen.set(true);
@@ -189,15 +226,21 @@ export class ProductsPage implements OnInit {
     });
   }
 
-  protected closeCostHistory(): void { this.costHistoryOpen.set(false); }
+  protected closeCostHistory(): void {
+    this.costHistoryOpen.set(false);
+  }
 
   protected save(): void {
     const values = this.editorForm.getRawValue();
-    const cost = values.cost.trim() === '' ? null : parseLocalizedDecimal(values.cost, 2) ?? NaN;
+    const cost = values.cost.trim() === '' ? null : (parseLocalizedDecimal(values.cost, 2) ?? NaN);
     const editing = this.editingProduct();
-    if (this.editorForm.invalid || (cost !== null && (!Number.isFinite(cost) || cost <= 0)) ||
-        (editing?.cost != null && cost === null) ||
-        this.isSaving() || this.codeSaving()) {
+    if (
+      this.editorForm.invalid ||
+      (cost !== null && (!Number.isFinite(cost) || cost <= 0)) ||
+      (editing?.cost != null && cost === null) ||
+      this.isSaving() ||
+      this.codeSaving()
+    ) {
       this.editorForm.markAllAsTouched();
       if (cost !== null && cost <= 0) this.actionError.set('Ingresá un costo mayor que cero.');
       if (editing?.cost != null && cost === null)
@@ -207,13 +250,18 @@ export class ProductsPage implements OnInit {
     this.isSaving.set(true);
     this.actionError.set(null);
     this.actionMessage.set(null);
-    const details = { categoryId: values.categoryId, name: values.name.trim(),
-      unit: values.unit.trim(), saleMode: values.saleMode,
+    const details = {
+      categoryId: values.categoryId,
+      name: values.name.trim(),
+      unit: values.unit.trim(),
+      saleMode: values.saleMode,
       allowSaleWithoutStock: values.allowSaleWithoutStock,
       anatomicalGroup: values.anatomicalGroup.trim(),
       ...(values.scalePlu.trim() !== (editing?.scalePlu ?? '')
-        ? { scalePlu: values.scalePlu.trim() } : {}),
-      ...(cost === null ? {} : { cost }) };
+        ? { scalePlu: values.scalePlu.trim() }
+        : {}),
+      ...(cost === null ? {} : { cost }),
+    };
     const operation = editing
       ? this.productsClient.update(editing.id, details)
       : this.productsClient.create({ ...details, code: values.code.trim(), cost });
@@ -222,13 +270,22 @@ export class ProductsPage implements OnInit {
         this.isSaving.set(false);
         this.editorOpen.set(false);
         this.editingProduct.set(null);
-        this.actionMessage.set(editing ? 'Artículo actualizado.' : 'Artículo creado sin precio ni stock.');
+        this.actionMessage.set(
+          editing ? 'Artículo actualizado.' : 'Artículo creado sin precio ni stock.',
+        );
         if (editing) this.replaceProduct(product);
         else this.load(1);
-        if (product.anatomicalGroup && !this.anatomicalGroups()
-            .some(group => group.toUpperCase() === product.anatomicalGroup!.toUpperCase()))
-          this.anatomicalGroups.update(groups => [...groups, product.anatomicalGroup!]
-            .sort((left, right) => left.localeCompare(right, 'es-AR')));
+        if (
+          product.anatomicalGroup &&
+          !this.anatomicalGroups().some(
+            (group) => group.toUpperCase() === product.anatomicalGroup!.toUpperCase(),
+          )
+        )
+          this.anatomicalGroups.update((groups) =>
+            [...groups, product.anatomicalGroup!].sort((left, right) =>
+              left.localeCompare(right, 'es-AR'),
+            ),
+          );
       },
       error: (error: HttpErrorResponse) => {
         this.isSaving.set(false);
@@ -271,7 +328,9 @@ export class ProductsPage implements OnInit {
   }
 
   protected updateCodeKind(event: Event): void {
-    this.codeKind.set((event.target as HTMLSelectElement).value as 'saleAlternative' | 'purchasePackage');
+    this.codeKind.set(
+      (event.target as HTMLSelectElement).value as 'saleAlternative' | 'purchasePackage',
+    );
     this.packageFactor.set('');
   }
 
@@ -289,38 +348,58 @@ export class ProductsPage implements OnInit {
     const code = this.alternateDraft().trim();
     if (!product || this.codeSaving() || !code) return;
     const kind = this.codeKind();
-    if (kind === 'purchasePackage' && (product.saleMode !== 'unit' || !this.validPackageFactor())) return;
+    if (kind === 'purchasePackage' && (product.saleMode !== 'unit' || !this.validPackageFactor()))
+      return;
     this.codeSaving.set(true);
     this.codesError.set(null);
-    this.codesClient.create(product.id, code, kind,
-      kind === 'purchasePackage' ? Number(this.packageFactor()) : undefined).subscribe({
-      next: (created) => {
-        const codes = [...this.alternateCodes(), created];
-        this.alternateCodes.set(codes);
-        if (created.kind === 'purchasePackage' && created.unitsPerPackage)
-          this.codeFactors.update(values => ({ ...values,
-            [created.code]: String(created.unitsPerPackage) }));
-        this.updateCodeCount(product, codes);
-        this.alternateDraft.set('');
-        this.packageFactor.set('');
-        this.codeSaving.set(false);
-        this.actionMessage.set(kind === 'purchasePackage' ? 'Código de bulto agregado.' : 'Código alternativo agregado.');
-      },
-      error: (error: HttpErrorResponse) => {
-        this.codeSaving.set(false);
-        this.codesError.set(error.status === 409
-          ? 'Ese código ya está reservado por otro artículo o código alternativo.'
-          : 'No se pudo agregar el código. Intentá de nuevo.');
-      },
-    });
+    this.codesClient
+      .create(
+        product.id,
+        code,
+        kind,
+        kind === 'purchasePackage' ? Number(this.packageFactor()) : undefined,
+      )
+      .subscribe({
+        next: (created) => {
+          const codes = [...this.alternateCodes(), created];
+          this.alternateCodes.set(codes);
+          if (created.kind === 'purchasePackage' && created.unitsPerPackage)
+            this.codeFactors.update((values) => ({
+              ...values,
+              [created.code]: String(created.unitsPerPackage),
+            }));
+          this.updateCodeCount(product, codes);
+          this.alternateDraft.set('');
+          this.packageFactor.set('');
+          this.codeSaving.set(false);
+          this.actionMessage.set(
+            kind === 'purchasePackage'
+              ? 'Código de bulto agregado.'
+              : 'Código alternativo agregado.',
+          );
+        },
+        error: (error: HttpErrorResponse) => {
+          this.codeSaving.set(false);
+          this.codesError.set(
+            error.status === 409
+              ? 'Ese código ya está reservado por otro artículo o código alternativo.'
+              : 'No se pudo agregar el código. Intentá de nuevo.',
+          );
+        },
+      });
   }
 
   protected toggleCode(code: AdminProductCode): void {
     const product = this.editingProduct();
     if (!product || this.codeSaving()) return;
-    if (code.isActive && !window.confirm(code.kind === 'purchasePackage'
-      ? '¿Inactivar este código de bulto para nuevas recepciones?'
-      : '¿Inactivar este código alternativo para la búsqueda en caja?'))
+    if (
+      code.isActive &&
+      !window.confirm(
+        code.kind === 'purchasePackage'
+          ? '¿Inactivar este código de bulto para nuevas recepciones?'
+          : '¿Inactivar este código alternativo para la búsqueda en caja?',
+      )
+    )
       return;
     this.codeSaving.set(true);
     this.codeAction.set(code.code);
@@ -328,12 +407,15 @@ export class ProductsPage implements OnInit {
     this.codesClient.changeState(product.id, code.code, !code.isActive).subscribe({
       next: (updated) => {
         const codes = this.alternateCodes().map((item) =>
-          item.code === updated.code ? updated : item);
+          item.code === updated.code ? updated : item,
+        );
         this.alternateCodes.set(codes);
         this.updateCodeCount(product, codes);
         this.codeSaving.set(false);
         this.codeAction.set(null);
-        this.actionMessage.set(updated.isActive ? 'Código alternativo activado.' : 'Código alternativo inactivado.');
+        this.actionMessage.set(
+          updated.isActive ? 'Código alternativo activado.' : 'Código alternativo inactivado.',
+        );
       },
       error: () => {
         this.codeSaving.set(false);
@@ -344,15 +426,23 @@ export class ProductsPage implements OnInit {
   }
 
   protected updateCodeFactor(code: string, event: Event): void {
-    this.codeFactors.update(values => ({ ...values,
-      [code]: (event.target as HTMLInputElement).value }));
+    this.codeFactors.update((values) => ({
+      ...values,
+      [code]: (event.target as HTMLInputElement).value,
+    }));
   }
 
   protected saveCodeFactor(code: AdminProductCode): void {
     const product = this.editingProduct();
     const factor = Number(this.codeFactors()[code.code]);
-    if (!product || code.kind !== 'purchasePackage' || this.codeSaving() ||
-        !Number.isInteger(factor) || factor < 2 || factor > 100_000) {
+    if (
+      !product ||
+      code.kind !== 'purchasePackage' ||
+      this.codeSaving() ||
+      !Number.isInteger(factor) ||
+      factor < 2 ||
+      factor > 100_000
+    ) {
       this.codesError.set('Ingresá un factor entero entre 2 y 100.000.');
       return;
     }
@@ -360,10 +450,13 @@ export class ProductsPage implements OnInit {
     this.codesError.set(null);
     this.codesClient.changeFactor(product.id, code.code, factor).subscribe({
       next: (updated) => {
-        this.alternateCodes.update(codes => codes.map(item =>
-          item.code === updated.code ? updated : item));
+        this.alternateCodes.update((codes) =>
+          codes.map((item) => (item.code === updated.code ? updated : item)),
+        );
         this.codeSaving.set(false);
-        this.actionMessage.set('Factor actualizado. Las recepciones previas conservan el factor capturado.');
+        this.actionMessage.set(
+          'Factor actualizado. Las recepciones previas conservan el factor capturado.',
+        );
       },
       error: () => {
         this.codeSaving.set(false);
@@ -372,24 +465,36 @@ export class ProductsPage implements OnInit {
     });
   }
 
+  private searchRevision = 0;
+
   protected load(page: number): void {
+    const revision = ++this.searchRevision;
     this.isLoading.set(true);
     this.loadError.set(null);
-    this.productsClient.list(page, this.appliedSearch(), this.categoryFilter(),
-      this.statusFilter(), this.anatomicalGroupFilter()).subscribe({
-      next: (result) => {
-        this.pageData.set(result);
-        this.isLoading.set(false);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.isLoading.set(false);
-        if (error.status === 401 || error.status === 403) {
-          void this.router.navigateByUrl('/');
-          return;
-        }
-        this.loadError.set('No se pudieron cargar los artículos. Intentá de nuevo.');
-      },
-    });
+    this.productsClient
+      .list(
+        page,
+        this.appliedSearch(),
+        this.categoryFilter(),
+        this.statusFilter(),
+        this.anatomicalGroupFilter(),
+      )
+      .subscribe({
+        next: (result) => {
+          if (revision !== this.searchRevision) return;
+          this.pageData.set(result);
+          this.isLoading.set(false);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (revision !== this.searchRevision) return;
+          this.isLoading.set(false);
+          if (error.status === 401 || error.status === 403) {
+            void this.router.navigateByUrl('/');
+            return;
+          }
+          this.loadError.set('No se pudieron cargar los artículos. Intentá de nuevo.');
+        },
+      });
   }
 
   private loadCategories(): void {
@@ -409,7 +514,7 @@ export class ProductsPage implements OnInit {
 
   private loadAnatomicalGroups(): void {
     this.productsClient.anatomicalGroups().subscribe({
-      next: groups => this.anatomicalGroups.set(groups),
+      next: (groups) => this.anatomicalGroups.set(groups),
       error: () => this.anatomicalGroups.set([]),
     });
   }
@@ -421,9 +526,13 @@ export class ProductsPage implements OnInit {
       next: (codes) => {
         if (this.editingProduct()?.id !== productId) return;
         this.alternateCodes.set(codes);
-        this.codeFactors.set(Object.fromEntries(codes.filter(code =>
-          code.kind === 'purchasePackage').map(code =>
-          [code.code, String(code.unitsPerPackage ?? '')])));
+        this.codeFactors.set(
+          Object.fromEntries(
+            codes
+              .filter((code) => code.kind === 'purchasePackage')
+              .map((code) => [code.code, String(code.unitsPerPackage ?? '')]),
+          ),
+        );
         this.codesLoading.set(false);
       },
       error: () => {
@@ -435,16 +544,22 @@ export class ProductsPage implements OnInit {
   }
 
   private updateCodeCount(product: AdminProduct, codes: readonly AdminProductCode[]): void {
-    const updated = { ...product, alternateCodeCount: codes.filter((code) =>
-      code.isActive && code.kind !== 'purchasePackage').length };
+    const updated = {
+      ...product,
+      alternateCodeCount: codes.filter((code) => code.isActive && code.kind !== 'purchasePackage')
+        .length,
+    };
     this.editingProduct.set(updated);
     this.replaceProduct(updated);
   }
 
   private replaceProduct(product: AdminProduct): void {
     const page = this.pageData();
-    if (page) this.pageData.set({ ...page,
-      items: page.items.map((item) => item.id === product.id ? product : item) });
+    if (page)
+      this.pageData.set({
+        ...page,
+        items: page.items.map((item) => (item.id === product.id ? product : item)),
+      });
   }
 
   private actionErrorMessage(error: HttpErrorResponse): string {
@@ -452,12 +567,15 @@ export class ProductsPage implements OnInit {
     if (code === 'PRODUCT_QUANTITY_HISTORY_EXISTS')
       return 'No se puede cambiar la unidad o modalidad: el artículo ya tiene stock o tickets.';
     if (code === 'CATEGORY_NOT_ACTIVE') return 'Elegí una categoría activa.';
-    if (code === 'SCALE_PLU_ALREADY_EXISTS') return 'Ese PLU de balanza ya pertenece a otro artículo.';
+    if (code === 'SCALE_PLU_ALREADY_EXISTS')
+      return 'Ese PLU de balanza ya pertenece a otro artículo.';
     if (code === 'COST_NOT_YET_EFFECTIVE' || code === 'COST_HISTORY_MISSING')
       return 'No se pudo abrir una nueva vigencia de costo. Actualizá la pantalla y reintentá.';
-    if (error.status === 409) return 'El código ya existe o el cambio entra en conflicto con el catálogo.';
+    if (error.status === 409)
+      return 'El código ya existe o el cambio entra en conflicto con el catálogo.';
     if (error.status === 400) return 'Revisá los datos del artículo.';
-    if (error.status === 401 || error.status === 403) return 'La sesión no tiene permiso para editar artículos.';
+    if (error.status === 401 || error.status === 403)
+      return 'La sesión no tiene permiso para editar artículos.';
     return 'No se pudo guardar el artículo. Intentá de nuevo.';
   }
 }

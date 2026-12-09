@@ -117,12 +117,14 @@ export interface FiscalDocumentDetail {
   readonly taxAmount: number | null;
   readonly exemptAmount: number | null;
   readonly notTaxedAmount: number | null;
-  readonly vatLines: readonly {
-    readonly arcaRateCode: number;
-    readonly ratePercent: number;
-    readonly taxableBase: number;
-    readonly taxAmount: number;
-  }[] | null;
+  readonly vatLines:
+    | readonly {
+        readonly arcaRateCode: number;
+        readonly ratePercent: number;
+        readonly taxableBase: number;
+        readonly taxAmount: number;
+      }[]
+    | null;
 }
 
 export interface ShiftHistoryItem {
@@ -151,8 +153,15 @@ export interface CashHistoryItem {
   readonly cashierName: string;
   readonly shiftId: string;
   readonly saleId: string | null;
-  readonly kind: 'opening' | 'salePayment' | 'change' | 'accountCollection' |
-    'accountCollectionRefund' | 'accountCollectionChange' | 'extraordinaryWithdrawal' | 'saleReturnRefund';
+  readonly kind:
+    | 'opening'
+    | 'salePayment'
+    | 'change'
+    | 'accountCollection'
+    | 'accountCollectionRefund'
+    | 'accountCollectionChange'
+    | 'extraordinaryWithdrawal'
+    | 'saleReturnRefund';
   readonly method: string;
   readonly amountDelta: number;
 }
@@ -168,12 +177,24 @@ export interface StockHistoryItem {
   readonly unit: string;
   readonly userId: string;
   readonly username: string;
-  readonly kind: 'openingBalance' | 'adjustment' | 'sale' | 'pieceReceipt' | 'receipt' | 'transferOut' | 'transferIn' | 'physicalCountAdjustment' | 'productionInput' | 'productionOutput' | 'saleReturn';
+  readonly kind:
+    | 'openingBalance'
+    | 'adjustment'
+    | 'sale'
+    | 'pieceReceipt'
+    | 'receipt'
+    | 'transferOut'
+    | 'transferIn'
+    | 'physicalCountAdjustment'
+    | 'productionInput'
+    | 'productionOutput'
+    | 'saleReturn';
   readonly quantityDelta: number;
   readonly reason: string;
   readonly operationId: string;
   readonly runningBalance: number;
-  readonly documentKind: 'sale' | 'receipt' | 'transfer' | 'transferReceipt' | 'physicalCount' | 'production' | null;
+  readonly documentKind:
+    'sale' | 'receipt' | 'transfer' | 'transferReceipt' | 'physicalCount' | 'production' | null;
   readonly documentId: string | null;
   readonly documentNumber: string | null;
 }
@@ -206,6 +227,13 @@ export interface StockHistoryPage extends HistoryPage<StockHistoryItem> {
 export class AdminHistoryClient {
   private readonly http = inject(HttpClient);
 
+  searchOptions(kind: 'products' | 'categories', q: string) {
+    return this.http.get<readonly { id: string; name: string; code?: string }[]>(
+      '/api/admin/history/search-options',
+      { params: new HttpParams().set('kind', kind).set('q', q), withCredentials: true },
+    );
+  }
+
   summary(branchId?: string) {
     return this.http.get<BusinessSummary>('/api/admin/history/summary', {
       params: branchId ? new HttpParams().set('branchId', branchId) : undefined,
@@ -229,23 +257,29 @@ export class AdminHistoryClient {
 
   shifts(filters: HistoryFilters) {
     return this.http.get<HistoryPage<ShiftHistoryItem>>('/api/admin/history/shifts', {
-      params: this.params(filters), withCredentials: true,
+      params: this.params(filters),
+      withCredentials: true,
     });
   }
 
   shiftReport(id: string) {
     return this.http.get<import('../sales/cashier-shift-client').ShiftClosingReport>(
-      `/api/admin/history/shifts/${encodeURIComponent(id)}/report`, { withCredentials: true });
+      `/api/admin/history/shifts/${encodeURIComponent(id)}/report`,
+      { withCredentials: true },
+    );
   }
 
   shiftReportPdf(id: string) {
-    return this.http.get(`/api/admin/history/shifts/${encodeURIComponent(id)}/report.pdf`,
-      { responseType: 'blob', withCredentials: true });
+    return this.http.get(`/api/admin/history/shifts/${encodeURIComponent(id)}/report.pdf`, {
+      responseType: 'blob',
+      withCredentials: true,
+    });
   }
 
   cashMovements(filters: HistoryFilters) {
     return this.http.get<HistoryPage<CashHistoryItem>>('/api/admin/history/cash-movements', {
-      params: this.params(filters), withCredentials: true,
+      params: this.params(filters),
+      withCredentials: true,
     });
   }
 
@@ -256,7 +290,8 @@ export class AdminHistoryClient {
     if (filters.categorySearch) params = params.set('categorySearch', filters.categorySearch);
     if (filters.kind) params = params.set('kind', filters.kind);
     return this.http.get<StockHistoryPage>('/api/admin/history/stock-movements', {
-      params, withCredentials: true,
+      params,
+      withCredentials: true,
     });
   }
 

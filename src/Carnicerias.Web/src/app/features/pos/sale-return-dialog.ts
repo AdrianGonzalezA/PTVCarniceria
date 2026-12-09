@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { ReceiptPdfClient } from '../../core/sales/receipt-pdf-client';
 import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -20,7 +21,13 @@ import {
 
 @Component({
   selector: 'app-sale-return-dialog',
-  imports: [AdminDetailDialog, DatePipe, LocalizedDecimalInputDirective],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    AdminDetailDialog,
+    DatePipe,
+    LocalizedDecimalInputDirective,
+  ],
   templateUrl: './sale-return-dialog.html',
   styleUrl: './sale-return-dialog.scss',
 })
@@ -102,8 +109,9 @@ export class SaleReturnDialog implements OnInit {
   protected checked(event: Event): boolean {
     return (event.target as HTMLInputElement).checked;
   }
+  private searchRevision = 0;
   protected search(): void {
-    if (this.busy()) return;
+    const revision = ++this.searchRevision;
     this.busy.set(true);
     this.error.set(null);
     this.client
@@ -111,10 +119,12 @@ export class SaleReturnDialog implements OnInit {
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (rows) => {
+          if (revision !== this.searchRevision) return;
           this.sales.set(rows);
           this.busy.set(false);
         },
         error: (e) => {
+          if (revision !== this.searchRevision) return;
           this.busy.set(false);
           this.error.set(this.message(e));
         },

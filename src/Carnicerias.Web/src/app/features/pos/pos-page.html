@@ -5,26 +5,63 @@
       <span class="context-label">{{ session()?.context?.branchName }}</span>
       <span class="terminal-label">{{ terminal()?.name ?? 'Caja sin configurar' }}</span>
       <span class="cashier-name">{{ session()?.username }}</span>
-      <button class="shift-status" type="button" [disabled]="!terminal()" (click)="openShiftDialog()">{{ cashierShift() ? 'Cierre de caja' : 'Abrir caja' }}</button>
+      <button
+        class="shift-status"
+        type="button"
+        [disabled]="!terminal()"
+        (click)="openShiftDialog()"
+      >
+        {{ cashierShift() ? 'Cierre de caja' : 'Abrir caja' }}
+      </button>
       @if (canOperate()) {
-        <button class="shift-withdrawal-trigger" type="button" (click)="openWithdrawalDialog()">Retirar dinero</button>
+        <button class="shift-withdrawal-trigger" type="button" (click)="openWithdrawalDialog()">
+          Retirar dinero
+        </button>
       }
-      <button class="menu-trigger" type="button" aria-label="Abrir menú" [attr.aria-expanded]="isMenuOpen()" aria-controls="pos-account-menu" (click)="isMenuOpen.update(value => !value)">
+      <button
+        class="menu-trigger"
+        type="button"
+        aria-label="Abrir menú"
+        [attr.aria-expanded]="isMenuOpen()"
+        aria-controls="pos-account-menu"
+        (click)="isMenuOpen.update((value) => !value)"
+      >
         <span></span><span></span><span></span>
       </button>
       @if (isMenuOpen()) {
         <nav id="pos-account-menu" class="account-menu" aria-label="Menú de la caja">
           @if (canOperate()) {
-            <button class="refund-menu-button" type="button" [disabled]="!canReturnSales()" (click)="isMenuOpen.set(false); saleReturnDialog.set(true)">
+            <button
+              class="refund-menu-button"
+              type="button"
+              [disabled]="!canReturnSales()"
+              (click)="isMenuOpen.set(false); saleReturnDialog.set(true)"
+            >
               Devoluciones / Notas de crédito
-              @if (!canReturnSales()) { <small>Requiere permiso del responsable</small> }
+              @if (!canReturnSales()) {
+                <small>Requiere permiso del responsable</small>
+              }
             </button>
           }
           @if (canOperate() && canChargeToAccount()) {
-            <button class="collection-menu-button" type="button" (click)="isMenuOpen.set(false); collectionDialog.set(true)">Cobrar cuenta corriente</button>
+            <button
+              class="collection-menu-button"
+              type="button"
+              (click)="isMenuOpen.set(false); collectionDialog.set(true)"
+            >
+              Cobrar cuenta corriente
+            </button>
           }
-          @if (canOperate() && session()?.context?.permissions?.includes('inventory.stock.manage')) {
-            <button type="button" aria-label="Administrar stock" (click)="isMenuOpen.set(false); openInventory()">Stock</button>
+          @if (
+            canOperate() && session()?.context?.permissions?.includes('inventory.stock.manage')
+          ) {
+            <button
+              type="button"
+              aria-label="Administrar stock"
+              (click)="isMenuOpen.set(false); openInventory()"
+            >
+              Stock
+            </button>
           }
           @if (!isPosElectron) {
             <a routerLink="/">Cambiar sucursal</a>
@@ -42,7 +79,9 @@
     <main class="pos-workspace shift-gate-workspace">
       <section class="shift-gate" aria-labelledby="shift-gate-title">
         @if (terminalError() || shiftLoadState() !== 'ready') {
-          <p class="eyebrow">{{ terminal()?.name ?? 'Caja sin configurar' }} · {{ session()?.context?.branchName }}</p>
+          <p class="eyebrow">
+            {{ terminal()?.name ?? 'Caja sin configurar' }} · {{ session()?.context?.branchName }}
+          </p>
         }
         @if (terminalError(); as error) {
           <h1 id="shift-gate-title">Caja no disponible</h1>
@@ -53,409 +92,732 @@
         } @else if (shiftLoadState() === 'error') {
           <h1 id="shift-gate-title">No se pudo consultar la caja</h1>
           <p role="alert">{{ shiftError() }}</p>
-          <button class="finish-button" type="button" (click)="loadCashierShift()">Reintentar</button>
+          <button class="finish-button" type="button" (click)="loadCashierShift()">
+            Reintentar
+          </button>
         } @else {
           <h1 id="shift-gate-title">Abrir caja</h1>
-          <label class="quantity-field" for="opening-cash-gate">Monto que queda en caja
-            <input id="opening-cash-gate" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftOpeningCash()" (input)="updateOpeningCash($event)" />
+          <label class="quantity-field" for="opening-cash-gate"
+            >Monto que queda en caja
+            <input
+              id="opening-cash-gate"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="shiftOpeningCash()"
+              (input)="updateOpeningCash($event)"
+            />
           </label>
-          @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
-          <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}</button>
+          @if (shiftError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
+          <button
+            class="finish-button"
+            type="button"
+            [disabled]="shiftBusy()"
+            (click)="openCashierShift()"
+          >
+            {{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}
+          </button>
         }
       </section>
     </main>
   } @else {
-  <main class="pos-workspace">
-    <section class="catalog-panel" aria-label="Catálogo de productos">
-      <div class="catalog-toolbar">
-        <label class="sr-only" for="product-search">Producto / lector</label>
-        <div class="search-control">
-          <input
-            #scanInput
-            id="product-search"
-            type="search"
-            placeholder="Buscar por nombre o escanear código"
-            autocomplete="off"
-            [disabled]="!canSearchCatalog()"
-            [value]="searchText()"
-            (input)="updateSearch($event)"
-            (keydown.enter)="submitSearch($event)"
-            appSelectOnFocus
-          />
-          <span aria-hidden="true">⌕</span>
-        </div>
-        @if (devices().scale?.driver === 'virtual-scale') {
-          <button class="qr-read-button" type="button"
-            [disabled]="!canOperate() || !canSearchCatalog() || !!selectedProduct() || qrReadBusy() || scaleScanBusy()"
-            (click)="readVirtualScaleQr()">{{ qrReadBusy() ? 'Leyendo QR…' : 'Leer QR' }}</button>
-        }
-        <span class="catalog-badge">{{ !selectedPriceListId() ? 'Elegí una lista' : isDemoPriceList() ? 'Catálogo de prueba' : 'Catálogo de la sucursal' }}</span>
-      </div>
-
-      <div class="catalog-content">
-        <nav class="category-rail" aria-label="Categorías de productos">
-          @for (category of categories(); track category.id) {
+    <main class="pos-workspace">
+      <section class="catalog-panel" aria-label="Catálogo de productos">
+        <div class="catalog-toolbar">
+          <label class="sr-only" for="product-search">Producto / lector</label>
+          <div class="search-control">
+            <input
+              #scanInput
+              id="product-search"
+              [autocompleteLoading]="catalogLoadState() === 'loading'"
+              [appAutocomplete]="visibleProducts()"
+              [autocompleteFields]="['code', 'name']"
+              [autocompleteFilter]="false"
+              [autocompleteSelectOnEnter]="false"
+              (autocompleteValueChange)="searchText.set($event)"
+              (autocompleteSelected)="openProduct($event)"
+              type="search"
+              placeholder="Buscar por nombre o escanear código"
+              autocomplete="off"
+              [disabled]="!canSearchCatalog()"
+              [value]="searchText()"
+              (input)="updateSearch($event)"
+              (keydown.enter)="submitSearch($event)"
+              appSelectOnFocus
+            />
+            <span aria-hidden="true">⌕</span>
+          </div>
+          @if (devices().scale?.driver === 'virtual-scale') {
             <button
+              class="qr-read-button"
               type="button"
-              class="category-button"
-              [class.active]="activeCategory() === category.id && !searchReady()"
-              [attr.aria-pressed]="activeCategory() === category.id && !searchReady()"
-              (click)="selectCategory(category.id)"
+              [disabled]="
+                !canOperate() ||
+                !canSearchCatalog() ||
+                !!selectedProduct() ||
+                qrReadBusy() ||
+                scaleScanBusy()
+              "
+              (click)="readVirtualScaleQr()"
             >
-              <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
-              <span>{{ category.label }}</span>
+              {{ qrReadBusy() ? 'Leyendo QR…' : 'Leer QR' }}
             </button>
           }
-        </nav>
+          <span class="catalog-badge">{{
+            !selectedPriceListId()
+              ? 'Elegí una lista'
+              : isDemoPriceList()
+                ? 'Catálogo de prueba'
+                : 'Catálogo de la sucursal'
+          }}</span>
+        </div>
 
-        <section class="product-browser" aria-labelledby="product-list-title">
-          <div class="browser-heading">
-            <h1 id="product-list-title">{{ searchReady() ? 'Resultados de búsqueda' : activeCategoryName() }}</h1>
-            @if (!isDemoPriceList() && !searchText().trim() && activeCategory() && defaultCategoryId()) {
-              <button type="button" class="default-category-button"
-                [disabled]="defaultCategoryId() === activeCategory()"
-                [attr.aria-label]="defaultCategoryId() === activeCategory()
-                  ? 'Categoría predeterminada: ' + activeCategoryName()
-                  : 'Usar ' + activeCategoryName() + ' al abrir esta caja'"
-                title="Se guarda para esta caja en esta computadora" (click)="rememberDefaultCategory()">
-                {{ defaultCategoryId() === activeCategory() ? '★ Predeterminada' : '☆ Usar al abrir' }}
+        <div class="catalog-content">
+          <nav class="category-rail" aria-label="Categorías de productos">
+            @for (category of categories(); track category.id) {
+              <button
+                type="button"
+                class="category-button"
+                [class.active]="activeCategory() === category.id && !searchReady()"
+                [attr.aria-pressed]="activeCategory() === category.id && !searchReady()"
+                (click)="selectCategory(category.id)"
+              >
+                <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+                <span>{{ category.label }}</span>
               </button>
             }
-            @if (!searchReady() && searchText().trim().length > 0) {
-              <span class="search-hint">Escribí al menos 3 caracteres para buscar</span>
-            }
-            @if (searchReady()) {
-              <span class="result-count">{{ visibleProducts().length }} resultados</span>
-            }
-          </div>
+          </nav>
 
-          @if (defaultCategoryNotice(); as notice) {
-            <p class="search-hint" role="status">{{ notice }}</p>
-          }
-
-          @if (!selectedPriceListId()) {
-            <div class="catalog-empty" role="status">
-              <span class="empty-mark" aria-hidden="true">▤</span>
-              <h2>Elegí una lista de precios</h2>
-              <p>Seleccioná la lista que corresponde a esta venta para ver los productos.</p>
-            </div>
-          } @else if (priceListUnavailable()) {
-            <div class="catalog-empty" role="alert">
-              <span class="empty-mark" aria-hidden="true">!</span>
-              <h2>Lista no disponible</h2>
-              <p>La lista seleccionada se deshabilitó. El ticket conserva su detalle y sus precios.</p>
-            </div>
-          } @else if (priceListLoadState() === 'error') {
-            <div class="catalog-empty" role="alert">
-              <span class="empty-mark" aria-hidden="true">!</span>
-              <h2>Listas sin verificar</h2>
-              <p>No podemos confirmar que la lista siga habilitada.</p>
-              <button class="catalog-retry" type="button" (click)="refreshLiveData()">Reintentar</button>
-            </div>
-          } @else if (stockLoadState() === 'stale') {
-            <div class="catalog-empty" role="alert">
-              <span class="empty-mark" aria-hidden="true">!</span>
-              <h2>Stock desactualizado</h2>
-              <p>Revisá la conexión con la sucursal antes de seguir agregando productos.</p>
-              <button class="catalog-retry" type="button" (click)="refreshLiveData()">Reintentar</button>
-            </div>
-          } @else if (!isDemoPriceList() && catalogLoadState() === 'loading') {
-            <div class="catalog-empty" role="status">
-              <span class="empty-mark" aria-hidden="true">▤</span>
-              <h2>Cargando catálogo</h2>
-              <p>Buscando productos y precios vigentes para esta lista.</p>
-            </div>
-          } @else if (!isDemoPriceList() && catalogLoadState() === 'error') {
-            <div class="catalog-empty" role="alert">
-              <span class="empty-mark" aria-hidden="true">!</span>
-              <h2>No se pudo cargar el catálogo</h2>
-              <p>Revisá la conexión e intentá nuevamente.</p>
-              <button class="catalog-retry" type="button" (click)="retryCatalog()">Reintentar</button>
-            </div>
-          } @else if (visibleProducts().length > 0) {
-            <div class="product-grid">
-              @for (product of visibleProducts(); track product.id) {
-                <button class="product-card" type="button" [disabled]="!canSearchCatalog()"
-                  [class.unavailable]="!isDemoPriceList() && (availableStock(product) ?? 0) <= 0 && !canSellGenericWithoutStock(product)"
-                  (click)="openProduct(product)">
-                  <span class="product-name">{{ product.name }}</span>
-                  <span class="product-price">{{ formatMoney(product.price) }} <small>/ {{ unitLabel(product) }}</small></span>
-                  @if (!isDemoPriceList() && (availableStock(product) ?? 0) > 0) {
-                    <small class="product-stock">Disponible: {{ availableStock(product) ?? 0 }} {{ unitLabel(product) }}</small>
-                  }
-                  @if (!isDemoPriceList() && (availableStock(product) ?? 0) <= 0 && canSellGenericWithoutStock(product)) {
-                    <small class="product-availability">Venta sin stock habilitada</small>
-                  }
-                  @if (!isDemoPriceList() && (availableStock(product) ?? 0) <= 0 && !canSellGenericWithoutStock(product)) {
-                    <small class="product-availability">Sin stock</small>
-                  }
+          <section class="product-browser" aria-labelledby="product-list-title">
+            <div class="browser-heading">
+              <h1 id="product-list-title">
+                {{ searchReady() ? 'Resultados de búsqueda' : activeCategoryName() }}
+              </h1>
+              @if (
+                !isDemoPriceList() &&
+                !searchText().trim() &&
+                activeCategory() &&
+                defaultCategoryId()
+              ) {
+                <button
+                  type="button"
+                  class="default-category-button"
+                  [disabled]="defaultCategoryId() === activeCategory()"
+                  [attr.aria-label]="
+                    defaultCategoryId() === activeCategory()
+                      ? 'Categoría predeterminada: ' + activeCategoryName()
+                      : 'Usar ' + activeCategoryName() + ' al abrir esta caja'
+                  "
+                  title="Se guarda para esta caja en esta computadora"
+                  (click)="rememberDefaultCategory()"
+                >
+                  {{
+                    defaultCategoryId() === activeCategory()
+                      ? '★ Predeterminada'
+                      : '☆ Usar al abrir'
+                  }}
                 </button>
               }
+              @if (!searchReady() && searchText().trim().length > 0) {
+                <span class="search-hint">Escribí al menos 3 caracteres para buscar</span>
+              }
+              @if (searchReady()) {
+                <span class="result-count">{{ visibleProducts().length }} resultados</span>
+              }
             </div>
-          } @else if (!isDemoPriceList()) {
-            <div class="catalog-empty" role="status">
-              <span class="empty-mark" aria-hidden="true">▤</span>
-              <h2>{{ searchReady() ? 'Producto no encontrado' : 'Sin productos con precio vigente' }}</h2>
-              <p>{{ searchReady() ? 'Probá con otro nombre o código.' : 'Esta categoría no tiene artículos con precio vigente en la lista seleccionada.' }}</p>
+
+            @if (defaultCategoryNotice(); as notice) {
+              <p class="search-hint" role="status">{{ notice }}</p>
+            }
+
+            @if (!selectedPriceListId()) {
+              <div class="catalog-empty" role="status">
+                <span class="empty-mark" aria-hidden="true">▤</span>
+                <h2>Elegí una lista de precios</h2>
+                <p>Seleccioná la lista que corresponde a esta venta para ver los productos.</p>
+              </div>
+            } @else if (priceListUnavailable()) {
+              <div class="catalog-empty" role="alert">
+                <span class="empty-mark" aria-hidden="true">!</span>
+                <h2>Lista no disponible</h2>
+                <p>
+                  La lista seleccionada se deshabilitó. El ticket conserva su detalle y sus precios.
+                </p>
+              </div>
+            } @else if (priceListLoadState() === 'error') {
+              <div class="catalog-empty" role="alert">
+                <span class="empty-mark" aria-hidden="true">!</span>
+                <h2>Listas sin verificar</h2>
+                <p>No podemos confirmar que la lista siga habilitada.</p>
+                <button class="catalog-retry" type="button" (click)="refreshLiveData()">
+                  Reintentar
+                </button>
+              </div>
+            } @else if (stockLoadState() === 'stale') {
+              <div class="catalog-empty" role="alert">
+                <span class="empty-mark" aria-hidden="true">!</span>
+                <h2>Stock desactualizado</h2>
+                <p>Revisá la conexión con la sucursal antes de seguir agregando productos.</p>
+                <button class="catalog-retry" type="button" (click)="refreshLiveData()">
+                  Reintentar
+                </button>
+              </div>
+            } @else if (!isDemoPriceList() && catalogLoadState() === 'loading') {
+              <div class="catalog-empty" role="status">
+                <span class="empty-mark" aria-hidden="true">▤</span>
+                <h2>Cargando catálogo</h2>
+                <p>Buscando productos y precios vigentes para esta lista.</p>
+              </div>
+            } @else if (!isDemoPriceList() && catalogLoadState() === 'error') {
+              <div class="catalog-empty" role="alert">
+                <span class="empty-mark" aria-hidden="true">!</span>
+                <h2>No se pudo cargar el catálogo</h2>
+                <p>Revisá la conexión e intentá nuevamente.</p>
+                <button class="catalog-retry" type="button" (click)="retryCatalog()">
+                  Reintentar
+                </button>
+              </div>
+            } @else if (visibleProducts().length > 0) {
+              <div class="product-grid" [appSearchGrid]="searchText()">
+                @for (product of visibleProducts(); track product.id) {
+                  <button
+                    class="product-card"
+                    type="button"
+                    [disabled]="!canSearchCatalog()"
+                    [class.unavailable]="
+                      !isDemoPriceList() &&
+                      (availableStock(product) ?? 0) <= 0 &&
+                      !canSellGenericWithoutStock(product)
+                    "
+                    (click)="openProduct(product)"
+                  >
+                    <span class="product-name">{{ product.name }}</span>
+                    <span class="product-price"
+                      >{{ formatMoney(product.price) }}
+                      <small>/ {{ unitLabel(product) }}</small></span
+                    >
+                    @if (!isDemoPriceList() && (availableStock(product) ?? 0) > 0) {
+                      <small class="product-stock"
+                        >Disponible: {{ availableStock(product) ?? 0 }}
+                        {{ unitLabel(product) }}</small
+                      >
+                    }
+                    @if (
+                      !isDemoPriceList() &&
+                      (availableStock(product) ?? 0) <= 0 &&
+                      canSellGenericWithoutStock(product)
+                    ) {
+                      <small class="product-availability">Venta sin stock habilitada</small>
+                    }
+                    @if (
+                      !isDemoPriceList() &&
+                      (availableStock(product) ?? 0) <= 0 &&
+                      !canSellGenericWithoutStock(product)
+                    ) {
+                      <small class="product-availability">Sin stock</small>
+                    }
+                  </button>
+                }
+              </div>
+            } @else if (!isDemoPriceList()) {
+              <div class="catalog-empty" role="status">
+                <span class="empty-mark" aria-hidden="true">▤</span>
+                <h2>
+                  {{
+                    searchReady() ? 'Producto no encontrado' : 'Sin productos con precio vigente'
+                  }}
+                </h2>
+                <p>
+                  {{
+                    searchReady()
+                      ? 'Probá con otro nombre o código.'
+                      : 'Esta categoría no tiene artículos con precio vigente en la lista seleccionada.'
+                  }}
+                </p>
+              </div>
+            } @else {
+              <div class="catalog-empty" role="status">
+                <span class="empty-mark" aria-hidden="true">{{ searchReady() ? '⌕' : '···' }}</span>
+                <h2>
+                  {{ searchReady() ? 'Producto no encontrado' : 'Sin productos disponibles' }}
+                </h2>
+                <p>
+                  {{
+                    searchReady()
+                      ? 'Probá con otro nombre o código.'
+                      : 'Elegí otra categoría para seguir vendiendo.'
+                  }}
+                </p>
+              </div>
+            }
+          </section>
+        </div>
+        <div class="catalog-footer">
+          <nav class="ticket-strip" aria-label="Tickets de venta">
+            @for (slot of ticketSlots; track slot) {
+              <button
+                class="ticket-tab"
+                type="button"
+                [class.selected]="activeTicketSlot() === slot"
+                [attr.aria-current]="activeTicketSlot() === slot ? 'page' : null"
+                [attr.aria-label]="
+                  'Ticket ' +
+                  slot +
+                  (ticketSlotsLoadState() === 'ready' && savedTicketSlots().has(slot)
+                    ? ', guardado'
+                    : '')
+                "
+                [disabled]="activeTicketSlot() !== slot && !canSwitchTicket()"
+                (click)="switchTicket(slot)"
+              >
+                <span class="ticket-tab-prefix" aria-hidden="true">Ticket </span>{{ slot }}
+                @if (ticketSlotsLoadState() === 'ready' && savedTicketSlots().has(slot)) {
+                  <span class="ticket-tab-saved" aria-hidden="true">Guardado</span>
+                }
+              </button>
+            }
+            @if (ticketSlotsLoadState() === 'loading') {
+              <span class="ticket-strip-status" role="status">Consultando tickets…</span>
+            } @else if (ticketSlotsLoadState() === 'error') {
+              <button class="ticket-strip-retry" type="button" (click)="loadTicketSlots()">
+                No se pudieron consultar los tickets · Reintentar
+              </button>
+            }
+          </nav>
+        </div>
+      </section>
+
+      <section class="ticket-panel" aria-labelledby="ticket-title">
+        <div class="ticket-toolbar">
+          <div>
+            <p class="eyebrow">
+              Venta en curso
+              @if (selectedPriceListName()) {
+                · {{ selectedPriceListName() }}
+              }
+            </p>
+            <h2 id="ticket-title">Detalle de venta</h2>
+            @if (draftStatus() === 'saving' || draftStatus() === 'loading') {
+              <p class="price-list-lock" role="status">
+                {{ draftStatus() === 'saving' ? 'Guardando ticket…' : 'Recuperando ticket…' }}
+              </p>
+            } @else if (draftStatus() === 'saved') {
+              <p class="price-list-lock" role="status">Borrador guardado · stock sin descontar</p>
+            } @else if (draftStatus() === 'error') {
+              <p class="price-list-lock" role="alert">
+                {{
+                  errorMessage() ??
+                    'No se pudo guardar el ticket. Revisá el detalle e intentá nuevamente.'
+                }}
+                <button class="draft-retry" type="button" (click)="retryDraftSave()">
+                  Reintentar
+                </button>
+              </p>
+            }
+          </div>
+          <button
+            class="cancel-sale-button"
+            type="button"
+            aria-label="Cancelar venta"
+            title="Cancelar venta"
+            (click)="cancelSale()"
+          >
+            ⊘ <span class="cancel-sale-label" aria-hidden="true">Cancelar venta</span>
+          </button>
+        </div>
+
+        @if (priceListUnavailable()) {
+          <p class="live-data-notice" role="alert">{{ catalogNotice() ?? liveDataProblem() }}</p>
+        } @else if (catalogNotice(); as notice) {
+          <p class="live-data-notice" role="status">{{ notice }}</p>
+        }
+        @if (stockLoadState() === 'stale') {
+          <p class="live-data-notice" role="alert">
+            Stock desactualizado. El ticket permanece intacto, pero no se pueden agregar productos
+            ni cobrar hasta sincronizar.
+            <button type="button" (click)="refreshLiveData()">Reintentar</button>
+          </p>
+        }
+
+        <div class="ticket-body-scroll">
+          <div class="sale-metadata">
+            <label class="price-list-field">
+              <span>Lista de precios</span>
+              <select
+                [value]="selectedPriceListId()"
+                [disabled]="lines().length > 0 || priceListLoadState() !== 'ready'"
+                (change)="selectPriceList($event)"
+              >
+                <option value="">Seleccioná una lista</option>
+                @if (priceListUnavailable()) {
+                  <option [value]="selectedPriceListId()" [selected]="true" disabled>
+                    {{ selectedPriceListName() }} · deshabilitada
+                  </option>
+                }
+                @if (realPriceLists().length > 0) {
+                  <optgroup label="Habilitadas para esta sucursal">
+                    @for (list of realPriceLists(); track list.id) {
+                      <option [value]="list.id" [selected]="list.id === selectedPriceListId()">
+                        {{ list.name }}
+                      </option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </label>
+            @if (priceListLoadState() === 'loading') {
+              <p class="price-list-lock" role="status">Cargando listas de esta sucursal…</p>
+            } @else if (priceListLoadState() === 'error') {
+              <p class="price-list-lock" role="alert">
+                No se pudieron cargar las listas de esta sucursal.
+                <button type="button" (click)="loadPriceLists()">Reintentar</button>
+              </p>
+            } @else if (realPriceLists().length === 0) {
+              <p class="price-list-lock">Esta sucursal no tiene listas de precios habilitadas.</p>
+            }
+            @if (lines().length > 0) {
+              <p class="price-list-lock">Para cambiar la lista, cancelá primero esta venta.</p>
+            }
+          </div>
+
+          @if (lines().length > 0) {
+            <div class="ticket-lines-wrap">
+              <table class="ticket-lines" aria-label="Productos en el ticket">
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="ticket-line-quantity-heading">Cantidad</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col" class="ticket-line-discount-heading">Desc.</th>
+                    <th scope="col" class="ticket-line-total-heading">
+                      <span class="heading-original">Total</span
+                      ><span class="heading-nocturno">Importe</span>
+                    </th>
+                    <th scope="col" aria-label="Quitar producto"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (line of lines(); track line.id) {
+                    <tr class="ticket-line">
+                      <th scope="row" class="ticket-line-identity">
+                        <strong class="line-product-name">{{ line.product.name }}</strong>
+                        <small
+                          >{{ line.product.code }}
+                          @if (line.pieceIdentifier) {
+                            · Pieza {{ line.pieceIdentifier }}
+                          }
+                          @if (line.scaleLabelReference) {
+                            · Balanza
+                          }
+                          @if (line.scaleManualOverrideId) {
+                            · Peso manual autorizado
+                          }
+                        </small>
+                      </th>
+                      <td class="ticket-line-quantity">
+                        <input
+                          class="quantity-input"
+                          type="text"
+                          [attr.inputmode]="line.product.mode === 'weight' ? 'decimal' : 'numeric'"
+                          [appLocalizedDecimal]="line.quantity"
+                          [decimalPlaces]="line.product.mode === 'weight' ? 3 : 0"
+                          [readOnly]="
+                            !!line.inventoryPieceId ||
+                            !!line.scaleLabelReference ||
+                            !!line.scaleManualOverrideId ||
+                            (line.product.mode === 'weight' &&
+                              (!deviceConfigReady() || !!devices().scale || deviceConfigError()))
+                          "
+                          [disabled]="!!liveDataProblem()"
+                          [attr.aria-label]="
+                            line.product.mode === 'weight'
+                              ? 'Peso en kilogramos de ' + line.product.name
+                              : 'Cantidad de ' +
+                                unitLabel(line.product) +
+                                ' de ' +
+                                line.product.name
+                          "
+                          (change)="updateLineQuantity(line.id, $event)"
+                        />
+                        <small>{{ unitLabel(line.product) }}</small>
+                        @if (
+                          line.product.mode === 'weight' &&
+                          line.pieceCount !== null &&
+                          line.pieceCount !== undefined
+                        ) {
+                          <small
+                            >{{ line.pieceCount }}
+                            {{ line.pieceCount === 1 ? 'pieza' : 'piezas' }}</small
+                          >
+                        }
+                      </td>
+                      <td class="ticket-line-price">
+                        <span>{{ formatMoney(line.product.price) }}</span>
+                        <small>/ {{ unitLabel(line.product) }} · Desc. 0,00%</small>
+                      </td>
+                      <td class="ticket-line-discount">0,00%</td>
+                      <td class="ticket-line-total">
+                        <strong>{{ formatMoney(lineTotal(line)) }}</strong>
+                      </td>
+                      <td class="ticket-line-action">
+                        <button
+                          class="remove-line-button"
+                          type="button"
+                          [disabled]="!isDemoPriceList() && !!liveDataProblem()"
+                          [attr.aria-label]="
+                            'Quitar ' +
+                            line.product.name +
+                            (line.pieceIdentifier ? ' pieza ' + line.pieceIdentifier : '')
+                          "
+                          (click)="removeLine(line.id)"
+                        >
+                          ×
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </div>
           } @else {
-            <div class="catalog-empty" role="status">
-              <span class="empty-mark" aria-hidden="true">{{ searchReady() ? '⌕' : '···' }}</span>
-              <h2>{{ searchReady() ? 'Producto no encontrado' : 'Sin productos disponibles' }}</h2>
-              <p>{{ searchReady() ? 'Probá con otro nombre o código.' : 'Elegí otra categoría para seguir vendiendo.' }}</p>
+            <div class="ticket-empty" role="status">
+              <span aria-hidden="true">▤</span>
+              <h3>Cargá los productos de la venta</h3>
+              <p>Buscá y agregá productos para armar el pedido.</p>
+              <p>El detalle persistirá automáticamente como borrador.</p>
             </div>
           }
-        </section>
-      </div>
-      <div class="catalog-footer">
-        <nav class="ticket-strip" aria-label="Tickets de venta">
-          @for (slot of ticketSlots; track slot) {
-            <button class="ticket-tab" type="button" [class.selected]="activeTicketSlot() === slot"
-              [attr.aria-current]="activeTicketSlot() === slot ? 'page' : null"
-              [attr.aria-label]="'Ticket ' + slot + (ticketSlotsLoadState() === 'ready' && savedTicketSlots().has(slot) ? ', guardado' : '')"
-              [disabled]="activeTicketSlot() !== slot && !canSwitchTicket()"
-              (click)="switchTicket(slot)"><span class="ticket-tab-prefix" aria-hidden="true">Ticket </span>{{ slot }}@if (ticketSlotsLoadState() === 'ready' && savedTicketSlots().has(slot)) { <span class="ticket-tab-saved" aria-hidden="true">Guardado</span> }</button>
-          }
-          @if (ticketSlotsLoadState() === 'loading') {
-            <span class="ticket-strip-status" role="status">Consultando tickets…</span>
-          } @else if (ticketSlotsLoadState() === 'error') {
-            <button class="ticket-strip-retry" type="button" (click)="loadTicketSlots()">No se pudieron consultar los tickets · Reintentar</button>
-          }
-        </nav>
-      </div>
-    </section>
 
-    <section class="ticket-panel" aria-labelledby="ticket-title">
-      <div class="ticket-toolbar">
-        <div>
-          <p class="eyebrow">Venta en curso @if (selectedPriceListName()) { · {{ selectedPriceListName() }} }</p>
-          <h2 id="ticket-title">Detalle de venta</h2>
-          @if (draftStatus() === 'saving' || draftStatus() === 'loading') {
-            <p class="price-list-lock" role="status">{{ draftStatus() === 'saving' ? 'Guardando ticket…' : 'Recuperando ticket…' }}</p>
-          } @else if (draftStatus() === 'saved') {
-            <p class="price-list-lock" role="status">Borrador guardado · stock sin descontar</p>
-          } @else if (draftStatus() === 'error') {
-            <p class="price-list-lock" role="alert">{{ errorMessage() ?? 'No se pudo guardar el ticket. Revisá el detalle e intentá nuevamente.' }} <button class="draft-retry" type="button" (click)="retryDraftSave()">Reintentar</button></p>
-          }
-        </div>
-        <button class="cancel-sale-button" type="button" aria-label="Cancelar venta" title="Cancelar venta" (click)="cancelSale()">⊘ <span class="cancel-sale-label" aria-hidden="true">Cancelar venta</span></button>
-      </div>
-
-      @if (priceListUnavailable()) {
-        <p class="live-data-notice" role="alert">{{ catalogNotice() ?? liveDataProblem() }}</p>
-      } @else if (catalogNotice(); as notice) {
-        <p class="live-data-notice" role="status">{{ notice }}</p>
-      }
-      @if (stockLoadState() === 'stale') {
-        <p class="live-data-notice" role="alert">Stock desactualizado. El ticket permanece intacto, pero no se pueden agregar productos ni cobrar hasta sincronizar.
-          <button type="button" (click)="refreshLiveData()">Reintentar</button>
-        </p>
-      }
-
-      <div class="ticket-body-scroll">
-        <div class="sale-metadata">
-          <label class="price-list-field">
-            <span>Lista de precios</span>
-            <select [value]="selectedPriceListId()" [disabled]="lines().length > 0 || priceListLoadState() !== 'ready'" (change)="selectPriceList($event)">
-              <option value="">Seleccioná una lista</option>
-              @if (priceListUnavailable()) {
-                <option [value]="selectedPriceListId()" [selected]="true" disabled>{{ selectedPriceListName() }} · deshabilitada</option>
-              }
-              @if (realPriceLists().length > 0) {
-                <optgroup label="Habilitadas para esta sucursal">
-                  @for (list of realPriceLists(); track list.id) {
-                    <option [value]="list.id" [selected]="list.id === selectedPriceListId()">{{ list.name }}</option>
-                  }
-                </optgroup>
-              }
-            </select>
-          </label>
-          @if (priceListLoadState() === 'loading') {
-            <p class="price-list-lock" role="status">Cargando listas de esta sucursal…</p>
-          } @else if (priceListLoadState() === 'error') {
-            <p class="price-list-lock" role="alert">No se pudieron cargar las listas de esta sucursal. <button type="button" (click)="loadPriceLists()">Reintentar</button></p>
-          } @else if (realPriceLists().length === 0) {
-            <p class="price-list-lock">Esta sucursal no tiene listas de precios habilitadas.</p>
-          }
-          @if (lines().length > 0) {
-            <p class="price-list-lock">Para cambiar la lista, cancelá primero esta venta.</p>
-          }
-        </div>
-
-        @if (lines().length > 0) {
-          <div class="ticket-lines-wrap">
-            <table class="ticket-lines" aria-label="Productos en el ticket">
-              <thead>
-                <tr>
-                  <th scope="col">Producto</th>
-                  <th scope="col" class="ticket-line-quantity-heading">Cantidad</th>
-                  <th scope="col">Precio</th>
-                  <th scope="col" class="ticket-line-discount-heading">Desc.</th>
-                  <th scope="col" class="ticket-line-total-heading"><span class="heading-original">Total</span><span class="heading-nocturno">Importe</span></th>
-                  <th scope="col" aria-label="Quitar producto"></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (line of lines(); track line.id) {
-                  <tr class="ticket-line">
-                    <th scope="row" class="ticket-line-identity">
-                      <strong class="line-product-name">{{ line.product.name }}</strong>
-                      <small>{{ line.product.code }}@if (line.pieceIdentifier) { · Pieza {{ line.pieceIdentifier }} }@if (line.scaleLabelReference) { · Balanza }@if (line.scaleManualOverrideId) { · Peso manual autorizado }</small>
-                    </th>
-                    <td class="ticket-line-quantity">
-                      <input
-                        class="quantity-input"
-                        type="text"
-                        [attr.inputmode]="line.product.mode === 'weight' ? 'decimal' : 'numeric'"
-                        [appLocalizedDecimal]="line.quantity"
-                        [decimalPlaces]="line.product.mode === 'weight' ? 3 : 0"
-                        [readOnly]="!!line.inventoryPieceId || !!line.scaleLabelReference || !!line.scaleManualOverrideId || line.product.mode === 'weight' && (!deviceConfigReady() || !!devices().scale || deviceConfigError())"
-                        [disabled]="!!liveDataProblem()"
-                        [attr.aria-label]="line.product.mode === 'weight' ? 'Peso en kilogramos de ' + line.product.name : 'Cantidad de ' + unitLabel(line.product) + ' de ' + line.product.name"
-                        (change)="updateLineQuantity(line.id, $event)"
-                      />
-                      <small>{{ unitLabel(line.product) }}</small>
-                      @if (line.product.mode === 'weight' && line.pieceCount !== null && line.pieceCount !== undefined) {
-                        <small>{{ line.pieceCount }} {{ line.pieceCount === 1 ? 'pieza' : 'piezas' }}</small>
-                      }
-                    </td>
-                    <td class="ticket-line-price">
-                      <span>{{ formatMoney(line.product.price) }}</span>
-                      <small>/ {{ unitLabel(line.product) }} · Desc. 0,00%</small>
-                    </td>
-                    <td class="ticket-line-discount">0,00%</td>
-                    <td class="ticket-line-total"><strong>{{ formatMoney(lineTotal(line)) }}</strong></td>
-                    <td class="ticket-line-action">
-                      <button class="remove-line-button" type="button" [disabled]="!isDemoPriceList() && !!liveDataProblem()" [attr.aria-label]="'Quitar ' + line.product.name + (line.pieceIdentifier ? ' pieza ' + line.pieceIdentifier : '')" (click)="removeLine(line.id)">×</button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <div class="ticket-empty" role="status">
-            <span aria-hidden="true">▤</span>
-            <h3>Cargá los productos de la venta</h3>
-            <p>Buscá y agregá productos para armar el pedido.</p>
-            <p>El detalle persistirá automáticamente como borrador.</p>
-          </div>
-        }
-
-        @if (lines().length > 0 && !isDemoPriceList() && canDiscount()) {
-          <div class="sale-discount-fields">
-            <label for="sale-discount-amount">Descuento del ticket ($)
-              <input id="sale-discount-amount" type="text" inputmode="decimal" [disabled]="!!liveDataProblem()"
-                [appLocalizedDecimal]="discountDraft()" (change)="updateDiscountAmount($event)" />
-            </label>
-            @if (discountAmount() > 0) {
-              <label for="sale-discount-reason">Motivo del descuento
-                <input id="sale-discount-reason" type="text" maxlength="200" [disabled]="!!liveDataProblem()"
-                  [value]="discountReason()" (change)="updateDiscountReason($event)"
-                  placeholder="Promoción, autorización o motivo" />
+          @if (lines().length > 0 && !isDemoPriceList() && canDiscount()) {
+            <div class="sale-discount-fields">
+              <label for="sale-discount-amount"
+                >Descuento del ticket ($)
+                <input
+                  id="sale-discount-amount"
+                  type="text"
+                  inputmode="decimal"
+                  [disabled]="!!liveDataProblem()"
+                  [appLocalizedDecimal]="discountDraft()"
+                  (change)="updateDiscountAmount($event)"
+                />
               </label>
-            }
-            @if (discountProblem(); as problem) { <p role="status">{{ problem }}</p> }
-          </div>
-        }
-      </div>
-
-      @if (draftStatus() !== 'error') {
-        @if (errorMessage(); as error) {
-          <p class="pos-error" role="alert">{{ error }}</p>
-        }
-      }
-
-      <footer class="sale-footer">
-        <button class="finish-button" type="button" [disabled]="lines().length === 0 || !!liveDataProblem()" (click)="continueToCheckout()">Finalizar compra</button>
-        <div class="total-field" aria-live="polite">
-          @if (discountAmount() > 0) {
-            <small>Subtotal {{ formatMoney(grossSubtotal()) }} · Descuento −{{ formatMoney(discountAmount()) }}</small>
+              @if (discountAmount() > 0) {
+                <label for="sale-discount-reason"
+                  >Motivo del descuento
+                  <input
+                    id="sale-discount-reason"
+                    type="text"
+                    maxlength="200"
+                    [disabled]="!!liveDataProblem()"
+                    [value]="discountReason()"
+                    (change)="updateDiscountReason($event)"
+                    placeholder="Promoción, autorización o motivo"
+                  />
+                </label>
+              }
+              @if (discountProblem(); as problem) {
+                <p role="status">{{ problem }}</p>
+              }
+            </div>
           }
-          <span>Total</span>
-          <strong>{{ formatMoney(subtotal()) }}</strong>
         </div>
-      </footer>
-    </section>
-  </main>
+
+        @if (draftStatus() !== 'error') {
+          @if (errorMessage(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
+        }
+
+        <footer class="sale-footer">
+          <button
+            class="finish-button"
+            type="button"
+            [disabled]="lines().length === 0 || !!liveDataProblem()"
+            (click)="continueToCheckout()"
+          >
+            Finalizar compra
+          </button>
+          <div class="total-field" aria-live="polite">
+            @if (discountAmount() > 0) {
+              <small
+                >Subtotal {{ formatMoney(grossSubtotal()) }} · Descuento −{{
+                  formatMoney(discountAmount())
+                }}</small
+              >
+            }
+            <span>Total</span>
+            <strong>{{ formatMoney(subtotal()) }}</strong>
+          </div>
+        </footer>
+      </section>
+    </main>
   }
 
   @if (selectedProduct(); as product) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar" (click)="closeProductDialog()">×</button>
+      <section
+        class="pos-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-dialog-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Cerrar"
+          (click)="closeProductDialog()"
+        >
+          ×
+        </button>
         <p class="eyebrow">Agregar al detalle</p>
         <h2 id="product-dialog-title">{{ product.name }}</h2>
         <dl class="product-facts">
-          <div><dt>Código</dt><dd>{{ product.code }}</dd></div>
-          <div><dt>Precio unitario</dt><dd>{{ formatMoney(product.price) }} / {{ unitLabel(product) }}</dd></div>
+          <div>
+            <dt>Código</dt>
+            <dd>{{ product.code }}</dd>
+          </div>
+          <div>
+            <dt>Precio unitario</dt>
+            <dd>{{ formatMoney(product.price) }} / {{ unitLabel(product) }}</dd>
+          </div>
         </dl>
         @if (product.mode === 'weight') {
           @if (scannedPieceIdentifier(); as identifier) {
-            <p class="scale-status" role="status">Pieza {{ identifier }} · {{ formatQuantityDraft() }} kg leídos de la etiqueta · peso fijo</p>
-            <p class="scale-status">La pieza se guarda por separado en el ticket; el saldo de stock se calcula por artículo.</p>
+            <p class="scale-status" role="status">
+              Pieza {{ identifier }} · {{ formatQuantityDraft() }} kg leídos de la etiqueta · peso
+              fijo
+            </p>
+            <p class="scale-status">
+              La pieza se guarda por separado en el ticket; el saldo de stock se calcula por
+              artículo.
+            </p>
           } @else {
-            <p class="scale-status">{{ !deviceConfigReady() ? 'Verificando la balanza de esta caja…' :
-              devices().scale ? 'Peso obligatorio desde la balanza asignada' :
-              deviceConfigError() ? 'No se pudo verificar la balanza; reintentá cuando vuelva la conexión.' :
-              'Esta caja no tiene balanza asignada; ingresá el peso manualmente.' }}</p>
+            <p class="scale-status">
+              {{
+                !deviceConfigReady()
+                  ? 'Verificando la balanza de esta caja…'
+                  : devices().scale
+                    ? 'Peso obligatorio desde la balanza asignada'
+                    : deviceConfigError()
+                      ? 'No se pudo verificar la balanza; reintentá cuando vuelva la conexión.'
+                      : 'Esta caja no tiene balanza asignada; ingresá el peso manualmente.'
+              }}
+            </p>
           }
         }
         <label class="quantity-field" for="product-quantity">
-          {{ product.mode === 'weight' ? 'Peso en kilogramos' : 'Cantidad (' + unitLabel(product) + ')' }}
+          {{
+            product.mode === 'weight'
+              ? 'Peso en kilogramos'
+              : 'Cantidad (' + unitLabel(product) + ')'
+          }}
           <input
             #quantityInput
             id="product-quantity"
             type="text"
             [attr.inputmode]="product.mode === 'weight' ? 'decimal' : 'numeric'"
-            [readOnly]="!!scannedPieceIdentifier() || product.mode === 'weight' &&
-              (!deviceConfigReady() || !!devices().scale && !scaleOverrideGrantId() || deviceConfigError())"
+            [readOnly]="
+              !!scannedPieceIdentifier() ||
+              (product.mode === 'weight' &&
+                (!deviceConfigReady() ||
+                  (!!devices().scale && !scaleOverrideGrantId()) ||
+                  deviceConfigError()))
+            "
             [appLocalizedDecimal]="quantityDraft()"
             [decimalPlaces]="product.mode === 'weight' ? 3 : 0"
             (input)="updateQuantity($event)"
           />
         </label>
         @if (product.mode === 'weight' && !scannedPieceIdentifier() && devices().scale) {
-          @if (scaleNotice(); as notice) { <p class="scale-status" role="status">{{ notice }}</p> }
-          @if (scaleError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
+          @if (scaleNotice(); as notice) {
+            <p class="scale-status" role="status">{{ notice }}</p>
+          }
+          @if (scaleError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
           @if (scaleError() && !scaleOverrideGrantId()) {
             <details class="scale-override-panel">
               <summary>Excepción: ingresar peso manual con PIN</summary>
-              <p>Un responsable habilitado debe autorizar un solo peso manual. La autorización queda registrada en la venta.</p>
-              <label for="scale-override-authorizer">Responsable
-                <select id="scale-override-authorizer" [value]="scaleOverrideAuthorizerId()"
-                  (change)="updateScaleOverrideAuthorizer($event)">
+              <p>
+                Un responsable habilitado debe autorizar un solo peso manual. La autorización queda
+                registrada en la venta.
+              </p>
+              <label for="scale-override-authorizer"
+                >Responsable
+                <select
+                  id="scale-override-authorizer"
+                  [value]="scaleOverrideAuthorizerId()"
+                  (change)="updateScaleOverrideAuthorizer($event)"
+                >
                   @for (authorizer of scaleOverrideAuthorizers(); track authorizer.userId) {
                     <option [value]="authorizer.userId">{{ authorizer.username }}</option>
                   }
                 </select>
               </label>
-              <label for="scale-override-reason">Motivo
-                <input id="scale-override-reason" type="text" maxlength="200"
-                  [value]="scaleOverrideReason()" (input)="updateScaleOverrideReason($event)" />
+              <label for="scale-override-reason"
+                >Motivo
+                <input
+                  id="scale-override-reason"
+                  type="text"
+                  maxlength="200"
+                  [value]="scaleOverrideReason()"
+                  (input)="updateScaleOverrideReason($event)"
+                />
               </label>
-              <label for="scale-override-pin">PIN del responsable
-                <input id="scale-override-pin" type="password" inputmode="numeric" autocomplete="off"
-                  maxlength="6" [value]="scaleOverridePin()" (input)="updateScaleOverridePin($event)" />
+              <label for="scale-override-pin"
+                >PIN del responsable
+                <input
+                  id="scale-override-pin"
+                  type="password"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="6"
+                  [value]="scaleOverridePin()"
+                  (input)="updateScaleOverridePin($event)"
+                />
               </label>
-              <button type="button" class="receipt-pdf-button" [disabled]="scaleOverrideBusy() ||
-                !scaleOverrideAuthorizerId() || !!scaleOverrideGrantId()" (click)="authorizeManualScaleWeight()">
+              <button
+                type="button"
+                class="receipt-pdf-button"
+                [disabled]="
+                  scaleOverrideBusy() || !scaleOverrideAuthorizerId() || !!scaleOverrideGrantId()
+                "
+                (click)="authorizeManualScaleWeight()"
+              >
                 {{ scaleOverrideBusy() ? 'Autorizando…' : 'Autorizar un peso manual' }}
               </button>
               @if (scaleOverrideAuthorizers().length === 0) {
-                <p class="scale-status">Configurá un PIN y el permiso de excepción de balanza para un responsable desde Administración.</p>
+                <p class="scale-status">
+                  Configurá un PIN y el permiso de excepción de balanza para un responsable desde
+                  Administración.
+                </p>
               }
-              @if (scaleOverrideError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
+              @if (scaleOverrideError(); as error) {
+                <p class="pos-error" role="alert">{{ error }}</p>
+              }
             </details>
           }
         }
         @if (quantityProblem(); as problem) {
-          @if (!scaleWaiting()) { <p class="pos-error" role="alert">{{ problem }}</p> }
+          @if (!scaleWaiting()) {
+            <p class="pos-error" role="alert">{{ problem }}</p>
+          }
+        } @else if (errorMessage(); as error) {
+          <p class="pos-error" role="alert">{{ error }}</p>
         }
-        @else if (errorMessage(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
         <div class="dialog-actions">
-          <button class="dialog-cancel" type="button" (click)="closeProductDialog()">Cancelar</button>
-          <button class="finish-button" type="button" [disabled]="!!quantityProblem()" (click)="addSelectedProduct()">Agregar al ticket</button>
+          <button class="dialog-cancel" type="button" (click)="closeProductDialog()">
+            Cancelar
+          </button>
+          <button
+            class="finish-button"
+            type="button"
+            [disabled]="!!quantityProblem()"
+            (click)="addSelectedProduct()"
+          >
+            Agregar al ticket
+          </button>
         </div>
       </section>
     </div>
@@ -463,361 +825,941 @@
 
   @if (checkoutNotice()) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar" [disabled]="checkoutBusy()" (click)="closeCheckout()">×</button>
+      <section
+        class="pos-dialog checkout-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Cerrar"
+          [disabled]="checkoutBusy()"
+          (click)="closeCheckout()"
+        >
+          ×
+        </button>
         <p class="eyebrow">Cobro · {{ session()?.username }} · caja abierta</p>
         <h2 id="checkout-title">Cobrar venta</h2>
         <ol class="checkout-steps" aria-label="Pasos para cerrar la venta">
           <li [attr.aria-current]="checkoutStep() === 'customer' ? 'step' : null">1. Cliente</li>
-          <li [attr.aria-current]="checkoutStep() === 'document' ? 'step' : null">2. Comprobante</li>
+          <li [attr.aria-current]="checkoutStep() === 'document' ? 'step' : null">
+            2. Comprobante
+          </li>
           <li [attr.aria-current]="checkoutStep() === 'payment' ? 'step' : null">3. Cobro</li>
         </ol>
         @if (checkoutStep() === 'customer') {
           <section class="checkout-customer" aria-labelledby="checkout-customer-title">
             <h3 id="checkout-customer-title">Cliente de la venta</h3>
             <label for="checkout-customer-kind">Tipo de cliente</label>
-            <select id="checkout-customer-kind" [value]="customerKind()" (change)="selectCustomerKind($event)">
+            <select
+              id="checkout-customer-kind"
+              [value]="customerKind()"
+              (change)="selectCustomerKind($event)"
+            >
               <option value="finalConsumer">Consumidor final</option>
               <option value="other">Otro</option>
             </select>
           </section>
           <div class="dialog-actions">
             <button class="dialog-cancel" type="button" (click)="closeCheckout()">Volver</button>
-            <button class="customer-continue-button" type="button" [disabled]="checkoutBusy() || checkoutCommitted()"
-              (click)="continueCustomerCheckout()">Continuar a comprobante</button>
+            <button
+              class="customer-continue-button"
+              type="button"
+              [disabled]="checkoutBusy() || checkoutCommitted()"
+              (click)="continueCustomerCheckout()"
+            >
+              Continuar a comprobante
+            </button>
           </div>
         } @else if (checkoutStep() === 'document') {
-        <section class="sale-document" aria-labelledby="sale-document-title">
-          <h3 id="sale-document-title">Comprobante de la venta</h3>
+          <section class="sale-document" aria-labelledby="sale-document-title">
+            <h3 id="sale-document-title">Comprobante de la venta</h3>
             @if (customerKind() === 'other') {
               <label for="checkout-cuit">CUIT / CUIL del cliente</label>
-              <input #checkoutCuitInput id="checkout-cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13"
-                placeholder="##-########-#" [value]="formatCuit(recipientDocumentNumber())"
-                (input)="updateCheckoutCuit($event)" />
-              @if (customerCuitProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
+              <input
+                #checkoutCuitInput
+                id="checkout-cuit"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="13"
+                placeholder="##-########-#"
+                [value]="formatCuit(recipientDocumentNumber())"
+                (input)="updateCheckoutCuit($event)"
+              />
+              @if (customerCuitProblem(); as problem) {
+                <p class="pos-error" role="alert">{{ problem }}</p>
+              }
             }
 
-          <label for="checkout-document-type">Tipo de comprobante</label>
-          <select id="checkout-document-type"
-            [disabled]="checkoutBusy() || checkoutCommitted()" (change)="selectDocumentType($event)">
-            <option value="nonFiscalTicket" [selected]="documentType() === 'nonFiscalTicket'">Ticket no fiscal (interno)</option>
-            @if (fiscalTicketAvailable()) {
-              <option value="fiscalTicket" [selected]="documentType() === 'fiscalTicket'">Ticket fiscal B</option>
-            }
-            <option value="electronicInvoice" [selected]="documentType() === 'electronicInvoice'">Factura electrónica {{ customerTaxStatusKnown() ? electronicInvoiceClass() : '' }}</option>
-          </select>
-          <p class="sale-document-choice">{{ documentTypeName() }} · {{ customerKind() === 'other' && !customerTaxStatusKnown() ? 'Condición fiscal pendiente' : recipientTaxStatusName() }}</p>
-          @if (documentType() === 'nonFiscalTicket') {
-            <p class="sale-document-choice">El ticket no fiscal es un comprobante interno; no reemplaza un comprobante fiscal válido ante ARCA.</p>
-          }
-            <label for="checkout-customer-search">Buscar por nombre, apellido, documento, email o teléfono</label>
-            <div class="customer-search-controls">
-              <input id="checkout-customer-search" type="search" maxlength="100" autocomplete="off" [value]="fiscalCustomerSearch()" (input)="updateFiscalCustomerSearch($event)" placeholder="Escribí al menos 3 caracteres" />
-              <button class="customer-search-button" type="button" [disabled]="fiscalCustomerLoading()" (click)="searchFiscalCustomers()">Buscar</button>
-            </div>
-            @if(fiscalCustomerLoading()){<p role="status">Buscando clientes…</p>}
-            @if(fiscalCustomerError();as error){<p class="pos-error" role="alert">{{error}}</p>}
-            @if(fiscalCustomerOptions().length){<ul class="customer-search-results" aria-label="Clientes encontrados">
-              @for(customer of fiscalCustomerOptions();track customer.id){<li><button class="customer-search-result" type="button" (click)="chooseFiscalCustomer(customer)">
-                <strong>{{customer.name}}</strong> · {{customer.fiscalDocumentNumber||customer.code}}
-                @if(customer.email){<span> · {{customer.email}}</span>}
-              </button></li>}
-            </ul>}
-          @if (customerKind() === 'other') {
-            <p class="sale-document-choice">CUIT {{ formatCuit(recipientDocumentNumber()) }}</p>
-            <label for="checkout-recipient-tax-status">Condición fiscal del cliente</label>
-            <select id="checkout-recipient-tax-status" [value]="customerTaxStatusKnown() ? recipientTaxStatus() : ''"
-              [disabled]="checkoutBusy() || checkoutCommitted()" (change)="selectRecipientTaxStatus($event)">
-              <option value="">Seleccioná la condición fiscal</option>
-              <option value="finalConsumer">Consumidor final</option>
-              <option value="registered">Responsable inscripto</option>
-              <option value="smallTaxpayer">Monotributista</option>
-              <option value="exempt">Exento</option>
+            <label for="checkout-document-type">Tipo de comprobante</label>
+            <select
+              id="checkout-document-type"
+              [disabled]="checkoutBusy() || checkoutCommitted()"
+              (change)="selectDocumentType($event)"
+            >
+              <option value="nonFiscalTicket" [selected]="documentType() === 'nonFiscalTicket'">
+                Ticket no fiscal (interno)
+              </option>
+              @if (fiscalTicketAvailable()) {
+                <option value="fiscalTicket" [selected]="documentType() === 'fiscalTicket'">
+                  Ticket fiscal B
+                </option>
+              }
+              <option value="electronicInvoice" [selected]="documentType() === 'electronicInvoice'">
+                Factura electrónica {{ customerTaxStatusKnown() ? electronicInvoiceClass() : '' }}
+              </option>
             </select>
-            @if (fiscalRegistryLoading()) { <p class="payment-guidance" role="status">Consultando la ficha fiscal… Podés elegir la condición fiscal manualmente para continuar.</p> }
-            @if (fiscalRegistryNotice()) {
-              <p class="payment-guidance fiscal-lookup-notice" role="status">{{ fiscalRegistryNotice() }}</p>
+            <p class="sale-document-choice">
+              {{ documentTypeName() }} ·
+              {{
+                customerKind() === 'other' && !customerTaxStatusKnown()
+                  ? 'Condición fiscal pendiente'
+                  : recipientTaxStatusName()
+              }}
+            </p>
+            @if (documentType() === 'nonFiscalTicket') {
+              <p class="sale-document-choice">
+                El ticket no fiscal es un comprobante interno; no reemplaza un comprobante fiscal
+                válido ante ARCA.
+              </p>
+            }
+            <label for="checkout-customer-search"
+              >Buscar por nombre, apellido, documento, email o teléfono</label
+            >
+            <div class="customer-search-controls">
+              <input
+                id="checkout-customer-search"
+                [autocompleteFilter]="false"
+                [appAutocomplete]="fiscalCustomerOptions()"
+                [autocompleteFields]="['name', 'fiscalDocumentNumber', 'email']"
+                [autocompleteLoading]="fiscalCustomerLoading()"
+                (autocompleteValueChange)="fiscalCustomerSearch.set($event)"
+                (autocompleteSelected)="chooseFiscalCustomer($event)"
+                type="search"
+                maxlength="100"
+                autocomplete="off"
+                [value]="fiscalCustomerSearch()"
+                (input)="updateFiscalCustomerSearch($event)"
+                placeholder="Escribí al menos 3 caracteres"
+              />
+              <button
+                class="customer-search-button"
+                type="button"
+                [disabled]="fiscalCustomerLoading()"
+                (click)="searchFiscalCustomers()"
+              >
+                Buscar
+              </button>
+            </div>
+            @if (fiscalCustomerLoading()) {
+              <p role="status">Buscando clientes…</p>
+            }
+            @if (fiscalCustomerError(); as error) {
+              <p class="pos-error" role="alert">{{ error }}</p>
+            }
+
+            @if (customerKind() === 'other') {
+              <p class="sale-document-choice">CUIT {{ formatCuit(recipientDocumentNumber()) }}</p>
+              <label for="checkout-recipient-tax-status">Condición fiscal del cliente</label>
+              <select
+                id="checkout-recipient-tax-status"
+                [value]="customerTaxStatusKnown() ? recipientTaxStatus() : ''"
+                [disabled]="checkoutBusy() || checkoutCommitted()"
+                (change)="selectRecipientTaxStatus($event)"
+              >
+                <option value="">Seleccioná la condición fiscal</option>
+                <option value="finalConsumer">Consumidor final</option>
+                <option value="registered">Responsable inscripto</option>
+                <option value="smallTaxpayer">Monotributista</option>
+                <option value="exempt">Exento</option>
+              </select>
+              @if (fiscalRegistryLoading()) {
+                <p class="payment-guidance" role="status">
+                  Consultando la ficha fiscal… Podés elegir la condición fiscal manualmente para
+                  continuar.
+                </p>
+              }
+              @if (fiscalRegistryNotice()) {
+                <p class="payment-guidance fiscal-lookup-notice" role="status">
+                  {{ fiscalRegistryNotice() }}
+                </p>
+              }
+              @if (!checkoutCommitted()) {
+                <button
+                  class="change-customer-button"
+                  type="button"
+                  (click)="returnToCustomerCheckout()"
+                >
+                  Cambiar cliente o CUIT
+                </button>
+              }
+            }
+            @if (documentType() !== 'nonFiscalTicket') {
+              <div class="sale-document-fields">
+                <label for="sale-recipient-name"
+                  >Nombre o razón social
+                  @if (recipientTaxStatus() !== 'finalConsumer') {
+                    (obligatorio)
+                  }
+                </label>
+                <input
+                  id="sale-recipient-name"
+                  maxlength="200"
+                  autocomplete="off"
+                  [value]="recipientName()"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                  (input)="updateRecipientName($event)"
+                />
+                @if (recipientTaxStatus() === 'finalConsumer') {
+                  <label for="sale-recipient-document-type"
+                    >Tipo de documento (si corresponde)</label
+                  >
+                  <select
+                    id="sale-recipient-document-type"
+                    [value]="recipientDocumentType()"
+                    (change)="updateRecipientIdentityType($event)"
+                    [disabled]="checkoutBusy() || checkoutCommitted()"
+                  >
+                    <option value="">Según documento</option>
+                    <option value="DNI">DNI</option>
+                    <option value="CUIT">CUIT</option>
+                    <option value="CUIL">CUIL</option>
+                    <option value="CDI">CDI</option>
+                  </select>
+                }
+                <label for="sale-recipient-document-number">{{
+                  recipientTaxStatus() !== 'finalConsumer'
+                    ? 'CUIT (obligatorio)'
+                    : 'DNI, CUIT o CUIL'
+                }}</label>
+                <input
+                  id="sale-recipient-document-number"
+                  inputmode="numeric"
+                  maxlength="20"
+                  autocomplete="off"
+                  [value]="
+                    customerKind() === 'other'
+                      ? formatCuit(recipientDocumentNumber())
+                      : recipientDocumentNumber()
+                  "
+                  [disabled]="checkoutBusy() || checkoutCommitted() || customerKind() === 'other'"
+                  (input)="updateRecipientDocumentNumber($event)"
+                />
+                <label for="sale-recipient-address"
+                  >Domicilio
+                  @if (customerKind() === 'other' || recipientTaxStatus() !== 'finalConsumer') {
+                    (obligatorio)
+                  }
+                </label>
+                <input
+                  id="sale-recipient-address"
+                  maxlength="200"
+                  autocomplete="off"
+                  [value]="recipientAddress()"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                  (input)="updateRecipientAddress($event)"
+                />
+                <label for="sale-recipient-locality">Localidad (opcional)</label>
+                <input
+                  id="sale-recipient-locality"
+                  maxlength="100"
+                  autocomplete="off"
+                  [value]="recipientLocality()"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                  (input)="updateRecipientLocality($event)"
+                />
+                <label for="sale-recipient-province">Provincia (opcional)</label>
+                <input
+                  id="sale-recipient-province"
+                  maxlength="100"
+                  autocomplete="off"
+                  [value]="recipientProvince()"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                  (input)="updateRecipientProvince($event)"
+                />
+                <label for="sale-recipient-postal-code">Código postal (opcional)</label>
+                <input
+                  id="sale-recipient-postal-code"
+                  maxlength="16"
+                  autocomplete="postal-code"
+                  [value]="recipientPostalCode()"
+                  (input)="updateRecipientPostalCode($event)"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                />
+                <label for="sale-purchase-order">Pedido u orden de compra (opcional)</label>
+                <input
+                  id="sale-purchase-order"
+                  maxlength="80"
+                  autocomplete="off"
+                  [value]="purchaseOrderNumber()"
+                  [disabled]="checkoutBusy() || checkoutCommitted()"
+                  (input)="updatePurchaseOrderNumber($event)"
+                />
+              </div>
             }
             @if (!checkoutCommitted()) {
-              <button class="change-customer-button" type="button" (click)="returnToCustomerCheckout()">Cambiar cliente o CUIT</button>
+              <fieldset class="receipt-contact-fields">
+                <legend>Contacto para el comprobante</legend>
+                @if (documentType() === 'nonFiscalTicket') {
+                  <label for="sale-recipient-name">Nombre y apellido (opcional)</label
+                  ><input
+                    id="sale-recipient-name"
+                    maxlength="200"
+                    autocomplete="name"
+                    [value]="recipientName()"
+                    (input)="updateRecipientName($event)"
+                  />
+                }
+                <label for="receipt-email-requested"
+                  ><input
+                    id="receipt-email-requested"
+                    type="checkbox"
+                    [checked]="emailCopyRequested()"
+                    (change)="updateEmailCopyRequested($event)"
+                  />
+                  El cliente solicita copia por correo</label
+                >
+                <label for="receipt-email"
+                  >Email
+                  {{ emailCopyRequested() ? '(obligatorio para la copia)' : '(opcional)' }}</label
+                >
+                <input
+                  id="receipt-email"
+                  type="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  [value]="recipientEmail()"
+                  (input)="updateRecipientEmail($event)"
+                />
+                <label for="receipt-phone">Teléfono (opcional)</label>
+                <input
+                  id="receipt-phone"
+                  type="tel"
+                  maxlength="40"
+                  autocomplete="tel"
+                  [value]="recipientPhone()"
+                  (input)="updateRecipientPhone($event)"
+                />
+                @if (emailCopyRequested()) {
+                  <p class="payment-guidance">
+                    Se guarda el email de destino. El envío por correo todavía no está habilitado.
+                  </p>
+                }
+                @if (
+                  recipientDocumentNumber().replaceAll('-', '').replaceAll(' ', '').length === 11
+                ) {
+                  <button
+                    type="button"
+                    class="change-customer-button"
+                    [disabled]="fiscalRegistryLoading() || customerProfileBusy()"
+                    (click)="lookupFiscalCuit()"
+                  >
+                    Actualizar desde ARCA
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="change-customer-button save-customer-profile"
+                  [disabled]="!!documentProblem()"
+                  (click)="saveCustomerProfile()"
+                >
+                  {{ customerProfileBusy() ? 'Guardando ficha…' : 'Guardar ficha del cliente' }}
+                </button>
+                @if (customerProfileNotice(); as notice) {
+                  <p class="payment-guidance" role="status">{{ notice }}</p>
+                }
+              </fieldset>
             }
-          }
-          @if (documentType() !== 'nonFiscalTicket') {
-            <div class="sale-document-fields">
-              <label for="sale-recipient-name">Nombre o razón social @if (recipientTaxStatus() !== 'finalConsumer') { (obligatorio) }</label>
-              <input id="sale-recipient-name" maxlength="200" autocomplete="off" [value]="recipientName()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientName($event)" />
-              @if(recipientTaxStatus()==='finalConsumer'){
-                <label for="sale-recipient-document-type">Tipo de documento (si corresponde)</label>
-                <select id="sale-recipient-document-type" [value]="recipientDocumentType()" (change)="updateRecipientIdentityType($event)" [disabled]="checkoutBusy()||checkoutCommitted()"><option value="">Según documento</option><option value="DNI">DNI</option><option value="CUIT">CUIT</option><option value="CUIL">CUIL</option><option value="CDI">CDI</option></select>
-              }
-              <label for="sale-recipient-document-number">{{ recipientTaxStatus() !== 'finalConsumer' ? 'CUIT (obligatorio)' : 'DNI, CUIT o CUIL' }}</label>
-              <input id="sale-recipient-document-number" inputmode="numeric" maxlength="20" autocomplete="off"
-                [value]="customerKind() === 'other' ? formatCuit(recipientDocumentNumber()) : recipientDocumentNumber()"
-                [disabled]="checkoutBusy() || checkoutCommitted() || customerKind() === 'other'" (input)="updateRecipientDocumentNumber($event)" />
-              <label for="sale-recipient-address">Domicilio @if (customerKind() === 'other' || recipientTaxStatus() !== 'finalConsumer') { (obligatorio) }</label>
-              <input id="sale-recipient-address" maxlength="200" autocomplete="off" [value]="recipientAddress()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientAddress($event)" />
-              <label for="sale-recipient-locality">Localidad (opcional)</label>
-              <input id="sale-recipient-locality" maxlength="100" autocomplete="off" [value]="recipientLocality()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientLocality($event)" />
-              <label for="sale-recipient-province">Provincia (opcional)</label>
-              <input id="sale-recipient-province" maxlength="100" autocomplete="off" [value]="recipientProvince()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateRecipientProvince($event)" />
-              <label for="sale-recipient-postal-code">Código postal (opcional)</label>
-              <input id="sale-recipient-postal-code" maxlength="16" autocomplete="postal-code" [value]="recipientPostalCode()" (input)="updateRecipientPostalCode($event)" [disabled]="checkoutBusy()||checkoutCommitted()" />
-              <label for="sale-purchase-order">Pedido u orden de compra (opcional)</label>
-              <input id="sale-purchase-order" maxlength="80" autocomplete="off" [value]="purchaseOrderNumber()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updatePurchaseOrderNumber($event)" />
-            </div>
-          }
-          @if(!checkoutCommitted()){
-            <fieldset class="receipt-contact-fields"><legend>Contacto para el comprobante</legend>
-              @if(documentType()==='nonFiscalTicket'){
-                <label for="sale-recipient-name">Nombre y apellido (opcional)</label><input id="sale-recipient-name" maxlength="200" autocomplete="name" [value]="recipientName()" (input)="updateRecipientName($event)" />
-              }
-              <label for="receipt-email-requested"><input id="receipt-email-requested" type="checkbox" [checked]="emailCopyRequested()" (change)="updateEmailCopyRequested($event)" /> El cliente solicita copia por correo</label>
-              <label for="receipt-email">Email {{emailCopyRequested()?'(obligatorio para la copia)':'(opcional)'}}</label>
-              <input id="receipt-email" type="email" maxlength="254" autocomplete="email" [value]="recipientEmail()" (input)="updateRecipientEmail($event)" />
-              <label for="receipt-phone">Teléfono (opcional)</label>
-              <input id="receipt-phone" type="tel" maxlength="40" autocomplete="tel" [value]="recipientPhone()" (input)="updateRecipientPhone($event)" />
-              @if(emailCopyRequested()){<p class="payment-guidance">Se guarda el email de destino. El envío por correo todavía no está habilitado.</p>}
-              @if(recipientDocumentNumber().replaceAll('-','').replaceAll(' ','').length===11){<button type="button" class="change-customer-button" [disabled]="fiscalRegistryLoading()||customerProfileBusy()" (click)="lookupFiscalCuit()">Actualizar desde ARCA</button>}
-              <button type="button" class="change-customer-button save-customer-profile" [disabled]="!!documentProblem()" (click)="saveCustomerProfile()">{{customerProfileBusy()?'Guardando ficha…':'Guardar ficha del cliente'}}</button>
-              @if(customerProfileNotice();as notice){<p class="payment-guidance" role="status">{{notice}}</p>}
-            </fieldset>
-          }
-          @if (documentProblem(); as problem) { <p class="pos-error" role="alert">{{ problem }}</p> }
-        </section>
-        <div class="dialog-actions">
-          <button class="dialog-cancel" type="button" (click)="returnToCustomerCheckout()">Volver al cliente</button>
-          <button class="document-continue-button" type="button" [disabled]="!!documentProblem()"
-            (click)="continueDocumentCheckout()">Continuar al cobro</button>
-        </div>
+            @if (documentProblem(); as problem) {
+              <p class="pos-error" role="alert">{{ problem }}</p>
+            }
+          </section>
+          <div class="dialog-actions">
+            <button class="dialog-cancel" type="button" (click)="returnToCustomerCheckout()">
+              Volver al cliente
+            </button>
+            <button
+              class="document-continue-button"
+              type="button"
+              [disabled]="!!documentProblem()"
+              (click)="continueDocumentCheckout()"
+            >
+              Continuar al cobro
+            </button>
+          </div>
         } @else {
-        <p class="checkout-context">El cobro se registra en la sucursal y la caja del cajero actual. El stock se descuenta al confirmar.</p>
-        <section class="checkout-review" aria-label="Resumen del cliente y comprobante">
-          <span><strong>Cliente:</strong> {{ customerKind() === 'other' ? formatCuit(recipientDocumentNumber()) : 'Consumidor final' }}</span>
-          @if (customerKind() === 'other' && recipientName()) { <span><strong>Nombre:</strong> {{ recipientName() }}</span> }
-          <span><strong>Comprobante:</strong> {{ documentTypeName() }}</span>
-          @if (!checkoutCommitted() && !mercadoPagoOrderActive()) {
-            <button class="change-customer-button" type="button" (click)="returnToDocumentCheckout()">Cambiar comprobante o datos</button>
+          <p class="checkout-context">
+            El cobro se registra en la sucursal y la caja del cajero actual. El stock se descuenta
+            al confirmar.
+          </p>
+          <section class="checkout-review" aria-label="Resumen del cliente y comprobante">
+            <span
+              ><strong>Cliente:</strong>
+              {{
+                customerKind() === 'other'
+                  ? formatCuit(recipientDocumentNumber())
+                  : 'Consumidor final'
+              }}</span
+            >
+            @if (customerKind() === 'other' && recipientName()) {
+              <span><strong>Nombre:</strong> {{ recipientName() }}</span>
+            }
+            <span><strong>Comprobante:</strong> {{ documentTypeName() }}</span>
+            @if (!checkoutCommitted() && !mercadoPagoOrderActive()) {
+              <button
+                class="change-customer-button"
+                type="button"
+                (click)="returnToDocumentCheckout()"
+              >
+                Cambiar comprobante o datos
+              </button>
+            }
+          </section>
+          @if (paymentDetailCatalogError()) {
+            <p class="payment-guidance" role="status">
+              No se pudieron actualizar las sugerencias de tarjetas y entidades. Podés escribir el
+              nombre manualmente.
+            </p>
           }
-        </section>
-        @if (paymentDetailCatalogError()) {
-          <p class="payment-guidance" role="status">No se pudieron actualizar las sugerencias de tarjetas y entidades. Podés escribir el nombre manualmente.</p>
-        }
-        <div class="payment-methods" aria-label="Medios de pago">
-          @for (method of visiblePaymentMethods(); track method.id) {
-            <div class="payment-option" [attr.data-payment-method]="method.id">
-              <label class="payment-toggle"><input type="checkbox" [checked]="hasPayment(method.id)" [disabled]="checkoutCommitted() || (method.id === 'mercadoPago' && mercadoPagoOrderActive())" (change)="togglePayment(method.id, $event)" /> {{ method.label }}</label>
-              @for (payment of paymentsForMethod(method.id); track payment.id; let index = $index) {
-                <div class="payment-instrument">
-                  @if (index > 0) { <strong>Operación {{ index + 1 }}</strong> }
-                  <label class="payment-field">{{ method.id === 'cash' ? 'Importe recibido' : 'Importe' }}
-                    <input class="payment-amount" type="text" inputmode="decimal" [attr.aria-label]="'Importe en ' + method.label + (index > 0 ? ' · operación ' + (index + 1) : '')"
-                      [appLocalizedDecimal]="payment.amount" [disabled]="checkoutCommitted() || (method.id === 'mercadoPago' && mercadoPagoOrderActive())"
-                      (input)="updateOperationAmount(payment.id, $event)" />
-                  </label>
-                  @if (instrumentFields(method.id).length > 0) {
-                    <div class="payment-instrument-fields">
-                      @for (field of instrumentFields(method.id); track field.key) {
-                        <label class="payment-field">{{ field.label }}
-                          <input [attr.data-instrument-field]="field.key" [type]="field.type ?? 'text'"
-                            [attr.list]="catalogOptions(method.id, field.key).length ? 'payment-options-' + payment.id + '-' + field.key : null"
-                            [attr.maxlength]="field.maxLength ?? null"
-                            [attr.inputmode]="field.key === 'holderCuit' ? 'numeric' : null"
-                            [value]="field.key === 'holderCuit' ? formatCuit(payment.details?.[field.key] ?? '') : payment.details?.[field.key] ?? ''"
-                            [disabled]="checkoutCommitted()" (input)="updateInstrumentField(payment.id, field.key, $event)" />
-                          @if (catalogOptions(method.id, field.key).length) {
-                            <datalist [id]="'payment-options-' + payment.id + '-' + field.key">
-                              @for (option of catalogOptions(method.id, field.key); track option.id) {
-                                <option [value]="option.name"></option>
-                              }
-                            </datalist>
+          <div class="payment-methods" aria-label="Medios de pago">
+            @for (method of visiblePaymentMethods(); track method.id) {
+              <div class="payment-option" [attr.data-payment-method]="method.id">
+                <label class="payment-toggle"
+                  ><input
+                    type="checkbox"
+                    [checked]="hasPayment(method.id)"
+                    [disabled]="
+                      checkoutCommitted() ||
+                      (method.id === 'mercadoPago' && mercadoPagoOrderActive())
+                    "
+                    (change)="togglePayment(method.id, $event)"
+                  />
+                  {{ method.label }}</label
+                >
+                @for (
+                  payment of paymentsForMethod(method.id);
+                  track payment.id;
+                  let index = $index
+                ) {
+                  <div class="payment-instrument">
+                    @if (index > 0) {
+                      <strong>Operación {{ index + 1 }}</strong>
+                    }
+                    <label class="payment-field"
+                      >{{ method.id === 'cash' ? 'Importe recibido' : 'Importe' }}
+                      <input
+                        class="payment-amount"
+                        type="text"
+                        inputmode="decimal"
+                        [attr.aria-label]="
+                          'Importe en ' +
+                          method.label +
+                          (index > 0 ? ' · operación ' + (index + 1) : '')
+                        "
+                        [appLocalizedDecimal]="payment.amount"
+                        [disabled]="
+                          checkoutCommitted() ||
+                          (method.id === 'mercadoPago' && mercadoPagoOrderActive())
+                        "
+                        (input)="updateOperationAmount(payment.id, $event)"
+                      />
+                    </label>
+                    @if (instrumentFields(method.id).length > 0) {
+                      <div class="payment-instrument-fields">
+                        @for (field of instrumentFields(method.id); track field.key) {
+                          <label class="payment-field"
+                            >{{ field.label }}
+                            <input
+                              [attr.data-instrument-field]="field.key"
+                              [type]="field.type ?? 'text'"
+                              [attr.list]="
+                                catalogOptions(method.id, field.key).length
+                                  ? 'payment-options-' + payment.id + '-' + field.key
+                                  : null
+                              "
+                              [attr.maxlength]="field.maxLength ?? null"
+                              [attr.inputmode]="field.key === 'holderCuit' ? 'numeric' : null"
+                              [value]="
+                                field.key === 'holderCuit'
+                                  ? formatCuit(payment.details?.[field.key] ?? '')
+                                  : (payment.details?.[field.key] ?? '')
+                              "
+                              [disabled]="checkoutCommitted()"
+                              (input)="updateInstrumentField(payment.id, field.key, $event)"
+                            />
+                            @if (catalogOptions(method.id, field.key).length) {
+                              <datalist [id]="'payment-options-' + payment.id + '-' + field.key">
+                                @for (
+                                  option of catalogOptions(method.id, field.key);
+                                  track option.id
+                                ) {
+                                  <option [value]="option.name"></option>
+                                }
+                              </datalist>
+                            }
+                          </label>
+                        }
+                      </div>
+                    }
+                    @if (index > 0 && !checkoutCommitted()) {
+                      <button type="button" (click)="removePaymentOperation(payment.id)">
+                        Quitar operación
+                      </button>
+                    }
+                    @if (checkoutCommitted() && payment.reference && !payment.details) {
+                      <small>Referencia registrada: {{ payment.reference }}</small>
+                    }
+                  </div>
+                }
+                @if (hasPayment(method.id) && method.id !== 'cash' && !checkoutCommitted()) {
+                  <button
+                    class="add-payment-operation"
+                    type="button"
+                    (click)="addPaymentOperation(method.id)"
+                  >
+                    Agregar
+                    {{
+                      method.id === 'transfer'
+                        ? 'otra transferencia'
+                        : method.id === 'cheque'
+                          ? 'otro cheque'
+                          : method.id === 'mercadoPago'
+                            ? 'otro cobro de Mercado Pago'
+                            : 'otra tarjeta'
+                    }}
+                  </button>
+                }
+              </div>
+            }
+            @if (canChargeToAccount()) {
+              <div class="payment-option" data-payment-method="account">
+                <label class="payment-toggle"
+                  ><input
+                    type="checkbox"
+                    [checked]="accountSelected()"
+                    [disabled]="checkoutCommitted()"
+                    (change)="toggleAccountPayment($event)"
+                  />
+                  Cuenta corriente</label
+                >
+                @if (accountSelected()) {
+                  <span>Elegí el cliente y el importe a imputar a su cuenta.</span>
+                }
+              </div>
+            }
+          </div>
+          @if (checkoutCommitted() && checkout(); as process) {
+            <p class="payment-guidance" role="status">
+              Proceso {{ process.status }} · acreditado {{ formatMoney(process.approvedAmount) }} ·
+              pendiente {{ formatMoney(process.remainingAmount) }}. La caja permanece abierta hasta
+              resolverlo.
+            </p>
+          }
+          @if (hasRejectedPayment() && checkout(); as process) {
+            <div class="payment-operation">
+              <label for="replacement-method">Reemplazar pago rechazado</label>
+              <select
+                id="replacement-method"
+                [value]="replacementMethod()"
+                (change)="selectReplacementMethod($event)"
+              >
+                @for (method of visiblePaymentMethods(); track method.id) {
+                  <option [value]="method.id">{{ method.label }}</option>
+                }
+              </select>
+              <span>Saldo: {{ formatMoney(process.remainingAmount) }}</span>
+              @if (instrumentFields(replacementMethod()).length > 0) {
+                <div class="payment-instrument-fields">
+                  @for (field of instrumentFields(replacementMethod()); track field.key) {
+                    <label class="payment-field"
+                      >{{ field.label }}
+                      <input
+                        [attr.data-replacement-field]="field.key"
+                        [type]="field.type ?? 'text'"
+                        [attr.list]="
+                          catalogOptions(replacementMethod(), field.key).length
+                            ? 'replacement-options-' + field.key
+                            : null
+                        "
+                        [attr.maxlength]="field.maxLength ?? null"
+                        [attr.inputmode]="field.key === 'holderCuit' ? 'numeric' : null"
+                        [value]="
+                          field.key === 'holderCuit'
+                            ? formatCuit(replacementDetails()[field.key] ?? '')
+                            : (replacementDetails()[field.key] ?? '')
+                        "
+                        [disabled]="checkoutBusy()"
+                        (input)="updateReplacementField(field.key, $event)"
+                      />
+                      @if (catalogOptions(replacementMethod(), field.key).length) {
+                        <datalist [id]="'replacement-options-' + field.key">
+                          @for (
+                            option of catalogOptions(replacementMethod(), field.key);
+                            track option.id
+                          ) {
+                            <option [value]="option.name"></option>
                           }
-                        </label>
+                        </datalist>
                       }
-                    </div>
+                    </label>
                   }
-                  @if (index > 0 && !checkoutCommitted()) { <button type="button" (click)="removePaymentOperation(payment.id)">Quitar operación</button> }
-                  @if (checkoutCommitted() && payment.reference && !payment.details) { <small>Referencia registrada: {{ payment.reference }}</small> }
                 </div>
               }
-              @if (hasPayment(method.id) && method.id !== 'cash' && !checkoutCommitted()) {
-                <button class="add-payment-operation" type="button" (click)="addPaymentOperation(method.id)">Agregar {{ method.id === 'transfer' ? 'otra transferencia' : method.id === 'cheque' ? 'otro cheque' : method.id === 'mercadoPago' ? 'otro cobro de Mercado Pago' : 'otra tarjeta' }}</button>
+              @if (replacementProblem(); as problem) {
+                <p class="payment-guidance" role="status">{{ problem }}</p>
               }
+              <button
+                type="button"
+                [disabled]="
+                  checkoutBusy() || process.remainingAmount <= 0 || !!replacementProblem()
+                "
+                (click)="addReplacement()"
+              >
+                Agregar operación
+              </button>
             </div>
           }
-          @if (canChargeToAccount()) {
-            <div class="payment-option" data-payment-method="account">
-              <label class="payment-toggle"><input type="checkbox" [checked]="accountSelected()" [disabled]="checkoutCommitted()" (change)="toggleAccountPayment($event)" /> Cuenta corriente</label>
-              @if (accountSelected()) { <span>Elegí el cliente y el importe a imputar a su cuenta.</span> }
-            </div>
+          @if (gatewayLoadState() === 'loading') {
+            <p class="checkout-context" role="status">Consultando pasarelas de esta caja…</p>
           }
-        </div>
-        @if (checkoutCommitted() && checkout(); as process) {
-          <p class="payment-guidance" role="status">Proceso {{ process.status }} · acreditado {{ formatMoney(process.approvedAmount) }} · pendiente {{ formatMoney(process.remainingAmount) }}. La caja permanece abierta hasta resolverlo.</p>
-        }
-        @if (hasRejectedPayment() && checkout(); as process) {
-          <div class="payment-operation">
-            <label for="replacement-method">Reemplazar pago rechazado</label>
-            <select id="replacement-method" [value]="replacementMethod()"
-              (change)="selectReplacementMethod($event)">
-              @for (method of visiblePaymentMethods(); track method.id) {
-                <option [value]="method.id">{{ method.label }}</option>
-              }
-            </select>
-            <span>Saldo: {{ formatMoney(process.remainingAmount) }}</span>
-            @if (instrumentFields(replacementMethod()).length > 0) {
-              <div class="payment-instrument-fields">
-                @for (field of instrumentFields(replacementMethod()); track field.key) {
-                  <label class="payment-field">{{ field.label }}
-                    <input [attr.data-replacement-field]="field.key" [type]="field.type ?? 'text'"
-                      [attr.list]="catalogOptions(replacementMethod(), field.key).length ? 'replacement-options-' + field.key : null"
-                      [attr.maxlength]="field.maxLength ?? null"
-                      [attr.inputmode]="field.key === 'holderCuit' ? 'numeric' : null"
-                      [value]="field.key === 'holderCuit' ? formatCuit(replacementDetails()[field.key] ?? '') : replacementDetails()[field.key] ?? ''"
-                      [disabled]="checkoutBusy()" (input)="updateReplacementField(field.key, $event)" />
-                    @if (catalogOptions(replacementMethod(), field.key).length) {
-                      <datalist [id]="'replacement-options-' + field.key">
-                        @for (option of catalogOptions(replacementMethod(), field.key); track option.id) {
-                          <option [value]="option.name"></option>
-                        }
-                      </datalist>
-                    }
-                  </label>
+          @if (gatewayLoadState() === 'error') {
+            <p class="checkout-context" role="alert">
+              No se pudieron consultar las pasarelas. Los cobros integrados nuevos no están
+              disponibles; los medios manuales siguen operativos.
+            </p>
+          }
+          @if (hasPayment('mercadoPago')) {
+            <section class="mercado-pago-panel" aria-labelledby="mercado-pago-title">
+              <h3 id="mercado-pago-title">Cobro integrado · Mercado Pago</h3>
+              <p>
+                La venta no se cerrará hasta que Mercado Pago confirme el pago. El estado se
+                consulta automáticamente cada 5 segundos mientras esta ventana esté abierta.
+              </p>
+              <label for="mercado-pago-mode">Modo de cobro</label>
+              <select
+                id="mercado-pago-mode"
+                [value]="mercadoPagoMode()"
+                [disabled]="mercadoPagoBusy() || mercadoPagoOrderActive()"
+                (change)="selectMercadoPagoMode($event)"
+              >
+                @if (visibleMercadoPagoModes().includes('qr')) {
+                  <option value="qr" [selected]="mercadoPagoMode() === 'qr'">QR dinámico</option>
                 }
-              </div>
-            }
-            @if (replacementProblem(); as problem) { <p class="payment-guidance" role="status">{{ problem }}</p> }
-            <button type="button" [disabled]="checkoutBusy() || process.remainingAmount <= 0 || !!replacementProblem()"
-              (click)="addReplacement()">Agregar operación</button>
-          </div>
-        }
-        @if (gatewayLoadState() === 'loading') { <p class="checkout-context" role="status">Consultando pasarelas de esta caja…</p> }
-        @if (gatewayLoadState() === 'error') { <p class="checkout-context" role="alert">No se pudieron consultar las pasarelas. Los cobros integrados nuevos no están disponibles; los medios manuales siguen operativos.</p> }
-        @if (hasPayment('mercadoPago')) {
-          <section class="mercado-pago-panel" aria-labelledby="mercado-pago-title">
-            <h3 id="mercado-pago-title">Cobro integrado · Mercado Pago</h3>
-            <p>La venta no se cerrará hasta que Mercado Pago confirme el pago. El estado se consulta automáticamente cada 5 segundos mientras esta ventana esté abierta.</p>
-            <label for="mercado-pago-mode">Modo de cobro</label>
-            <select id="mercado-pago-mode" [value]="mercadoPagoMode()"
-              [disabled]="mercadoPagoBusy() || mercadoPagoOrderActive()"
-              (change)="selectMercadoPagoMode($event)">
-              @if (visibleMercadoPagoModes().includes('qr')) { <option value="qr" [selected]="mercadoPagoMode() === 'qr'">QR dinámico</option> }
-              @if (visibleMercadoPagoModes().includes('qrStatic')) { <option value="qrStatic" [selected]="mercadoPagoMode() === 'qrStatic'">QR fijo de la caja</option> }
-              @if (visibleMercadoPagoModes().includes('point')) { <option value="point" [selected]="mercadoPagoMode() === 'point'">Terminal Point</option> }
-            </select>
-            @if (mercadoPagoMode() === 'qrStatic' && !mercadoPagoOrderActive()) {
-              <p>El QR fijo de la caja se habilita para este importe al solicitar el cobro. Pedile al cliente que lo escanee después.</p>
-            }
-            <div class="mercado-pago-actions">
-              <button type="button" [disabled]="mercadoPagoBusy() || checkoutLoadState() !== 'ready' || (mercadoPagoOrderActive() && !!mercadoPagoIntent()?.providerOrderId) || paymentAmount('mercadoPago') <= 0"
-                (click)="startMercadoPago()">{{ mercadoPagoBusy() ? 'Consultando…' : 'Confirmar medios y solicitar cobro' }}</button>
-              @if (mercadoPagoIntent()) {
-                <button type="button" [disabled]="mercadoPagoBusy()" (click)="checkMercadoPago()">Consultar pago</button>
-                @if (!mercadoPagoIntent()?.approved && mercadoPagoIntent()?.providerOrderId &&
-                  mercadoPagoIntent()?.status !== 'Canceled' && mercadoPagoIntent()?.status !== 'Expired' &&
-                  mercadoPagoIntent()?.status !== 'Rejected') {
-                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="cancelMercadoPago()">Cancelar orden</button>
+                @if (visibleMercadoPagoModes().includes('qrStatic')) {
+                  <option value="qrStatic" [selected]="mercadoPagoMode() === 'qrStatic'">
+                    QR fijo de la caja
+                  </option>
                 }
-              }
-            </div>
-            @if (mercadoPagoIntent(); as intent) {
-              <p class="mercado-pago-state" role="status">Orden {{ intent.providerOrderId || 'pendiente de respuesta' }} ·
-                {{ intent.approved ? 'Acreditado' : intent.status === 'Canceled' ? 'Cancelado' : intent.status === 'Expired' ? 'Vencido' : intent.status === 'Rejected' ? 'Rechazado' : 'Pendiente' }}</p>
-              @if (intent.mode === 'qrStatic' && intent.providerOrderId && mercadoPagoOrderActive() && !intent.approved) {
-                <p>QR fijo de esta caja: el importe de esta venta ya está asociado al código permanente.</p>
-              }
-              @if ((intent.mode === 'qr' || intent.mode === 'qrStatic') && intent.providerOrderId &&
-                mercadoPagoOrderActive() && !intent.approved && mercadoPagoQrImage(); as image) {
-                <img class="mercado-pago-qr" [src]="image"
-                  [alt]="intent.mode === 'qrStatic' ? 'QR fijo de Mercado Pago de esta caja' : 'QR de Mercado Pago para esta venta'"
-                  width="240" height="240" />
-              } @else if (intent.mode === 'point' && intent.providerOrderId) {
-                <p>La orden se envió a la terminal Point configurada para esta caja.</p>
-              }
-            }
-            @if (mercadoPagoMessage(); as message) { <p class="mercado-pago-state" role="status">{{ message }}</p> }
-            @for (payment of mercadoPagoPayments().slice(1); track payment.id) {
-              <div class="payment-operation">
-                <strong>Mercado Pago · {{ formatMoney(payment.amount) }}</strong>
-                <span>{{ payment.status ?? 'Preparado' }} · {{ paymentIntent(payment.id)?.providerOrderId ?? 'sin orden' }}</span>
-                @if (payment.status === 'Prepared') {
-                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="startMercadoPago(payment.id)">Solicitar este cobro</button>
+                @if (visibleMercadoPagoModes().includes('point')) {
+                  <option value="point" [selected]="mercadoPagoMode() === 'point'">
+                    Terminal Point
+                  </option>
                 }
-                @if (paymentIntent(payment.id)) {
-                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="checkMercadoPago(payment.id)">Consultar este pago</button>
-                  @if (!paymentIntent(payment.id)?.approved && paymentIntent(payment.id)?.providerOrderId &&
-                    paymentIntent(payment.id)?.status !== 'Canceled' &&
-                    paymentIntent(payment.id)?.status !== 'Expired' &&
-                    paymentIntent(payment.id)?.status !== 'Rejected') {
-                    <button type="button" [disabled]="mercadoPagoBusy()" (click)="cancelMercadoPago(payment.id)">Cancelar esta orden</button>
+              </select>
+              @if (mercadoPagoMode() === 'qrStatic' && !mercadoPagoOrderActive()) {
+                <p>
+                  El QR fijo de la caja se habilita para este importe al solicitar el cobro. Pedile
+                  al cliente que lo escanee después.
+                </p>
+              }
+              <div class="mercado-pago-actions">
+                <button
+                  type="button"
+                  [disabled]="
+                    mercadoPagoBusy() ||
+                    checkoutLoadState() !== 'ready' ||
+                    (mercadoPagoOrderActive() && !!mercadoPagoIntent()?.providerOrderId) ||
+                    paymentAmount('mercadoPago') <= 0
+                  "
+                  (click)="startMercadoPago()"
+                >
+                  {{ mercadoPagoBusy() ? 'Consultando…' : 'Confirmar medios y solicitar cobro' }}
+                </button>
+                @if (mercadoPagoIntent()) {
+                  <button type="button" [disabled]="mercadoPagoBusy()" (click)="checkMercadoPago()">
+                    Consultar pago
+                  </button>
+                  @if (
+                    !mercadoPagoIntent()?.approved &&
+                    mercadoPagoIntent()?.providerOrderId &&
+                    mercadoPagoIntent()?.status !== 'Canceled' &&
+                    mercadoPagoIntent()?.status !== 'Expired' &&
+                    mercadoPagoIntent()?.status !== 'Rejected'
+                  ) {
+                    <button
+                      type="button"
+                      [disabled]="mercadoPagoBusy()"
+                      (click)="cancelMercadoPago()"
+                    >
+                      Cancelar orden
+                    </button>
                   }
                 }
               </div>
-            }
-          </section>
-        }
-        @if (canChargeToAccount() && accountSelected()) {
-          <section class="credit-payment" aria-labelledby="credit-payment-title">
-            <h3 id="credit-payment-title">Cuenta corriente</h3>
-            <p>Podés cargar a cuenta solo el saldo que el cliente no paga ahora. No ingresa dinero a caja por ese importe.</p>
-            <form class="credit-customer-search" (submit)="$event.preventDefault(); searchCreditCustomers()">
-              <label for="credit-customer-search">Buscar cliente habilitado</label>
-              <div>
-                <input id="credit-customer-search" type="search" maxlength="100" [value]="creditCustomerSearch()" [disabled]="checkoutCommitted()" (input)="updateCreditSearch($event)" placeholder="Código o nombre" />
-                <button type="submit" [disabled]="creditCustomerLoading() || checkoutBusy() || checkoutCommitted()">Buscar</button>
-              </div>
-            </form>
-            @if (creditCustomerLoadError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
-            <label for="credit-customer">Cliente</label>
-            <select id="credit-customer" [value]="creditCustomerId()" [disabled]="checkoutBusy() || checkoutCommitted()" (change)="selectCreditCustomer($event)">
-              <option value="">Seleccioná un cliente</option>
-              @for (customer of creditCustomerOptions(); track customer.id) {
-                <option [value]="customer.id">{{ customer.code }} · {{ customer.name }}</option>
+              @if (mercadoPagoIntent(); as intent) {
+                <p class="mercado-pago-state" role="status">
+                  Orden {{ intent.providerOrderId || 'pendiente de respuesta' }} ·
+                  {{
+                    intent.approved
+                      ? 'Acreditado'
+                      : intent.status === 'Canceled'
+                        ? 'Cancelado'
+                        : intent.status === 'Expired'
+                          ? 'Vencido'
+                          : intent.status === 'Rejected'
+                            ? 'Rechazado'
+                            : 'Pendiente'
+                  }}
+                </p>
+                @if (
+                  intent.mode === 'qrStatic' &&
+                  intent.providerOrderId &&
+                  mercadoPagoOrderActive() &&
+                  !intent.approved
+                ) {
+                  <p>
+                    QR fijo de esta caja: el importe de esta venta ya está asociado al código
+                    permanente.
+                  </p>
+                }
+                @if (
+                  (intent.mode === 'qr' || intent.mode === 'qrStatic') &&
+                    intent.providerOrderId &&
+                    mercadoPagoOrderActive() &&
+                    !intent.approved &&
+                    mercadoPagoQrImage();
+                  as image
+                ) {
+                  <img
+                    class="mercado-pago-qr"
+                    [src]="image"
+                    [alt]="
+                      intent.mode === 'qrStatic'
+                        ? 'QR fijo de Mercado Pago de esta caja'
+                        : 'QR de Mercado Pago para esta venta'
+                    "
+                    width="240"
+                    height="240"
+                  />
+                } @else if (intent.mode === 'point' && intent.providerOrderId) {
+                  <p>La orden se envió a la terminal Point configurada para esta caja.</p>
+                }
               }
-            </select>
-            @if (creditCustomerAccount(); as account) {
-              <p class="credit-account-summary" role="status">Deuda registrada: <strong>{{ formatMoney(account.totalDebt) }}</strong> · Ventas a cuenta: {{ account.saleCount }}</p>
-              <p class="credit-account-summary">Saldo a favor disponible: <strong>{{ formatMoney(account.creditAvailable) }}</strong></p>
-            } @else if (creditCustomerAccountStatus() === 'loading') {
-              <p role="status">Consultando saldo del cliente…</p>
-            } @else if (creditCustomerAccountStatus() === 'error') {
-              <p class="pos-error" role="alert">No se pudo consultar el saldo del cliente.</p>
-            }
-            @if (creditCustomerLoading()) { <p role="status">Buscando clientes…</p> }
-            @else if (creditCustomerOptions().length === 0 && !creditCustomerLoadError()) {
-              <p role="status">No hay clientes habilitados en esta búsqueda.</p>
-            }
-            <label for="account-charge">Importe a cuenta corriente</label>
-            <input id="account-charge" type="text" inputmode="decimal" [appLocalizedDecimal]="accountChargeDraft()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="updateAccountCharge($event)" />
-            <label for="account-charge-reference">Referencia de la operación (opcional)</label>
-            <input id="account-charge-reference" maxlength="120" [value]="accountChargeReference()" [disabled]="checkoutBusy() || checkoutCommitted()" (input)="accountChargeReference.set($any($event.target).value)" />
-            <label for="credit-applied">Aplicar saldo a favor (parcial o total)</label>
-            <input id="credit-applied" type="text" inputmode="decimal"
-              [appLocalizedDecimal]="creditAppliedDraft()"
-              [disabled]="checkoutBusy() || checkoutCommitted() || !creditCustomerAccount()" (input)="updateCreditApplied($event)" />
-          </section>
-        }
-        @if (discountAmount() > 0) {
-          <p class="payment-balance"><span>Descuento: {{ discountReason() }}</span><strong>−{{ formatMoney(discountAmount()) }}</strong></p>
-        }
-        <div class="checkout-total"><span>Total del ticket</span><strong>{{ formatMoney(subtotal()) }}</strong></div>
-        @if (accountChargeAmount() > 0) {
-          <p class="payment-balance"><span>A cuenta corriente</span><strong>{{ formatMoney(accountChargeAmount()) }}</strong></p>
-        }
-        @if (creditAppliedAmount() > 0) {
-          <p class="payment-balance"><span>Saldo a favor aplicado (sin ingreso de caja)</span><strong>{{ formatMoney(creditAppliedAmount()) }}</strong></p>
-        }
-        @if (paymentBalance() > 0) { <p class="payment-balance" role="status">Falta cubrir: <strong>{{ formatMoney(paymentBalance()) }}</strong></p> }
-        @if (paymentProblem(); as problem) { <p class="payment-guidance" role="status">{{ problem }}</p> }
-        @if (changePreview() > 0) { <p class="change-preview">Vuelto estimado en efectivo: <strong>{{ formatMoney(changePreview()) }}</strong></p> }
-        @if (checkoutError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
-        <div class="dialog-actions">
-          @if (!checkoutCommitted()) {
-            <button class="dialog-cancel payment-back-button" type="button" [disabled]="checkoutBusy() || mercadoPagoOrderActive()" (click)="returnToDocumentCheckout()">Volver al comprobante</button>
-          } @else {
-            <button class="dialog-cancel" type="button" [disabled]="checkoutBusy()" (click)="closeCheckout()">Volver a la venta</button>
+              @if (mercadoPagoMessage(); as message) {
+                <p class="mercado-pago-state" role="status">{{ message }}</p>
+              }
+              @for (payment of mercadoPagoPayments().slice(1); track payment.id) {
+                <div class="payment-operation">
+                  <strong>Mercado Pago · {{ formatMoney(payment.amount) }}</strong>
+                  <span
+                    >{{ payment.status ?? 'Preparado' }} ·
+                    {{ paymentIntent(payment.id)?.providerOrderId ?? 'sin orden' }}</span
+                  >
+                  @if (payment.status === 'Prepared') {
+                    <button
+                      type="button"
+                      [disabled]="mercadoPagoBusy()"
+                      (click)="startMercadoPago(payment.id)"
+                    >
+                      Solicitar este cobro
+                    </button>
+                  }
+                  @if (paymentIntent(payment.id)) {
+                    <button
+                      type="button"
+                      [disabled]="mercadoPagoBusy()"
+                      (click)="checkMercadoPago(payment.id)"
+                    >
+                      Consultar este pago
+                    </button>
+                    @if (
+                      !paymentIntent(payment.id)?.approved &&
+                      paymentIntent(payment.id)?.providerOrderId &&
+                      paymentIntent(payment.id)?.status !== 'Canceled' &&
+                      paymentIntent(payment.id)?.status !== 'Expired' &&
+                      paymentIntent(payment.id)?.status !== 'Rejected'
+                    ) {
+                      <button
+                        type="button"
+                        [disabled]="mercadoPagoBusy()"
+                        (click)="cancelMercadoPago(payment.id)"
+                      >
+                        Cancelar esta orden
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </section>
           }
-          <button class="finish-button" type="button" [disabled]="checkoutBusy() || !!paymentProblem() || !!documentProblem()" (click)="confirmSale()">{{ checkoutBusy() ? 'Confirmando…' : 'Registrar pagos y confirmar venta' }}</button>
-        </div>
+          @if (canChargeToAccount() && accountSelected()) {
+            <section class="credit-payment" aria-labelledby="credit-payment-title">
+              <h3 id="credit-payment-title">Cuenta corriente</h3>
+              <p>
+                Podés cargar a cuenta solo el saldo que el cliente no paga ahora. No ingresa dinero
+                a caja por ese importe.
+              </p>
+              <form
+                class="credit-customer-search"
+                (submit)="$event.preventDefault(); searchCreditCustomers()"
+              >
+                <label for="credit-customer-search">Buscar cliente habilitado</label>
+                <div>
+                  <input
+                    id="credit-customer-search"
+                    (autocompleteQuery)="searchCreditCustomers()"
+                    [autocompleteFilter]="false"
+                    [appAutocomplete]="creditCustomerOptions()"
+                    [autocompleteFields]="['code', 'name']"
+                    [autocompleteLoading]="creditCustomerLoading()"
+                    (autocompleteValueChange)="creditCustomerSearch.set($event)"
+                    (autocompleteSelected)="selectCreditCustomer($event.id)"
+                    type="search"
+                    maxlength="100"
+                    [value]="creditCustomerSearch()"
+                    [disabled]="checkoutCommitted()"
+                    (input)="updateCreditSearch($event)"
+                    placeholder="Código o nombre"
+                  />
+                  <button
+                    type="submit"
+                    [disabled]="creditCustomerLoading() || checkoutBusy() || checkoutCommitted()"
+                  >
+                    Buscar
+                  </button>
+                </div>
+              </form>
+              @if (creditCustomerLoadError(); as error) {
+                <p class="pos-error" role="alert">{{ error }}</p>
+              }
+              <label for="credit-customer">Cliente</label>
+              <select
+                id="credit-customer"
+                [value]="creditCustomerId()"
+                [disabled]="checkoutBusy() || checkoutCommitted()"
+                (change)="selectCreditCustomer($event)"
+              >
+                <option value="">Seleccioná un cliente</option>
+                @for (customer of creditCustomerOptions(); track customer.id) {
+                  <option [value]="customer.id">{{ customer.code }} · {{ customer.name }}</option>
+                }
+              </select>
+              @if (creditCustomerAccount(); as account) {
+                <p class="credit-account-summary" role="status">
+                  Deuda registrada: <strong>{{ formatMoney(account.totalDebt) }}</strong> · Ventas a
+                  cuenta: {{ account.saleCount }}
+                </p>
+                <p class="credit-account-summary">
+                  Saldo a favor disponible:
+                  <strong>{{ formatMoney(account.creditAvailable) }}</strong>
+                </p>
+              } @else if (creditCustomerAccountStatus() === 'loading') {
+                <p role="status">Consultando saldo del cliente…</p>
+              } @else if (creditCustomerAccountStatus() === 'error') {
+                <p class="pos-error" role="alert">No se pudo consultar el saldo del cliente.</p>
+              }
+              @if (creditCustomerLoading()) {
+                <p role="status">Buscando clientes…</p>
+              } @else if (creditCustomerOptions().length === 0 && !creditCustomerLoadError()) {
+                <p role="status">No hay clientes habilitados en esta búsqueda.</p>
+              }
+              <label for="account-charge">Importe a cuenta corriente</label>
+              <input
+                id="account-charge"
+                type="text"
+                inputmode="decimal"
+                [appLocalizedDecimal]="accountChargeDraft()"
+                [disabled]="checkoutBusy() || checkoutCommitted()"
+                (input)="updateAccountCharge($event)"
+              />
+              <label for="account-charge-reference">Referencia de la operación (opcional)</label>
+              <input
+                id="account-charge-reference"
+                maxlength="120"
+                [value]="accountChargeReference()"
+                [disabled]="checkoutBusy() || checkoutCommitted()"
+                (input)="accountChargeReference.set($any($event.target).value)"
+              />
+              <label for="credit-applied">Aplicar saldo a favor (parcial o total)</label>
+              <input
+                id="credit-applied"
+                type="text"
+                inputmode="decimal"
+                [appLocalizedDecimal]="creditAppliedDraft()"
+                [disabled]="checkoutBusy() || checkoutCommitted() || !creditCustomerAccount()"
+                (input)="updateCreditApplied($event)"
+              />
+            </section>
+          }
+          @if (discountAmount() > 0) {
+            <p class="payment-balance">
+              <span>Descuento: {{ discountReason() }}</span
+              ><strong>−{{ formatMoney(discountAmount()) }}</strong>
+            </p>
+          }
+          <div class="checkout-total">
+            <span>Total del ticket</span><strong>{{ formatMoney(subtotal()) }}</strong>
+          </div>
+          @if (accountChargeAmount() > 0) {
+            <p class="payment-balance">
+              <span>A cuenta corriente</span
+              ><strong>{{ formatMoney(accountChargeAmount()) }}</strong>
+            </p>
+          }
+          @if (creditAppliedAmount() > 0) {
+            <p class="payment-balance">
+              <span>Saldo a favor aplicado (sin ingreso de caja)</span
+              ><strong>{{ formatMoney(creditAppliedAmount()) }}</strong>
+            </p>
+          }
+          @if (paymentBalance() > 0) {
+            <p class="payment-balance" role="status">
+              Falta cubrir: <strong>{{ formatMoney(paymentBalance()) }}</strong>
+            </p>
+          }
+          @if (paymentProblem(); as problem) {
+            <p class="payment-guidance" role="status">{{ problem }}</p>
+          }
+          @if (changePreview() > 0) {
+            <p class="change-preview">
+              Vuelto estimado en efectivo: <strong>{{ formatMoney(changePreview()) }}</strong>
+            </p>
+          }
+          @if (checkoutError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
+          <div class="dialog-actions">
+            @if (!checkoutCommitted()) {
+              <button
+                class="dialog-cancel payment-back-button"
+                type="button"
+                [disabled]="checkoutBusy() || mercadoPagoOrderActive()"
+                (click)="returnToDocumentCheckout()"
+              >
+                Volver al comprobante
+              </button>
+            } @else {
+              <button
+                class="dialog-cancel"
+                type="button"
+                [disabled]="checkoutBusy()"
+                (click)="closeCheckout()"
+              >
+                Volver a la venta
+              </button>
+            }
+            <button
+              class="finish-button"
+              type="button"
+              [disabled]="checkoutBusy() || !!paymentProblem() || !!documentProblem()"
+              (click)="confirmSale()"
+            >
+              {{ checkoutBusy() ? 'Confirmando…' : 'Registrar pagos y confirmar venta' }}
+            </button>
+          </div>
         }
       </section>
     </div>
@@ -825,58 +1767,97 @@
 
   @if (confirmedSale(); as sale) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog sale-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <section
+        class="pos-dialog sale-receipt"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="receipt-title"
+      >
         <p class="eyebrow">Venta registrada · {{ session()?.context?.branchName }}</p>
         <h2 id="receipt-title">Venta confirmada</h2>
         <p class="receipt-reference">Operación {{ sale.id }}</p>
         @if ((sale.discountAmount ?? 0) > 0) {
-          <p class="payment-balance"><span>Descuento: {{ sale.discountReason }}</span><strong>−{{ formatMoney(sale.discountAmount ?? 0) }}</strong></p>
+          <p class="payment-balance">
+            <span>Descuento: {{ sale.discountReason }}</span
+            ><strong>−{{ formatMoney(sale.discountAmount ?? 0) }}</strong>
+          </p>
         }
-        <div class="checkout-total"><span>Total de la venta</span><strong>{{ formatMoney(sale.total) }}</strong></div>
+        <div class="checkout-total">
+          <span>Total de la venta</span><strong>{{ formatMoney(sale.total) }}</strong>
+        </div>
         <ul class="receipt-payments" aria-label="Pagos registrados">
           @for (payment of sale.payments; track payment.method) {
-            <li><span>{{ paymentMethodName(payment.method) }}</span><strong>{{ formatMoney(payment.appliedAmount) }}</strong></li>
+            <li>
+              <span>{{ paymentMethodName(payment.method) }}</span
+              ><strong>{{ formatMoney(payment.appliedAmount) }}</strong>
+            </li>
           }
         </ul>
         @if (sale.accountChargeAmount > 0) {
           <p class="checkout-context">Cliente: {{ sale.customerName }} ({{ sale.customerCode }})</p>
-          <p class="payment-balance"><span>A cuenta corriente</span><strong>{{ formatMoney(sale.accountChargeAmount) }}</strong></p>
+          <p class="payment-balance">
+            <span>A cuenta corriente</span
+            ><strong>{{ formatMoney(sale.accountChargeAmount) }}</strong>
+          </p>
         }
         @if (sale.creditAppliedAmount > 0) {
           <p class="checkout-context">Cliente: {{ sale.customerName }} ({{ sale.customerCode }})</p>
-          <p class="payment-balance"><span>Saldo a favor aplicado</span><strong>{{ formatMoney(sale.creditAppliedAmount) }}</strong></p>
+          <p class="payment-balance">
+            <span>Saldo a favor aplicado</span
+            ><strong>{{ formatMoney(sale.creditAppliedAmount) }}</strong>
+          </p>
         }
         @if (sale.changeAmount > 0) {
-          <p class="change-preview">Vuelto en efectivo: <strong>{{ formatMoney(sale.changeAmount) }}</strong></p>
+          <p class="change-preview">
+            Vuelto en efectivo: <strong>{{ formatMoney(sale.changeAmount) }}</strong>
+          </p>
         }
         @if (sale.documentType === 'fiscalTicket' || sale.documentType === 'electronicInvoice') {
           @if (fiscalDocument()?.status === 'Authorized') {
-            <p class="checkout-context" role="status">ARCA homologación autorizó el comprobante {{ fiscalDocument()?.voucherType === 1 ? 'A' : 'B' }}
-              {{ fiscalDocument()?.pointOfSale }}-{{ fiscalDocument()?.number }} · CAE {{ fiscalDocument()?.cae }}.
-              Prueba sin validez fiscal.</p>
+            <p class="checkout-context" role="status">
+              ARCA homologación autorizó el comprobante
+              {{ fiscalDocument()?.voucherType === 1 ? 'A' : 'B' }}
+              {{ fiscalDocument()?.pointOfSale }}-{{ fiscalDocument()?.number }} · CAE
+              {{ fiscalDocument()?.cae }}. Prueba sin validez fiscal.
+            </p>
           } @else {
-            <p class="checkout-context" role="status">Comprobante pendiente de emisión. {{ fiscalBusy() ? 'Consultando ARCA…' : '' }}
-              La venta y el cobro están registrados; todavía no hay CAE confirmado.</p>
+            <p class="checkout-context" role="status">
+              Comprobante pendiente de emisión. {{ fiscalBusy() ? 'Consultando ARCA…' : '' }} La
+              venta y el cobro están registrados; todavía no hay CAE confirmado.
+            </p>
           }
-          @if (fiscalError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
+          @if (fiscalError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
         } @else {
-          <p class="checkout-context">El stock, los pagos y el saldo a cuenta quedaron registrados. Ticket interno no fiscal.</p>
+          <p class="checkout-context">
+            El stock, los pagos y el saldo a cuenta quedaron registrados. Ticket interno no fiscal.
+          </p>
         }
         @if (receiptPdfDownloaded()) {
           <p class="receipt-file" role="status">Comprobante descargado en Descargas.</p>
         }
-        @if(receiptPreviewError();as previewError){<p class="receipt-file" role="alert">{{previewError}}</p>}
+        @if (receiptPreviewError(); as previewError) {
+          <p class="receipt-file" role="alert">{{ previewError }}</p>
+        }
         @if (receiptPdfError(); as error) {
           <p class="pos-error" role="alert">{{ error }}</p>
         }
         @if (serialPrintResult(); as result) {
           @if ('kind' in result) {
-            <p class="receipt-file" role="status">{{ result.kind === 'fiscal' ? 'Ticket fiscal' : 'Ticket no fiscal' }} impreso y confirmado por la Hasar en {{ result.port }}.
-              @if (result.number) { Número {{ result.number }}. }
+            <p class="receipt-file" role="status">
+              {{ result.kind === 'fiscal' ? 'Ticket fiscal' : 'Ticket no fiscal' }} impreso y
+              confirmado por la Hasar en {{ result.port }}.
+              @if (result.number) {
+                Número {{ result.number }}.
+              }
             </p>
           } @else {
-            <p class="receipt-file" role="status">Comprobante enviado a {{ result.port }}.
-              @if (result.confirmation === 'write-only') { El controlador virtual no confirmó el vaciado; comprobá el ticket en PuTTY. }
+            <p class="receipt-file" role="status">
+              Comprobante enviado a {{ result.port }}.
+              @if (result.confirmation === 'write-only') {
+                El controlador virtual no confirmó el vaciado; comprobá el ticket en PuTTY.
+              }
             </p>
           }
         }
@@ -884,30 +1865,73 @@
           <p class="pos-error" role="alert">{{ error }}</p>
         }
         @if (!devices().printer && !deviceConfigError()) {
-          <p class="checkout-context" role="status">Esta caja no tiene impresora asignada; no se intentó imprimir.</p>
+          <p class="checkout-context" role="status">
+            Esta caja no tiene impresora asignada; no se intentó imprimir.
+          </p>
         }
         <div class="dialog-actions">
           @if (sale.documentType === 'fiscalTicket' || sale.documentType === 'electronicInvoice') {
             @if (fiscalDocument()?.status !== 'Authorized') {
-              <button class="receipt-pdf-button" type="button" [disabled]="fiscalBusy()" (click)="issueFiscalDocument(sale)">
+              <button
+                class="receipt-pdf-button"
+                type="button"
+                [disabled]="fiscalBusy()"
+                (click)="issueFiscalDocument(sale)"
+              >
                 {{ fiscalBusy() ? 'Consultando ARCA…' : 'Consultar ARCA / reintentar' }}
               </button>
             }
           }
-          @if (sale.documentType !== 'fiscalTicket' && sale.documentType !== 'electronicInvoice' || fiscalDocument()?.status === 'Authorized') {
-            @if (devices().printer && (sale.documentType !== 'electronicInvoice' || devices().printer?.kind !== 'hasar')) {
-              <button class="receipt-pdf-button serial-print-button" type="button" [disabled]="serialPrintBusy() || !!serialPrintResult()" (click)="printSerialReceipt(sale)">
-                {{ serialPrintBusy() ? 'Imprimiendo…' : serialPrintResult() ? 'Comprobante enviado' : 'Reintentar impresión' }}
+          @if (
+            (sale.documentType !== 'fiscalTicket' && sale.documentType !== 'electronicInvoice') ||
+            fiscalDocument()?.status === 'Authorized'
+          ) {
+            @if (
+              devices().printer &&
+              (sale.documentType !== 'electronicInvoice' || devices().printer?.kind !== 'hasar')
+            ) {
+              <button
+                class="receipt-pdf-button serial-print-button"
+                type="button"
+                [disabled]="serialPrintBusy() || !!serialPrintResult()"
+                (click)="printSerialReceipt(sale)"
+              >
+                {{
+                  serialPrintBusy()
+                    ? 'Imprimiendo…'
+                    : serialPrintResult()
+                      ? 'Comprobante enviado'
+                      : 'Reintentar impresión'
+                }}
               </button>
             }
-            <button class="receipt-pdf-button preview-receipt-button" type="button" [disabled]="receiptPreviewBusy()" (click)="previewReceipt(sale)">
-              {{receiptPreviewBusy()?'Abriendo…':'Ver comprobante'}}
+            <button
+              class="receipt-pdf-button preview-receipt-button"
+              type="button"
+              [disabled]="receiptPreviewBusy()"
+              (click)="previewReceipt(sale)"
+            >
+              {{ receiptPreviewBusy() ? 'Abriendo…' : 'Ver comprobante' }}
             </button>
-            <button class="receipt-pdf-button save-pdf-button" type="button" [disabled]="receiptPdfBusy()" (click)="saveReceiptPdf(sale)">
+            <button
+              class="receipt-pdf-button save-pdf-button"
+              type="button"
+              [disabled]="receiptPdfBusy()"
+              (click)="saveReceiptPdf(sale)"
+            >
               {{ receiptPdfBusy() ? 'Descargando…' : 'Descargar comprobante' }}
             </button>
           }
-          <button class="finish-button" type="button" [disabled]="receiptPreviewBusy() || receiptPdfBusy() || serialPrintBusy() || fiscalBusy()" (click)="confirmedSale.set(null)">Nueva venta</button>
+          <button
+            class="finish-button"
+            type="button"
+            [disabled]="
+              receiptPreviewBusy() || receiptPdfBusy() || serialPrintBusy() || fiscalBusy()
+            "
+            (click)="confirmedSale.set(null)"
+          >
+            Nueva venta
+          </button>
         </div>
       </section>
     </div>
@@ -915,89 +1939,219 @@
 
   @if (shiftDialog()) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog shift-dialog" role="dialog" aria-modal="true" aria-labelledby="shift-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar ventana de caja" (click)="closedShiftReport() ? leaveClosedShift() : shiftDialog.set(false)">×</button>
+      <section
+        class="pos-dialog shift-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shift-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Cerrar ventana de caja"
+          (click)="closedShiftReport() ? leaveClosedShift() : shiftDialog.set(false)"
+        >
+          ×
+        </button>
         @if (cashierShift() || closedShiftReport()) {
           <p class="eyebrow">{{ session()?.context?.branchName }} · {{ session()?.username }}</p>
         }
-        <h2 id="shift-title">{{ closedShiftReport() ? 'Rendición de caja' : cashierShift() ? 'Caja abierta' : 'Abrir caja' }}</h2>
+        <h2 id="shift-title">
+          {{
+            closedShiftReport()
+              ? 'Rendición de caja'
+              : cashierShift()
+                ? 'Caja abierta'
+                : 'Abrir caja'
+          }}
+        </h2>
         @if (closedShiftReport(); as report) {
           <div class="shift-summary closed-shift-summary" role="status">
-            <span>Caja</span><strong>{{ report.branchName }} · {{ report.terminalName ?? 'Caja histórica' }}</strong>
-            <span>Cajero</span><strong>{{ report.cashierName }}</strong>
-            <span>Apertura</span><strong>{{ report.openedAtUtc | date:'dd/MM/yyyy HH:mm' }}</strong>
-            <span>Cierre</span><strong>{{ report.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</strong>
+            <span>Caja</span
+            ><strong
+              >{{ report.branchName }} · {{ report.terminalName ?? 'Caja histórica' }}</strong
+            >
+            <span>Cajero</span><strong>{{ report.cashierName }}</strong> <span>Apertura</span
+            ><strong>{{ report.openedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</strong> <span>Cierre</span
+            ><strong>{{ report.closedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</strong>
             <span>Fondo inicial</span><strong>{{ formatMoney(report.openingCash) }}</strong>
             <span>Ventas de la caja</span><strong>{{ formatMoney(report.salesTotal) }}</strong>
-            <span>De esas ventas, en efectivo</span><strong>{{ formatMoney(report.cashSales) }}</strong>
-            <span>De esas ventas, por otros medios</span><strong>{{ formatMoney(report.nonCashSales) }}</strong>
-            <span>A cuenta corriente (sin ingreso de caja)</span><strong>{{ formatMoney(report.accountSales) }}</strong>
-            <span>Saldo a favor aplicado (sin ingreso de caja)</span><strong>{{ formatMoney(report.creditApplied) }}</strong>
-            <span>Cobranzas de cuenta en efectivo</span><strong>{{ formatMoney(report.cashCollections) }}</strong>
-            <span>Cobranzas de cuenta por otros medios</span><strong>{{ formatMoney(report.nonCashCollections) }}</strong>
+            <span>De esas ventas, en efectivo</span
+            ><strong>{{ formatMoney(report.cashSales) }}</strong>
+            <span>De esas ventas, por otros medios</span
+            ><strong>{{ formatMoney(report.nonCashSales) }}</strong>
+            <span>A cuenta corriente (sin ingreso de caja)</span
+            ><strong>{{ formatMoney(report.accountSales) }}</strong>
+            <span>Saldo a favor aplicado (sin ingreso de caja)</span
+            ><strong>{{ formatMoney(report.creditApplied) }}</strong>
+            <span>Cobranzas de cuenta en efectivo</span
+            ><strong>{{ formatMoney(report.cashCollections) }}</strong>
+            <span>Cobranzas de cuenta por otros medios</span
+            ><strong>{{ formatMoney(report.nonCashCollections) }}</strong>
             @for (payment of report.paymentBreakdown; track payment.method) {
-              <span>Cobros netos · {{ paymentMethodName(payment.method) }}</span><strong>{{ formatMoney(payment.amount) }}</strong>
+              <span>Cobros netos · {{ paymentMethodName(payment.method) }}</span
+              ><strong>{{ formatMoney(payment.amount) }}</strong>
             }
-            <span>Retiros extraordinarios de efectivo</span><strong>{{ formatMoney(report.cashWithdrawals) }}</strong>
+            <span>Retiros extraordinarios de efectivo</span
+            ><strong>{{ formatMoney(report.cashWithdrawals) }}</strong>
             <span>Efectivo esperado</span><strong>{{ formatMoney(report.expectedCash) }}</strong>
             <span>Efectivo contado</span><strong>{{ formatMoney(report.countedCash ?? 0) }}</strong>
-            <span>Efectivo entregado</span><strong>{{ formatMoney(report.handedCash ?? 0) }}</strong>
-            <span>Diferencia</span><strong>{{ formatMoney(report.cashDifference ?? 0) }}</strong>
+            <span>Efectivo entregado</span
+            ><strong>{{ formatMoney(report.handedCash ?? 0) }}</strong> <span>Diferencia</span
+            ><strong>{{ formatMoney(report.cashDifference ?? 0) }}</strong>
           </div>
-          @if (shiftReportNotice(); as notice) { <p role="status">{{ notice }}</p> }
+          @if (shiftReportNotice(); as notice) {
+            <p role="status">{{ notice }}</p>
+          }
           <div class="dialog-actions">
-            <button type="button" class="secondary-button shift-report-print" (click)="reprintShiftReport()">Imprimir resumen</button>
-            <button type="button" class="secondary-button shift-report-pdf" (click)="downloadShiftReport()">Descargar PDF</button>
-            <button type="button" class="finish-button" (click)="leaveClosedShift()">Salir de la caja</button>
+            <button
+              type="button"
+              class="secondary-button shift-report-print"
+              (click)="reprintShiftReport()"
+            >
+              Imprimir resumen
+            </button>
+            <button
+              type="button"
+              class="secondary-button shift-report-pdf"
+              (click)="downloadShiftReport()"
+            >
+              Descargar PDF
+            </button>
+            <button type="button" class="finish-button" (click)="leaveClosedShift()">
+              Salir de la caja
+            </button>
           </div>
         } @else if (cashierShift(); as shift) {
           <div class="shift-summary">
             <span>Fondo inicial</span><strong>{{ formatMoney(shift.openingCash) }}</strong>
             <span>Ventas de la caja</span><strong>{{ formatMoney(shift.salesTotal) }}</strong>
-            <span>De esas ventas, en efectivo</span><strong>{{ formatMoney(shift.cashSales) }}</strong>
-            <span>Otros medios</span><strong>{{ formatMoney(shift.nonCashSales) }}</strong>
-            <span>A cuenta corriente (sin ingreso de caja)</span><strong>{{ formatMoney(shift.accountSales) }}</strong>
-            <span>Saldo a favor aplicado (sin ingreso de caja)</span><strong>{{ formatMoney(shift.creditApplied) }}</strong>
-            <span>Cobranzas de cuenta en efectivo</span><strong>{{ formatMoney(shift.cashCollections) }}</strong>
+            <span>De esas ventas, en efectivo</span
+            ><strong>{{ formatMoney(shift.cashSales) }}</strong> <span>Otros medios</span
+            ><strong>{{ formatMoney(shift.nonCashSales) }}</strong>
+            <span>A cuenta corriente (sin ingreso de caja)</span
+            ><strong>{{ formatMoney(shift.accountSales) }}</strong>
+            <span>Saldo a favor aplicado (sin ingreso de caja)</span
+            ><strong>{{ formatMoney(shift.creditApplied) }}</strong>
+            <span>Cobranzas de cuenta en efectivo</span
+            ><strong>{{ formatMoney(shift.cashCollections) }}</strong>
             @if ((shift.pendingApprovedCash ?? 0) > 0 || (shift.pendingApprovedNonCash ?? 0) > 0) {
-              <span>Cobros aprobados pendientes de venta · efectivo</span><strong>{{ formatMoney(shift.pendingApprovedCash ?? 0) }}</strong>
-              <span>Cobros aprobados pendientes de venta · otros medios</span><strong>{{ formatMoney(shift.pendingApprovedNonCash ?? 0) }}</strong>
+              <span>Cobros aprobados pendientes de venta · efectivo</span
+              ><strong>{{ formatMoney(shift.pendingApprovedCash ?? 0) }}</strong>
+              <span>Cobros aprobados pendientes de venta · otros medios</span
+              ><strong>{{ formatMoney(shift.pendingApprovedNonCash ?? 0) }}</strong>
             }
-            <span>Cobranzas de cuenta por otros medios</span><strong>{{ formatMoney(shift.nonCashCollections) }}</strong>
+            <span>Cobranzas de cuenta por otros medios</span
+            ><strong>{{ formatMoney(shift.nonCashCollections) }}</strong>
             @for (payment of shift.paymentBreakdown ?? []; track payment.method) {
-              <span>Cobros netos · {{ paymentMethodName(payment.method) }}</span><strong>{{ formatMoney(payment.amount) }}</strong>
+              <span>Cobros netos · {{ paymentMethodName(payment.method) }}</span
+              ><strong>{{ formatMoney(payment.amount) }}</strong>
             }
-            <span>Retiros extraordinarios de efectivo</span><strong>{{ formatMoney(shift.cashWithdrawals ?? 0) }}</strong>
-            <span>Efectivo registrado en caja</span><strong>{{ formatMoney(shift.cashBalance) }}</strong>
-            <small>Apertura de caja {{ shift.id.slice(0, 8) }} · El saldo no es un arqueo físico.</small>
+            <span>Retiros extraordinarios de efectivo</span
+            ><strong>{{ formatMoney(shift.cashWithdrawals ?? 0) }}</strong>
+            <span>Efectivo registrado en caja</span
+            ><strong>{{ formatMoney(shift.cashBalance) }}</strong>
+            <small
+              >Apertura de caja {{ shift.id.slice(0, 8) }} · El saldo no es un arqueo físico.</small
+            >
           </div>
-          <p class="shift-report-guidance">Resumen provisional de la caja abierta. Imprimir o descargar no cierra la caja.</p>
-          @if (shiftReportNotice(); as notice) { <p role="status">{{ notice }}</p> }
+          <p class="shift-report-guidance">
+            Resumen provisional de la caja abierta. Imprimir o descargar no cierra la caja.
+          </p>
+          @if (shiftReportNotice(); as notice) {
+            <p role="status">{{ notice }}</p>
+          }
           <div class="shift-preview-actions">
-            <button type="button" class="secondary-button shift-report-print" [disabled]="shiftLoadState() !== 'ready' || shiftBusy()" (click)="reprintShiftReport()">Imprimir resumen</button>
-            <button type="button" class="secondary-button shift-report-pdf" [disabled]="shiftLoadState() !== 'ready' || shiftBusy()" (click)="downloadShiftReport()">Descargar PDF</button>
+            <button
+              type="button"
+              class="secondary-button shift-report-print"
+              [disabled]="shiftLoadState() !== 'ready' || shiftBusy()"
+              (click)="reprintShiftReport()"
+            >
+              Imprimir resumen
+            </button>
+            <button
+              type="button"
+              class="secondary-button shift-report-pdf"
+              [disabled]="shiftLoadState() !== 'ready' || shiftBusy()"
+              (click)="downloadShiftReport()"
+            >
+              Descargar PDF
+            </button>
           </div>
-          @if (lines().length > 0) { <p class="price-list-lock">Hay un ticket abierto. Cerralo o cancelalo antes de cerrar la caja.</p> }
-          @if (hasPendingWithdrawal()) { <p class="price-list-lock">Hay un retiro pendiente de aprobación. La caja permanecerá abierta.</p> }
-          <label class="quantity-field" for="shift-counted-cash">Efectivo contado al cierre
-            <input id="shift-counted-cash" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftCountedCash()" (input)="updateClosingAmount('counted', $event)" />
+          @if (lines().length > 0) {
+            <p class="price-list-lock">
+              Hay un ticket abierto. Cerralo o cancelalo antes de cerrar la caja.
+            </p>
+          }
+          @if (hasPendingWithdrawal()) {
+            <p class="price-list-lock">
+              Hay un retiro pendiente de aprobación. La caja permanecerá abierta.
+            </p>
+          }
+          <label class="quantity-field" for="shift-counted-cash"
+            >Efectivo contado al cierre
+            <input
+              id="shift-counted-cash"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="shiftCountedCash()"
+              (input)="updateClosingAmount('counted', $event)"
+            />
           </label>
-          <label class="quantity-field" for="shift-handed-cash">Efectivo entregado
-            <input id="shift-handed-cash" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftHandedCash()" (input)="updateClosingAmount('handed', $event)" />
+          <label class="quantity-field" for="shift-handed-cash"
+            >Efectivo entregado
+            <input
+              id="shift-handed-cash"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="shiftHandedCash()"
+              (input)="updateClosingAmount('handed', $event)"
+            />
           </label>
-          @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
+          @if (shiftError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
           <div class="dialog-actions">
-            <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">Volver al POS</button>
-            <button id="close-shift-button" class="finish-button" type="button" [disabled]="shiftBusy() || lines().length > 0 || hasPendingWithdrawal()" (click)="closeCashierShift()">{{ shiftBusy() ? 'Procesando…' : 'Cerrar caja' }}</button>
+            <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">
+              Volver al POS
+            </button>
+            <button
+              id="close-shift-button"
+              class="finish-button"
+              type="button"
+              [disabled]="shiftBusy() || lines().length > 0 || hasPendingWithdrawal()"
+              (click)="closeCashierShift()"
+            >
+              {{ shiftBusy() ? 'Procesando…' : 'Cerrar caja' }}
+            </button>
           </div>
         } @else {
-          <label class="quantity-field" for="opening-cash">Monto que queda en caja
-            <input id="opening-cash" type="text" inputmode="decimal" [appLocalizedDecimal]="shiftOpeningCash()" (input)="updateOpeningCash($event)" />
+          <label class="quantity-field" for="opening-cash"
+            >Monto que queda en caja
+            <input
+              id="opening-cash"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="shiftOpeningCash()"
+              (input)="updateOpeningCash($event)"
+            />
           </label>
-          @if (shiftError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
+          @if (shiftError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
           <div class="dialog-actions">
-            <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">Cancelar</button>
-            <button class="finish-button" type="button" [disabled]="shiftBusy()" (click)="openCashierShift()">{{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}</button>
+            <button class="dialog-cancel" type="button" (click)="shiftDialog.set(false)">
+              Cancelar
+            </button>
+            <button
+              class="finish-button"
+              type="button"
+              [disabled]="shiftBusy()"
+              (click)="openCashierShift()"
+            >
+              {{ shiftBusy() ? 'Abriendo…' : 'Abrir caja' }}
+            </button>
           </div>
         }
       </section>
@@ -1006,66 +2160,165 @@
 
   @if (withdrawalDialog()) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog withdrawal-dialog" role="dialog" aria-modal="true" aria-labelledby="withdrawals-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar ventana de retiro" [disabled]="withdrawalBusy()" (click)="closeWithdrawalDialog()">×</button>
-        <p class="eyebrow">{{ session()?.context?.branchName }} · {{ terminal()?.name }} · {{ session()?.username }}</p>
+      <section
+        class="pos-dialog withdrawal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="withdrawals-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Cerrar ventana de retiro"
+          [disabled]="withdrawalBusy()"
+          (click)="closeWithdrawalDialog()"
+        >
+          ×
+        </button>
+        <p class="eyebrow">
+          {{ session()?.context?.branchName }} · {{ terminal()?.name }} · {{ session()?.username }}
+        </p>
         <h2 id="withdrawals-title">Retiro de efectivo</h2>
         <section class="shift-withdrawals" aria-label="Retiros de la caja">
           <div class="shift-withdrawals-heading">
             <h3>Autorizar y retirar</h3>
-            <button type="button" [disabled]="withdrawalLoading() || withdrawalAuthorizersLoading()" (click)="refreshWithdrawals()">Actualizar</button>
+            <button
+              type="button"
+              [disabled]="withdrawalLoading() || withdrawalAuthorizersLoading()"
+              (click)="refreshWithdrawals()"
+            >
+              Actualizar
+            </button>
           </div>
           @if (shiftLoadState() === 'loading') {
             <p role="status">Consultando el efectivo de esta caja…</p>
           } @else if (shiftLoadState() === 'error') {
-            <p class="pos-error" role="alert">No se pudo consultar el efectivo. Pulsá Actualizar para reintentar.</p>
+            <p class="pos-error" role="alert">
+              No se pudo consultar el efectivo. Pulsá Actualizar para reintentar.
+            </p>
           } @else if (cashierShift(); as shift) {
             <div class="withdrawal-balance" aria-live="polite">
-              <span>Efectivo registrado en caja</span><strong>{{ formatMoney(shift.cashBalance) }}</strong>
-              <span>Disponible para retirar</span><strong class="withdrawal-balance-available">{{ formatMoney(withdrawalAvailableCash()) }}</strong>
+              <span>Efectivo registrado en caja</span
+              ><strong>{{ formatMoney(shift.cashBalance) }}</strong>
+              <span>Disponible para retirar</span
+              ><strong class="withdrawal-balance-available">{{
+                formatMoney(withdrawalAvailableCash())
+              }}</strong>
             </div>
             @if ((shift.pendingApprovedCash ?? 0) > 0) {
-              <p class="withdrawal-balance-note">{{ formatMoney(shift.pendingApprovedCash ?? 0) }} corresponden a cobros de ventas pendientes y no pueden retirarse todavía.</p>
+              <p class="withdrawal-balance-note">
+                {{ formatMoney(shift.pendingApprovedCash ?? 0) }} corresponden a cobros de ventas
+                pendientes y no pueden retirarse todavía.
+              </p>
             }
           } @else {
-            <p class="pos-error" role="alert">La caja ya no está abierta. Actualizá el estado de la caja.</p>
+            <p class="pos-error" role="alert">
+              La caja ya no está abierta. Actualizá el estado de la caja.
+            </p>
           }
-          <p>El responsable presente autoriza con su PIN. Al confirmar, el efectivo se descuenta de esta apertura de caja.</p>
-          <label class="quantity-field" for="withdrawal-amount">Importe
-            <input id="withdrawal-amount" type="text" inputmode="decimal" [appLocalizedDecimal]="withdrawalAmount()" (input)="updateWithdrawalAmount($event)" />
+          <p>
+            El responsable presente autoriza con su PIN. Al confirmar, el efectivo se descuenta de
+            esta apertura de caja.
+          </p>
+          <label class="quantity-field" for="withdrawal-amount"
+            >Importe
+            <input
+              id="withdrawal-amount"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="withdrawalAmount()"
+              (input)="updateWithdrawalAmount($event)"
+            />
           </label>
-          <label class="quantity-field" for="withdrawal-reason">Motivo
-            <input id="withdrawal-reason" type="text" maxlength="500" [value]="withdrawalReason()" (input)="updateWithdrawalReason($event)" />
+          <label class="quantity-field" for="withdrawal-reason"
+            >Motivo
+            <input
+              id="withdrawal-reason"
+              type="text"
+              maxlength="500"
+              [value]="withdrawalReason()"
+              (input)="updateWithdrawalReason($event)"
+            />
           </label>
-          <label class="quantity-field" for="withdrawal-authorizer">Responsable que autoriza
-            <select id="withdrawal-authorizer" [value]="withdrawalAuthorizerId()" (change)="updateWithdrawalAuthorizer($event)">
+          <label class="quantity-field" for="withdrawal-authorizer"
+            >Responsable que autoriza
+            <select
+              id="withdrawal-authorizer"
+              [value]="withdrawalAuthorizerId()"
+              (change)="updateWithdrawalAuthorizer($event)"
+            >
               @for (authorizer of withdrawalAuthorizers(); track authorizer.userId) {
                 <option [value]="authorizer.userId">{{ authorizer.username }}</option>
               }
             </select>
           </label>
           @if (!withdrawalAuthorizersLoading() && withdrawalAuthorizers().length === 0) {
-            <p>Ningún responsable tiene un PIN de retiros habilitado para esta sucursal. Configuralo en Administración → Usuarios.</p>
+            <p>
+              Ningún responsable tiene un PIN de retiros habilitado para esta sucursal. Configuralo
+              en Administración → Usuarios.
+            </p>
           }
-          <label class="quantity-field" for="withdrawal-pin">PIN del responsable
-            <input id="withdrawal-pin" type="password" inputmode="numeric" autocomplete="off"
-              maxlength="6" pattern="[0-9]{6}" [value]="withdrawalPin()" (input)="updateWithdrawalPin($event)" />
+          <label class="quantity-field" for="withdrawal-pin"
+            >PIN del responsable
+            <input
+              id="withdrawal-pin"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              [value]="withdrawalPin()"
+              (input)="updateWithdrawalPin($event)"
+            />
           </label>
-          <button class="finish-button" type="button" [disabled]="withdrawalBusy() || withdrawalAuthorizers().length === 0"
-            (click)="requestWithdrawal()">{{ withdrawalBusy() ? 'Autorizando…' : 'Autorizar retiro y descontar' }}</button>
-          @if (withdrawalSuccess(); as message) { <p class="pos-success" role="status">{{ message }}</p> }
-          @if (withdrawalError(); as error) { <p class="pos-error" role="alert">{{ error }}</p> }
-          @if (withdrawalLoading()) { <p role="status">Consultando retiros…</p> }
+          <button
+            class="finish-button"
+            type="button"
+            [disabled]="withdrawalBusy() || withdrawalAuthorizers().length === 0"
+            (click)="requestWithdrawal()"
+          >
+            {{ withdrawalBusy() ? 'Autorizando…' : 'Autorizar retiro y descontar' }}
+          </button>
+          @if (withdrawalSuccess(); as message) {
+            <p class="pos-success" role="status">{{ message }}</p>
+          }
+          @if (withdrawalError(); as error) {
+            <p class="pos-error" role="alert">{{ error }}</p>
+          }
+          @if (withdrawalLoading()) {
+            <p role="status">Consultando retiros…</p>
+          }
           @for (withdrawal of withdrawals(); track withdrawal.id) {
             <div class="shift-withdrawal-row">
-              <span>{{ withdrawal.requestedAtUtc | date:'dd/MM/yyyy HH:mm' }} · {{ withdrawal.reason }}</span>
+              <span
+                >{{ withdrawal.requestedAtUtc | date: 'dd/MM/yyyy HH:mm' }} ·
+                {{ withdrawal.reason }}</span
+              >
               <strong>{{ formatMoney(withdrawal.amount) }}</strong>
-              <small>{{ withdrawal.status === 'pending' ? 'Pendiente anterior' : withdrawal.status === 'approved' ? 'Aprobado' : 'Rechazado' }}@if (withdrawal.decisionByName) { · {{ withdrawal.decisionByName }} }</small>
+              <small
+                >{{
+                  withdrawal.status === 'pending'
+                    ? 'Pendiente anterior'
+                    : withdrawal.status === 'approved'
+                      ? 'Aprobado'
+                      : 'Rechazado'
+                }}
+                @if (withdrawal.decisionByName) {
+                  · {{ withdrawal.decisionByName }}
+                }
+              </small>
             </div>
           }
         </section>
         <div class="dialog-actions">
-          <button class="dialog-cancel" type="button" [disabled]="withdrawalBusy()" (click)="closeWithdrawalDialog()">Volver al POS</button>
+          <button
+            class="dialog-cancel"
+            type="button"
+            [disabled]="withdrawalBusy()"
+            (click)="closeWithdrawalDialog()"
+          >
+            Volver al POS
+          </button>
         </div>
       </section>
     </div>
@@ -1073,8 +2326,20 @@
 
   @if (inventoryOpen()) {
     <div class="dialog-backdrop">
-      <section class="pos-dialog inventory-dialog" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
-        <button class="dialog-close" type="button" aria-label="Cerrar inventario" (click)="closeInventory()">×</button>
+      <section
+        class="pos-dialog inventory-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inventory-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Cerrar inventario"
+          (click)="closeInventory()"
+        >
+          ×
+        </button>
         <p class="eyebrow">{{ session()?.context?.branchName }}</p>
         <h2 id="inventory-title">Stock de la sucursal</h2>
         @if (inventoryStatus() === 'loading') {
@@ -1082,41 +2347,85 @@
         } @else if (inventoryStatus() === 'error') {
           <p class="pos-error" role="alert">No se pudo consultar el inventario.</p>
         } @else if (inventoryItems().length === 0) {
-          <p>No hay productos activos para cargar stock. Primero deben configurarse en el catálogo.</p>
+          <p>
+            No hay productos activos para cargar stock. Primero deben configurarse en el catálogo.
+          </p>
         } @else {
           <div class="inventory-list">
             @for (item of inventoryItems(); track item.productId) {
               <div class="inventory-row">
-                <span><strong>{{ item.name }}</strong><small>{{ item.code }}</small></span>
-                <span>Físico {{ item.onHand }} · reservado {{ item.reserved }} · disponible {{ item.available }}</span>
+                <span
+                  ><strong>{{ item.name }}</strong
+                  ><small>{{ item.code }}</small></span
+                >
+                <span
+                  >Físico {{ item.onHand }} · reservado {{ item.reserved }} · disponible
+                  {{ item.available }}</span
+                >
               </div>
             }
           </div>
-          <label class="quantity-field" for="inventory-product">Producto
-            <select id="inventory-product" [value]="adjustmentProductId()" (change)="updateAdjustmentProduct($event)">
-              @for (item of inventoryItems(); track item.productId) { <option [value]="item.productId">{{ item.name }} · {{ item.code }}</option> }
+          <label class="quantity-field" for="inventory-product"
+            >Producto
+            <select
+              id="inventory-product"
+              [value]="adjustmentProductId()"
+              (change)="updateAdjustmentProduct($event)"
+            >
+              @for (item of inventoryItems(); track item.productId) {
+                <option [value]="item.productId">{{ item.name }} · {{ item.code }}</option>
+              }
             </select>
           </label>
-          <label class="quantity-field" for="inventory-quantity">Ingreso / ajuste (+/-)
-            <input id="inventory-quantity" type="text" inputmode="decimal" [appLocalizedDecimal]="adjustmentQuantity()" [decimalPlaces]="3" (input)="updateAdjustmentQuantity($event)" />
+          <label class="quantity-field" for="inventory-quantity"
+            >Ingreso / ajuste (+/-)
+            <input
+              id="inventory-quantity"
+              type="text"
+              inputmode="decimal"
+              [appLocalizedDecimal]="adjustmentQuantity()"
+              [decimalPlaces]="3"
+              (input)="updateAdjustmentQuantity($event)"
+            />
           </label>
-          <label class="quantity-field" for="inventory-reason">Motivo
-            <input id="inventory-reason" maxlength="240" [value]="adjustmentReason()" (input)="updateAdjustmentReason($event)" />
+          <label class="quantity-field" for="inventory-reason"
+            >Motivo
+            <input
+              id="inventory-reason"
+              maxlength="240"
+              [value]="adjustmentReason()"
+              (input)="updateAdjustmentReason($event)"
+            />
           </label>
-          @if (inventoryMessage(); as message) { <p role="status">{{ message }}</p> }
+          @if (inventoryMessage(); as message) {
+            <p role="status">{{ message }}</p>
+          }
           <div class="dialog-actions">
             <button class="dialog-cancel" type="button" (click)="closeInventory()">Cerrar</button>
-            <button class="finish-button" type="button" [disabled]="inventoryStatus() === 'loading'" (click)="submitStockAdjustment()">Guardar ajuste</button>
+            <button
+              class="finish-button"
+              type="button"
+              [disabled]="inventoryStatus() === 'loading'"
+              (click)="submitStockAdjustment()"
+            >
+              Guardar ajuste
+            </button>
           </div>
         }
       </section>
     </div>
   }
   @if (saleReturnDialog()) {
-    <app-sale-return-dialog (closed)="saleReturnDialog.set(false)" (changed)="loadCashierShift(); refreshLiveData()" />
+    <app-sale-return-dialog
+      (closed)="saleReturnDialog.set(false)"
+      (changed)="loadCashierShift(); refreshLiveData()"
+    />
   }
   @if (collectionDialog()) {
-    <app-account-collection-dialog [scopeKey]="collectionScopeKey()" (closed)="collectionDialog.set(false)"
-      (completed)="loadCashierShift()" />
+    <app-account-collection-dialog
+      [scopeKey]="collectionScopeKey()"
+      (closed)="collectionDialog.set(false)"
+      (completed)="loadCashierShift()"
+    />
   }
 </div>

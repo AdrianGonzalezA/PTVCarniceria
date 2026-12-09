@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
@@ -5,12 +6,25 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from '../admin/admin-area-tabs';
 import { AdminDetailDialog } from '../admin/admin-detail-dialog';
-import { CompanyRolePermission, UserAssignments, UserDirectoryClient, UserListPage } from '../../core/users/user-directory-client';
+import {
+  CompanyRolePermission,
+  UserAssignments,
+  UserDirectoryClient,
+  UserListPage,
+} from '../../core/users/user-directory-client';
 import { OperationalBranchOption, SessionClient } from '../../core/session/session-client';
 
 @Component({
   selector: 'app-users-page',
-  imports: [CompanyBrand, DatePipe, RouterLink, AdminAreaTabs, AdminDetailDialog],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    DatePipe,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+  ],
   templateUrl: './users-page.html',
   styleUrls: ['./users-theme.scss', './users-page.scss'],
 })
@@ -42,18 +56,27 @@ export class UsersPage implements OnInit {
   protected readonly assignmentRole = signal<UserAssignments['role']>('cashier');
   protected readonly assignmentLoading = signal(false);
   protected readonly assignmentSaving = signal(false);
-  protected readonly assignmentUsername = computed(() => this.pageData()?.items.find((user) =>
-    user.userId === this.assignmentUserId())?.username ?? 'usuario');
+  protected readonly assignmentUsername = computed(
+    () =>
+      this.pageData()?.items.find((user) => user.userId === this.assignmentUserId())?.username ??
+      'usuario',
+  );
   protected readonly passwordUserId = signal<string | null>(null);
   protected readonly pinUserId = signal<string | null>(null);
   protected readonly pinDraft = signal('');
   protected readonly pinSaving = signal(false);
-  protected readonly pinUsername = computed(() => this.pageData()?.items.find((user) =>
-    user.userId === this.pinUserId())?.username ?? 'usuario');
+  protected readonly pinUsername = computed(
+    () =>
+      this.pageData()?.items.find((user) => user.userId === this.pinUserId())?.username ??
+      'usuario',
+  );
   protected readonly resetPasswordDraft = signal('');
   protected readonly resettingPassword = signal(false);
-  protected readonly passwordUsername = computed(() => this.pageData()?.items.find((user) =>
-    user.userId === this.passwordUserId())?.username ?? 'usuario');
+  protected readonly passwordUsername = computed(
+    () =>
+      this.pageData()?.items.find((user) => user.userId === this.passwordUserId())?.username ??
+      'usuario',
+  );
   protected readonly pageData = signal<UserListPage | null>(null);
   protected readonly editingUserId = signal<string | null>(null);
   protected readonly draftUsername = signal('');
@@ -61,9 +84,16 @@ export class UsersPage implements OnInit {
   protected readonly isLoading = signal(true);
   protected readonly isSigningOut = signal(false);
   protected readonly actionUserId = signal<string | null>(null);
-  protected readonly pendingAction = signal<{ userId: string; kind: 'status' | 'sessions'; isActive?: boolean } | null>(null);
-  protected readonly pendingUsername = computed(() => this.pageData()?.items.find((user) =>
-    user.userId === this.pendingAction()?.userId)?.username ?? 'usuario');
+  protected readonly pendingAction = signal<{
+    userId: string;
+    kind: 'status' | 'sessions';
+    isActive?: boolean;
+  } | null>(null);
+  protected readonly pendingUsername = computed(
+    () =>
+      this.pageData()?.items.find((user) => user.userId === this.pendingAction()?.userId)
+        ?.username ?? 'usuario',
+  );
   protected readonly actionMessage = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
@@ -97,9 +127,13 @@ export class UsersPage implements OnInit {
           error: () => this.actionError.set('No se pudo consultar la política de contraseñas.'),
         });
         this.sessionClient.operationalContexts().subscribe({
-          next: (companies) => this.branches.set(companies.find((company) =>
-            company.companyId === session.context?.companyId)?.branches ?? []),
-          error: () => this.actionError.set('No se pudieron cargar las sucursales para asignaciones.'),
+          next: (companies) =>
+            this.branches.set(
+              companies.find((company) => company.companyId === session.context?.companyId)
+                ?.branches ?? [],
+            ),
+          error: () =>
+            this.actionError.set('No se pudieron cargar las sucursales para asignaciones.'),
         });
       },
       error: () => void this.router.navigateByUrl('/'),
@@ -108,8 +142,9 @@ export class UsersPage implements OnInit {
 
   private loadRolePermissions(): void {
     this.usersClient.rolePermissions().subscribe({
-      next: items => this.rolePermissions.set(items),
-      error: () => this.rolePermissionError.set('No se pudieron cargar las funciones de los roles.'),
+      next: (items) => this.rolePermissions.set(items),
+      error: () =>
+        this.rolePermissionError.set('No se pudieron cargar las funciones de los roles.'),
     });
   }
 
@@ -125,10 +160,15 @@ export class UsersPage implements OnInit {
     this.rolePermissionError.set(null);
     this.rolePermissionMessage.set(null);
     this.usersClient.setRolePermission(item.roleCode, item.permissionCode, isGranted).subscribe({
-      next: updated => {
-        this.rolePermissions.update(items => items.map(current =>
-          current.roleCode === updated.roleCode && current.permissionCode === updated.permissionCode
-            ? updated : current));
+      next: (updated) => {
+        this.rolePermissions.update((items) =>
+          items.map((current) =>
+            current.roleCode === updated.roleCode &&
+            current.permissionCode === updated.permissionCode
+              ? updated
+              : current,
+          ),
+        );
         this.rolePermissionSaving.set(null);
         this.rolePermissionMessage.set('Funciones del rol actualizadas para esta empresa.');
       },
@@ -165,8 +205,9 @@ export class UsersPage implements OnInit {
 
   protected toggleCreateBranch(branchId: string, event: Event): void {
     const selected = (event.target as HTMLInputElement).checked;
-    this.createBranchIds.update((ids) => selected
-      ? [...ids, branchId] : ids.filter((id) => id !== branchId));
+    this.createBranchIds.update((ids) =>
+      selected ? [...ids, branchId] : ids.filter((id) => id !== branchId),
+    );
   }
 
   protected updateCreateRole(event: Event): void {
@@ -180,30 +221,46 @@ export class UsersPage implements OnInit {
     const password = this.createPassword();
     const branchIds = this.createBranchIds();
     const role = this.createRole();
-    if (!username || !email || password.length < this.minimumPasswordLength() ||
-        (role !== 'administrator' && branchIds.length === 0) || this.creating()) {
-      this.actionError.set(`Completá usuario, correo, contraseña de al menos ${this.minimumPasswordLength()} caracteres${role !== 'administrator' ? ' y una sucursal' : ''}.`);
+    if (
+      !username ||
+      !email ||
+      password.length < this.minimumPasswordLength() ||
+      (role !== 'administrator' && branchIds.length === 0) ||
+      this.creating()
+    ) {
+      this.actionError.set(
+        `Completá usuario, correo, contraseña de al menos ${this.minimumPasswordLength()} caracteres${role !== 'administrator' ? ' y una sucursal' : ''}.`,
+      );
       return;
     }
     this.creating.set(true);
     this.actionError.set(null);
-    this.usersClient.createUser(username, email, password, role, role === 'administrator' ? [] : branchIds).subscribe({
-      next: () => {
-        this.creating.set(false);
-        this.closeCreate();
-        this.actionMessage.set(role === 'administrator'
-          ? 'Administrador creado para esta empresa.'
-          : role === 'production' ? 'Usuario de Producción creado y asignado a las sucursales seleccionadas.'
-            : 'Cajero creado y asignado a las sucursales seleccionadas.');
-        this.loadUsers(1);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.creating.set(false);
-        this.actionError.set(error.status === 409 ? 'Ya existe ese usuario o correo.' :
-          error.status === 400 ? 'Revisá los datos y las sucursales.' :
-            'No se pudo crear el usuario. Intentá de nuevo.');
-      },
-    });
+    this.usersClient
+      .createUser(username, email, password, role, role === 'administrator' ? [] : branchIds)
+      .subscribe({
+        next: () => {
+          this.creating.set(false);
+          this.closeCreate();
+          this.actionMessage.set(
+            role === 'administrator'
+              ? 'Administrador creado para esta empresa.'
+              : role === 'production'
+                ? 'Usuario de Producción creado y asignado a las sucursales seleccionadas.'
+                : 'Cajero creado y asignado a las sucursales seleccionadas.',
+          );
+          this.loadUsers(1);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.creating.set(false);
+          this.actionError.set(
+            error.status === 409
+              ? 'Ya existe ese usuario o correo.'
+              : error.status === 400
+                ? 'Revisá los datos y las sucursales.'
+                : 'No se pudo crear el usuario. Intentá de nuevo.',
+          );
+        },
+      });
   }
 
   protected openAssignments(userId: string): void {
@@ -235,8 +292,9 @@ export class UsersPage implements OnInit {
 
   protected toggleAssignmentBranch(branchId: string, event: Event): void {
     const selected = (event.target as HTMLInputElement).checked;
-    this.assignmentBranchIds.update((ids) => selected
-      ? [...ids, branchId] : ids.filter((id) => id !== branchId));
+    this.assignmentBranchIds.update((ids) =>
+      selected ? [...ids, branchId] : ids.filter((id) => id !== branchId),
+    );
   }
 
   protected updateAssignmentRole(event: Event): void {
@@ -254,23 +312,28 @@ export class UsersPage implements OnInit {
     }
     this.assignmentSaving.set(true);
     this.actionError.set(null);
-    this.usersClient.replaceAssignments(userId, role,
-      role === 'administrator' ? [] : this.assignmentBranchIds()).subscribe({
-      next: () => {
-        this.assignmentSaving.set(false);
-        this.closeAssignments();
-        this.actionMessage.set('Accesos actualizados. Las sesiones anteriores del usuario se cerraron.');
-      },
-      error: (error: HttpErrorResponse) => {
-        this.assignmentSaving.set(false);
-        const code = error.error?.error?.code;
-        this.actionError.set(code === 'USER_HAS_OPEN_OPERATIONS'
-          ? 'El usuario tiene una caja o ticket abierto que impide cambiar sus accesos.'
-          : code === 'LAST_ADMINISTRATOR_REQUIRED'
-            ? 'La empresa debe conservar al menos un administrador activo.'
-            : 'No se pudieron guardar los accesos.');
-      },
-    });
+    this.usersClient
+      .replaceAssignments(userId, role, role === 'administrator' ? [] : this.assignmentBranchIds())
+      .subscribe({
+        next: () => {
+          this.assignmentSaving.set(false);
+          this.closeAssignments();
+          this.actionMessage.set(
+            'Accesos actualizados. Las sesiones anteriores del usuario se cerraron.',
+          );
+        },
+        error: (error: HttpErrorResponse) => {
+          this.assignmentSaving.set(false);
+          const code = error.error?.error?.code;
+          this.actionError.set(
+            code === 'USER_HAS_OPEN_OPERATIONS'
+              ? 'El usuario tiene una caja o ticket abierto que impide cambiar sus accesos.'
+              : code === 'LAST_ADMINISTRATOR_REQUIRED'
+                ? 'La empresa debe conservar al menos un administrador activo.'
+                : 'No se pudieron guardar los accesos.',
+          );
+        },
+      });
   }
 
   protected openPasswordReset(userId: string): void {
@@ -293,7 +356,9 @@ export class UsersPage implements OnInit {
     const userId = this.passwordUserId();
     const password = this.resetPasswordDraft();
     if (!userId || password.length < this.minimumPasswordLength() || this.resettingPassword()) {
-      this.actionError.set(`La contraseña nueva debe tener al menos ${this.minimumPasswordLength()} caracteres.`);
+      this.actionError.set(
+        `La contraseña nueva debe tener al menos ${this.minimumPasswordLength()} caracteres.`,
+      );
       return;
     }
     this.resettingPassword.set(true);
@@ -341,8 +406,15 @@ export class UsersPage implements OnInit {
     this.usersClient.setWithdrawalPin(userId, this.pinDraft()).subscribe({
       next: () => {
         this.pinSaving.set(false);
-        this.pageData.update(page => page && ({ ...page, items: page.items.map(user =>
-          user.userId === userId ? { ...user, hasWithdrawalPin: true } : user) }));
+        this.pageData.update(
+          (page) =>
+            page && {
+              ...page,
+              items: page.items.map((user) =>
+                user.userId === userId ? { ...user, hasWithdrawalPin: true } : user,
+              ),
+            },
+        );
         this.closePinEditor();
         this.actionMessage.set('PIN de autorización de retiros actualizado.');
       },
@@ -428,14 +500,17 @@ export class UsersPage implements OnInit {
   }
 
   private executeToggleUser(userId: string, isActive: boolean): void {
-
     this.actionUserId.set(userId);
     this.actionMessage.set(null);
     this.actionError.set(null);
     this.usersClient.update(userId, { isActive: !isActive }).subscribe({
       next: (updatedUser) => {
         this.replaceUser(updatedUser);
-        this.actionMessage.set(isActive ? 'Usuario inactivado y sesiones cerradas.' : 'Usuario reactivado. Las sesiones anteriores no se restauraron.');
+        this.actionMessage.set(
+          isActive
+            ? 'Usuario inactivado y sesiones cerradas.'
+            : 'Usuario reactivado. Las sesiones anteriores no se restauraron.',
+        );
         this.actionUserId.set(null);
         this.pendingAction.set(null);
       },
@@ -447,7 +522,7 @@ export class UsersPage implements OnInit {
               : 'No podés inactivar tu propia cuenta desde esta pantalla.'
             : error.status === 403
               ? 'No tenés permiso para modificar usuarios.'
-            : 'No se pudo actualizar el usuario. Revisá la conexión e intentá de nuevo.',
+              : 'No se pudo actualizar el usuario. Revisá la conexión e intentá de nuevo.',
         );
         this.actionUserId.set(null);
         this.pendingAction.set(null);
@@ -461,7 +536,6 @@ export class UsersPage implements OnInit {
   }
 
   private executeRevokeSessions(userId: string): void {
-
     this.actionUserId.set(userId);
     this.actionMessage.set(null);
     this.actionError.set(null);
@@ -477,7 +551,7 @@ export class UsersPage implements OnInit {
             ? 'No podés cerrar tus propias sesiones desde esta pantalla.'
             : error.status === 403
               ? 'No tenés permiso para cerrar sesiones.'
-            : 'No se pudieron cerrar las sesiones. Revisá la conexión e intentá de nuevo.',
+              : 'No se pudieron cerrar las sesiones. Revisá la conexión e intentá de nuevo.',
         );
         this.actionUserId.set(null);
         this.pendingAction.set(null);
@@ -509,15 +583,20 @@ export class UsersPage implements OnInit {
     });
   }
 
+  private searchRevision = 0;
+
   private loadUsers(page: number): void {
+    const revision = ++this.searchRevision;
     this.isLoading.set(true);
     this.loadError.set(null);
     this.usersClient.list(page, 20, this.appliedSearch()).subscribe({
       next: (result) => {
+        if (revision !== this.searchRevision) return;
         this.pageData.set(result);
         this.isLoading.set(false);
       },
       error: (error: HttpErrorResponse) => {
+        if (revision !== this.searchRevision) return;
         this.isLoading.set(false);
         if (error.status === 401) {
           void this.router.navigateByUrl('/');
@@ -533,8 +612,15 @@ export class UsersPage implements OnInit {
   }
 
   private replaceUser(updatedUser: NonNullable<UserListPage['items'][number]>): void {
-    this.pageData.update((page) => page
-      ? { ...page, items: page.items.map((user) => user.userId === updatedUser.userId ? updatedUser : user) }
-      : page);
+    this.pageData.update((page) =>
+      page
+        ? {
+            ...page,
+            items: page.items.map((user) =>
+              user.userId === updatedUser.userId ? updatedUser : user,
+            ),
+          }
+        : page,
+    );
   }
 }

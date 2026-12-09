@@ -4,7 +4,7 @@ Pedido autorizado el 09/12/2026. Acceso desde Administración → Negocio → Co
 
 ## Comportamiento
 
-- Listado paginado de ventas y NC: tickets internos, tickets fiscales, facturas electrónicas y NC A/B. Filtros por sucursal, fechas argentinas, clase y búsqueda por número de comprobante, nombre, documento o identificador.
+- Listado paginado sin texto y sugerencias al buscar ventas y NC: tickets internos, tickets fiscales, facturas electrónicas y NC A/B. Filtros por sucursal, fechas argentinas, clase y búsqueda por número de comprobante, DEV o identificador; coincidencias en desplegable debajo del campo.
 - Ver copia en el POS, reimprimir mediante selector de impresora del sistema y guardar copia PDF. Copias marcadas REIMPRESIÓN y con número, CAE, fecha e importes originales. No se utiliza el comando fiscal de emisión de la Hasar.
 - Leer precios, descuentos, impuestos y datos fiscales persistidos; no reconstruir desde precios o impuestos actuales. No emitir comprobantes, mover dinero/stock ni alterar el estado de ventas o devoluciones.
 - Comprobantes fiscales sin autorización o datos completos quedan identificados y bloqueados para reimpresión fiscal. No sustituirlos silenciosamente por un ticket interno.

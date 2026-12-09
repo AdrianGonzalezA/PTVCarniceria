@@ -1,13 +1,22 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, output, signal } from '@angular/core';
-import { AdminProductTaxClient, TaxProductPage, TaxProductRow } from '../../core/admin/admin-product-tax-client';
-import { AdminTaxAssignmentClient, AssignmentResult, OtherTaxAssignment } from '../../core/admin/admin-tax-assignment-client';
+import {
+  AdminProductTaxClient,
+  TaxProductPage,
+  TaxProductRow,
+} from '../../core/admin/admin-product-tax-client';
+import {
+  AdminTaxAssignmentClient,
+  AssignmentResult,
+  OtherTaxAssignment,
+} from '../../core/admin/admin-tax-assignment-client';
 import { AdminTaxCatalogClient, TaxCatalogEntry } from '../../core/admin/admin-tax-catalog-client';
 import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-tax-assignment-panel',
-  imports: [AdminDetailDialog, DatePipe],
+  imports: [AutocompleteDirective, SearchGridDirective, AdminDetailDialog, DatePipe],
   templateUrl: './tax-assignment-panel.html',
   styleUrls: ['./categories-page.scss', './tax-assignment-panel.scss'],
 })
@@ -61,23 +70,36 @@ export class TaxAssignmentPanel implements OnInit {
     if (this.selectedTax()?.kind === 'iva') this.isAssigned.set(true);
     this.saveError.set(null);
   }
-  protected scopeChanged(scope: 'selected' | 'all'): void { this.scope.set(scope); }
+  protected scopeChanged(scope: 'selected' | 'all'): void {
+    this.scope.set(scope);
+  }
   protected actionChanged(event: Event): void {
     this.isAssigned.set((event.target as HTMLSelectElement).value === 'assign');
   }
   protected searchChanged(event: Event): void {
     this.productSearch.set((event.target as HTMLInputElement).value);
   }
-  protected runSearch(): void { this.productPage.set(1); this.loadProducts(); }
+  protected runSearch(): void {
+    this.productPage.set(1);
+    this.loadProducts();
+  }
   protected changePage(delta: number): void {
     this.productPage.update((value) => value + delta);
     this.loadProducts();
   }
-  protected pageCount(total: number): number { return Math.ceil(total / 25); }
-  protected isSelected(id: string): boolean { return this.selectedIds().includes(id); }
+  protected pageCount(total: number): number {
+    return Math.ceil(total / 25);
+  }
+  protected isSelected(id: string): boolean {
+    return this.selectedIds().includes(id);
+  }
+  protected selectSuggestedProduct(id: string): void {
+    this.selectedIds.update((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  }
+
   protected toggleProduct(id: string, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
-    this.selectedIds.update((ids) => checked ? [...ids, id] : ids.filter((item) => item !== id));
+    this.selectedIds.update((ids) => (checked ? [...ids, id] : ids.filter((item) => item !== id)));
   }
 
   protected loadProducts(): void {
@@ -155,8 +177,10 @@ export class TaxAssignmentPanel implements OnInit {
 
   private confirmation(tax: TaxCatalogEntry, count: number): string {
     const action = this.isAssigned() ? 'Aplicar' : 'Quitar';
-    const fiscalWarning = tax.kind === 'iva' && !this.isAssigned()
-      ? ' Los artículos que tengan esta alícuota quedarán sin regla de IVA vigente para facturas nuevas.' : '';
+    const fiscalWarning =
+      tax.kind === 'iva' && !this.isAssigned()
+        ? ' Los artículos que tengan esta alícuota quedarán sin regla de IVA vigente para facturas nuevas.'
+        : '';
     return `¿${action} ${tax.name} a ${count} artículos? No cambia ventas anteriores.${fiscalWarning}`;
   }
 
@@ -168,7 +192,9 @@ export class TaxAssignmentPanel implements OnInit {
       next: (result: AssignmentResult) => {
         this.saving.set(false);
         this.selectedIds.set([]);
-        this.saveSuccess.set(`${result.changedCount} de ${result.affectedCount} artículos actualizados.`);
+        this.saveSuccess.set(
+          `${result.changedCount} de ${result.affectedCount} artículos actualizados.`,
+        );
         if (this.historyProduct()) this.viewHistory(this.historyProduct()!);
         this.loadProducts();
         this.updated.emit();

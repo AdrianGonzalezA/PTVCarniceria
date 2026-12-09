@@ -180,6 +180,7 @@ app.MapAdminCloverOAuthEndpoints();
 app.MapAdminTerminalEndpoints();
 app.MapAdminBranchDeviceEndpoints();
 app.MapAdminHistoryEndpoints();
+app.MapAdminReceiptEndpoints();
 app.MapFiscalSalesBookEndpoints();
 app.MapAdminCustomerEndpoints();
 app.MapAdminExcelImportEndpoints();

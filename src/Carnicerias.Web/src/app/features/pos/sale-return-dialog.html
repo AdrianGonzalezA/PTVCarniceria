@@ -25,6 +25,14 @@
           <label for="return-search"
             >Cliente, CUIT o número de comprobante<input
               id="return-search"
+              [appAutocomplete]="sales()"
+              [autocompleteFields]="['customerName', 'receiptNumber', 'id']"
+              [autocompleteFilter]="false"
+              autocompleteValueField="id"
+              [autocompleteLoading]="busy()"
+              (autocompleteQuery)="search()"
+              (autocompleteValueChange)="searchText.set($event)"
+              (autocompleteSelected)="selectSale($event.id)"
               type="search"
               maxlength="100"
               autocomplete="off"
@@ -43,7 +51,7 @@
           /></label>
           <button type="button" [disabled]="busy()" (click)="search()">Buscar</button>
         </div>
-        <div class="return-sale-list">
+        <div class="return-sale-list" [appSearchGrid]="searchText()">
           @for (sale of sales(); track sale.id) {
             <button
               type="button"

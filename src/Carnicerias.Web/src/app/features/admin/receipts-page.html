@@ -1,0 +1,224 @@
+<main class="admin-shell">
+  <header class="app-header">
+    <a class="brand" routerLink="/admin" aria-label="Volver a administración"
+      ><app-company-brand subtitle="Administración"
+    /></a>
+    @if (session(); as current) {
+      <div class="account-bar">
+        <span>{{ current.username }}</span>
+      </div>
+    }
+  </header>
+  <div class="workspace">
+    <app-admin-area-tabs area="business" /><a class="back-link" routerLink="/admin"
+      >← Volver a negocio</a
+    >
+    <p class="eyebrow">Comprobantes guardados</p>
+    <h1>Comprobantes y reimpresión</h1>
+    <p class="intro">
+      Consultá facturas, tickets y notas de crédito. Las copias conservan su fecha, número e
+      importes originales. La impresión y el PDF se realizan desde la aplicación POS.
+    </p>
+    @if (session()?.context; as context) {
+      <section class="context-bar" aria-label="Empresa de los comprobantes">
+        <div>
+          <span>Empresa</span><strong>{{ context.companyName }}</strong>
+        </div>
+      </section>
+    }
+    <section class="category-panel" aria-labelledby="receipts-title" [attr.aria-busy]="loading()">
+      <header class="panel-heading">
+        <div>
+          <h2 id="receipts-title">Buscar comprobantes</h2>
+          <p>
+            No necesitás abrir una caja. Reimprimir genera una copia; no emite otra factura ni
+            registra otro cobro.
+          </p>
+        </div>
+      </header>
+      <form class="receipt-filters" (submit)="apply($event)">
+        <label for="receipt-search"
+          >Número de comprobante, DEV o identificación<input
+            id="receipt-search"
+            [appAutocomplete]="data()?.items ?? []"
+            [autocompleteLabel]="receiptSuggestion"
+            [autocompleteValue]="receiptSearchValue"
+            [autocompleteFilter]="false"
+            [autocompleteLoading]="loading()"
+            (autocompleteQuery)="selectedReceipt.set(null); apply()"
+            (autocompleteValueChange)="search.set($event)"
+            (autocompleteSelected)="selectedReceipt.set($event)"
+            type="search"
+            maxlength="100"
+            autocomplete="off"
+            [value]="search()"
+            (input)="selectedReceipt.set(null); search.set(value($event))"
+        /></label>
+        <label for="receipt-kind"
+          >Tipo<select id="receipt-kind" [value]="kind()" (change)="selectKind($event)">
+            <option value="">Todos</option>
+            <option value="electronicInvoice">Facturas electrónicas</option>
+            <option value="fiscalTicket">Tickets fiscales</option>
+            <option value="nonFiscalTicket">Tickets no fiscales</option>
+            <option value="creditNote">Notas de crédito</option>
+          </select></label
+        >
+        <label for="receipt-branch"
+          >Sucursal<select
+            id="receipt-branch"
+            [value]="branchId()"
+            (change)="branchId.set(value($event))"
+          >
+            <option value="">Todas</option>
+            @for (branch of branches(); track branch.id) {
+              <option [value]="branch.id">
+                {{ branch.name }}{{ branch.isActive ? '' : ' (inactiva)' }}
+              </option>
+            }
+          </select></label
+        >
+        <label for="receipt-from"
+          >Desde<input
+            id="receipt-from"
+            type="date"
+            [value]="from()"
+            (change)="from.set(value($event))" /></label
+        ><label for="receipt-to"
+          >Hasta<input
+            id="receipt-to"
+            type="date"
+            [value]="to()"
+            (change)="to.set(value($event))" /></label
+        ><button type="submit" [disabled]="loading()">Buscar</button>
+      </form>
+      @if (error(); as error) {
+        <p class="error-message" role="alert">{{ error }}</p>
+      }
+      @if (message(); as message) {
+        <p class="state-message" role="status">{{ message }}</p>
+      }
+      @if (loading()) {
+        <p class="state-message" role="status">Consultando comprobantes…</p>
+      } @else if (data()?.items?.length) {
+        <div class="table-wrap" [appSearchGrid]="search()">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Comprobante</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Sucursal</th>
+                <th scope="col" class="numeric-value">Total</th>
+                <th scope="col">Copias</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data()!.items; track item.id) {
+                <tr>
+                  <td>{{ item.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <strong>{{ title(item) }}</strong
+                    ><small>{{ reference(item) }}</small>
+                    @if (item.returnNumber) {
+                      <small>DEV {{ item.returnNumber }}</small>
+                    }
+                  </td>
+                  <td>
+                    {{ item.customer }}
+                    @if (item.document) {
+                      <small>{{ item.document }}</small>
+                    }
+                  </td>
+                  <td>{{ item.branchName }}</td>
+                  <td class="numeric-value">$ {{ item.total | number: '1.2-2' }}</td>
+                  <td>
+                    <div class="receipt-actions">
+                      <button
+                        class="secondary-button receipt-preview"
+                        type="button"
+                        [disabled]="!item.canReprint || !!busyId()"
+                        (click)="act(item, 'preview')"
+                        [attr.aria-label]="'Ver ' + title(item) + ' ' + reference(item)"
+                      >
+                        Ver</button
+                      ><button
+                        class="receipt-print"
+                        type="button"
+                        [disabled]="!item.canReprint || !!busyId()"
+                        (click)="act(item, 'print')"
+                        [attr.aria-label]="'Reimprimir ' + title(item) + ' ' + reference(item)"
+                      >
+                        Reimprimir</button
+                      ><button
+                        class="secondary-button receipt-save"
+                        type="button"
+                        [disabled]="!item.canReprint || !!busyId()"
+                        (click)="act(item, 'pdf')"
+                        [attr.aria-label]="'Guardar PDF de ' + title(item) + ' ' + reference(item)"
+                      >
+                        PDF
+                      </button>
+                    </div>
+                    <small class="receipt-status">{{ state(item) }}</small>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="state-message" role="status">No hay comprobantes para estos filtros.</p>
+      }
+      @if (selectedReceipt(); as item) {
+        <section class="context-bar" aria-label="Comprobante seleccionado">
+          <strong>{{ title(item) }} {{ reference(item) }}</strong
+          ><span
+            >{{ item.date | date: 'dd/MM/yyyy HH:mm' }} · $ {{ item.total | number: '1.2-2' }}</span
+          >
+          <div class="receipt-actions">
+            <button
+              type="button"
+              [disabled]="!item.canReprint || !!busyId()"
+              (click)="act(item, 'preview')"
+            >
+              Ver</button
+            ><button
+              type="button"
+              [disabled]="!item.canReprint || !!busyId()"
+              (click)="act(item, 'print')"
+            >
+              Reimprimir</button
+            ><button
+              type="button"
+              [disabled]="!item.canReprint || !!busyId()"
+              (click)="act(item, 'pdf')"
+            >
+              PDF
+            </button>
+          </div>
+          <small>{{ state(item) }}</small>
+        </section>
+      }
+      <footer class="receipt-pagination">
+        <span>{{ data()?.totalItems ?? 0 }} comprobantes · Página {{ page() }}</span>
+        <div>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="loading() || page() <= 1"
+            (click)="changePage(-1)"
+          >
+            Anterior</button
+          ><button
+            type="button"
+            class="secondary-button receipt-next"
+            [disabled]="loading() || page() * 30 >= (data()?.totalItems ?? 0)"
+            (click)="changePage(1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</main>

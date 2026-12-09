@@ -3,7 +3,11 @@
     <a class="brand" routerLink="/admin" aria-label="Volver a administración">
       <app-company-brand subtitle="Administración" />
     </a>
-    @if (session(); as current) { <div class="account-bar"><span>{{ current.username }}</span></div> }
+    @if (session(); as current) {
+      <div class="account-bar">
+        <span>{{ current.username }}</span>
+      </div>
+    }
   </header>
 
   <div class="workspace">
@@ -11,12 +15,19 @@
     <a class="back-link" routerLink="/admin">← Volver a negocio</a>
     <p class="eyebrow">Inventario</p>
     <h1>Existencias</h1>
-    <p class="intro">Consultá el stock disponible y registrá entradas o salidas. La descripción del ajuste es opcional.</p>
+    <p class="intro">
+      Consultá el stock disponible y registrá entradas o salidas. La descripción del ajuste es
+      opcional.
+    </p>
 
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Contexto de trabajo">
-        <div><span>Empresa</span><strong>{{ context.companyName }}</strong></div>
-        <div><span>Sucursal</span><strong>{{ context.branchName }}</strong></div>
+        <div>
+          <span>Empresa</span><strong>{{ context.companyName }}</strong>
+        </div>
+        <div>
+          <span>Sucursal</span><strong>{{ context.branchName }}</strong>
+        </div>
         <a routerLink="/">Cambiar sucursal</a>
       </section>
     }
@@ -25,43 +36,119 @@
       <header class="panel-heading">
         <div>
           <h2 id="stock-title">Stock de esta sucursal</h2>
-          <p>El saldo contable incluye stock genérico y piezas trazables. Sus disponibilidades se muestran por separado. Cada ajuste deja un movimiento.</p>
+          <p>
+            El saldo contable incluye stock genérico y piezas trazables. Sus disponibilidades se
+            muestran por separado. Cada ajuste deja un movimiento.
+          </p>
         </div>
         <div class="admin-import-heading-actions">
-          <app-admin-excel-import-actions kind="stock" [disabled]="loading() || saving()" (completed)="load()" />
-          <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">Actualizar</button>
+          <app-admin-excel-import-actions
+            kind="stock"
+            [disabled]="loading() || saving()"
+            (completed)="load()"
+          />
+          <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">
+            Actualizar
+          </button>
         </div>
       </header>
 
-      @if (actionMessage(); as message) { <p class="success-message" role="status">{{ message }}</p> }
+      @if (actionMessage(); as message) {
+        <p class="success-message" role="status">{{ message }}</p>
+      }
       <div class="search-form">
         <label for="stock-search">Buscar artículo</label>
-        <input id="stock-search" type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Nombre o código" />
+        <input
+          id="stock-search"
+          [appAutocomplete]="visibleItems()"
+          [autocompleteFields]="['code', 'name']"
+          [autocompleteFilter]="false"
+          (autocompleteValueChange)="search.set($event)"
+          (autocompleteSelected)="startAdjustment($event)"
+          type="search"
+          [value]="search()"
+          (input)="updateSearch($event)"
+          placeholder="Nombre o código"
+        />
       </div>
 
       @if (loading()) {
         <p class="state-message" role="status">Cargando existencias…</p>
       } @else if (loadError(); as error) {
-        <p class="error-message" role="alert">{{ error }} <button type="button" (click)="load()">Reintentar</button></p>
+        <p class="error-message" role="alert">
+          {{ error }} <button type="button" (click)="load()">Reintentar</button>
+        </p>
       } @else if (visibleItems().length === 0) {
-        <p class="state-message" role="status">{{ search() ? 'No se encontraron artículos.' : 'Todavía no hay artículos activos.' }}</p>
+        <p class="state-message" role="status">
+          {{ search() ? 'No se encontraron artículos.' : 'Todavía no hay artículos activos.' }}
+        </p>
       } @else {
-        <div class="table-wrap">
+        <div class="table-wrap" [appSearchGrid]="search()">
           <table>
-            <thead><tr><th scope="col">Artículo</th><th scope="col" class="numeric-value">Saldo contable</th><th scope="col" class="numeric-value">Reservado</th><th scope="col" class="numeric-value">Inmovilizado</th><th scope="col" class="numeric-value">Genérico disponible</th><th scope="col" class="numeric-value">Piezas disponibles</th><th scope="col">Acción</th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">Artículo</th>
+                <th scope="col" class="numeric-value">Saldo contable</th>
+                <th scope="col" class="numeric-value">Reservado</th>
+                <th scope="col" class="numeric-value">Inmovilizado</th>
+                <th scope="col" class="numeric-value">Genérico disponible</th>
+                <th scope="col" class="numeric-value">Piezas disponibles</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
             <tbody>
               @for (item of visibleItems(); track item.productId) {
                 <tr class="stock-row">
-                  <td><strong>{{ item.name }}</strong><small>{{ item.code }}</small></td>
-                  <td class="numeric-value">{{ formatQuantity(item.onHand, item) }} {{ item.unit ?? 'u.' }}</td>
-                  <td class="numeric-value">{{ formatQuantity(item.reserved, item) }} {{ item.unit ?? 'u.' }}</td>
-                  <td class="numeric-value">{{ formatQuantity(item.quarantined ?? 0, item) }} {{ item.unit ?? 'u.' }}</td>
-                  <td class="numeric-value">{{ item.reconciliationLocked ? 'En conteo' : formatQuantity(item.genericAvailable ?? item.available, item) }} {{ item.reconciliationLocked ? '' : item.unit ?? 'u.' }}</td>
-                  <td class="numeric-value">{{ item.reconciliationLocked ? 'En conteo' : formatQuantity(item.protectedAvailable ?? 0, item) }} {{ item.reconciliationLocked ? '' : item.unit ?? 'u.' }}</td>
                   <td>
-                    <button type="button" class="secondary-button" [disabled]="saving() || item.reconciliationLocked" (click)="startAdjustment(item)">Ajustar</button>
+                    <strong>{{ item.name }}</strong
+                    ><small>{{ item.code }}</small>
+                  </td>
+                  <td class="numeric-value">
+                    {{ formatQuantity(item.onHand, item) }} {{ item.unit ?? 'u.' }}
+                  </td>
+                  <td class="numeric-value">
+                    {{ formatQuantity(item.reserved, item) }} {{ item.unit ?? 'u.' }}
+                  </td>
+                  <td class="numeric-value">
+                    {{ formatQuantity(item.quarantined ?? 0, item) }} {{ item.unit ?? 'u.' }}
+                  </td>
+                  <td class="numeric-value">
+                    {{
+                      item.reconciliationLocked
+                        ? 'En conteo'
+                        : formatQuantity(item.genericAvailable ?? item.available, item)
+                    }}
+                    {{ item.reconciliationLocked ? '' : (item.unit ?? 'u.') }}
+                  </td>
+                  <td class="numeric-value">
+                    {{
+                      item.reconciliationLocked
+                        ? 'En conteo'
+                        : formatQuantity(item.protectedAvailable ?? 0, item)
+                    }}
+                    {{ item.reconciliationLocked ? '' : (item.unit ?? 'u.') }}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      [disabled]="saving() || item.reconciliationLocked"
+                      (click)="startAdjustment(item)"
+                    >
+                      Ajustar
+                    </button>
                     @if (session()?.context?.permissions?.includes('organization.manage')) {
-                      <a class="secondary-button" routerLink="/admin/history" [queryParams]="{ tab: 'stock', branchId: session()?.context?.branchId, productId: item.productId, productCode: item.code }">Ver kardex</a>
+                      <a
+                        class="secondary-button"
+                        routerLink="/admin/history"
+                        [queryParams]="{
+                          tab: 'stock',
+                          branchId: session()?.context?.branchId,
+                          productId: item.productId,
+                          productCode: item.code,
+                        }"
+                        >Ver kardex</a
+                      >
                     }
                   </td>
                 </tr>
@@ -72,20 +159,59 @@
       }
     </section>
     @if (selected(); as item) {
-      <app-admin-detail-dialog labelledBy="stock-adjustment-title" initialFocusId="stock-delta" [compact]="true"
-        [canClose]="!saving()" (closed)="cancelAdjustment()">
-        <form class="editor-form stock-form" [formGroup]="adjustmentForm" (ngSubmit)="saveAdjustment()">
+      <app-admin-detail-dialog
+        labelledBy="stock-adjustment-title"
+        initialFocusId="stock-delta"
+        [compact]="true"
+        [canClose]="!saving()"
+        (closed)="cancelAdjustment()"
+      >
+        <form
+          class="editor-form stock-form"
+          [formGroup]="adjustmentForm"
+          (ngSubmit)="saveAdjustment()"
+        >
           <h2 id="stock-adjustment-title">Ajustar {{ item.name }}</h2>
-          <p>Saldo contable: {{ formatQuantity(item.onHand, item) }} {{ item.unit ?? 'u.' }} · Reservado: {{ formatQuantity(item.reserved, item) }} · Inmovilizado: {{ formatQuantity(item.quarantined ?? 0, item) }} · Genérico disponible: {{ formatQuantity(item.genericAvailable ?? item.available, item) }} · Piezas disponibles: {{ formatQuantity(item.protectedAvailable ?? 0, item) }}</p>
-          <label for="stock-delta">Variación de cantidad (positiva para entrada, negativa para salida)</label>
-          <input id="stock-delta" type="text" [attr.inputmode]="item.saleMode === 'unit' ? 'numeric' : 'decimal'" formControlName="quantityDelta" [appLocalizedDecimal]="adjustmentForm.controls.quantityDelta.value" [decimalPlaces]="item.saleMode === 'unit' ? 0 : 3" aria-describedby="stock-delta-help" required />
-          <p id="stock-delta-help" class="field-hint">{{ item.saleMode === 'unit' ? 'Sólo unidades enteras.' : 'Hasta tres decimales.' }}</p>
+          <p>
+            Saldo contable: {{ formatQuantity(item.onHand, item) }} {{ item.unit ?? 'u.' }} ·
+            Reservado: {{ formatQuantity(item.reserved, item) }} · Inmovilizado:
+            {{ formatQuantity(item.quarantined ?? 0, item) }} · Genérico disponible:
+            {{ formatQuantity(item.genericAvailable ?? item.available, item) }} · Piezas
+            disponibles: {{ formatQuantity(item.protectedAvailable ?? 0, item) }}
+          </p>
+          <label for="stock-delta"
+            >Variación de cantidad (positiva para entrada, negativa para salida)</label
+          >
+          <input
+            id="stock-delta"
+            type="text"
+            [attr.inputmode]="item.saleMode === 'unit' ? 'numeric' : 'decimal'"
+            formControlName="quantityDelta"
+            [appLocalizedDecimal]="adjustmentForm.controls.quantityDelta.value"
+            [decimalPlaces]="item.saleMode === 'unit' ? 0 : 3"
+            aria-describedby="stock-delta-help"
+            required
+          />
+          <p id="stock-delta-help" class="field-hint">
+            {{ item.saleMode === 'unit' ? 'Sólo unidades enteras.' : 'Hasta tres decimales.' }}
+          </p>
           <label for="stock-reason">Descripción (opcional)</label>
           <input id="stock-reason" formControlName="reason" maxlength="240" autocomplete="off" />
-          @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+          @if (actionError(); as error) {
+            <p class="error-message" role="alert">{{ error }}</p>
+          }
           <div class="editor-actions">
-            <button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Registrar ajuste' }}</button>
-            <button type="button" class="secondary-button" [disabled]="saving()" (click)="cancelAdjustment()">Cancelar</button>
+            <button type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando…' : 'Registrar ajuste' }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="saving()"
+              (click)="cancelAdjustment()"
+            >
+              Cancelar
+            </button>
           </div>
         </form>
       </app-admin-detail-dialog>

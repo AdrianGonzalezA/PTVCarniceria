@@ -11,40 +11,39 @@
   @if (listError(); as message) {
     <div class="message error" role="alert"><span>{{ message }}</span>
       @if (!unsupported()) { <button type="button" (click)="load(page())">Reintentar</button> }</div>
-  }
-  @if (actionError(); as message) {
+  } @if (actionError(); as message) {
     <p class="message error" role="alert">{{ message }}</p>
-  }
-  @if (loading()) {
+  } @if (loading()) {
     <p class="message" role="status">Cargando conexiones…</p>
   } @else if (totalCount() === 0 && !listError()) {
     <p class="message" role="status">Todavía no hay conexiones configuradas para esta empresa.</p>
   } @else if (totalCount() > 0) {
-    <ul class="connections-list">
-      @for (connection of connections(); track connection.installationId) {
-        <li>
-          <div class="connection-title">
+  <ul class="connections-list">
+    @for (connection of connections(); track connection.installationId) {
+    <li>
+      <div class="connection-title">
             <h3>{{ connection.label }}</h3>
             <span class="state" [class.inactive]="!connection.isActive">
               {{ connection.isActive ? 'Activa' : 'Inactiva' }}
             </span>
           </div>
-          <p class="destination">{{ connection.destinationUrl }}</p>
-          <dl>
+      <p class="destination">{{ connection.destinationUrl }}</p>
+      <dl>
             <div><dt>Instalación</dt><dd>{{ connection.installationId }}</dd></div>
             <div><dt>Empresa remota</dt><dd>{{ connection.remoteCompanyId }}</dd></div>
             <div><dt>Sucursal remota</dt><dd>{{ connection.remoteBranchId }}</dd></div>
           </dl>
-          <p class="credential-state">
-            {{ connection.hasCredential ? 'Credencial configurada' : 'Credencial no disponible' }} ·
+      <p class="credential-state">
+        {{ connection.hasCredential ? 'Credencial configurada' : 'Credencial no disponible' }} ·
             @switch (connection.lastCheckStatus) {
               @case ('available') { Última comprobación: disponible }
               @case ('unavailable') { Última comprobación: no disponible }
               @default { Sin comprobar }
-            }
-            @if (connection.lastCheckedAtUtc) { · {{ connection.lastCheckedAtUtc | date:'short' }} }
-          </p>
-          <div class="connection-actions">
+            } @if
+        (connection.lastCheckedAtUtc) { · {{ connection.lastCheckedAtUtc |
+        date:'dd/MM/yyyy HH:mm' }} }
+      </p>
+      <div class="connection-actions">
             <button type="button" class="secondary" [disabled]="busyId() !== null || loading()" (click)="check(connection)">
               {{ busyId() === connection.installationId ? 'Comprobando…' : 'Comprobar' }}
             </button>
@@ -53,10 +52,10 @@
               {{ connection.isActive ? 'Desactivar' : 'Reactivar' }}
             </button>
           </div>
-        </li>
-      }
-    </ul>
-    <div class="pagination">
+    </li>
+    }
+  </ul>
+  <div class="pagination">
       <span>{{ totalCount() }} conexión{{ totalCount() === 1 ? '' : 'es' }} · página {{ page() }} de {{ totalPages() }}</span>
       <div>
         <button type="button" [disabled]="loading() || page() <= 1" (click)="load(page() - 1)">Anterior</button>

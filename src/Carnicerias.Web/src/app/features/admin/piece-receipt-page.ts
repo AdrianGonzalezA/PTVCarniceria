@@ -1,14 +1,28 @@
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from './admin-area-tabs';
 import { BarcodeLayoutClient, BarcodeProfile } from '../../core/inventory/barcode-layout-client';
 import { InventoryClient, InventoryStockItem } from '../../core/inventory/inventory-client';
-import { InventoryPieceClient, InventoryPieceEvent, InventoryPieceListItem,
+import {
+  InventoryPieceClient,
+  InventoryPieceEvent,
+  InventoryPieceListItem,
   InventoryPieceReconciliationLease,
-  InventoryPieceReceipt, ReconcilePieceRequest } from '../../core/inventory/inventory-piece-client';
+  InventoryPieceReceipt,
+  ReconcilePieceRequest,
+} from '../../core/inventory/inventory-piece-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 
 @Component({
@@ -75,7 +89,8 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
     this.stopRenewal();
     const piece = this.selectedPiece();
     const lease = this.reconciliationLease();
-    if (piece && lease) this.piecesClient.releaseReconciliationLease(piece.id, lease.lockId).subscribe();
+    if (piece && lease)
+      this.piecesClient.releaseReconciliationLease(piece.id, lease.lockId).subscribe();
   }
 
   ngOnInit(): void {
@@ -101,7 +116,7 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
     this.inventory.stock().subscribe({
       next: (items) => {
         this.stockItems.set(items);
-        this.products.set(items.filter(item => item.saleMode === 'weight'));
+        this.products.set(items.filter((item) => item.saleMode === 'weight'));
       },
       error: () => this.loadingError.set('No se pudieron cargar los artículos por peso.'),
     });
@@ -122,7 +137,8 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
         this.historicalTotal.set(result.total);
         this.historicalLoaded.set(true);
       },
-      error: () => this.loadingError.set('No se pudieron consultar las piezas históricas pendientes.'),
+      error: () =>
+        this.loadingError.set('No se pudieron consultar las piezas históricas pendientes.'),
     });
   }
 
@@ -162,8 +178,13 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
 
   protected beginReconciliation(): void {
     const piece = this.selectedPiece();
-    if (!piece || piece.status !== 'HistoricalUnverified' || this.reconciliationLease() ||
-        this.acquiringReconciliation()) return;
+    if (
+      !piece ||
+      piece.status !== 'HistoricalUnverified' ||
+      this.reconciliationLease() ||
+      this.acquiringReconciliation()
+    )
+      return;
     this.reconciliationError.set(null);
     this.acquiringReconciliation.set(true);
     const lockId = crypto.randomUUID();
@@ -181,9 +202,11 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (response: HttpErrorResponse) => {
         this.acquiringReconciliation.set(false);
-        this.reconciliationError.set(response.error?.error?.code === 'ARTICLE_HAS_OPEN_TICKETS'
-          ? 'Este artículo figura en un ticket abierto. Terminá o cancelá esos tickets antes del conteo.'
-          : 'No se pudo iniciar el conteo. Verificá que el artículo no esté bloqueado en otra sesión.');
+        this.reconciliationError.set(
+          response.error?.error?.code === 'ARTICLE_HAS_OPEN_TICKETS'
+            ? 'Este artículo figura en un ticket abierto. Terminá o cancelá esos tickets antes del conteo.'
+            : 'No se pudo iniciar el conteo. Verificá que el artículo no esté bloqueado en otra sesión.',
+        );
       },
     });
   }
@@ -196,7 +219,8 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
     this.reconciliationLease.set(null);
     this.pendingReconciliationRequest = null;
     this.uncertainReconciliation.set(false);
-    if (piece && lease) this.piecesClient.releaseReconciliationLease(piece.id, lease.lockId).subscribe();
+    if (piece && lease)
+      this.piecesClient.releaseReconciliationLease(piece.id, lease.lockId).subscribe();
   }
 
   protected finishReconciliation(): void {
@@ -206,11 +230,22 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
     const onHand = this.parseWeight(this.countedOnHand());
     const reason = this.reconciliationReason().trim();
     const evidence = this.evidenceReference().trim();
-    if (!piece || !lease || this.reconciling() || !this.pendingReconciliationRequest &&
-        (observed === null || onHand === null || !reason || reason.length > 240 ||
-        !evidence || evidence.length > 512 ||
-        this.reconciliationOutcome() === 'available' && observed !== piece.receivedWeightKg)) {
-      this.reconciliationError.set('Ingresá el peso observado, el conteo físico total, un motivo y la referencia del acta. Para habilitarla, la pieza debe conservar su peso completo.');
+    if (
+      !piece ||
+      !lease ||
+      this.reconciling() ||
+      (!this.pendingReconciliationRequest &&
+        (observed === null ||
+          onHand === null ||
+          !reason ||
+          reason.length > 240 ||
+          !evidence ||
+          evidence.length > 512 ||
+          (this.reconciliationOutcome() === 'available' && observed !== piece.receivedWeightKg)))
+    ) {
+      this.reconciliationError.set(
+        'Ingresá el peso observado, el conteo físico total, un motivo y la referencia del acta. Para habilitarla, la pieza debe conservar su peso completo.',
+      );
       return;
     }
     this.reconciling.set(true);
@@ -232,9 +267,11 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
         this.pendingReconciliationRequest = null;
         this.uncertainReconciliation.set(false);
         this.selectedPiece.set(null);
-        this.releaseNotice.set(result.status === 'Available'
-          ? 'Pieza verificada y habilitada. La cantidad inmovilizada volvió a estar disponible.'
-          : 'Pieza conciliada como no disponible. La venta histórica no se modificó.');
+        this.releaseNotice.set(
+          result.status === 'Available'
+            ? 'Pieza verificada y habilitada. La cantidad inmovilizada volvió a estar disponible.'
+            : 'Pieza conciliada como no disponible. La venta histórica no se modificó.',
+        );
         this.loadPieces();
         this.loadOptions();
         if (this.historicalLoaded()) this.loadHistorical();
@@ -244,13 +281,15 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
         const uncertain = response.status === 0 || response.status >= 500;
         this.uncertainReconciliation.set(uncertain);
         if (!uncertain) this.pendingReconciliationRequest = null;
-        this.reconciliationError.set(response.error?.error?.code === 'RECONCILIATION_LEASE_EXPIRED'
-          ? 'Venció el bloqueo temporal. Repetí el conteo desde el inicio.'
-          : response.error?.error?.code === 'STOCK_COUNT_BELOW_PROTECTED'
-            ? 'El conteo informado es menor que el stock reservado e inmovilizado. Revisá el conteo.'
-            : uncertain
-              ? 'No llegó una confirmación. Reintentá la misma conciliación sin cambiar los datos; el identificador de operación se conserva.'
-              : 'No se pudo conciliar la pieza. Revisá los datos y reintentá.');
+        this.reconciliationError.set(
+          response.error?.error?.code === 'RECONCILIATION_LEASE_EXPIRED'
+            ? 'Venció el bloqueo temporal. Repetí el conteo desde el inicio.'
+            : response.error?.error?.code === 'STOCK_COUNT_BELOW_PROTECTED'
+              ? 'El conteo informado es menor que el stock reservado e inmovilizado. Revisá el conteo.'
+              : uncertain
+                ? 'No llegó una confirmación. Reintentá la misma conciliación sin cambiar los datos; el identificador de operación se conserva.'
+                : 'No se pudo conciliar la pieza. Revisá los datos y reintentá.',
+        );
       },
     });
   }
@@ -268,7 +307,9 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
         error: () => {
           this.stopRenewal();
           this.reconciliationLease.set(null);
-          this.reconciliationError.set('Se perdió el bloqueo del artículo. No confirmes este conteo; iniciá uno nuevo.');
+          this.reconciliationError.set(
+            'Se perdió el bloqueo del artículo. No confirmes este conteo; iniciá uno nuevo.',
+          );
         },
       });
     }, 45_000);
@@ -281,8 +322,12 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
 
   private parseWeight(value: string): number | null {
     const number = Number(value.trim().replace(',', '.'));
-    return value.trim() && Number.isFinite(number) && number >= 0 &&
-      Math.abs(Math.round(number * 1000) - number * 1000) < 0.000001 ? number : null;
+    return value.trim() &&
+      Number.isFinite(number) &&
+      number >= 0 &&
+      Math.abs(Math.round(number * 1000) - number * 1000) < 0.000001
+      ? number
+      : null;
   }
 
   protected releasePiece(): void {
@@ -299,21 +344,25 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
       next: (result) => {
         this.releasing.set(false);
         this.selectedPiece.set(null);
-        this.releaseNotice.set(result.discountReset
-          ? 'La pieza quedó disponible. Se anuló el descuento del borrador porque el nuevo total no lo admite.'
-          : 'La pieza quedó disponible y se quitó del borrador; los demás renglones se conservaron.');
+        this.releaseNotice.set(
+          result.discountReset
+            ? 'La pieza quedó disponible. Se anuló el descuento del borrador porque el nuevo total no lo admite.'
+            : 'La pieza quedó disponible y se quitó del borrador; los demás renglones se conservaron.',
+        );
         this.loadPieces();
       },
       error: (response: HttpErrorResponse) => {
         this.releasing.set(false);
         const code = response.error?.error?.code;
-        this.releaseError.set(code === 'MERCADO_PAGO_ORDER_ACTIVE'
-          ? 'Hay un pago activo o pendiente de conciliación. Resolvelo antes de liberar la pieza.'
-          : code === 'PIECE_OPERATION_IN_PROGRESS' || code === 'SALE_ALREADY_CONFIRMED'
-            ? 'La venta puede estar confirmándose. Actualizá el estado antes de reintentar.'
-            : code === 'ADMINISTRATOR_REQUIRED'
-              ? 'Solo un administrador de esta empresa puede liberar la reserva.'
-              : 'No se pudo liberar la pieza. Actualizá su estado y volvé a intentar.');
+        this.releaseError.set(
+          code === 'MERCADO_PAGO_ORDER_ACTIVE'
+            ? 'Hay un pago activo o pendiente de conciliación. Resolvelo antes de liberar la pieza.'
+            : code === 'PIECE_OPERATION_IN_PROGRESS' || code === 'SALE_ALREADY_CONFIRMED'
+              ? 'La venta puede estar confirmándose. Actualizá el estado antes de reintentar.'
+              : code === 'ADMINISTRATOR_REQUIRED'
+                ? 'Solo un administrador de esta empresa puede liberar la reserva.'
+                : 'No se pudo liberar la pieza. Actualizá su estado y volvé a intentar.',
+        );
       },
     });
   }
@@ -354,13 +403,15 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
       error: (response: HttpErrorResponse) => {
         this.saving.set(false);
         const code = response.error?.error?.code;
-        this.saveError.set(code === 'PIECE_ALREADY_RECEIVED'
-          ? 'Esa pieza ya fue recibida para el origen indicado; no se sumó stock.'
-          : code === 'INVALID_BARCODE' || code === 'INVALID_PIECE_WEIGHT_OR_IDENTIFIER'
-            ? 'El código, identificador o peso no coincide con el perfil guardado.'
-            : code === 'IDENTIFIER_FIELD_NOT_IN_PROFILE'
-              ? 'El campo identificador no existe en la fórmula del perfil.'
-              : 'No se pudo registrar la pieza. Podés reintentar sin duplicar el ingreso.');
+        this.saveError.set(
+          code === 'PIECE_ALREADY_RECEIVED'
+            ? 'Esa pieza ya fue recibida para el origen indicado; no se sumó stock.'
+            : code === 'INVALID_BARCODE' || code === 'INVALID_PIECE_WEIGHT_OR_IDENTIFIER'
+              ? 'El código, identificador o peso no coincide con el perfil guardado.'
+              : code === 'IDENTIFIER_FIELD_NOT_IN_PROFILE'
+                ? 'El campo identificador no existe en la fórmula del perfil.'
+                : 'No se pudo registrar la pieza. Podés reintentar sin duplicar el ingreso.',
+        );
         this.scanInput?.nativeElement.focus();
       },
     });
@@ -368,24 +419,41 @@ export class PieceReceiptPage implements OnInit, AfterViewInit, OnDestroy {
 
   protected formatWeight(weightKg: number): string {
     return weightKg.toLocaleString('es-AR', {
-      minimumFractionDigits: 3, maximumFractionDigits: 3,
+      minimumFractionDigits: 3,
+      maximumFractionDigits: 3,
     });
   }
 
   protected statusLabel(status: string): string {
-    return ({ Available: 'Disponible', Reserved: 'Reservada', Sold: 'Vendida',
-      Transferred: 'Transferida', Consumed: 'Consumida',
-      HistoricalUnverified: 'Histórica sin verificar',
-      ReconciledUnavailable: 'Conciliada: no disponible' } as Record<string, string>)[status]
-      ?? 'Estado desconocido';
+    return (
+      (
+        {
+          Available: 'Disponible',
+          Reserved: 'Reservada',
+          Sold: 'Vendida',
+          Transferred: 'Transferida',
+          Consumed: 'Consumida',
+          HistoricalUnverified: 'Histórica sin verificar',
+          ReconciledUnavailable: 'Conciliada: no disponible',
+        } as Record<string, string>
+      )[status] ?? 'Estado desconocido'
+    );
   }
 
   protected formatEventTime(value: string): string {
-    return new Date(value).toLocaleString('es-AR');
+    return new Date(value).toLocaleString('es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'America/Argentina/Buenos_Aires',
+    });
   }
 
   protected selectedStock(): InventoryStockItem | null {
     const piece = this.selectedPiece();
-    return this.stockItems().find(product => product.productId === piece?.productId) ?? null;
+    return this.stockItems().find((product) => product.productId === piece?.productId) ?? null;
   }
 }

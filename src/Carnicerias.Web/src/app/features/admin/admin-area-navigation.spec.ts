@@ -7,44 +7,77 @@ import { initializeVisualTheme, visualThemeStorageKey } from '../../core/theme/v
 import { AdminPage } from './admin-page';
 
 describe('administrator areas', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [AdminPage],
-    providers: [
-      provideRouter([
-        { path: 'admin', component: AdminPage, data: { area: 'business' } },
-        { path: 'admin/configuracion', component: AdminPage, data: { area: 'configuration' } },
-      ]),
-      provideHttpClient(), provideHttpClientTesting(),
-    ],
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [AdminPage],
+      providers: [
+        provideRouter([
+          { path: 'admin', component: AdminPage, data: { area: 'business' } },
+          { path: 'admin/configuracion', component: AdminPage, data: { area: 'configuration' } },
+        ]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    }),
+  );
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   async function open(url: string): Promise<HTMLElement> {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url, AdminPage);
-    TestBed.inject(HttpTestingController).expectOne('/api/sessions/current').flush({
-      userId: 'admin-id', username: 'visual-admin', expiresAtUtc: '2026-10-08T00:00:00Z',
-      context: { userId: 'admin-id', companyId: 'company-id', companyName: 'Empresa Visual',
-        branchId: 'branch-id', branchName: 'Sucursal Visual',
-        permissions: ['platform.users.manage', 'organization.manage', 'inventory.stock.manage', 'catalog.manage'],
-        sessionId: 'session-id' },
-    });
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/sessions/current')
+      .flush({
+        userId: 'admin-id',
+        username: 'visual-admin',
+        expiresAtUtc: '2026-10-08T00:00:00Z',
+        context: {
+          userId: 'admin-id',
+          companyId: 'company-id',
+          companyName: 'Empresa Visual',
+          branchId: 'branch-id',
+          branchName: 'Sucursal Visual',
+          permissions: [
+            'platform.users.manage',
+            'organization.manage',
+            'inventory.stock.manage',
+            'catalog.manage',
+          ],
+          sessionId: 'session-id',
+        },
+      });
     if (url === '/admin') {
-      TestBed.inject(HttpTestingController).expectOne('/api/admin/companies/company-id/branches').flush([]);
+      TestBed.inject(HttpTestingController)
+        .expectOne('/api/admin/companies/company-id/branches')
+        .flush([]);
       TestBed.inject(HttpTestingController).expectOne('/api/admin/history/summary').flush({
-        fromUtc: '2026-10-08T03:00:00Z', toUtc: '2026-10-09T03:00:00Z', branchId: null,
-        saleCount: 0, salesTotal: 0, immediateSalePayments: 0, paymentsByMethod: [],
-        newAccountCharges: 0, registeredAccountCharges: 0, creditApplied: 0,
-        outstandingDebt: 0, companyCreditAvailable: 0, collectionsReceived: 0,
-        collectionsRefunded: 0, cashCollectionsNet: 0, nonCashCollectionsNet: 0,
-        openShiftCount: 0, openShiftCashBalance: 0,
+        fromUtc: '2026-10-08T03:00:00Z',
+        toUtc: '2026-10-09T03:00:00Z',
+        branchId: null,
+        saleCount: 0,
+        salesTotal: 0,
+        immediateSalePayments: 0,
+        paymentsByMethod: [],
+        newAccountCharges: 0,
+        registeredAccountCharges: 0,
+        creditApplied: 0,
+        outstandingDebt: 0,
+        companyCreditAvailable: 0,
+        collectionsReceived: 0,
+        collectionsRefunded: 0,
+        cashCollectionsNet: 0,
+        nonCashCollectionsNet: 0,
+        openShiftCount: 0,
+        openShiftCashBalance: 0,
       });
     }
     harness.detectChanges();
     if (url === '/admin/configuracion') {
       TestBed.inject(HttpTestingController).expectNone('/api/admin/company-profile');
       expect(harness.routeNativeElement?.querySelector('app-company-profile-panel')).toBeNull();
-      expect(harness.routeNativeElement?.querySelector('a[href="/admin/organization"]')).not.toBeNull();
+      expect(
+        harness.routeNativeElement?.querySelector('a[href="/admin/organization"]'),
+      ).not.toBeNull();
     }
     return harness.routeNativeElement as HTMLElement;
   }
@@ -53,6 +86,7 @@ describe('administrator areas', () => {
     const page = await open('/admin');
     expect(page.querySelector('h1')?.textContent).toContain('Negocio');
     expect(page.querySelector('a[href="/admin/history"]')).not.toBeNull();
+    expect(page.querySelector('a[href="/admin/documents"]')).not.toBeNull();
     expect(page.querySelector('a[href="/admin/stock"]')).not.toBeNull();
     expect(page.querySelector('a[href="/admin/pieces"]')).not.toBeNull();
     expect(page.querySelector('a[href="/users"]')).toBeNull();
@@ -69,7 +103,10 @@ describe('administrator areas', () => {
     expect(page.querySelector('a[href="/admin/arca"]')).not.toBeNull();
     expect(page.querySelector('a[href="/users"]')).not.toBeNull();
     expect(page.querySelector('a[href="/admin/history"]')).toBeNull();
-    expect(page.querySelector('a[href="/admin/configuracion"]')?.getAttribute('aria-current')).toBe('page');
+    expect(page.querySelector('a[href="/admin/documents"]')).toBeNull();
+    expect(page.querySelector('a[href="/admin/configuracion"]')?.getAttribute('aria-current')).toBe(
+      'page',
+    );
     expect(page.querySelector('[aria-labelledby="visual-theme-title"]')).not.toBeNull();
   });
 

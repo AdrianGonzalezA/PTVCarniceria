@@ -1,10 +1,17 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AdminAccountClient, AccountCustomer, AccountDetail, AccountPage,
-  AccountReceipt, CollectionCorrectionResult } from '../../core/admin/admin-account-client';
+import {
+  AdminAccountClient,
+  AccountCustomer,
+  AccountDetail,
+  AccountPage,
+  AccountReceipt,
+  CollectionCorrectionResult,
+} from '../../core/admin/admin-account-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { PosTerminalClient } from '../../core/pos/pos-terminal-client';
 import { CashierShiftClient } from '../../core/sales/cashier-shift-client';
@@ -13,9 +20,22 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-accounts-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, DatePipe],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    DatePipe,
+  ],
   templateUrl: './accounts-page.html',
-  styleUrls: ['./admin-page.scss', './categories-page.scss', './history-page.scss', './accounts-page.scss'],
+  styleUrls: [
+    './admin-page.scss',
+    './categories-page.scss',
+    './history-page.scss',
+    './accounts-page.scss',
+  ],
 })
 export class AccountsPage implements OnInit {
   private readonly client = inject(AdminAccountClient);
@@ -51,10 +71,14 @@ export class AccountsPage implements OnInit {
   protected readonly correctionError = signal<string | null>(null);
   protected readonly correctionResult = signal<CollectionCorrectionResult | null>(null);
   protected readonly correctionReady = signal(false);
-  protected readonly canCorrect = computed(() =>
-    !!this.session()?.context?.permissions.includes('pos.account.correct') && this.correctionReady());
+  protected readonly canCorrect = computed(
+    () =>
+      !!this.session()?.context?.permissions.includes('pos.account.correct') &&
+      this.correctionReady(),
+  );
   protected readonly correctionProblem = computed(() => {
-    if (this.correctionReason().trim().length < 10) return 'Escribí un motivo de al menos 10 caracteres.';
+    if (this.correctionReason().trim().length < 10)
+      return 'Escribí un motivo de al menos 10 caracteres.';
     if (this.correctionKind() === 'reallocate' && !this.targetCustomerId())
       return 'Elegí la cuenta que recibirá el dinero.';
     return null;
@@ -69,7 +93,8 @@ export class AccountsPage implements OnInit {
         }
         this.session.set(session);
         this.loadList();
-        if (session.context.permissions.includes('pos.account.correct')) this.checkCorrectionReady();
+        if (session.context.permissions.includes('pos.account.correct'))
+          this.checkCorrectionReady();
       },
       error: () => void this.router.navigateByUrl('/'),
     });
@@ -78,17 +103,26 @@ export class AccountsPage implements OnInit {
   private checkCorrectionReady(): void {
     this.correctionReady.set(false);
     this.terminals.current().subscribe({
-      next: () => this.shifts.current().subscribe({
-        next: (shift) => this.correctionReady.set(shift !== null),
-        error: () => this.correctionReady.set(false),
-      }),
+      next: () =>
+        this.shifts.current().subscribe({
+          next: (shift) => this.correctionReady.set(shift !== null),
+          error: () => this.correctionReady.set(false),
+        }),
       error: () => this.correctionReady.set(false),
     });
   }
 
-  protected updateSearch(event: Event): void { this.search.set((event.target as HTMLInputElement).value); }
-  protected searchAccounts(): void { this.page.set(1); this.loadList(); }
-  protected changePage(delta: number): void { this.page.update((value) => value + delta); this.loadList(); }
+  protected updateSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+  protected searchAccounts(): void {
+    this.page.set(1);
+    this.loadList();
+  }
+  protected changePage(delta: number): void {
+    this.page.update((value) => value + delta);
+    this.loadList();
+  }
 
   protected loadList(): void {
     const revision = ++this.listRevision;
@@ -123,11 +157,20 @@ export class AccountsPage implements OnInit {
     this.detail.set(null);
   }
 
-  protected changeDetailPage(section: 'sales' | 'receipts' | 'creditApplications', delta: number): void {
+  protected changeDetailPage(
+    section: 'sales' | 'receipts' | 'creditApplications',
+    delta: number,
+  ): void {
     switch (section) {
-      case 'sales': this.salePage.update((value) => value + delta); break;
-      case 'receipts': this.receiptPage.update((value) => value + delta); break;
-      case 'creditApplications': this.applicationPage.update((value) => value + delta); break;
+      case 'sales':
+        this.salePage.update((value) => value + delta);
+        break;
+      case 'receipts':
+        this.receiptPage.update((value) => value + delta);
+        break;
+      case 'creditApplications':
+        this.applicationPage.update((value) => value + delta);
+        break;
     }
     this.loadDetail();
   }
@@ -138,18 +181,20 @@ export class AccountsPage implements OnInit {
     const revision = ++this.detailRevision;
     this.detailLoading.set(true);
     this.detailError.set(null);
-    this.client.detail(customerId, this.salePage(), this.receiptPage(), this.applicationPage()).subscribe({
-      next: (detail) => {
-        if (revision !== this.detailRevision) return;
-        this.detail.set(detail);
-        this.detailLoading.set(false);
-      },
-      error: () => {
-        if (revision !== this.detailRevision) return;
-        this.detailLoading.set(false);
-        this.detailError.set('No se pudo consultar el estado de cuenta. Reintentá.');
-      },
-    });
+    this.client
+      .detail(customerId, this.salePage(), this.receiptPage(), this.applicationPage())
+      .subscribe({
+        next: (detail) => {
+          if (revision !== this.detailRevision) return;
+          this.detail.set(detail);
+          this.detailLoading.set(false);
+        },
+        error: () => {
+          if (revision !== this.detailRevision) return;
+          this.detailLoading.set(false);
+          this.detailError.set('No se pudo consultar el estado de cuenta. Reintentá.');
+        },
+      });
   }
 
   protected openCorrection(receipt: AccountReceipt): void {
@@ -198,47 +243,74 @@ export class AccountsPage implements OnInit {
     const receipt = this.correctionReceipt();
     if (!receipt || this.correctionProblem() || this.correctionBusy()) return;
     const kind = this.correctionKind();
-    if (!window.confirm(kind === 'refund'
-      ? `¿Confirmás que se devolverán ${this.money(receipt.amount)} y se revertirá la cuenta del recibo ${receipt.receiptNumber}?`
-      : `¿Confirmás reasignar el recibo ${receipt.receiptNumber} sin salida de caja?`)) return;
+    if (
+      !window.confirm(
+        kind === 'refund'
+          ? `¿Confirmás que se devolverán ${this.money(receipt.amount)} y se revertirá la cuenta del recibo ${receipt.receiptNumber}?`
+          : `¿Confirmás reasignar el recibo ${receipt.receiptNumber} sin salida de caja?`,
+      )
+    )
+      return;
     this.correctionBusy.set(true);
     this.correctionError.set(null);
-    this.client.correct(receipt.id, {
-      operationId: this.correctionOperationId, kind, reason: this.correctionReason().trim(),
-      ...(kind === 'reallocate' ? { targetCustomerId: this.targetCustomerId() } : {}),
-    }).subscribe({
-      next: (result) => {
-        this.correctionBusy.set(false);
-        this.correctionResult.set(result);
-        this.loadList();
-        this.loadDetail();
-      },
-      error: (response: HttpErrorResponse) => {
-        this.correctionBusy.set(false);
-        const code = response.error?.error?.code;
-        this.correctionError.set(code === 'COLLECTION_RETURN_CREDIT_LINKED'
-          ? 'Esta cobranza respalda saldo a favor generado por una devolución. Requiere conciliación antes de anularla o reasignarla.'
-          : code === 'COLLECTION_CREDIT_ALREADY_USED'
-          ? 'Parte del anticipo ya se aplicó a una venta. No se puede revertir este recibo sin compensarla.'
-          : code === 'CASHIER_SHIFT_REQUIRED' || code === 'POS_TERMINAL_REQUIRED'
-            ? 'Esta corrección requiere ingresar como administrador en una caja Electron con una apertura activa.'
-            : code === 'COLLECTION_ALREADY_CORRECTED'
-              ? 'El recibo ya fue corregido. Actualizá el estado de cuenta.'
-              : code === 'ACCOUNT_ALLOCATION_CONFLICT'
-                ? 'La deuda cambió. Actualizá el estado de cuenta y volvé a intentar.'
-                : 'No se pudo registrar la corrección. Conservá los datos y reintentá la misma operación.');
-      },
-    });
+    this.client
+      .correct(receipt.id, {
+        operationId: this.correctionOperationId,
+        kind,
+        reason: this.correctionReason().trim(),
+        ...(kind === 'reallocate' ? { targetCustomerId: this.targetCustomerId() } : {}),
+      })
+      .subscribe({
+        next: (result) => {
+          this.correctionBusy.set(false);
+          this.correctionResult.set(result);
+          this.loadList();
+          this.loadDetail();
+        },
+        error: (response: HttpErrorResponse) => {
+          this.correctionBusy.set(false);
+          const code = response.error?.error?.code;
+          this.correctionError.set(
+            code === 'COLLECTION_RETURN_CREDIT_LINKED'
+              ? 'Esta cobranza respalda saldo a favor generado por una devolución. Requiere conciliación antes de anularla o reasignarla.'
+              : code === 'COLLECTION_CREDIT_ALREADY_USED'
+                ? 'Parte del anticipo ya se aplicó a una venta. No se puede revertir este recibo sin compensarla.'
+                : code === 'CASHIER_SHIFT_REQUIRED' || code === 'POS_TERMINAL_REQUIRED'
+                  ? 'Esta corrección requiere ingresar como administrador en una caja Electron con una apertura activa.'
+                  : code === 'COLLECTION_ALREADY_CORRECTED'
+                    ? 'El recibo ya fue corregido. Actualizá el estado de cuenta.'
+                    : code === 'ACCOUNT_ALLOCATION_CONFLICT'
+                      ? 'La deuda cambió. Actualizá el estado de cuenta y volvé a intentar.'
+                      : 'No se pudo registrar la corrección. Conservá los datos y reintentá la misma operación.',
+          );
+        },
+      });
   }
 
-  protected money(value: number): string { return `$ ${value.toLocaleString('es-AR',
-    { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+  protected money(value: number): string {
+    return `$ ${value.toLocaleString('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
   protected hasMercadoPagoPayment(receipt: AccountReceipt): boolean {
     return receipt.payments.some((payment) => payment.method === 'mercadoPago');
   }
   protected paymentLabel(method: string): string {
-    return ({ cash: 'Efectivo', debit: 'Débito', credit: 'Crédito', transfer: 'Transferencia',
-      mercadoPago: 'Mercado Pago', cheque: 'Cheque' } as Record<string, string>)[method] ?? method;
+    return (
+      (
+        {
+          cash: 'Efectivo',
+          debit: 'Débito',
+          credit: 'Crédito',
+          transfer: 'Transferencia',
+          mercadoPago: 'Mercado Pago',
+          cheque: 'Cheque',
+        } as Record<string, string>
+      )[method] ?? method
+    );
   }
-  protected pageCount(total: number): number { return Math.ceil(total / 25); }
+  protected pageCount(total: number): number {
+    return Math.ceil(total / 25);
+  }
 }

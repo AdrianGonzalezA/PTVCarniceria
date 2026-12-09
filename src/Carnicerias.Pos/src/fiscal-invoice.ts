@@ -1,22 +1,46 @@
-import { validateReceiptBranding } from './receipt-branding';
-import QRCode from 'qrcode';
-import { fiscalLineTaxLabel, formatVatRate, type FiscalReceipt,
-  type ReceiptRequest } from './receipt-pdf';
+import { argentinaDate as date } from "./argentina-date";
+import { validateReceiptBranding } from "./receipt-branding";
+import QRCode from "qrcode";
+import {
+  fiscalLineTaxLabel,
+  formatVatRate,
+  type FiscalReceipt,
+  type ReceiptRequest,
+} from "./receipt-pdf";
 
-const money = (value: number): string => value.toLocaleString('es-AR', {
-  minimumFractionDigits: 2, maximumFractionDigits: 2,
-});
+const money = (value: number): string =>
+  value.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
-const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[character] ?? character);
+const escapeHtml = (value: string): string =>
+  value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character] ?? character,
+  );
 
-const date = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-const equalCents = (left: number, right: number): boolean => Math.abs(left - right) <= 0.011;
+const equalCents = (left: number, right: number): boolean =>
+  Math.abs(left - right) <= 0.011;
 
-export function createFiscalQrUrl(fiscal: FiscalReceipt, total: number): string {
-  const document = fiscal.receiverDocumentType === 99 && fiscal.receiverDocumentNumber === 0
-    ? {} : { tipoDocRec: fiscal.receiverDocumentType, nroDocRec: fiscal.receiverDocumentNumber };
+export function createFiscalQrUrl(
+  fiscal: FiscalReceipt,
+  total: number,
+): string {
+  const document =
+    fiscal.receiverDocumentType === 99 && fiscal.receiverDocumentNumber === 0
+      ? {}
+      : {
+          tipoDocRec: fiscal.receiverDocumentType,
+          nroDocRec: fiscal.receiverDocumentNumber,
+        };
   const payload = {
     ver: 1,
     fecha: fiscal.issueDate,
@@ -25,113 +49,177 @@ export function createFiscalQrUrl(fiscal: FiscalReceipt, total: number): string 
     tipoCmp: fiscal.voucherType,
     nroCmp: fiscal.number,
     importe: total,
-    moneda: 'PES',
+    moneda: "PES",
     ctz: 1,
     ...document,
-    tipoCodAut: 'E',
+    tipoCodAut: "E",
     codAut: Number(fiscal.cae),
   };
-  return `https://www.arca.gob.ar/fe/qr/?p=${encodeURIComponent(Buffer.from(JSON.stringify(payload)).toString('base64'))}`;
+  return `https://www.arca.gob.ar/fe/qr/?p=${encodeURIComponent(Buffer.from(JSON.stringify(payload)).toString("base64"))}`;
 }
 
-export function fiscalInvoiceLineAmount(receipt: ReceiptRequest,
-  line: ReceiptRequest['lines'][number]): number {
+export function fiscalInvoiceLineAmount(
+  receipt: ReceiptRequest,
+  line: ReceiptRequest["lines"][number],
+): number {
   const final = line.netAfterDiscount ?? line.lineTotal;
   if (receipt.discountAmount && line.netAfterDiscount == null)
-    throw new Error('Invoice discount allocation is missing');
-  if ((receipt.fiscal?.voucherType === 6 || receipt.fiscal?.voucherType === 8)) return final;
-  if (line.netAfterDiscount == null || line.taxableBase == null || line.taxAmount == null)
-    throw new Error('Invoice tax snapshot is missing');
+    throw new Error("Invoice discount allocation is missing");
+  if (receipt.fiscal?.voucherType === 6 || receipt.fiscal?.voucherType === 8)
+    return final;
+  if (
+    line.netAfterDiscount == null ||
+    line.taxableBase == null ||
+    line.taxAmount == null
+  )
+    throw new Error("Invoice tax snapshot is missing");
   if (line.taxableBase === 0 && line.taxAmount === 0) return final;
   if (!equalCents(line.taxableBase + line.taxAmount, final))
-    throw new Error('Invoice tax snapshot does not reconcile');
+    throw new Error("Invoice tax snapshot does not reconcile");
   return line.taxableBase;
 }
 
-export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<string> {
+export async function createFiscalInvoiceHtml(
+  receipt: ReceiptRequest,
+): Promise<string> {
   const fiscal = receipt.fiscal;
-  if (!fiscal || fiscal.saleDocumentType !== 'ElectronicInvoice')
-    throw new Error('An authorized electronic invoice is required');
+  if (!fiscal || fiscal.saleDocumentType !== "ElectronicInvoice")
+    throw new Error("An authorized electronic invoice is required");
 
-  const issuerLogo = validateReceiptBranding(receipt.companyBranding)?.printLogoDataUrl;
+  const issuerLogo = validateReceiptBranding(
+    receipt.companyBranding,
+  )?.printLogoDataUrl;
   const isA = fiscal.voucherType === 1 || fiscal.voucherType === 3;
   const isCreditNote = fiscal.voucherType === 3 || fiscal.voucherType === 8;
-  if(isCreditNote!==!!receipt.creditNote)throw new Error("Credit note association is required");
-  const title=isCreditNote?"NOTA DE CRÉDITO":"FACTURA";
-  const aReceiver = fiscal.receiverTaxStatus === 'registered' || fiscal.receiverTaxStatus === 'smallTaxpayer';
+  if (isCreditNote !== !!receipt.creditNote)
+    throw new Error("Credit note association is required");
+  const title = isCreditNote ? "NOTA DE CRÉDITO" : "FACTURA";
+  const aReceiver =
+    fiscal.receiverTaxStatus === "registered" ||
+    fiscal.receiverTaxStatus === "smallTaxpayer";
   if (isA !== aReceiver)
-    throw new Error('Invoice class does not match the receiver tax status');
-  if (isA && (fiscal.receiverDocumentType !== 80 || fiscal.receiverDocumentNumber === 0))
-    throw new Error('Invoice A requires receiver CUIT');
-  const amounts = receipt.lines.map((line) => fiscalInvoiceLineAmount(receipt, line));
-  const taxable = fiscal.vatBreakdown.reduce((sum, group) => sum + group.taxableBase, 0);
-  const vat = fiscal.vatBreakdown.reduce((sum, group) => sum + group.taxAmount, 0);
-  const expectedLines = isA ? taxable + fiscal.exemptAmount + fiscal.notTaxedAmount : receipt.total;
-  if (!equalCents(amounts.reduce((sum, value) => sum + value, 0), expectedLines))
-    throw new Error('Invoice lines do not reconcile with the fiscal authorization');
+    throw new Error("Invoice class does not match the receiver tax status");
+  if (
+    isA &&
+    (fiscal.receiverDocumentType !== 80 || fiscal.receiverDocumentNumber === 0)
+  )
+    throw new Error("Invoice A requires receiver CUIT");
+  const amounts = receipt.lines.map((line) =>
+    fiscalInvoiceLineAmount(receipt, line),
+  );
+  const taxable = fiscal.vatBreakdown.reduce(
+    (sum, group) => sum + group.taxableBase,
+    0,
+  );
+  const vat = fiscal.vatBreakdown.reduce(
+    (sum, group) => sum + group.taxAmount,
+    0,
+  );
+  const expectedLines = isA
+    ? taxable + fiscal.exemptAmount + fiscal.notTaxedAmount
+    : receipt.total;
+  if (
+    !equalCents(
+      amounts.reduce((sum, value) => sum + value, 0),
+      expectedLines,
+    )
+  )
+    throw new Error(
+      "Invoice lines do not reconcile with the fiscal authorization",
+    );
 
-  const qrImage = await QRCode.toDataURL(createFiscalQrUrl(fiscal, receipt.total), {
-    errorCorrectionLevel: 'M', margin: 1, width: 220,
-    color: { dark: '#172925', light: '#FFFFFFFF' },
-  });
-  const receiver = fiscal.receiverTaxStatus === 'finalConsumer'
-    ? 'A CONSUMIDOR FINAL' : (fiscal.receiverName ?? 'No informado');
-  const taxStatus: Record<FiscalReceipt['receiverTaxStatus'], string> = {
-    finalConsumer: 'Consumidor Final', registered: 'Responsable Inscripto',
-    smallTaxpayer: 'Responsable Monotributo', exempt: 'IVA Exento',
+  const qrImage = await QRCode.toDataURL(
+    createFiscalQrUrl(fiscal, receipt.total),
+    {
+      errorCorrectionLevel: "M",
+      margin: 1,
+      width: 220,
+      color: { dark: "#172925", light: "#FFFFFFFF" },
+    },
+  );
+  const receiver =
+    fiscal.receiverTaxStatus === "finalConsumer"
+      ? "A CONSUMIDOR FINAL"
+      : (fiscal.receiverName ?? "No informado");
+  const taxStatus: Record<FiscalReceipt["receiverTaxStatus"], string> = {
+    finalConsumer: "Consumidor Final",
+    registered: "Responsable Inscripto",
+    smallTaxpayer: "Responsable Monotributo",
+    exempt: "IVA Exento",
   };
-  const receiverDocument = fiscal.receiverDocumentType === 99 && fiscal.receiverDocumentNumber === 0
-    ? 'Documento: NR'
-    : `${({80:'CUIT',86:'CUIL',87:'CDI',96:'DNI'} as Record<number,string>)[fiscal.receiverDocumentType]??'Documento'}: ${fiscal.receiverDocumentNumber}`;
+  const receiverDocument =
+    fiscal.receiverDocumentType === 99 && fiscal.receiverDocumentNumber === 0
+      ? "Documento: NR"
+      : `${({ 80: "CUIT", 86: "CUIL", 87: "CDI", 96: "DNI" } as Record<number, string>)[fiscal.receiverDocumentType] ?? "Documento"}: ${fiscal.receiverDocumentNumber}`;
   const paymentMethods: Record<string, string> = {
-    cash: 'Efectivo', debit: 'Débito', credit: 'Crédito', transfer: 'Transferencia',
-    mercadoPago: 'Mercado Pago', cheque: 'Cheque',
+    cash: "Efectivo",
+    debit: "Débito",
+    credit: "Crédito",
+    transfer: "Transferencia",
+    mercadoPago: "Mercado Pago",
+    cheque: "Cheque",
   };
   const saleCondition = [
     ...receipt.payments.map((payment) => paymentMethods[payment.method]),
-    ...(receipt.accountChargeAmount ? ['Cuenta corriente'] : []),
-    ...(receipt.creditAppliedAmount ? ['Saldo a favor'] : []),
-  ].join(' / ');
-  const onlyKg = receipt.lines.every((line) => line.unit === 'kg');
+    ...(receipt.accountChargeAmount ? ["Cuenta corriente"] : []),
+    ...(receipt.creditAppliedAmount ? ["Saldo a favor"] : []),
+  ].join(" / ");
+  const onlyKg = receipt.lines.every((line) => line.unit === "kg");
   const hasPieces = receipt.lines.some((line) => line.pieceCount != null);
-  const rows = receipt.lines.map((line, index) => `<tr>
+  const rows = receipt.lines
+    .map(
+      (line, index) => `<tr>
     <td>${escapeHtml(line.code)}</td>
-    <td>${escapeHtml(line.name)}${line.pieceIdentifier ? `<small>Pieza ${escapeHtml(line.pieceIdentifier)}</small>` : ''}</td>
-    <td class="number">${line.quantity.toLocaleString('es-AR', {
-      minimumFractionDigits: line.unit === 'kg' ? 3 : 0, maximumFractionDigits: 3,
+    <td>${escapeHtml(line.name)}${line.pieceIdentifier ? `<small>Pieza ${escapeHtml(line.pieceIdentifier)}</small>` : ""}</td>
+    <td class="number">${line.quantity.toLocaleString("es-AR", {
+      minimumFractionDigits: line.unit === "kg" ? 3 : 0,
+      maximumFractionDigits: 3,
     })} ${escapeHtml(line.unit)}</td>
-    ${hasPieces ? `<td class="number">${line.pieceCount ?? '—'}</td>` : ''}
+    ${hasPieces ? `<td class="number">${line.pieceCount ?? "—"}</td>` : ""}
     <td class="number">${fiscalLineTaxLabel(line)}</td>
     <td class="number">${money(amounts[index]! / line.quantity)}</td>
     <td class="number">${money(amounts[index]!)}</td>
-  </tr>`).join('');
+  </tr>`,
+    )
+    .join("");
   const taxLines = isA
     ? `<div class="summary-row"><span>Neto gravado</span><span>${money(taxable)}</span></div>
-      ${fiscal.vatBreakdown.map((group) => `<div class="summary-row"><span>IVA ${group.ratePercent}%</span><span>${money(group.taxAmount)}</span></div>`).join('')}
-      ${fiscal.exemptAmount ? `<div class="summary-row"><span>Exento</span><span>${money(fiscal.exemptAmount)}</span></div>` : ''}
-      ${fiscal.notTaxedAmount ? `<div class="summary-row"><span>No gravado</span><span>${money(fiscal.notTaxedAmount)}</span></div>` : ''}`
+      ${fiscal.vatBreakdown.map((group) => `<div class="summary-row"><span>IVA ${group.ratePercent}%</span><span>${money(group.taxAmount)}</span></div>`).join("")}
+      ${fiscal.exemptAmount ? `<div class="summary-row"><span>Exento</span><span>${money(fiscal.exemptAmount)}</span></div>` : ""}
+      ${fiscal.notTaxedAmount ? `<div class="summary-row"><span>No gravado</span><span>${money(fiscal.notTaxedAmount)}</span></div>` : ""}`
     : `<div class="summary-caption">Desglose informativo del precio final</div>
-      ${fiscal.vatBreakdown.length ? `<table class="tax-summary"><thead><tr>
+      ${
+        fiscal.vatBreakdown.length
+          ? `<table class="tax-summary"><thead><tr>
         <th>Alícuota</th><th>Neto gravado</th><th>IVA incluido</th><th>Total</th>
-      </tr></thead><tbody>${fiscal.vatBreakdown.map((group) => `<tr>
+      </tr></thead><tbody>${fiscal.vatBreakdown
+        .map(
+          (group) => `<tr>
         <td>${formatVatRate(group.ratePercent)} %</td><td>${money(group.taxableBase)}</td>
         <td>${money(group.taxAmount)}</td><td>${money(group.taxableBase + group.taxAmount)}</td>
-      </tr>`).join('')}</tbody></table>` : ''}
-      ${fiscal.exemptAmount ? `<div class="summary-row"><span>Exento</span><span>${money(fiscal.exemptAmount)}</span></div>` : ''}
-      ${fiscal.notTaxedAmount ? `<div class="summary-row"><span>No gravado</span><span>${money(fiscal.notTaxedAmount)}</span></div>` : ''}`;
-  const transparency = isA ? '' : `<section class="transparency">
+      </tr>`,
+        )
+        .join("")}</tbody></table>`
+          : ""
+      }
+      ${fiscal.exemptAmount ? `<div class="summary-row"><span>Exento</span><span>${money(fiscal.exemptAmount)}</span></div>` : ""}
+      ${fiscal.notTaxedAmount ? `<div class="summary-row"><span>No gravado</span><span>${money(fiscal.notTaxedAmount)}</span></div>` : ""}`;
+  const transparency = isA
+    ? ""
+    : `<section class="transparency">
     <strong>Régimen de Transparencia Fiscal al Consumidor</strong>
     <span>(Ley 27.743)</span>
     <p>IVA&nbsp;contenido: $ ${money(vat)}</p>
     <p>Otros Impuestos Nacionales Indirectos: $ 0,00</p>
   </section>`;
-  const smallTaxpayerLegend = isA && fiscal.receiverTaxStatus === 'smallTaxpayer'
-    ? '<p class="legal-note">El crédito fiscal discriminado en el presente comprobante, sólo podrá ser computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para Pequeños Contribuyentes de la Ley Nº 27.618.</p>'
-    : '';
-  const number = `${fiscal.pointOfSale.toString().padStart(5, '0')}-${fiscal.number.toString().padStart(8, '0')}`;
+  const smallTaxpayerLegend =
+    isA && fiscal.receiverTaxStatus === "smallTaxpayer"
+      ? '<p class="legal-note">El crédito fiscal discriminado en el presente comprobante, sólo podrá ser computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para Pequeños Contribuyentes de la Ley Nº 27.618.</p>'
+      : "";
+  const number = `${fiscal.pointOfSale.toString().padStart(5, "0")}-${fiscal.number.toString().padStart(8, "0")}`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-    <title>${isCreditNote?'Nota de crédito':'Factura'} ${isA ? 'A' : 'B'} ${number}</title><style>
+    <title>${isCreditNote ? "Nota de crédito" : "Factura"} ${isA ? "A" : "B"} ${number}</title><style>
     @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; }
     body { margin: 0; font: 10pt Arial, sans-serif; color: #192a28; overflow-wrap: anywhere; }
@@ -188,42 +276,51 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     .invoice-b .lower { padding-top: 5mm; }
     .invoice-b .authorization { margin-top: 6mm; }
     .invoice-b .footer { margin-top: 4mm; }
-    </style></head><body><main class="invoice${isA ? '' : ' invoice-b'}">
+    </style></head><body><main class="invoice${isA ? "" : " invoice-b"}">
     <div class="environment">HOMOLOGACIÓN ARCA · SIN VALIDEZ FISCAL</div>
     <header class="heading"><section class="seller">
       <div class="seller-identity"><div class="seller-name">
         <div class="issuer">${escapeHtml(fiscal.issuerName)}</div>
         <div class="subtitle">${escapeHtml(receipt.branch)}</div>
-      </div>${issuerLogo ? '<img class="issuer-logo" src="'+issuerLogo+'" alt="Logo de la empresa">' : ''}</div>
+      </div>${issuerLogo ? '<img class="issuer-logo" src="' + issuerLogo + '" alt="Logo de la empresa">' : ""}</div>
       <p>${escapeHtml(fiscal.issuerAddress)}</p>
       <p>IVA: Responsable Inscripto</p>
       <p>CUIT: ${escapeHtml(fiscal.issuerCuit)}</p>
-      <p>IIBB: ${escapeHtml(fiscal.issuerIibb ?? 'NR')} | Inicio: ${fiscal.issuerActivityStartDate ? date(fiscal.issuerActivityStartDate) : 'NR'}</p>
-    </section><section class="document"><span class="badge">${isA ? 'A' : 'B'}</span>
-      <h1>${title} ${isA ? 'A' : 'B'}</h1>
-      <p>Código Nº ${fiscal.voucherType.toString().padStart(3,'0')}</p>
+      <p>IIBB: ${escapeHtml(fiscal.issuerIibb ?? "NR")} | Inicio: ${fiscal.issuerActivityStartDate ? date(fiscal.issuerActivityStartDate) : "NR"}</p>
+    </section><section class="document"><span class="badge">${isA ? "A" : "B"}</span>
+      <h1>${title} ${isA ? "A" : "B"}</h1>
+      <p>Código Nº ${fiscal.voucherType.toString().padStart(3, "0")}</p>
       <p class="serial">Nº ${number}</p>
       <p>Fecha: ${date(fiscal.issueDate)}</p>
-      <p>${receipt.copy?'COPIA / REIMPRESIÓN':'ORIGINAL'} | Moneda: ARS</p>
+      <p>${receipt.copy ? "COPIA / REIMPRESIÓN" : "ORIGINAL"} | Moneda: ARS</p>
     </section></header>
     <section class="customer"><strong>Cliente: ${escapeHtml(receiver)}</strong>
-      <p>Domicilio: ${escapeHtml(fiscal.receiverAddress ?? 'NR')}</p>
-      ${receipt.recipientLocality || receipt.recipientProvince
-        ? `<p>Localidad / provincia: ${escapeHtml([receipt.recipientLocality, receipt.recipientProvince]
-          .filter(Boolean).join(' · '))}</p>` : ''}
-      ${receipt.fiscalCustomerCode ? `<p>Cliente N.º ${escapeHtml(receipt.fiscalCustomerCode)}</p>` : ''}
+      <p>Domicilio: ${escapeHtml(fiscal.receiverAddress ?? "NR")}</p>
+      ${
+        receipt.recipientLocality || receipt.recipientProvince
+          ? `<p>Localidad / provincia: ${escapeHtml(
+              [receipt.recipientLocality, receipt.recipientProvince]
+                .filter(Boolean)
+                .join(" · "),
+            )}</p>`
+          : ""
+      }
+      ${receipt.fiscalCustomerCode ? `<p>Cliente N.º ${escapeHtml(receipt.fiscalCustomerCode)}</p>` : ""}
       <div class="split"><span>Condición IVA: ${taxStatus[fiscal.receiverTaxStatus]}</span><span>${receiverDocument}</span></div>
     </section>
-    ${receipt.creditNote ? '<p class="condition">Comprobante asociado: FACTURA '+(isA?'A':'B')+' '+receipt.creditNote.originalPointOfSale.toString().padStart(5,'0')+'-'+receipt.creditNote.originalNumber.toString().padStart(8,'0')+' · Fecha: '+date(receipt.creditNote.originalIssueDate)+'</p><p class="condition">Motivo: '+escapeHtml(receipt.creditNote.reason)+'</p><p class="condition">La nota de crédito no acredita el reintegro del dinero. Consultá el estado de la devolución DEV '+receipt.creditNote.number+'.</p>' : '<p class="condition">Condición de venta: '+escapeHtml(saleCondition)+'</p>'}
-    ${receipt.purchaseOrderNumber
-      ? `<p class="condition">Pedido / OC: ${escapeHtml(receipt.purchaseOrderNumber)}</p>` : ''}
-    <table><thead><tr><th>Cód.</th><th>Descripción</th><th class="number">${onlyKg ? 'Kg netos' : 'Cantidad'}</th>
-      ${hasPieces ? '<th class="number">Piezas</th>' : ''}
-      <th class="number">Impuesto</th><th class="number">${onlyKg ? 'Precio/kg' : 'Precio unit.'}</th>
+    ${receipt.creditNote ? '<p class="condition">Comprobante asociado: FACTURA ' + (isA ? "A" : "B") + " " + receipt.creditNote.originalPointOfSale.toString().padStart(5, "0") + "-" + receipt.creditNote.originalNumber.toString().padStart(8, "0") + " · Fecha: " + date(receipt.creditNote.originalIssueDate) + '</p><p class="condition">Motivo: ' + escapeHtml(receipt.creditNote.reason) + '</p><p class="condition">La nota de crédito no acredita el reintegro del dinero. Consultá el estado de la devolución DEV ' + receipt.creditNote.number + ".</p>" : '<p class="condition">Condición de venta: ' + escapeHtml(saleCondition) + "</p>"}
+    ${
+      receipt.purchaseOrderNumber
+        ? `<p class="condition">Pedido / OC: ${escapeHtml(receipt.purchaseOrderNumber)}</p>`
+        : ""
+    }
+    <table><thead><tr><th>Cód.</th><th>Descripción</th><th class="number">${onlyKg ? "Kg netos" : "Cantidad"}</th>
+      ${hasPieces ? '<th class="number">Piezas</th>' : ""}
+      <th class="number">Impuesto</th><th class="number">${onlyKg ? "Precio/kg" : "Precio unit."}</th>
       <th class="number">Importe</th></tr></thead>
       <tbody>${rows}</tbody></table>
-    <div class="notes"><p>${isA ? 'Precios netos sin IVA' : 'Precios finales con IVA incluido'}</p>
-      ${receipt.discountAmount ? `<p>Descuento global incluido: $ ${money(receipt.discountAmount)}${receipt.discountReason ? ` · ${escapeHtml(receipt.discountReason)}` : ''}</p>` : ''}
+    <div class="notes"><p>${isA ? "Precios netos sin IVA" : "Precios finales con IVA incluido"}</p>
+      ${receipt.discountAmount ? `<p>Descuento global incluido: $ ${money(receipt.discountAmount)}${receipt.discountReason ? ` · ${escapeHtml(receipt.discountReason)}` : ""}</p>` : ""}
       <p>${escapeHtml(receipt.terminal)} | Cajero: ${escapeHtml(receipt.cashier)} | Operación interna: ${escapeHtml(receipt.saleId)}</p></div>
     ${smallTaxpayerLegend}
     <div class="lower">${transparency}<section class="summary">${taxLines}

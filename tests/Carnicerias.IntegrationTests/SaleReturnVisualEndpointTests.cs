@@ -209,6 +209,31 @@ public sealed class SaleReturnVisualEndpointTests
             m.CompanyId == f.Company.Id && m.SaleId == saleId && m.Kind == CashLedgerMovementKind.SaleReturnRefund);
         Assert.Equal(-total, refundMovement.AmountDelta);
     }
+    [ReturnsApprovedVisualWriteFact]
+    public async Task AdminReprintsReadStoredTicketsInvoicesAndCreditNotesWithoutFinancialChanges()
+    {
+        await using var f=await Fixture.CreateAsync();var ticket=await f.SellAsync(false,false,1m,repeatedCash:true);var invoice=await f.SellAsync(true,false,1m);
+        var authorized=await Ok(await f.Client.PostAsJsonAsync($"/api/sales/{invoice}/fiscal-document",new{}));
+        var pending=await f.SellAsync(true,false,1m);
+        var detail=await Ok(await f.Client.GetAsync($"/api/pos/returns/sales/{invoice}"));var line=detail.GetProperty("lines")[0].GetProperty("id").GetGuid();
+        var returned=await Ok(await f.Client.PostAsJsonAsync("/api/pos/returns",new{operationId=Guid.NewGuid(),saleId=invoice,reason="Devolución para probar reimpresión",expectedTotal=121m,lines=new[]{new{saleLineId=line,quantity=1m,restock=false}},refunds=detail.GetProperty("payments").EnumerateArray().Select(p=>new{salePaymentId=p.GetProperty("id").GetGuid(),amount=60.5m}).ToArray(),accountAmount=0m}));var returnId=returned.GetProperty("id").GetGuid();
+        await Ok(await f.Client.PostAsJsonAsync($"/api/pos/returns/{returnId}/credit-note",new{}));
+        var list=await Ok(await f.Client.GetAsync("/api/admin/receipts"));Assert.Equal(4,list.GetProperty("totalItems").GetInt64());
+        Assert.Contains(list.GetProperty("items").EnumerateArray(),i=>i.GetProperty("sourceId").GetGuid()==pending&&!i.GetProperty("canReprint").GetBoolean());
+        var copy=await Ok(await f.Client.GetAsync($"/api/admin/receipts/sales/{invoice}/document"));Assert.Equal(121m,copy.GetProperty("sale").GetProperty("total").GetDecimal());Assert.Equal(authorized.GetProperty("cae").GetString(),copy.GetProperty("fiscal").GetProperty("cae").GetString());
+        var internalTicket=await Ok(await f.Client.GetAsync($"/api/admin/receipts/sales/{ticket}/document"));Assert.Equal(JsonValueKind.Null,internalTicket.GetProperty("fiscal").ValueKind);Assert.Equal(2,internalTicket.GetProperty("sale").GetProperty("payments").GetArrayLength());Assert.All(internalTicket.GetProperty("sale").GetProperty("payments").EnumerateArray(),p=>Assert.Equal("cash",p.GetProperty("method").GetString()));
+        var lookup=await Ok(await f.Client.GetAsync("/api/admin/history/search-options?kind=products&q="+Uri.EscapeDataString(f.Product.Code)));Assert.Single(lookup.EnumerateArray());Assert.Equal(f.Product.Id,lookup[0].GetProperty("id").GetGuid());
+        using(var blocked=await f.Client.GetAsync($"/api/admin/receipts/sales/{pending}/document"))Assert.Equal(HttpStatusCode.Conflict,blocked.StatusCode);
+        var notes=await Ok(await f.Client.GetAsync("/api/admin/receipts?kind=creditNote"));Assert.Equal(1,notes.GetProperty("totalItems").GetInt64());
+        var searched=await Ok(await f.Client.GetAsync($"/api/admin/receipts?kind=electronicInvoice&search={authorized.GetProperty("pointOfSale").GetInt32():D5}-{authorized.GetProperty("number").GetInt64():D8}"));Assert.Equal(1,searched.GetProperty("totalItems").GetInt64());
+        await using(var db=f.Db()){var permission=await db.Permissions.SingleAsync(p=>p.Code==PlatformPermissionCatalog.PosSalesReturn);await db.RolePermissions.Where(p=>p.RoleId==f.Role.Id&&p.PermissionId==permission.Id).ExecuteDeleteAsync();}
+        var note=await Ok(await f.Client.GetAsync($"/api/admin/receipts/returns/{returnId}/document"));Assert.Equal(8,note.GetProperty("fiscal").GetProperty("voucherType").GetInt32());Assert.Equal(invoice,note.GetProperty("sale").GetProperty("id").GetGuid());
+        await using(var check=f.Db()){Assert.Equal(1,await check.SaleReturns.CountAsync(r=>r.CompanyId==f.Company.Id));Assert.False(await check.CashLedgerMovements.AnyAsync(m=>m.CompanyId==f.Company.Id&&m.Kind==CashLedgerMovementKind.SaleReturnRefund));Assert.Equal(2,await check.FiscalDocuments.CountAsync(d=>d.CompanyId==f.Company.Id));}
+        Assert.Equal(1,f.Handler.CreditNoteRequests);
+        await using(var foreign=await Fixture.CreateAsync()){var other=await foreign.SellAsync(false,false,1m);using var denied=await f.Client.GetAsync($"/api/admin/receipts/sales/{other}/document");Assert.Equal(HttpStatusCode.NotFound,denied.StatusCode);using var branch=await f.Client.GetAsync($"/api/admin/receipts?branchId={foreign.Branch.Id}");Assert.Equal(HttpStatusCode.NotFound,branch.StatusCode);}
+        await using(var db=f.Db()){var permission=await db.Permissions.SingleAsync(p=>p.Code==PlatformPermissionCatalog.OrganizationManage);await db.RolePermissions.Where(p=>p.RoleId==f.Role.Id&&p.PermissionId==permission.Id).ExecuteDeleteAsync();}
+        using(var denied=await f.Client.GetAsync("/api/admin/receipts"))Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
+    }
     private static async Task<JsonElement> Ok(HttpResponseMessage response,HttpStatusCode expected=HttpStatusCode.OK)
     {using(response){var body=await response.Content.ReadAsStringAsync();Assert.True(response.StatusCode==expected,$"Expected {(int)expected}, got {(int)response.StatusCode}: {body}");using var json=JsonDocument.Parse(body);return json.RootElement.Clone();}}
 
@@ -235,10 +260,10 @@ public sealed class SaleReturnVisualEndpointTests
             try{client.DefaultRequestHeaders.Add("X-Pos-Terminal-Credential",credential.Token);using var login=await client.PostAsJsonAsync("/api/sessions",new{companyCode=company.Code,credential=user.Username,password});Assert.Equal(HttpStatusCode.OK,login.StatusCode);client.DefaultRequestHeaders.Add("Cookie",Assert.Single(login.Headers.GetValues("Set-Cookie")).Split(';',2)[0]);await Ok(await client.PutAsJsonAsync("/api/sessions/current/context",new{companyId=company.Id,branchId=branch.Id}));await Ok(await client.PostAsJsonAsync("/api/cashier-shifts",new{openingCash=1000m}),HttpStatusCode.Created);return fixture;}
             catch{await fixture.DisposeAsync();throw;}
         }
-        public async Task<Guid> SellAsync(bool fiscal,bool account,decimal quantity=2m,decimal credit=0,Guid? pieceId=null)
+        public async Task<Guid> SellAsync(bool fiscal,bool account,decimal quantity=2m,decimal credit=0,Guid? pieceId=null,bool repeatedCash=false)
         {
             var draft=await Ok(await Client.PutAsJsonAsync("/api/sales/draft",new{priceListId=List.Id,lines=new[]{new{productId=Product.Id,quantity,inventoryPieceId=pieceId}}}));var total=quantity*121m;
-            var sale=await Ok(await Client.PostAsJsonAsync($"/api/sales/drafts/{draft.GetProperty("id").GetGuid()}/confirmation",new{payments=account||credit==total?Array.Empty<object>():new object[]{new{method="cash",amount=total/2},new{method="transfer",amount=total/2}},customerId=account||credit>0?(Guid?)Customer.Id:null,accountChargeAmount=account?total:0,accountChargeConfirmed=account,creditAppliedAmount=credit,documentType=fiscal?"electronicInvoice":"nonFiscalTicket",recipientTaxStatus="finalConsumer"}),HttpStatusCode.Created);return sale.GetProperty("id").GetGuid();
+            var sale=await Ok(await Client.PostAsJsonAsync($"/api/sales/drafts/{draft.GetProperty("id").GetGuid()}/confirmation",new{payments=account||credit==total?Array.Empty<object>():new object[]{new{method="cash",amount=total/2},new{method=repeatedCash?"cash":"transfer",amount=total/2}},customerId=account||credit>0?(Guid?)Customer.Id:null,accountChargeAmount=account?total:0,accountChargeConfirmed=account,creditAppliedAmount=credit,documentType=fiscal?"electronicInvoice":"nonFiscalTicket",recipientTaxStatus="finalConsumer"}),HttpStatusCode.Created);return sale.GetProperty("id").GetGuid();
         }
         public async ValueTask DisposeAsync()
         {

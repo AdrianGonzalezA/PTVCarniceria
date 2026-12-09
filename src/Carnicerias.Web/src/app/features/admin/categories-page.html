@@ -3,7 +3,11 @@
     <a class="brand" routerLink="/admin" aria-label="Volver a administración">
       <app-company-brand subtitle="Administración" />
     </a>
-    @if (session(); as current) { <div class="account-bar"><span>{{ current.username }}</span></div> }
+    @if (session(); as current) {
+      <div class="account-bar">
+        <span>{{ current.username }}</span>
+      </div>
+    }
   </header>
 
   <div class="workspace">
@@ -15,31 +19,67 @@
 
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Contexto de trabajo">
-        <div><span>Empresa</span><strong>{{ context.companyName }}</strong></div>
-        <div><span>Sucursal</span><strong>{{ context.branchName }}</strong></div>
+        <div>
+          <span>Empresa</span><strong>{{ context.companyName }}</strong>
+        </div>
+        <div>
+          <span>Sucursal</span><strong>{{ context.branchName }}</strong>
+        </div>
       </section>
     }
 
-    <section class="category-panel" aria-labelledby="category-list-title" [attr.aria-busy]="isLoading()">
+    <section
+      class="category-panel"
+      aria-labelledby="category-list-title"
+      [attr.aria-busy]="isLoading()"
+    >
       <header class="panel-heading">
         <div>
           <h2 id="category-list-title">Categorías de la empresa</h2>
           <p>Las categorías inactivas conservan sus productos e historial.</p>
         </div>
         <div class="admin-import-heading-actions">
-          <app-admin-excel-import-actions kind="categories" [disabled]="isSaving()"
-            (completed)="load(pageData()?.page ?? 1)" />
-          <button type="button" class="create-button" [disabled]="isSaving()" (click)="startCreate()">Nueva categoría</button>
+          <app-admin-excel-import-actions
+            kind="categories"
+            [disabled]="isSaving()"
+            (completed)="load(pageData()?.page ?? 1)"
+          />
+          <button
+            type="button"
+            class="create-button"
+            [disabled]="isSaving()"
+            (click)="startCreate()"
+          >
+            Nueva categoría
+          </button>
         </div>
       </header>
 
-      @if (actionMessage(); as message) { <p class="success-message" role="status">{{ message }}</p> }
-      @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+      @if (actionMessage(); as message) {
+        <p class="success-message" role="status">{{ message }}</p>
+      }
+      @if (actionError(); as error) {
+        <p class="error-message" role="alert">{{ error }}</p>
+      }
 
       <form class="search-form" (submit)="$event.preventDefault(); search()">
         <label for="category-search">Buscar categoría</label>
         <div>
-          <input id="category-search" type="search" maxlength="100" [value]="searchDraft()" (input)="updateSearch($event)" placeholder="Nombre de categoría" />
+          <input
+            [autocompleteFilter]="false"
+            [appAutocomplete]="pageData()?.items ?? []"
+            [autocompleteFields]="['name']"
+            [autocompleteLoading]="isLoading()"
+            (autocompleteQuery)="search()"
+            (autocompleteValueChange)="searchDraft.set($event)"
+            (autocompleteSelected)="startEdit($event)"
+            id="category-search"
+            type="search"
+            maxlength="100"
+            [value]="searchDraft()"
+            (input)="updateSearch($event)"
+            placeholder="Nombre de categoría"
+          />
           <button type="submit" [disabled]="isLoading()">Buscar</button>
         </div>
       </form>
@@ -47,24 +87,62 @@
       @if (isLoading()) {
         <p class="state-message" role="status">Cargando categorías…</p>
       } @else if (loadError(); as error) {
-        <p class="error-message" role="alert">{{ error }} <button type="button" (click)="load(1)">Reintentar</button></p>
+        <p class="error-message" role="alert">
+          {{ error }} <button type="button" (click)="load(1)">Reintentar</button>
+        </p>
       } @else if (pageData(); as page) {
         @if (page.items.length === 0) {
-          <p class="state-message" role="status">{{ appliedSearch() ? 'No se encontraron categorías.' : 'Todavía no hay categorías.' }}</p>
+          <p class="state-message" role="status">
+            {{ appliedSearch() ? 'No se encontraron categorías.' : 'Todavía no hay categorías.' }}
+          </p>
         } @else {
-          <div class="table-wrap">
+          <div class="table-wrap" [appSearchGrid]="searchDraft()">
             <table>
-              <thead><tr><th scope="col">Nombre</th><th scope="col">Productos</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Productos</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (category of page.items; track category.id) {
                   <tr>
-                    <td><strong>{{ category.name }}</strong></td>
-                    <td>{{ category.productCount }} {{ category.productCount === 1 ? 'producto' : 'productos' }}</td>
-                    <td><span class="status" [class.status-active]="category.isActive">{{ category.isActive ? 'Activa' : 'Inactiva' }}</span></td>
+                    <td>
+                      <strong>{{ category.name }}</strong>
+                    </td>
+                    <td>
+                      {{ category.productCount }}
+                      {{ category.productCount === 1 ? 'producto' : 'productos' }}
+                    </td>
+                    <td>
+                      <span class="status" [class.status-active]="category.isActive">{{
+                        category.isActive ? 'Activa' : 'Inactiva'
+                      }}</span>
+                    </td>
                     <td class="row-actions">
-                      <button type="button" class="secondary-button" [disabled]="isSaving() || actionId() !== null" (click)="startEdit(category)">Editar</button>
-                      <button type="button" class="secondary-button toggle-button" [disabled]="isSaving() || actionId() !== null" (click)="toggleActive(category)">
-                        {{ actionId() === category.id ? 'Guardando…' : category.isActive ? 'Inactivar' : 'Activar' }}
+                      <button
+                        type="button"
+                        class="secondary-button"
+                        [disabled]="isSaving() || actionId() !== null"
+                        (click)="startEdit(category)"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        class="secondary-button toggle-button"
+                        [disabled]="isSaving() || actionId() !== null"
+                        (click)="toggleActive(category)"
+                      >
+                        {{
+                          actionId() === category.id
+                            ? 'Guardando…'
+                            : category.isActive
+                              ? 'Inactivar'
+                              : 'Activar'
+                        }}
                       </button>
                     </td>
                   </tr>
@@ -75,40 +153,99 @@
           <footer class="list-footer">
             <p>Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ page.totalItems }} categorías</p>
             <nav aria-label="Paginación de categorías">
-              <button type="button" [disabled]="page.page <= 1 || isLoading()" (click)="goToPage(page.page - 1)">Anterior</button>
+              <button
+                type="button"
+                [disabled]="page.page <= 1 || isLoading()"
+                (click)="goToPage(page.page - 1)"
+              >
+                Anterior
+              </button>
               <span>Página {{ page.page }} de {{ page.totalPages }}</span>
-              <button type="button" [disabled]="page.page >= page.totalPages || isLoading()" (click)="goToPage(page.page + 1)">Siguiente</button>
+              <button
+                type="button"
+                [disabled]="page.page >= page.totalPages || isLoading()"
+                (click)="goToPage(page.page + 1)"
+              >
+                Siguiente
+              </button>
             </nav>
           </footer>
         }
       }
     </section>
     @if (editorOpen()) {
-      <app-admin-detail-dialog labelledBy="category-editor-title" [compact]="true" [canClose]="!isSaving()" (closed)="cancelEdit()">
+      <app-admin-detail-dialog
+        labelledBy="category-editor-title"
+        [compact]="true"
+        [canClose]="!isSaving()"
+        (closed)="cancelEdit()"
+      >
         <form class="editor-form" [formGroup]="editorForm" (ngSubmit)="save()">
-          <h3 id="category-editor-title">{{ editingId() ? 'Editar categoría' : 'Nueva categoría' }}</h3>
+          <h3 id="category-editor-title">
+            {{ editingId() ? 'Editar categoría' : 'Nueva categoría' }}
+          </h3>
           <label for="category-name">Nombre</label>
-          <input id="category-name" formControlName="name" maxlength="120" autocomplete="off" required />
+          <input
+            id="category-name"
+            formControlName="name"
+            maxlength="120"
+            autocomplete="off"
+            required
+          />
           @if (editorForm.controls.name.touched && editorForm.controls.name.invalid) {
             <p class="field-error" role="alert">Ingresá un nombre de hasta 120 caracteres.</p>
           }
-          @if (actionError(); as error) { <p class="field-error" role="alert">{{ error }}</p> }
+          @if (actionError(); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
+          }
           <div class="editor-actions">
-            <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Guardando…' : 'Guardar' }}</button>
-            <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelEdit()">Cancelar</button>
+            <button type="submit" [disabled]="isSaving()">
+              {{ isSaving() ? 'Guardando…' : 'Guardar' }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="isSaving()"
+              (click)="cancelEdit()"
+            >
+              Cancelar
+            </button>
           </div>
         </form>
       </app-admin-detail-dialog>
     }
     @if (pendingCategory(); as category) {
-      <app-admin-detail-dialog labelledBy="category-action-title" [compact]="true" [canClose]="!actionId()" (closed)="closeAction()">
+      <app-admin-detail-dialog
+        labelledBy="category-action-title"
+        [compact]="true"
+        [canClose]="!actionId()"
+        (closed)="closeAction()"
+      >
         <section class="editor-form" aria-labelledby="category-action-title">
-          <h3 id="category-action-title">{{ category.isActive ? 'Inactivar' : 'Activar' }} categoría</h3>
+          <h3 id="category-action-title">
+            {{ category.isActive ? 'Inactivar' : 'Activar' }} categoría
+          </h3>
           <p>{{ category.name }}</p>
-          @if (category.isActive) { <p>Sus productos dejarán de aparecer en el punto de venta.</p> }
+          @if (category.isActive) {
+            <p>Sus productos dejarán de aparecer en el punto de venta.</p>
+          }
           <div class="editor-actions">
-            <button type="button" class="confirm-category-action" [disabled]="actionId() !== null" (click)="confirmToggle()">{{ actionId() ? 'Guardando…' : 'Confirmar' }}</button>
-            <button type="button" class="secondary-button" [disabled]="actionId() !== null" (click)="closeAction()">Cancelar</button>
+            <button
+              type="button"
+              class="confirm-category-action"
+              [disabled]="actionId() !== null"
+              (click)="confirmToggle()"
+            >
+              {{ actionId() ? 'Guardando…' : 'Confirmar' }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="actionId() !== null"
+              (click)="closeAction()"
+            >
+              Cancelar
+            </button>
           </div>
         </section>
       </app-admin-detail-dialog>

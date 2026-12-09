@@ -18,6 +18,7 @@ public static class AdminHistoryEndpoints
     {
         var history = endpoints.MapGroup("/api/admin/history")
             .RequireOperationalPermission(PlatformPermissionCatalog.OrganizationManage);
+        history.MapGet("/search-options", SearchOptionsAsync);
         history.MapGet("/sales", ListSalesAsync);
         history.MapGet("/summary", GetSummaryAsync);
         history.MapGet("/sales/{saleId:guid}", GetSaleAsync);
@@ -27,6 +28,16 @@ public static class AdminHistoryEndpoints
         history.MapGet("/cash-movements", ListCashMovementsAsync);
         history.MapGet("/stock-movements", ListStockMovementsAsync);
         return endpoints;
+    }
+
+    private static async Task<IResult> SearchOptionsAsync(PlatformAccessDbContext db, OperationalContextAccessor accessor, string kind, CancellationToken ct, string? q = null)
+    {
+        var term = q?.Trim() ?? "";
+        if (term.Length > 100 || kind is not ("products" or "categories")) return Error(400, "VALIDATION_ERROR");
+        var company = accessor.Context.CompanyId;
+        var pattern = "%" + term.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+        if (kind == "categories") return Results.Ok(await db.ProductCategories.AsNoTracking().Where(row => row.CompanyId == company && EF.Functions.ILike(row.Name, pattern)).OrderBy(row => row.Name).Select(row => new { row.Id, row.Name }).Take(12).ToArrayAsync(ct));
+        return Results.Ok(await db.CatalogProducts.AsNoTracking().Where(row => row.CompanyId == company && (EF.Functions.ILike(row.Name, pattern) || EF.Functions.ILike(row.Code, pattern))).OrderBy(row => row.Name).Select(row => new { row.Id, row.Code, row.Name }).Take(12).ToArrayAsync(ct));
     }
 
     private static async Task<IResult> GetSummaryAsync(

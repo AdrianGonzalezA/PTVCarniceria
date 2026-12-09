@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -13,7 +14,17 @@ import { LocalizedDecimalInputDirective } from '../../shared/localized-decimal-i
 
 @Component({
   selector: 'app-stock-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule, LocalizedDecimalInputDirective],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    AdminExcelImportActions,
+    ReactiveFormsModule,
+    LocalizedDecimalInputDirective,
+  ],
   templateUrl: './stock-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './stock-page.scss'],
 })
@@ -34,9 +45,13 @@ export class StockPage implements OnInit {
   protected readonly saving = signal(false);
   protected readonly visibleItems = computed(() => {
     const term = this.search().trim().toLocaleLowerCase();
-    return term ? this.items().filter((item) =>
-      item.name.toLocaleLowerCase().includes(term) || item.code.toLocaleLowerCase().includes(term) ||
-      item.alternateCodes?.some((code) => code.toLocaleLowerCase().includes(term)))
+    return term
+      ? this.items().filter(
+          (item) =>
+            item.name.toLocaleLowerCase().includes(term) ||
+            item.code.toLocaleLowerCase().includes(term) ||
+            item.alternateCodes?.some((code) => code.toLocaleLowerCase().includes(term)),
+        )
       : this.items();
   });
   protected readonly adjustmentForm = this.formBuilder.nonNullable.group({
@@ -81,7 +96,8 @@ export class StockPage implements OnInit {
   protected formatQuantity(value: number, item: InventoryStockItem): string {
     const digits = item.saleMode === 'weight' ? 3 : 0;
     return value.toLocaleString('es-AR', {
-      minimumFractionDigits: digits, maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     });
   }
 
@@ -103,21 +119,31 @@ export class StockPage implements OnInit {
   protected saveAdjustment(): void {
     const item = this.selected();
     const raw = this.adjustmentForm.getRawValue();
-    const quantityDelta = parseLocalizedDecimal(raw.quantityDelta, item?.saleMode === 'unit' ? 0 : 3) ?? NaN;
+    const quantityDelta =
+      parseLocalizedDecimal(raw.quantityDelta, item?.saleMode === 'unit' ? 0 : 3) ?? NaN;
     const reason = raw.reason.trim() || 'Ajuste manual';
     const precision = item?.saleMode === 'unit' ? 0 : 3;
-    if (!item || this.saving() || this.adjustmentForm.invalid ||
-        !Number.isFinite(quantityDelta) || quantityDelta === 0 ||
-        Math.abs(quantityDelta) > 100000 ||
-        Number(quantityDelta.toFixed(precision)) !== quantityDelta) {
+    if (
+      !item ||
+      this.saving() ||
+      this.adjustmentForm.invalid ||
+      !Number.isFinite(quantityDelta) ||
+      quantityDelta === 0 ||
+      Math.abs(quantityDelta) > 100000 ||
+      Number(quantityDelta.toFixed(precision)) !== quantityDelta
+    ) {
       this.adjustmentForm.markAllAsTouched();
-      this.actionError.set(item?.saleMode === 'unit'
-        ? 'Ingresá una cantidad entera distinta de cero.'
-        : 'Ingresá una cantidad distinta de cero (hasta 3 decimales).');
+      this.actionError.set(
+        item?.saleMode === 'unit'
+          ? 'Ingresá una cantidad entera distinta de cero.'
+          : 'Ingresá una cantidad distinta de cero (hasta 3 decimales).',
+      );
       return;
     }
     if (item.reconciliationLocked) {
-      this.actionError.set('El artículo está bloqueado durante un conteo físico. Actualizá el stock al finalizar.');
+      this.actionError.set(
+        'El artículo está bloqueado durante un conteo físico. Actualizá el stock al finalizar.',
+      );
       return;
     }
     if (quantityDelta < 0 && (item.genericAvailable ?? item.available) + quantityDelta < 0) {
@@ -125,33 +151,53 @@ export class StockPage implements OnInit {
       return;
     }
     const signature = `${item.productId}|${quantityDelta}|${reason}`;
-    if (quantityDelta < 0 && this.pendingOperation?.signature !== signature &&
-        !window.confirm(`¿Descontar ${Math.abs(quantityDelta)} ${item.unit ?? 'unidades'} de ${item.name}?`)) return;
+    if (
+      quantityDelta < 0 &&
+      this.pendingOperation?.signature !== signature &&
+      !window.confirm(
+        `¿Descontar ${Math.abs(quantityDelta)} ${item.unit ?? 'unidades'} de ${item.name}?`,
+      )
+    )
+      return;
     if (this.pendingOperation?.signature !== signature)
       this.pendingOperation = { signature, id: crypto.randomUUID() };
     this.saving.set(true);
     this.actionError.set(null);
-    this.inventory.adjust(item.productId, this.pendingOperation.id, quantityDelta, reason).subscribe({
-      next: (result) => {
-        this.items.set(this.items().map((existing) => existing.productId === item.productId
-          ? { ...existing, onHand: result.onHand, reserved: result.reserved,
-              available: result.available,
-              genericAvailable: result.genericAvailable ?? result.available,
-              protectedAvailable: result.protectedAvailable ?? existing.protectedAvailable }
-          : existing));
-        this.saving.set(false);
-        this.selected.set(null);
-        this.pendingOperation = null;
-        this.actionMessage.set(`Existencia de ${item.name} actualizada. Movimiento ${result.operationId}.`);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.saving.set(false);
-        this.actionError.set(error.error?.error?.code === 'STOCK_BELOW_RESERVED'
-          ? 'El stock cambió y no se puede descontar lo reservado o inmovilizado. Actualizá y revisá la cantidad.'
-          : error.error?.error?.code === 'ARTICLE_RECONCILIATION_IN_PROGRESS'
-            ? 'El artículo está bloqueado durante un conteo físico. Reintentá al finalizar.'
-          : 'No se pudo guardar el ajuste. Podés reintentar sin duplicar el movimiento.');
-      },
-    });
+    this.inventory
+      .adjust(item.productId, this.pendingOperation.id, quantityDelta, reason)
+      .subscribe({
+        next: (result) => {
+          this.items.set(
+            this.items().map((existing) =>
+              existing.productId === item.productId
+                ? {
+                    ...existing,
+                    onHand: result.onHand,
+                    reserved: result.reserved,
+                    available: result.available,
+                    genericAvailable: result.genericAvailable ?? result.available,
+                    protectedAvailable: result.protectedAvailable ?? existing.protectedAvailable,
+                  }
+                : existing,
+            ),
+          );
+          this.saving.set(false);
+          this.selected.set(null);
+          this.pendingOperation = null;
+          this.actionMessage.set(
+            `Existencia de ${item.name} actualizada. Movimiento ${result.operationId}.`,
+          );
+        },
+        error: (error: HttpErrorResponse) => {
+          this.saving.set(false);
+          this.actionError.set(
+            error.error?.error?.code === 'STOCK_BELOW_RESERVED'
+              ? 'El stock cambió y no se puede descontar lo reservado o inmovilizado. Actualizá y revisá la cantidad.'
+              : error.error?.error?.code === 'ARTICLE_RECONCILIATION_IN_PROGRESS'
+                ? 'El artículo está bloqueado durante un conteo físico. Reintentá al finalizar.'
+                : 'No se pudo guardar el ajuste. Podés reintentar sin duplicar el movimiento.',
+          );
+        },
+      });
   }
 }

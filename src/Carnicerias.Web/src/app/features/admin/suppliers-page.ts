@@ -1,16 +1,29 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminSupplier, AdminSupplierClient, AdminSupplierPage } from '../../core/admin/admin-supplier-client';
+import {
+  AdminSupplier,
+  AdminSupplierClient,
+  AdminSupplierPage,
+} from '../../core/admin/admin-supplier-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { AdminAreaTabs } from './admin-area-tabs';
 import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-suppliers-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, ReactiveFormsModule],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    ReactiveFormsModule,
+  ],
   templateUrl: './suppliers-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss'],
 })
@@ -86,8 +99,11 @@ export class SuppliersPage implements OnInit {
 
   protected startEdit(supplier: AdminSupplier): void {
     this.editingId.set(supplier.id);
-    this.editorForm.reset({ code: supplier.code, name: supplier.name,
-      identification: supplier.identification ?? '' });
+    this.editorForm.reset({
+      code: supplier.code,
+      name: supplier.name,
+      identification: supplier.identification ?? '',
+    });
     this.actionError.set(null);
     this.actionMessage.set(null);
     this.editorOpen.set(true);
@@ -163,15 +179,20 @@ export class SuppliersPage implements OnInit {
     if (!this.actionId()) this.pendingSupplier.set(null);
   }
 
+  private searchRevision = 0;
+
   protected load(page: number): void {
+    const revision = ++this.searchRevision;
     this.isLoading.set(true);
     this.loadError.set(null);
     this.supplierClient.list(page, this.appliedSearch()).subscribe({
       next: (result) => {
+        if (revision !== this.searchRevision) return;
         this.pageData.set(result);
         this.isLoading.set(false);
       },
       error: (error: HttpErrorResponse) => {
+        if (revision !== this.searchRevision) return;
         this.isLoading.set(false);
         if (error.status === 401 || error.status === 403) {
           void this.router.navigateByUrl('/');
@@ -184,9 +205,11 @@ export class SuppliersPage implements OnInit {
 
   private replaceSupplier(supplier: AdminSupplier): void {
     const page = this.pageData();
-    if (page) this.pageData.set({ ...page,
-      items: page.items.map((item) => item.id === supplier.id ? supplier : item),
-    });
+    if (page)
+      this.pageData.set({
+        ...page,
+        items: page.items.map((item) => (item.id === supplier.id ? supplier : item)),
+      });
   }
 
   private actionErrorMessage(error: HttpErrorResponse): string {

@@ -1,3 +1,4 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -6,12 +7,25 @@ import { Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from './admin-area-tabs';
 import { AdminDetailDialog } from './admin-detail-dialog';
 import { AdminExcelImportActions } from './admin-excel-import-actions';
-import { AdminCategory, AdminCategoryClient, AdminCategoryPage } from '../../core/admin/admin-category-client';
+import {
+  AdminCategory,
+  AdminCategoryClient,
+  AdminCategoryPage,
+} from '../../core/admin/admin-category-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 
 @Component({
   selector: 'app-categories-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs, AdminDetailDialog, AdminExcelImportActions, ReactiveFormsModule],
+  imports: [
+    AutocompleteDirective,
+    SearchGridDirective,
+    CompanyBrand,
+    RouterLink,
+    AdminAreaTabs,
+    AdminDetailDialog,
+    AdminExcelImportActions,
+    ReactiveFormsModule,
+  ],
   templateUrl: './categories-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss'],
 })
@@ -160,34 +174,43 @@ export class CategoriesPage implements OnInit {
 
   private replaceCategory(category: AdminCategory): void {
     const page = this.pageData();
-    if (page) this.pageData.set({
-      ...page,
-      items: page.items.map((item) => item.id === category.id ? category : item),
-    });
+    if (page)
+      this.pageData.set({
+        ...page,
+        items: page.items.map((item) => (item.id === category.id ? category : item)),
+      });
   }
 
   private actionErrorMessage(error: HttpErrorResponse): string {
     if (error.status === 409) return 'Ya existe una categoría con ese nombre.';
-    if (error.status === 401 || error.status === 403) return 'La sesión no tiene permiso para modificar categorías.';
+    if (error.status === 401 || error.status === 403)
+      return 'La sesión no tiene permiso para modificar categorías.';
     if (error.status === 400) return 'Revisá el nombre de la categoría.';
     return 'No se pudo guardar el cambio. Intentá de nuevo.';
   }
 
+  private searchRevision = 0;
+
   protected load(page: number): void {
+    const revision = ++this.searchRevision;
     this.isLoading.set(true);
     this.loadError.set(null);
     this.categoriesClient.list(page, this.appliedSearch()).subscribe({
       next: (result) => {
+        if (revision !== this.searchRevision) return;
         this.pageData.set(result);
         this.isLoading.set(false);
       },
       error: (error: HttpErrorResponse) => {
+        if (revision !== this.searchRevision) return;
         this.isLoading.set(false);
         if (error.status === 401 || error.status === 403) {
           void this.router.navigateByUrl('/');
           return;
         }
-        this.loadError.set('No se pudieron cargar las categorías. Revisá la conexión e intentá de nuevo.');
+        this.loadError.set(
+          'No se pudieron cargar las categorías. Revisá la conexión e intentá de nuevo.',
+        );
       },
     });
   }

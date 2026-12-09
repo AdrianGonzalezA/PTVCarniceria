@@ -1,11 +1,16 @@
+import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { AdminTaxCatalogClient, TaxCatalogEntry, TaxCatalogPage,
-  TaxKind } from '../../core/admin/admin-tax-catalog-client';
+import {
+  AdminTaxCatalogClient,
+  TaxCatalogEntry,
+  TaxCatalogPage,
+  TaxKind,
+} from '../../core/admin/admin-tax-catalog-client';
 import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-tax-catalog-panel',
-  imports: [AdminDetailDialog],
+  imports: [AutocompleteDirective, SearchGridDirective, AdminDetailDialog],
   templateUrl: './tax-catalog-panel.html',
   styleUrls: ['./categories-page.scss', './tax-catalog-panel.scss'],
 })
@@ -14,6 +19,7 @@ export class TaxCatalogPanel implements OnInit {
   private listRevision = 0;
   protected readonly page = signal(1);
   protected readonly search = signal('');
+  protected readonly selectedSuggestion = signal<TaxCatalogPage['items'][number] | null>(null);
   protected readonly list = signal<TaxCatalogPage | null>(null);
   protected readonly loading = signal(true);
   protected readonly listError = signal<string | null>(null);
@@ -26,7 +32,9 @@ export class TaxCatalogPanel implements OnInit {
   protected readonly saveSuccess = signal<string | null>(null);
   protected readonly pendingEntry = signal<TaxCatalogEntry | null>(null);
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+  }
 
   protected load(): void {
     const revision = ++this.listRevision;
@@ -49,25 +57,48 @@ export class TaxCatalogPanel implements OnInit {
   protected searchChanged(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
   }
-  protected runSearch(): void { this.page.set(1); this.load(); }
-  protected changePage(delta: number): void { this.page.update((value) => value + delta); this.load(); }
-  protected pageCount(total: number): number { return Math.ceil(total / 25); }
-  protected codeChanged(event: Event): void { this.code.set((event.target as HTMLInputElement).value); }
-  protected nameChanged(event: Event): void { this.name.set((event.target as HTMLInputElement).value); }
+  protected runSearch(): void {
+    this.page.set(1);
+    this.load();
+  }
+  protected changePage(delta: number): void {
+    this.page.update((value) => value + delta);
+    this.load();
+  }
+  protected pageCount(total: number): number {
+    return Math.ceil(total / 25);
+  }
+  protected codeChanged(event: Event): void {
+    this.code.set((event.target as HTMLInputElement).value);
+  }
+  protected nameChanged(event: Event): void {
+    this.name.set((event.target as HTMLInputElement).value);
+  }
   protected kindChanged(event: Event): void {
     this.kind.set((event.target as HTMLSelectElement).value as TaxKind);
   }
-  protected rateChanged(event: Event): void { this.rate.set((event.target as HTMLInputElement).value); }
+  protected rateChanged(event: Event): void {
+    this.rate.set((event.target as HTMLInputElement).value);
+  }
 
   protected create(): void {
     if (this.saving()) return;
     const code = this.code().trim().toUpperCase();
     const name = this.name().trim();
     const rate = Number(this.rate().replace(',', '.'));
-    if (!/^[A-Z0-9_-]{1,40}$/.test(code) || name.length < 1 || name.length > 120 ||
-      !this.rate().trim() || !Number.isFinite(rate) || rate < 0 || rate > 100 ||
-      Math.abs(Math.round(rate * 100) - rate * 100) > 0.000001) {
-      this.saveError.set('Ingresá código, nombre y porcentaje válido (0 a 100, hasta dos decimales).');
+    if (
+      !/^[A-Z0-9_-]{1,40}$/.test(code) ||
+      name.length < 1 ||
+      name.length > 120 ||
+      !this.rate().trim() ||
+      !Number.isFinite(rate) ||
+      rate < 0 ||
+      rate > 100 ||
+      Math.abs(Math.round(rate * 100) - rate * 100) > 0.000001
+    ) {
+      this.saveError.set(
+        'Ingresá código, nombre y porcentaje válido (0 a 100, hasta dos decimales).',
+      );
       return;
     }
     this.saving.set(true);

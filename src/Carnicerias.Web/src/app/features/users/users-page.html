@@ -17,7 +17,10 @@
     <a class="back-link" routerLink="/admin/configuracion">← Volver a configuración</a>
     <p class="eyebrow">Administración</p>
     <h1>Usuarios</h1>
-    <p class="intro">Administrá las cuentas de {{ currentCompanyName() }}. Podés crear cajeros y otros administradores para esta empresa.</p>
+    <p class="intro">
+      Administrá las cuentas de {{ currentCompanyName() }}. Podés crear cajeros y otros
+      administradores para esta empresa.
+    </p>
 
     <section class="users-panel" aria-labelledby="users-heading" [attr.aria-busy]="isLoading()">
       <header class="panel-heading">
@@ -25,113 +28,263 @@
           <h2 id="users-heading">Usuarios de {{ currentCompanyName() }}</h2>
           <p>La búsqueda incluye nombre de usuario y correo electrónico.</p>
         </div>
-        <button type="button" class="create-user-button" [disabled]="creating()" (click)="openCreate()">Nuevo usuario</button>
+        <button
+          type="button"
+          class="create-user-button"
+          [disabled]="creating()"
+          (click)="openCreate()"
+        >
+          Nuevo usuario
+        </button>
       </header>
 
       @if (createOpen()) {
-        <app-admin-detail-dialog labelledBy="user-create-title" [compact]="true" [canClose]="!creating()" (closed)="closeCreate()">
-        <form class="user-editor" (submit)="$event.preventDefault(); createUser()">
-          <h3 id="user-create-title">Nuevo usuario</h3>
-          <label for="create-username">Usuario</label>
-          <input id="create-username" name="username" autocomplete="off" maxlength="100" required [value]="createUsername()" (input)="updateCreateField('username', $event)" />
-          <label for="create-email">Correo electrónico</label>
-          <input id="create-email" name="email" type="email" autocomplete="off" maxlength="320" required [value]="createEmail()" (input)="updateCreateField('email', $event)" />
-          <label for="create-password">Contraseña inicial</label>
-          <input id="create-password" name="password" type="password" autocomplete="new-password" [attr.minlength]="minimumPasswordLength()" required [value]="createPassword()" (input)="updateCreateField('password', $event)" />
-          <p class="form-help">Mínimo {{ minimumPasswordLength() }} caracteres. Se guarda como hash; no se vuelve a mostrar.</p>
-          <label for="create-role">Rol</label>
-          <select id="create-role" name="role" [value]="createRole()" (change)="updateCreateRole($event)">
-            <option value="cashier">Cajero</option>
-            <option value="administrator">Administrador de esta empresa</option>
-            <option value="production">Producción</option>
-          </select>
-          @if (createRole() !== 'administrator') {
-            <fieldset>
-              <legend>Sucursales habilitadas</legend>
-              @for (branch of branches(); track branch.branchId) {
-                <label class="branch-choice">
-                  <input type="checkbox" [checked]="createBranchIds().includes(branch.branchId)" (change)="toggleCreateBranch(branch.branchId, $event)" />
-                  {{ branch.branchName }}
-                </label>
-              }
-            </fieldset>
-          }
-          @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
-          <div class="row-actions">
-            <button type="submit" [disabled]="creating()">{{ creating() ? 'Creando…' : 'Crear usuario' }}</button>
-            <button type="button" class="secondary-button" [disabled]="creating()" (click)="closeCreate()">Cancelar</button>
-          </div>
-        </form>
-        </app-admin-detail-dialog>
-      }
-
-      @if (assignmentUserId(); as userId) {
-        <app-admin-detail-dialog labelledBy="user-assignments-title" [compact]="true" [canClose]="!assignmentSaving()" (closed)="closeAssignments()">
-        <section class="user-editor" aria-labelledby="user-assignments-title">
-          <h3 id="user-assignments-title">Asignaciones de {{ assignmentUsername() }}</h3>
-          @if (assignmentLoading()) {
-            <p role="status">Cargando asignaciones…</p>
-          } @else if (assignmentData(); as assignments) {
-            <label for="assignment-role">Rol</label>
-            <select id="assignment-role" [value]="assignmentRole()" [disabled]="userId === currentUserId()" (change)="updateAssignmentRole($event)">
+        <app-admin-detail-dialog
+          labelledBy="user-create-title"
+          [compact]="true"
+          [canClose]="!creating()"
+          (closed)="closeCreate()"
+        >
+          <form class="user-editor" (submit)="$event.preventDefault(); createUser()">
+            <h3 id="user-create-title">Nuevo usuario</h3>
+            <label for="create-username">Usuario</label>
+            <input
+              id="create-username"
+              name="username"
+              autocomplete="off"
+              maxlength="100"
+              required
+              [value]="createUsername()"
+              (input)="updateCreateField('username', $event)"
+            />
+            <label for="create-email">Correo electrónico</label>
+            <input
+              id="create-email"
+              name="email"
+              type="email"
+              autocomplete="off"
+              maxlength="320"
+              required
+              [value]="createEmail()"
+              (input)="updateCreateField('email', $event)"
+            />
+            <label for="create-password">Contraseña inicial</label>
+            <input
+              id="create-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              [attr.minlength]="minimumPasswordLength()"
+              required
+              [value]="createPassword()"
+              (input)="updateCreateField('password', $event)"
+            />
+            <p class="form-help">
+              Mínimo {{ minimumPasswordLength() }} caracteres. Se guarda como hash; no se vuelve a
+              mostrar.
+            </p>
+            <label for="create-role">Rol</label>
+            <select
+              id="create-role"
+              name="role"
+              [value]="createRole()"
+              (change)="updateCreateRole($event)"
+            >
               <option value="cashier">Cajero</option>
               <option value="administrator">Administrador de esta empresa</option>
               <option value="production">Producción</option>
             </select>
-            @if (assignmentRole() !== 'administrator') {
-              <p>Seleccioná las sucursales del usuario. Los cambios cerrarán sus sesiones anteriores.</p>
+            @if (createRole() !== 'administrator') {
               <fieldset>
                 <legend>Sucursales habilitadas</legend>
                 @for (branch of branches(); track branch.branchId) {
                   <label class="branch-choice">
-                    <input type="checkbox" [checked]="assignmentBranchIds().includes(branch.branchId)" (change)="toggleAssignmentBranch(branch.branchId, $event)" />
+                    <input
+                      type="checkbox"
+                      [checked]="createBranchIds().includes(branch.branchId)"
+                      (change)="toggleCreateBranch(branch.branchId, $event)"
+                    />
                     {{ branch.branchName }}
                   </label>
                 }
               </fieldset>
             }
-            @if (userId === currentUserId()) {
-              <p>Tu propio rol no se modifica desde esta pantalla.</p>
-            } @else {
-              <button type="button" [disabled]="assignmentSaving()" (click)="saveAssignments()">{{ assignmentSaving() ? 'Guardando…' : 'Guardar accesos' }}</button>
+            @if (actionError(); as error) {
+              <p class="error-message" role="alert">{{ error }}</p>
             }
-          }
-          @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
-          <button type="button" class="secondary-button" [disabled]="assignmentSaving()" (click)="closeAssignments()">Cerrar</button>
-        </section>
+            <div class="row-actions">
+              <button type="submit" [disabled]="creating()">
+                {{ creating() ? 'Creando…' : 'Crear usuario' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="creating()"
+                (click)="closeCreate()"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </app-admin-detail-dialog>
+      }
+
+      @if (assignmentUserId(); as userId) {
+        <app-admin-detail-dialog
+          labelledBy="user-assignments-title"
+          [compact]="true"
+          [canClose]="!assignmentSaving()"
+          (closed)="closeAssignments()"
+        >
+          <section class="user-editor" aria-labelledby="user-assignments-title">
+            <h3 id="user-assignments-title">Asignaciones de {{ assignmentUsername() }}</h3>
+            @if (assignmentLoading()) {
+              <p role="status">Cargando asignaciones…</p>
+            } @else if (assignmentData(); as assignments) {
+              <label for="assignment-role">Rol</label>
+              <select
+                id="assignment-role"
+                [value]="assignmentRole()"
+                [disabled]="userId === currentUserId()"
+                (change)="updateAssignmentRole($event)"
+              >
+                <option value="cashier">Cajero</option>
+                <option value="administrator">Administrador de esta empresa</option>
+                <option value="production">Producción</option>
+              </select>
+              @if (assignmentRole() !== 'administrator') {
+                <p>
+                  Seleccioná las sucursales del usuario. Los cambios cerrarán sus sesiones
+                  anteriores.
+                </p>
+                <fieldset>
+                  <legend>Sucursales habilitadas</legend>
+                  @for (branch of branches(); track branch.branchId) {
+                    <label class="branch-choice">
+                      <input
+                        type="checkbox"
+                        [checked]="assignmentBranchIds().includes(branch.branchId)"
+                        (change)="toggleAssignmentBranch(branch.branchId, $event)"
+                      />
+                      {{ branch.branchName }}
+                    </label>
+                  }
+                </fieldset>
+              }
+              @if (userId === currentUserId()) {
+                <p>Tu propio rol no se modifica desde esta pantalla.</p>
+              } @else {
+                <button type="button" [disabled]="assignmentSaving()" (click)="saveAssignments()">
+                  {{ assignmentSaving() ? 'Guardando…' : 'Guardar accesos' }}
+                </button>
+              }
+            }
+            @if (actionError(); as error) {
+              <p class="error-message" role="alert">{{ error }}</p>
+            }
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="assignmentSaving()"
+              (click)="closeAssignments()"
+            >
+              Cerrar
+            </button>
+          </section>
         </app-admin-detail-dialog>
       }
 
       @if (passwordUserId()) {
-        <app-admin-detail-dialog labelledBy="user-password-title" [compact]="true" [canClose]="!resettingPassword()" (closed)="closePasswordReset()">
-        <form class="user-editor" (submit)="$event.preventDefault(); resetUserPassword()">
-          <h3 id="user-password-title">Restablecer contraseña de {{ passwordUsername() }}</h3>
-          <p>Este usuario deberá usar la contraseña nueva para ingresar. Sus sesiones actuales se cerrarán.</p>
-          <label for="reset-password">Contraseña nueva</label>
-          <input id="reset-password" name="new-password" type="password" autocomplete="new-password" [attr.minlength]="minimumPasswordLength()" required [value]="resetPasswordDraft()" (input)="updateResetPassword($event)" />
-          <p class="form-help">Mínimo {{ minimumPasswordLength() }} caracteres.@if (passwordUserId() === currentUserId()) { Al cambiar tu propia clave, volverás al ingreso. }</p>
-          @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
-          <div class="row-actions">
-            <button type="submit" [disabled]="resettingPassword()">{{ resettingPassword() ? 'Guardando…' : 'Restablecer' }}</button>
-            <button type="button" class="secondary-button" [disabled]="resettingPassword()" (click)="closePasswordReset()">Cancelar</button>
-          </div>
-        </form>
+        <app-admin-detail-dialog
+          labelledBy="user-password-title"
+          [compact]="true"
+          [canClose]="!resettingPassword()"
+          (closed)="closePasswordReset()"
+        >
+          <form class="user-editor" (submit)="$event.preventDefault(); resetUserPassword()">
+            <h3 id="user-password-title">Restablecer contraseña de {{ passwordUsername() }}</h3>
+            <p>
+              Este usuario deberá usar la contraseña nueva para ingresar. Sus sesiones actuales se
+              cerrarán.
+            </p>
+            <label for="reset-password">Contraseña nueva</label>
+            <input
+              id="reset-password"
+              name="new-password"
+              type="password"
+              autocomplete="new-password"
+              [attr.minlength]="minimumPasswordLength()"
+              required
+              [value]="resetPasswordDraft()"
+              (input)="updateResetPassword($event)"
+            />
+            <p class="form-help">
+              Mínimo {{ minimumPasswordLength() }} caracteres.
+              @if (passwordUserId() === currentUserId()) {
+                Al cambiar tu propia clave, volverás al ingreso.
+              }
+            </p>
+            @if (actionError(); as error) {
+              <p class="error-message" role="alert">{{ error }}</p>
+            }
+            <div class="row-actions">
+              <button type="submit" [disabled]="resettingPassword()">
+                {{ resettingPassword() ? 'Guardando…' : 'Restablecer' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="resettingPassword()"
+                (click)="closePasswordReset()"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
         </app-admin-detail-dialog>
       }
 
       @if (pinUserId()) {
-        <app-admin-detail-dialog labelledBy="user-pin-title" [compact]="true" [canClose]="!pinSaving()" (closed)="closePinEditor()">
+        <app-admin-detail-dialog
+          labelledBy="user-pin-title"
+          [compact]="true"
+          [canClose]="!pinSaving()"
+          (closed)="closePinEditor()"
+        >
           <form class="user-editor" (submit)="$event.preventDefault(); savePin()">
             <h3 id="user-pin-title">PIN de autorizaciones de {{ pinUsername() }}</h3>
-            <p>Este PIN permite autorizar retiros o excepciones de balanza según los permisos del rol. No se muestra luego de guardarlo.</p>
+            <p>
+              Este PIN permite autorizar retiros o excepciones de balanza según los permisos del
+              rol. No se muestra luego de guardarlo.
+            </p>
             <label for="withdrawal-pin-setup">PIN de seis dígitos</label>
-            <input id="withdrawal-pin-setup" name="withdrawal-pin" type="password" inputmode="numeric"
-              autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" required
-              [value]="pinDraft()" (input)="updatePin($event)" />
-            @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+            <input
+              id="withdrawal-pin-setup"
+              name="withdrawal-pin"
+              type="password"
+              inputmode="numeric"
+              autocomplete="new-password"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              required
+              [value]="pinDraft()"
+              (input)="updatePin($event)"
+            />
+            @if (actionError(); as error) {
+              <p class="error-message" role="alert">{{ error }}</p>
+            }
             <div class="row-actions">
-              <button type="submit" [disabled]="pinSaving()">{{ pinSaving() ? 'Guardando…' : 'Guardar PIN' }}</button>
-              <button type="button" class="secondary-button" [disabled]="pinSaving()" (click)="closePinEditor()">Cancelar</button>
+              <button type="submit" [disabled]="pinSaving()">
+                {{ pinSaving() ? 'Guardando…' : 'Guardar PIN' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="pinSaving()"
+                (click)="closePinEditor()"
+              >
+                Cancelar
+              </button>
             </div>
           </form>
         </app-admin-detail-dialog>
@@ -141,6 +294,14 @@
         <div class="search-field">
           <label for="user-search">Buscar usuario</label>
           <input
+            [autocompleteFilter]="false"
+            [appAutocomplete]="pageData()?.items ?? []"
+            [autocompleteFields]="['username', 'email']"
+            autocompleteValueField="username"
+            [autocompleteLoading]="isLoading()"
+            (autocompleteQuery)="search()"
+            (autocompleteValueChange)="searchDraft.set($event)"
+            (autocompleteSelected)="startEditing($event.userId)"
             id="user-search"
             name="search"
             type="search"
@@ -167,10 +328,14 @@
         }
         @if (page.items.length === 0) {
           <p class="state-message" role="status">
-            {{ appliedSearch() ? 'No se encontraron usuarios con esa búsqueda.' : 'Todavía no hay usuarios para mostrar.' }}
+            {{
+              appliedSearch()
+                ? 'No se encontraron usuarios con esa búsqueda.'
+                : 'Todavía no hay usuarios para mostrar.'
+            }}
           </p>
         } @else {
-          <div class="table-wrap">
+          <div class="table-wrap" [appSearchGrid]="searchDraft()">
             <table>
               <thead>
                 <tr>
@@ -194,28 +359,64 @@
                     <td>{{ user.createdAtUtc | date: 'dd/MM/yyyy' }}</td>
                     <td>
                       <div class="row-actions">
-                        <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="startEditing(user.userId)">
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null"
+                          (click)="startEditing(user.userId)"
+                        >
                           Editar
                         </button>
-                      <button
-                        type="button"
-                        class="secondary-button"
-                        [disabled]="actionUserId() !== null || currentUserId() === user.userId"
-                        (click)="toggleUser(user.userId, user.isActive)"
-                      >
-                        {{ actionUserId() === user.userId ? 'Guardando…' : user.isActive ? 'Inactivar' : 'Reactivar' }}
-                      </button>
-                      <button
-                        type="button"
-                        class="secondary-button"
-                        [disabled]="actionUserId() !== null || currentUserId() === user.userId"
-                        (click)="revokeSessions(user.userId)"
-                      >
-                        Cerrar sesiones
-                      </button>
-                      <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="openAssignments(user.userId)">Rol y sucursales</button>
-                      <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="openPasswordReset(user.userId)">Contraseña</button>
-                      <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="openPinEditor(user.userId)">{{ user.hasWithdrawalPin ? 'Cambiar PIN de autorizaciones' : 'Configurar PIN de autorizaciones' }}</button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null || currentUserId() === user.userId"
+                          (click)="toggleUser(user.userId, user.isActive)"
+                        >
+                          {{
+                            actionUserId() === user.userId
+                              ? 'Guardando…'
+                              : user.isActive
+                                ? 'Inactivar'
+                                : 'Reactivar'
+                          }}
+                        </button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null || currentUserId() === user.userId"
+                          (click)="revokeSessions(user.userId)"
+                        >
+                          Cerrar sesiones
+                        </button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null"
+                          (click)="openAssignments(user.userId)"
+                        >
+                          Rol y sucursales
+                        </button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null"
+                          (click)="openPasswordReset(user.userId)"
+                        >
+                          Contraseña
+                        </button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          [disabled]="actionUserId() !== null"
+                          (click)="openPinEditor(user.userId)"
+                        >
+                          {{
+                            user.hasWithdrawalPin
+                              ? 'Cambiar PIN de autorizaciones'
+                              : 'Configurar PIN de autorizaciones'
+                          }}
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -225,13 +426,25 @@
           </div>
 
           <footer class="list-footer">
-            <p aria-live="polite">Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ page.totalItems }} usuarios</p>
+            <p aria-live="polite">
+              Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ page.totalItems }} usuarios
+            </p>
             <nav class="pagination" aria-label="Paginación de usuarios">
-              <button type="button" class="secondary-button" [disabled]="page.page <= 1 || isLoading()" (click)="goToPage(page.page - 1)">
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="page.page <= 1 || isLoading()"
+                (click)="goToPage(page.page - 1)"
+              >
                 Anterior
               </button>
               <span>Página {{ page.page }} de {{ page.totalPages }}</span>
-              <button type="button" class="secondary-button" [disabled]="page.page >= page.totalPages || isLoading()" (click)="goToPage(page.page + 1)">
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="page.page >= page.totalPages || isLoading()"
+                (click)="goToPage(page.page + 1)"
+              >
                 Siguiente
               </button>
             </nav>
@@ -247,42 +460,121 @@
             <p>Estos permisos se aplican solo a {{ currentCompanyName() }}.</p>
           </div>
         </header>
-        @if (rolePermissionError(); as message) { <p class="error-message" role="alert">{{ message }}</p> }
-        @if (rolePermissionMessage(); as message) { <p class="success-message" role="status">{{ message }}</p> }
+        @if (rolePermissionError(); as message) {
+          <p class="error-message" role="alert">{{ message }}</p>
+        }
+        @if (rolePermissionMessage(); as message) {
+          <p class="success-message" role="status">{{ message }}</p>
+        }
         @for (item of rolePermissions(); track item.roleCode + ':' + item.permissionCode) {
           <label class="branch-choice">
-            <input type="checkbox" [checked]="item.isGranted" [disabled]="rolePermissionSaving() !== null"
-              (change)="setRolePermission(item, $event)" />
+            <input
+              type="checkbox"
+              [checked]="item.isGranted"
+              [disabled]="rolePermissionSaving() !== null"
+              (change)="setRolePermission(item, $event)"
+            />
             {{ item.roleName }} · {{ item.permissionDescription }}
           </label>
         }
       </section>
     }
     @if (editingUserId(); as userId) {
-      <app-admin-detail-dialog labelledBy="user-editor-title" [compact]="true" [canClose]="!actionUserId()" (closed)="cancelEditing()">
+      <app-admin-detail-dialog
+        labelledBy="user-editor-title"
+        [compact]="true"
+        [canClose]="!actionUserId()"
+        (closed)="cancelEditing()"
+      >
         <section class="user-editor" aria-labelledby="user-editor-title">
           <h3 id="user-editor-title">Editar usuario</h3>
           <label for="edit-username">Nombre de usuario</label>
-          <input id="edit-username" [value]="draftUsername()" maxlength="100" (input)="updateDraftUsername($event)" />
+          <input
+            id="edit-username"
+            [value]="draftUsername()"
+            maxlength="100"
+            (input)="updateDraftUsername($event)"
+          />
           <label for="edit-email">Correo electrónico</label>
-          <input id="edit-email" type="email" [value]="draftEmail()" maxlength="320" (input)="updateDraftEmail($event)" />
-          @if (actionError(); as error) { <p class="error-message" role="alert">{{ error }}</p> }
+          <input
+            id="edit-email"
+            type="email"
+            [value]="draftEmail()"
+            maxlength="320"
+            (input)="updateDraftEmail($event)"
+          />
+          @if (actionError(); as error) {
+            <p class="error-message" role="alert">{{ error }}</p>
+          }
           <div class="row-actions">
-            <button type="button" class="save-user-button" [disabled]="actionUserId() !== null || !draftUsername().trim() || !draftEmail().trim()" (click)="saveUser(userId)">{{ actionUserId() ? 'Guardando…' : 'Guardar' }}</button>
-            <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="cancelEditing()">Cancelar</button>
+            <button
+              type="button"
+              class="save-user-button"
+              [disabled]="
+                actionUserId() !== null || !draftUsername().trim() || !draftEmail().trim()
+              "
+              (click)="saveUser(userId)"
+            >
+              {{ actionUserId() ? 'Guardando…' : 'Guardar' }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="actionUserId() !== null"
+              (click)="cancelEditing()"
+            >
+              Cancelar
+            </button>
           </div>
         </section>
       </app-admin-detail-dialog>
     }
     @if (pendingAction(); as action) {
-      <app-admin-detail-dialog labelledBy="user-action-title" [compact]="true" [canClose]="!actionUserId()" (closed)="closeAction()">
+      <app-admin-detail-dialog
+        labelledBy="user-action-title"
+        [compact]="true"
+        [canClose]="!actionUserId()"
+        (closed)="closeAction()"
+      >
         <section class="user-editor" aria-labelledby="user-action-title">
-          <h3 id="user-action-title">{{ action.kind === 'sessions' ? 'Cerrar sesiones' : action.isActive ? 'Inactivar usuario' : 'Reactivar usuario' }}</h3>
-          <p><strong>{{ pendingUsername() }}</strong></p>
-          <p>{{ action.kind === 'sessions' ? 'Se cerrarán todas sus sesiones activas.' : action.isActive ? 'Se cerrarán sus sesiones y no podrá ingresar.' : 'Podrá ingresar de nuevo; las sesiones anteriores no se restauran.' }}</p>
+          <h3 id="user-action-title">
+            {{
+              action.kind === 'sessions'
+                ? 'Cerrar sesiones'
+                : action.isActive
+                  ? 'Inactivar usuario'
+                  : 'Reactivar usuario'
+            }}
+          </h3>
+          <p>
+            <strong>{{ pendingUsername() }}</strong>
+          </p>
+          <p>
+            {{
+              action.kind === 'sessions'
+                ? 'Se cerrarán todas sus sesiones activas.'
+                : action.isActive
+                  ? 'Se cerrarán sus sesiones y no podrá ingresar.'
+                  : 'Podrá ingresar de nuevo; las sesiones anteriores no se restauran.'
+            }}
+          </p>
           <div class="row-actions">
-            <button type="button" class="confirm-user-action" [disabled]="actionUserId() !== null" (click)="confirmAction()">Confirmar</button>
-            <button type="button" class="secondary-button" [disabled]="actionUserId() !== null" (click)="closeAction()">Cancelar</button>
+            <button
+              type="button"
+              class="confirm-user-action"
+              [disabled]="actionUserId() !== null"
+              (click)="confirmAction()"
+            >
+              Confirmar
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="actionUserId() !== null"
+              (click)="closeAction()"
+            >
+              Cancelar
+            </button>
           </div>
         </section>
       </app-admin-detail-dialog>

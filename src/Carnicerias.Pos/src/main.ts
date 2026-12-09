@@ -1,11 +1,11 @@
-import {sendReceiptCopy} from './receipt-copy-print';
-import {createReceiptCopyHtml} from './receipt-preview';
-import {createReceiptPreviewHtml} from './receipt-preview';
-import path from 'node:path';
-import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
+import { sendReceiptCopy } from "./receipt-copy-print";
+import { createReceiptCopyHtml } from "./receipt-preview";
+import { createReceiptPreviewHtml } from "./receipt-preview";
+import path from "node:path";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import {
   app,
   BrowserWindow,
@@ -16,25 +16,44 @@ import {
   safeStorage,
   session,
   type IpcMainInvokeEvent,
-} from 'electron';
-import { resolveAppAsset, toBackendRequest, toBackendUrl } from './app-protocol';
-import { createDiagnostic } from './diagnostic';
-import { parseDeploymentConfig, resolveConfigPath } from './deployment-config';
-import { HasarSerialSession } from './hasar-serial';
-import { printHasarSaleWithLedger } from './hasar-sale-ledger';
-import { issueHasarFiscalTicket, issueHasarNonFiscalTicket } from './hasar-ticket';
-import { NativeChannel } from './native-api';
-import { initialUrlForProfile, resolvePosProfile } from './pos-profile';
-import { validateReceiptRequest } from './receipt-pdf';
-import { sendSerialBytes, sendSerialReceipt } from './serial-printer';
-import { sendEscPosReceipt } from './escpos-receipt';
-import { fetchAssignedDevices, noDevices, TerminalDevices, type AssignedDevices } from './terminal-devices';
-import { createSecureWebPreferences, isAllowedNavigation } from './security-policy';
-import { loadTerminalCredential } from './terminal-credential';
-import { shiftClosingHtml, shiftClosingLines, validateShiftClosingReport } from './shift-closing-report';
+} from "electron";
+import {
+  resolveAppAsset,
+  toBackendRequest,
+  toBackendUrl,
+} from "./app-protocol";
+import { createDiagnostic } from "./diagnostic";
+import { parseDeploymentConfig, resolveConfigPath } from "./deployment-config";
+import { HasarSerialSession } from "./hasar-serial";
+import { printHasarSaleWithLedger } from "./hasar-sale-ledger";
+import {
+  issueHasarFiscalTicket,
+  issueHasarNonFiscalTicket,
+} from "./hasar-ticket";
+import { NativeChannel } from "./native-api";
+import { initialUrlForProfile, resolvePosProfile } from "./pos-profile";
+import { validateReceiptRequest } from "./receipt-pdf";
+import { sendSerialBytes, sendSerialReceipt } from "./serial-printer";
+import { sendEscPosReceipt } from "./escpos-receipt";
+import {
+  fetchAssignedDevices,
+  noDevices,
+  TerminalDevices,
+  type AssignedDevices,
+} from "./terminal-devices";
+import {
+  createSecureWebPreferences,
+  isAllowedNavigation,
+} from "./security-policy";
+import { loadTerminalCredential } from "./terminal-credential";
+import {
+  shiftClosingHtml,
+  shiftClosingLines,
+  validateShiftClosingReport,
+} from "./shift-closing-report";
 
 function createContentSecurityPolicy(nonce?: string): string {
-  const nonceSource = nonce ? ` 'nonce-${nonce}'` : '';
+  const nonceSource = nonce ? ` 'nonce-${nonce}'` : "";
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -45,64 +64,126 @@ function createContentSecurityPolicy(nonce?: string): string {
     "object-src 'none'",
     `script-src 'self'${nonceSource}`,
     `style-src 'self'${nonceSource}`,
-  ].join('; ');
+  ].join("; ");
 }
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { corsEnabled: true, secure: true, standard: true, supportFetchAPI: true } },
+  {
+    scheme: "app",
+    privileges: {
+      corsEnabled: true,
+      secure: true,
+      standard: true,
+      supportFetchAPI: true,
+    },
+  },
 ]);
 
-const profile = resolvePosProfile(process.argv, app.getPath('userData'));
+const profile = resolvePosProfile(process.argv, app.getPath("userData"));
 const initialTerminalCredential = process.env.CARNICERIAS_POS_TERMINAL_TOKEN;
 delete process.env.CARNICERIAS_POS_TERMINAL_TOKEN;
 if (initialTerminalCredential && !profile.name) {
-  throw new Error('A named POS profile is required for terminal provisioning');
+  throw new Error("A named POS profile is required for terminal provisioning");
 }
 if (profile.name) {
   mkdirSync(profile.userDataPath, { recursive: true });
-  app.setPath('userData', profile.userDataPath);
-  app.setPath('sessionData', profile.userDataPath);
+  app.setPath("userData", profile.userDataPath);
+  app.setPath("sessionData", profile.userDataPath);
 }
+
+app.commandLine.appendSwitch("lang", "es-AR");
 
 function validateIpcSender(event: IpcMainInvokeEvent): void {
   if (!event.senderFrame || !isAllowedNavigation(event.senderFrame.url)) {
-    throw new Error('Rejected IPC sender');
+    throw new Error("Rejected IPC sender");
   }
 }
 
-function registerNativeApi(devices: TerminalDevices,
-  synchronizeDevices: () => Promise<AssignedDevices>): void {
-  let receiptPreviewWindow:BrowserWindow|undefined;
-  ipcMain.handle(NativeChannel.PreviewReceipt,async(event,payload:unknown)=>{
-    validateIpcSender(event);
-    const html=await createReceiptPreviewHtml(payload);
-    receiptPreviewWindow?.destroy();
-    const parent=BrowserWindow.fromWebContents(event.sender)??undefined;
-    const preview=new BrowserWindow({parent,width:940,height:900,minWidth:420,minHeight:400,
-      show:false,autoHideMenuBar:true,title:'Comprobante de compra',backgroundColor:'#e5e7eb',
-      webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
-    receiptPreviewWindow=preview;
-    preview.once('closed',()=>{if(receiptPreviewWindow===preview)receiptPreviewWindow=undefined;});
-    preview.webContents.on('will-navigate',e=>e.preventDefault());
-    preview.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-    try{
-      await preview.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));
-      if(!preview.isDestroyed()){preview.show();preview.focus();}
-    }catch(error){if(!preview.isDestroyed())preview.destroy();throw error;}
-  });
-  ipcMain.handle(NativeChannel.PrintReceiptCopy,async(event,payload:unknown)=>{
-    validateIpcSender(event);
-    const html=await createReceiptCopyHtml(payload);
-    const receiptWindow=new BrowserWindow({parent:BrowserWindow.fromWebContents(event.sender)??undefined,show:false,skipTaskbar:true,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
-    receiptWindow.webContents.on('will-navigate',e=>e.preventDefault());
-    receiptWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-    try{await receiptWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));return await sendReceiptCopy(receiptWindow.webContents);}
-    finally{if(!receiptWindow.isDestroyed())receiptWindow.destroy();}
-  });
+function registerNativeApi(
+  devices: TerminalDevices,
+  synchronizeDevices: () => Promise<AssignedDevices>,
+): void {
+  let receiptPreviewWindow: BrowserWindow | undefined;
+  ipcMain.handle(
+    NativeChannel.PreviewReceipt,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      const html = await createReceiptPreviewHtml(payload);
+      receiptPreviewWindow?.destroy();
+      const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+      const preview = new BrowserWindow({
+        parent,
+        width: 940,
+        height: 900,
+        minWidth: 420,
+        minHeight: 400,
+        show: false,
+        autoHideMenuBar: true,
+        title: "Comprobante de compra",
+        backgroundColor: "#e5e7eb",
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          webSecurity: true,
+        },
+      });
+      receiptPreviewWindow = preview;
+      preview.once("closed", () => {
+        if (receiptPreviewWindow === preview) receiptPreviewWindow = undefined;
+      });
+      preview.webContents.on("will-navigate", (e) => e.preventDefault());
+      preview.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+      try {
+        await preview.loadURL(
+          "data:text/html;charset=utf-8," + encodeURIComponent(html),
+        );
+        if (!preview.isDestroyed()) {
+          preview.show();
+          preview.focus();
+        }
+      } catch (error) {
+        if (!preview.isDestroyed()) preview.destroy();
+        throw error;
+      }
+    },
+  );
+  ipcMain.handle(
+    NativeChannel.PrintReceiptCopy,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      const html = await createReceiptCopyHtml(payload);
+      const receiptWindow = new BrowserWindow({
+        parent: BrowserWindow.fromWebContents(event.sender) ?? undefined,
+        show: false,
+        skipTaskbar: true,
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          webSecurity: true,
+        },
+      });
+      receiptWindow.webContents.on("will-navigate", (e) => e.preventDefault());
+      receiptWindow.webContents.setWindowOpenHandler(() => ({
+        action: "deny",
+      }));
+      try {
+        await receiptWindow.loadURL(
+          "data:text/html;charset=utf-8," + encodeURIComponent(html),
+        );
+        return await sendReceiptCopy(receiptWindow.webContents);
+      } finally {
+        if (!receiptWindow.isDestroyed()) receiptWindow.destroy();
+      }
+    },
+  );
   let hasarBusy = false;
-  async function withHasar<T>(use: (session: HasarSerialSession, port: string) => Promise<T>): Promise<T> {
+  async function withHasar<T>(
+    use: (session: HasarSerialSession, port: string) => Promise<T>,
+  ): Promise<T> {
     const printer = devices.hasarPrinter();
-    if (hasarBusy) throw new Error('HASAR_PORT_BUSY');
+    if (hasarBusy) throw new Error("HASAR_PORT_BUSY");
     hasarBusy = true;
     let session: HasarSerialSession | undefined;
     try {
@@ -110,95 +191,152 @@ function registerNativeApi(devices: TerminalDevices,
       await session.open();
       return await use(session, printer.port);
     } finally {
-      try { await session?.close(); }
-      finally { hasarBusy = false; }
+      try {
+        await session?.close();
+      } finally {
+        hasarBusy = false;
+      }
     }
   }
   ipcMain.handle(NativeChannel.Diagnostic, (event) => {
     validateIpcSender(event);
     return createDiagnostic(process.platform, process.versions.electron);
   });
-  ipcMain.handle(NativeChannel.SaveReceiptPdf, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    const receipt = validateReceiptRequest(payload,true);
-    const receiptWindow = new BrowserWindow({
-      show: false,
-      skipTaskbar: true,
-      webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
-    });
-    receiptWindow.webContents.on('will-navigate', (navigationEvent) => navigationEvent.preventDefault());
-    receiptWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    try {
-      // Electron's loadURL promise completes after load; printToPDF returns the PDF bytes.
-      // https://www.electronjs.org/docs/latest/api/browser-window#winloadurlurl-options
-      // https://www.electronjs.org/docs/latest/api/web-contents#contentsprinttopdfoptions
-      const electronicInvoice = receipt.fiscal?.saleDocumentType === 'ElectronicInvoice';
-      const html = await createReceiptPreviewHtml(payload);
-      await receiptWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-      const pdf = await receiptWindow.webContents.printToPDF({
-        printBackground: true,
-        pageSize: electronicInvoice ? 'A4' : { width: 3.15, height: 11.7 },
-        margins: electronicInvoice
-          ? { top: 0, bottom: 0, left: 0, right: 0 }
-          : { top: 0.12, bottom: 0.12, left: 0.12, right: 0.12 },
+  ipcMain.handle(
+    NativeChannel.SaveReceiptPdf,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      const receipt = validateReceiptRequest(payload, true);
+      const receiptWindow = new BrowserWindow({
+        show: false,
+        skipTaskbar: true,
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          webSecurity: true,
+        },
       });
-      const directory = app.getPath('downloads');
-      await mkdir(directory, { recursive: true });
-      const fiscalName = receipt.fiscal
-        ? `${receipt.fiscal.voucherType===3||receipt.fiscal.voucherType===8?'nota-credito':receipt.fiscal.saleDocumentType === 'ElectronicInvoice' ? 'factura' : 'ticket-fiscal'}-homo-${receipt.fiscal.voucherType === 1||receipt.fiscal.voucherType===3 ? 'a' : 'b'}-${receipt.fiscal.pointOfSale.toString().padStart(5, '0')}-${receipt.fiscal.number.toString().padStart(8, '0')}`
-        : 'ticket-no-fiscal';
-      const filePath = path.join(directory, `${fiscalName}${receipt.copy?'-copia':''}-${randomUUID()}.pdf`);
-      await writeFile(filePath, pdf, { flag: 'wx' });
-      return { path: filePath };
-    } finally {
-      receiptWindow.destroy();
-    }
-  });
-  ipcMain.handle(NativeChannel.SaveShiftReportPdf, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    const report = validateShiftClosingReport(payload);
-    const reportWindow = new BrowserWindow({
-      show: false, skipTaskbar: true,
-      webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
-    });
-    reportWindow.webContents.on('will-navigate', (navigationEvent) => navigationEvent.preventDefault());
-    reportWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    try {
-      await reportWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(shiftClosingHtml(report))}`);
-      const pdf = await reportWindow.webContents.printToPDF({
-        printBackground: true, pageSize: 'A4',
+      receiptWindow.webContents.on("will-navigate", (navigationEvent) =>
+        navigationEvent.preventDefault(),
+      );
+      receiptWindow.webContents.setWindowOpenHandler(() => ({
+        action: "deny",
+      }));
+      try {
+        // Electron's loadURL promise completes after load; printToPDF returns the PDF bytes.
+        // https://www.electronjs.org/docs/latest/api/browser-window#winloadurlurl-options
+        // https://www.electronjs.org/docs/latest/api/web-contents#contentsprinttopdfoptions
+        const electronicInvoice =
+          receipt.fiscal?.saleDocumentType === "ElectronicInvoice";
+        const html = await createReceiptPreviewHtml(payload);
+        await receiptWindow.loadURL(
+          `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
+        );
+        const pdf = await receiptWindow.webContents.printToPDF({
+          printBackground: true,
+          pageSize: electronicInvoice ? "A4" : { width: 3.15, height: 11.7 },
+          margins: electronicInvoice
+            ? { top: 0, bottom: 0, left: 0, right: 0 }
+            : { top: 0.12, bottom: 0.12, left: 0.12, right: 0.12 },
+        });
+        const directory = app.getPath("downloads");
+        await mkdir(directory, { recursive: true });
+        const fiscalName = receipt.fiscal
+          ? `${receipt.fiscal.voucherType === 3 || receipt.fiscal.voucherType === 8 ? "nota-credito" : receipt.fiscal.saleDocumentType === "ElectronicInvoice" ? "factura" : "ticket-fiscal"}-homo-${receipt.fiscal.voucherType === 1 || receipt.fiscal.voucherType === 3 ? "a" : "b"}-${receipt.fiscal.pointOfSale.toString().padStart(5, "0")}-${receipt.fiscal.number.toString().padStart(8, "0")}`
+          : "ticket-no-fiscal";
+        const filePath = path.join(
+          directory,
+          `${fiscalName}${receipt.copy ? "-copia" : ""}-${randomUUID()}.pdf`,
+        );
+        await writeFile(filePath, pdf, { flag: "wx" });
+        return { path: filePath };
+      } finally {
+        receiptWindow.destroy();
+      }
+    },
+  );
+  ipcMain.handle(
+    NativeChannel.SaveShiftReportPdf,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      const report = validateShiftClosingReport(payload);
+      const reportWindow = new BrowserWindow({
+        show: false,
+        skipTaskbar: true,
+        webPreferences: {
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true,
+          webSecurity: true,
+        },
       });
-      const directory = app.getPath('downloads');
-      await mkdir(directory, { recursive: true });
-      const prefix = report.isComplete === false ? 'resumen-caja-en-curso' : 'rendicion-caja';
-      const filePath = path.join(directory, `${prefix}-${report.shiftId}-${randomUUID()}.pdf`);
-      await writeFile(filePath, pdf, { flag: 'wx' });
-      return { path: filePath };
-    } finally { reportWindow.destroy(); }
-  });
-  ipcMain.handle(NativeChannel.PrintShiftReport, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    const report = validateShiftClosingReport(payload);
-    const assigned = await synchronizeDevices();
-    if (!assigned.printer) throw new Error('PRINTER_NOT_CONFIGURED');
-    const lines = shiftClosingLines(report);
-    if (assigned.printer.kind === 'hasar') {
-      return withHasar(async (session, port) => {
-        const wrapped = lines.flatMap((line) => line.match(/.{1,45}/g) ?? ['']);
-        await issueHasarNonFiscalTicket(session, wrapped);
-        return { port };
-      });
-    }
-    if (assigned.printer.kind === 'escpos') {
-      const ascii = lines.join('\n').normalize('NFD').replace(/\p{Mn}/gu, '')
-        .replace(/[^\x20-\x7e\n]/g, '?');
-      const bytes = Buffer.concat([Buffer.from([0x1b, 0x40]), Buffer.from(`${ascii}\n\n\n`, 'ascii'),
-        Buffer.from([0x1d, 0x56, 0x00])]);
-      return sendSerialBytes(bytes, undefined, devices.escPosPrinter());
-    }
-    return sendSerialBytes(Buffer.from(`${lines.join('\r\n')}\r\n\r\n`, 'utf8'),
-      undefined, devices.textPrinter());
-  });
+      reportWindow.webContents.on("will-navigate", (navigationEvent) =>
+        navigationEvent.preventDefault(),
+      );
+      reportWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+      try {
+        await reportWindow.loadURL(
+          `data:text/html;charset=utf-8,${encodeURIComponent(shiftClosingHtml(report))}`,
+        );
+        const pdf = await reportWindow.webContents.printToPDF({
+          printBackground: true,
+          pageSize: "A4",
+        });
+        const directory = app.getPath("downloads");
+        await mkdir(directory, { recursive: true });
+        const prefix =
+          report.isComplete === false
+            ? "resumen-caja-en-curso"
+            : "rendicion-caja";
+        const filePath = path.join(
+          directory,
+          `${prefix}-${report.shiftId}-${randomUUID()}.pdf`,
+        );
+        await writeFile(filePath, pdf, { flag: "wx" });
+        return { path: filePath };
+      } finally {
+        reportWindow.destroy();
+      }
+    },
+  );
+  ipcMain.handle(
+    NativeChannel.PrintShiftReport,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      const report = validateShiftClosingReport(payload);
+      const assigned = await synchronizeDevices();
+      if (!assigned.printer) throw new Error("PRINTER_NOT_CONFIGURED");
+      const lines = shiftClosingLines(report);
+      if (assigned.printer.kind === "hasar") {
+        return withHasar(async (session, port) => {
+          const wrapped = lines.flatMap(
+            (line) => line.match(/.{1,45}/g) ?? [""],
+          );
+          await issueHasarNonFiscalTicket(session, wrapped);
+          return { port };
+        });
+      }
+      if (assigned.printer.kind === "escpos") {
+        const ascii = lines
+          .join("\n")
+          .normalize("NFD")
+          .replace(/\p{Mn}/gu, "")
+          .replace(/[^\x20-\x7e\n]/g, "?");
+        const bytes = Buffer.concat([
+          Buffer.from([0x1b, 0x40]),
+          Buffer.from(`${ascii}\n\n\n`, "ascii"),
+          Buffer.from([0x1d, 0x56, 0x00]),
+        ]);
+        return sendSerialBytes(bytes, undefined, devices.escPosPrinter());
+      }
+      return sendSerialBytes(
+        Buffer.from(`${lines.join("\r\n")}\r\n\r\n`, "utf8"),
+        undefined,
+        devices.textPrinter(),
+      );
+    },
+  );
   ipcMain.handle(NativeChannel.DeviceAvailability, async (event) => {
     validateIpcSender(event);
     return synchronizeDevices();
@@ -213,54 +351,91 @@ function registerNativeApi(devices: TerminalDevices,
     await synchronizeDevices();
     return devices.readQrAsync();
   });
-  ipcMain.handle(NativeChannel.PrintSerialReceipt, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    await synchronizeDevices();
-    const receipt = validateReceiptRequest(payload);
-    return sendSerialReceipt(receipt, undefined, devices.textPrinter());
-  });
-  ipcMain.handle(NativeChannel.PrintThermalReceipt, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    await synchronizeDevices();
-    const receipt = validateReceiptRequest(payload);
-    return sendEscPosReceipt(receipt, devices.escPosPrinter());
-  });
+  ipcMain.handle(
+    NativeChannel.PrintSerialReceipt,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      await synchronizeDevices();
+      const receipt = validateReceiptRequest(payload);
+      return sendSerialReceipt(receipt, undefined, devices.textPrinter());
+    },
+  );
+  ipcMain.handle(
+    NativeChannel.PrintThermalReceipt,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      await synchronizeDevices();
+      const receipt = validateReceiptRequest(payload);
+      return sendEscPosReceipt(receipt, devices.escPosPrinter());
+    },
+  );
   ipcMain.handle(NativeChannel.HasarSaleAvailability, async (event) => {
     validateIpcSender(event);
     const assigned = await synchronizeDevices();
-    return { port: assigned.printer?.kind === 'hasar' ? assigned.printer.port : null };
+    return {
+      port: assigned.printer?.kind === "hasar" ? assigned.printer.port : null,
+    };
   });
-  ipcMain.handle(NativeChannel.PrintHasarSaleReceipt, async (event, payload: unknown) => {
-    validateIpcSender(event);
-    await synchronizeDevices();
-    const receipt = validateReceiptRequest(payload);
-    return withHasar(async (session, port) => {
-      const result = await printHasarSaleWithLedger(receipt,
-        path.join(app.getPath('userData'), 'hasar-sale-prints'), async (document) => {
-          if (document.kind === 'fiscal') {
-            const printed = await issueHasarFiscalTicket(session, document.ticket, { allowFiscalized: true });
-            return { kind: 'fiscal' as const, number: printed.number,
-              trainingMode: printed.trainingMode, total: receipt.total };
-          }
-          const printed = await issueHasarNonFiscalTicket(session, document.lines);
-          return { kind: 'nonFiscal' as const, number: null,
-            trainingMode: printed.trainingMode, total: receipt.total };
-        });
-      return { ...result, port };
-    });
-  });
+  ipcMain.handle(
+    NativeChannel.PrintHasarSaleReceipt,
+    async (event, payload: unknown) => {
+      validateIpcSender(event);
+      await synchronizeDevices();
+      const receipt = validateReceiptRequest(payload);
+      return withHasar(async (session, port) => {
+        const result = await printHasarSaleWithLedger(
+          receipt,
+          path.join(app.getPath("userData"), "hasar-sale-prints"),
+          async (document) => {
+            if (document.kind === "fiscal") {
+              const printed = await issueHasarFiscalTicket(
+                session,
+                document.ticket,
+                { allowFiscalized: true },
+              );
+              return {
+                kind: "fiscal" as const,
+                number: printed.number,
+                trainingMode: printed.trainingMode,
+                total: receipt.total,
+              };
+            }
+            const printed = await issueHasarNonFiscalTicket(
+              session,
+              document.lines,
+            );
+            return {
+              kind: "nonFiscal" as const,
+              number: null,
+              trainingMode: printed.trainingMode,
+              total: receipt.total,
+            };
+          },
+        );
+        return { ...result, port };
+      });
+    },
+  );
 }
 
-function registerApplicationProtocol(apiOrigin: string, terminalCredential?: string): void {
-  const webRoot = path.join(__dirname, '..', 'web');
+function registerApplicationProtocol(
+  apiOrigin: string,
+  terminalCredential?: string,
+): void {
+  const webRoot = path.join(__dirname, "..", "web");
 
-  protocol.handle('app', async (request) => {
+  protocol.handle("app", async (request) => {
     const backendUrl = toBackendUrl(request.url, apiOrigin);
     if (backendUrl) {
-      return net.fetch(toBackendRequest(request, { terminalCredential, backendOrigin: apiOrigin }));
+      return net.fetch(
+        toBackendRequest(request, {
+          terminalCredential,
+          backendOrigin: apiOrigin,
+        }),
+      );
     }
 
-    if (request.method !== 'GET') {
+    if (request.method !== "GET") {
       return new Response(null, { status: 405 });
     }
 
@@ -268,13 +443,18 @@ function registerApplicationProtocol(apiOrigin: string, terminalCredential?: str
       const asset = resolveAppAsset(webRoot, request.url);
       const response = await net.fetch(pathToFileURL(asset).toString());
       const headers = new Headers(response.headers);
-      const isApplicationDocument = path.basename(asset) === 'index.html';
-      const nonce = isApplicationDocument ? randomBytes(32).toString('base64url') : undefined;
-      headers.set('Content-Security-Policy', createContentSecurityPolicy(nonce));
+      const isApplicationDocument = path.basename(asset) === "index.html";
+      const nonce = isApplicationDocument
+        ? randomBytes(32).toString("base64url")
+        : undefined;
+      headers.set(
+        "Content-Security-Policy",
+        createContentSecurityPolicy(nonce),
+      );
 
       if (nonce) {
         const html = (await response.text()).replace(
-          '<app-root',
+          "<app-root",
           `<app-root ngCspNonce="${nonce}"`,
         );
         return new Response(html, { headers, status: response.status });
@@ -291,15 +471,17 @@ function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
     height: 800,
     show: false,
-    webPreferences: createSecureWebPreferences(path.join(__dirname, 'preload.js')),
+    webPreferences: createSecureWebPreferences(
+      path.join(__dirname, "preload.js"),
+    ),
     width: 1280,
   });
 
-  window.webContents.on('will-navigate', (event, url) => {
+  window.webContents.on("will-navigate", (event, url) => {
     if (!isAllowedNavigation(url)) event.preventDefault();
   });
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  window.once('ready-to-show', () => {
+  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  window.once("ready-to-show", () => {
     window.maximize();
     window.show();
   });
@@ -307,54 +489,67 @@ function createWindow(): BrowserWindow {
   return window;
 }
 
-app.whenReady().then(async () => {
-  const configPath = resolveConfigPath(process.argv);
-  const deploymentConfig = parseDeploymentConfig(
-    configPath ? JSON.parse(readFileSync(configPath, 'utf8')) as unknown : undefined,
-    app.isPackaged,
-  );
-  const terminalCredential = await loadTerminalCredential(
-    app.getPath('userData'),
-    initialTerminalCredential,
-    safeStorage,
-  );
-  session.defaultSession.setPermissionCheckHandler(() => false);
-  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
-  registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential);
-  const devices = new TerminalDevices();
-  let synchronization: Promise<AssignedDevices> | undefined;
-  function synchronizeDevices(): Promise<AssignedDevices> {
-    if (!synchronization) {
-      synchronization = (async () => {
-        try {
-          const assigned = await fetchAssignedDevices(deploymentConfig.apiOrigin,
-            terminalCredential, (request) => net.fetch(request));
-          await devices.apply(assigned);
-          return assigned;
-        } catch (error) {
-          await devices.apply(noDevices);
-          throw error;
-        } finally {
-          synchronization = undefined;
-        }
-      })();
+app
+  .whenReady()
+  .then(async () => {
+    const configPath = resolveConfigPath(process.argv);
+    const deploymentConfig = parseDeploymentConfig(
+      configPath
+        ? (JSON.parse(readFileSync(configPath, "utf8")) as unknown)
+        : undefined,
+      app.isPackaged,
+    );
+    const terminalCredential = await loadTerminalCredential(
+      app.getPath("userData"),
+      initialTerminalCredential,
+      safeStorage,
+    );
+    session.defaultSession.setPermissionCheckHandler(() => false);
+    session.defaultSession.setPermissionRequestHandler(
+      (_webContents, _permission, callback) => callback(false),
+    );
+    registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential);
+    const devices = new TerminalDevices();
+    let synchronization: Promise<AssignedDevices> | undefined;
+    function synchronizeDevices(): Promise<AssignedDevices> {
+      if (!synchronization) {
+        synchronization = (async () => {
+          try {
+            const assigned = await fetchAssignedDevices(
+              deploymentConfig.apiOrigin,
+              terminalCredential,
+              (request) => net.fetch(request),
+            );
+            await devices.apply(assigned);
+            return assigned;
+          } catch (error) {
+            await devices.apply(noDevices);
+            throw error;
+          } finally {
+            synchronization = undefined;
+          }
+        })();
+      }
+      return synchronization;
     }
-    return synchronization;
-  }
-  registerNativeApi(devices, synchronizeDevices);
-  app.on('before-quit', () => { void devices.stop(); });
-  createWindow();
+    registerNativeApi(devices, synchronizeDevices);
+    app.on("before-quit", () => {
+      void devices.stop();
+    });
+    createWindow();
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  })
+  .catch((error: unknown) => {
+    const message =
+      error instanceof Error ? error.message : "POS startup failed";
+    console.error(message);
+    dialog.showErrorBox("No se pudo iniciar Carnicerías POS", message);
+    app.quit();
   });
-}).catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : 'POS startup failed';
-  console.error(message);
-  dialog.showErrorBox('No se pudo iniciar Carnicerías POS', message);
-  app.quit();
-});
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
 });

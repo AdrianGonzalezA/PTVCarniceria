@@ -1,5 +1,7 @@
 # Plan de implementación de platform access
 
+> **Referencia de planificación histórica — revisión del 07/12/2026.** Las casillas y afirmaciones de este plan no son un inventario vigente. Contrastar con [el índice documental](../documentacion/README.md), el inventario funcional y el código antes de reabrir o dar por terminada una capacidad. La aceptación de demo está en [la guía del 11/12](../documentacion/producto/demo-cliente-2026-12-11.md).
+
 ## Estado
 
 **Especificación:** `SPEC-platform-access.md` versión 1.0 aprobada  

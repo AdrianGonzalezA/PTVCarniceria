@@ -1,12 +1,14 @@
 # Base del manual de usuarios de Carnicerías
 
-Esta carpeta describe **las funciones disponibles hasta el corte del 15 de octubre de 2026**. Es una base de trabajo para redactar el manual definitivo, no una certificación de aptitud productiva. Los ejemplos de la instalación actual usan datos ficticios; ARCA está en homologación y Mercado Pago usa credenciales de prueba.
+Esta carpeta reúne los procedimientos del producto. **Revisión documental del 07/12/2026:** se corrigieron diferencias de caja, balanza/QR, usuarios, recepción, transferencias y dispositivos contrastando el código y los registros de noviembre. La validación operativa de la demo sigue pendiente del usuario. Es una base de trabajo para redactar el manual definitivo, no una certificación de aptitud productiva. Los ejemplos de la instalación actual usan datos ficticios; ARCA está en homologación y Mercado Pago usa credenciales de prueba.
+
+Para preparar la presentación del 11/12/2026, usar [la guía de demo](../producto/demo-cliente-2026-12-11.md). La clasificación de documentos vigentes e históricos está en [el índice general](../README.md).
 
 ## Recorrido de lectura
 
 | Necesidad | Documento |
 | --- | --- |
-| Ingresar, identificar la sucursal de la caja y operar un turno | [01 · Acceso y turnos](01-acceso-y-turnos.md) |
+| Ingresar, identificar la sucursal de la caja y abrir/cerrar la caja | [01 · Acceso y caja](01-acceso-y-turnos.md) |
 | Armar tickets, usar lector/balanza y controlar stock | [02 · Venta en el POS](02-venta-en-el-pos.md) |
 | Cobrar, emitir comprobantes de prueba y cobrar cuentas | [03 · Cobros y comprobantes](03-cobros-y-comprobantes.md) |
 | Consultar ventas, cuentas e inventario desde administración | [04 · Negocio](04-negocio.md) |

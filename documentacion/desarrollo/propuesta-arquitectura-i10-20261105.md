@@ -1,6 +1,6 @@
 # I10 — propuesta de separación del saldo genérico y las piezas protegidas
 
-**Estado:** arquitectura aprobada e implementada el 05/11/2026. La migración `20261105135907_AddProtectedStockI10` se aplicó exclusivamente a `carnicerias_test_visual` tras respaldo y prevuelo; ver [resultado](../despliegue/resultado-migracion-i10-20261105.md). Continúa la alternativa A: un artículo/sucursal con piezas protegidas bloquea nuevas ventas genéricas sin saldo, mientras una pieza individual nunca admite saldo negativo. El PO permitió recibir la primera pieza aunque exista déficit genérico previo.
+**Estado:** arquitectura aprobada e implementada el 05/11/2026. La migración `20261105135907_AddProtectedStockI10` se aplicó exclusivamente a `carnicerias_test_visual` tras respaldo y prevuelo; ver [resultado](../historico/despliegue/resultado-migracion-i10-20261105.md). Continúa la alternativa A: un artículo/sucursal con piezas protegidas bloquea nuevas ventas genéricas sin saldo, mientras una pieza individual nunca admite saldo negativo. El PO permitió recibir la primera pieza aunque exista déficit genérico previo.
 
 ## Problema comprobado en el código
 

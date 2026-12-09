@@ -2,7 +2,7 @@
 
 **Estado:** modelo funcional aprobado por el Product Owner el 02/11/2026. Se autorizó implementar código y preparar migración, **sin ejecutar migraciones ni escribir datos**. El resultado y las verificaciones constan en `IMPLEMENTACION_I02.md`. Alcance: BUG-06 y TRAZ-01 fase 1. I03 y cualquier otro incremento permanecen fuera de esta etapa.
 
-**Decisión posterior aprobada:** el prevuelo encontró tres piezas sin atribución histórica demostrable. El PO aprobó `HistoricalUnverified = 5`, `ReconciledUnavailable = 6`, cuarentena cuantitativa y conciliación administrativa con bloqueo temporal por artículo/sucursal. La sección de diseño original describe el modelo previo; para el backfill, disponibilidad y despliegue prevalecen [la implementación actual](IMPLEMENTACION_I02.md) y [el prevuelo corregido](../documentacion/despliegue/preflight-i02-20261102.md). No se atribuye una venta antigua a ninguna de las tres piezas.
+**Decisión posterior aprobada:** el prevuelo encontró tres piezas sin atribución histórica demostrable. El PO aprobó `HistoricalUnverified = 5`, `ReconciledUnavailable = 6`, cuarentena cuantitativa y conciliación administrativa con bloqueo temporal por artículo/sucursal. La sección de diseño original describe el modelo previo; para el backfill, disponibilidad y despliegue prevalecen [la implementación actual](IMPLEMENTACION_I02.md) y [el prevuelo corregido](../documentacion/historico/despliegue/preflight-i02-20261102.md). No se atribuye una venta antigua a ninguna de las tres piezas.
 
 ## 1. Fuentes y límites
 

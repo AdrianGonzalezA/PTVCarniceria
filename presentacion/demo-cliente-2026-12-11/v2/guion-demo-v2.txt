@@ -1,0 +1,45 @@
+GUION DEMO POS CARNICERIAS / VERSION 2
+Viernes 11 de diciembre de 2026
+
+1. POS
+CARNICERÍAS
+Preguntar cómo controlan hoy kilos, caja y sucursales. Presentar el alcance completo. No atribuir al POS los 30 años de trayectoria de RI.
+
+2. CADA KILO Y CADA COBRO, BAJO CONTROL
+Elegir el problema que más le importa al dueño y enlazarlo al circuito de la demo. La presencia de módulos por sí sola no prueba un ahorro medido.
+
+3. ATENDÉ SIN VOLVER A CARGAR EL PESO
+Mostrar peso, lectura y ticket A–B–A. La recuperación corresponde a tickets guardados. Ensayar el modelo de balanza antes de prometer compatibilidad.
+
+4. ACTUALIZÁ PRECIOS CON HISTORIAL
+Mostrar un cambio de precio y una venta histórica. No prometer envío de precios a la memoria de la balanza ni promociones automáticas.
+
+5. COBRÁ CON EL MEDIO QUE EL CLIENTE ELIJA
+Usar efectivo o sandbox ensayado. Tarjetas, transferencias y cheques manuales son registros declarados. Clover figura en el alcance especificado y requiere validación. Nunca tratar pago incierto como acreditado.
+
+6. EL FIADO TAMBIÉN QUEDA REGISTRADO
+Vincular el fiado a ventas y recibos. Una venta a cuenta no ingresa efectivo y un saldo a favor no cobra dos veces. No prometer límites automáticos de crédito.
+
+7. RESOLVÉ LA DEVOLUCIÓN DESDE SU VENTA
+Consultar una venta y su NC vinculada. La demo ARCA usa homologación. No duplicar emisión ni reintegro para mostrar un documento.
+
+8. CERRÁ EL TURNO CON LAS CUENTAS CLARAS
+Distinguir efectivo contable, contado y entregado. Explicar autorización de retiro y bloqueo por operaciones pendientes. No cerrar una caja usada en otros ensayos sin revisar pendientes.
+
+9. SEGUÍ LA MERCADERÍA QUE ENTRA Y SALE
+Mostrar la identidad de una pieza, recepción, transferencia y conteo. La trazabilidad es operativa. No afirmar certificación sanitaria ni integración SENASA.
+
+10. CONOCÉ LA MERMA DE CADA PRODUCCIÓN
+Mostrar una orden con entrada, productos obtenidos y merma. No convertir balance de masa en una promesa de margen real por corte, costeo automático del desposte o genealogía exacta.
+
+11. REVISÁ TUS SUCURSALES EN UNA MISMA VISTA
+La central consulta en vivo y avisa faltantes. No afirmar sincronización persistente o autonomía ante caída de API o LAN.
+
+12. EL RESPALDO DE RECURSOS INFORMÁTICOS
+Usar la trayectoria corporativa y el equipo propio publicados por RI. Acordar alcance de acompañamiento en la propuesta. No prometer guardia, SLA o certificación del producto sin acuerdo específico.
+
+13. COMPROBALO CON UNA VENTA COMPLETA
+Demostración ficticia de La Rústica: agregar un pesable y una unidad, alternar ticket, cobrar y consultar impacto. No usar dinero real ni reiniciar base.
+
+14. PROBÉMOSLO CON TU FORMA DE TRABAJAR
+Definir con el cliente un circuito y criterios para aceptar el piloto. Tomar preguntas para alcance, equipo y puesta en marcha, sin inventar precio ni plazos.

@@ -1,6 +1,8 @@
 # Plan de implementación: cierre de venta POS
 
-> El corte original de caja por cajero/turno y su evidencia se conservan abajo como referencia histórica. El siguiente incremento aprobado funcionalmente, pero aún no implementado, es el plan de cajas simultáneas y relevo descrito a continuación.
+> **Referencia de planificación histórica — revisión del 07/12/2026.** Las casillas y afirmaciones de este plan no son un inventario vigente. Contrastar con [el índice documental](../documentacion/README.md), el inventario funcional y el código antes de reabrir o dar por terminada una capacidad. La aceptación de demo está en [la guía del 11/12](../documentacion/producto/demo-cliente-2026-12-11.md).
+
+> El corte original y su plan se conservan como referencia histórica. La identificación por terminal, los turnos por caja y los tickets independientes ya están implementados; la aceptación operativa integral con dos cajas continúa pendiente. El texto propuesto que sigue no debe interpretarse como estado actual.
 
 ## Plan para cajas simultáneas y relevo (aprobado para desglose de tareas)
 

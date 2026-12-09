@@ -1,0 +1,10 @@
+POS CARNICERIAS / VERSION 2
+
+Google Slides editable:
+https://docs.google.com/presentation/d/1u7dsc92XLhr1qoH5aATl_FFl1ZZl5En6PIzyZN-IuAM/edit
+
+Presentacion comercial: 14 slides, estilo de la web RI, alcance completo sin etiquetas de backlog. Reorientada a tareas y beneficios tras revisar ocho propuestas del mercado argentino.
+
+Archivos: presentacion-v2.pdf; guion-demo-v2.txt; Abrir-presentacion-v2.url. El archivo analisis-competencia.html es material interno de analisis, con links y limites de evidencia.
+
+Se conserva la version 1. No se ensayaron operaciones del POS en esta peticion.

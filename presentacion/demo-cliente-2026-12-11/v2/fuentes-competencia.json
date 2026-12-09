@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Infomanager",
+    "type": "Competidor directo para carnicerías y ERP PyME",
+    "url": "https://www.infomanager.com.ar/industrias/carnicerias",
+    "offer": "Publica venta ágil, stock por kilos o media res, listas de precios, fiado, caja y reportes de rentabilidad.",
+    "lesson": "Hablar de kilos, precios y caja en términos del dueño. Explicar la relación entre cada operación y su control.",
+    "check": "No equiparar un reporte de rentabilidad con nuestro balance de masa. La ficha pública no demuestra por sí sola genealogía de desposte."
+  },
+  {
+    "name": "Tango Punto de Venta (Axoft)",
+    "type": "Referencia de gestión comercial argentina",
+    "url": "https://axoft.com/tango/software-para-punto-venta/soluciones/ventas.php",
+    "offer": "Publica cuentas corrientes, listas de precios, comprobantes, QR y conexión de caja con administración. Las funciones dependen de edición y opciones.",
+    "lesson": "Mostrar un circuito comercial completo y la consulta posterior, además de la carga de una venta.",
+    "check": "No afirmar superioridad de cobertura ni comparar paquetes sin conocer edición, implementación y servicios contratados."
+  },
+  {
+    "name": "Dux Software",
+    "type": "Gestión PyME y comercio de alimentos",
+    "url": "https://duxsoftware.com.ar/software-de-gestion-negocios-de-alimentos",
+    "offer": "La ficha oficial indexada menciona venta fraccionada, listas de precios y lectura del código emitido por la balanza.",
+    "lesson": "Distinguir lectura de etiqueta de captura directa del peso. Mostrar cómo se registra la cantidad vendida.",
+    "check": "La página y ayuda no abrieron directamente en esta sesión. Evidencia limitada a extractos oficiales de búsqueda. No atribuir conectividad física universal."
+  },
+  {
+    "name": "ITRIS",
+    "type": "ERP y POS para retail",
+    "url": "https://itris.software/",
+    "offer": "Publica POS, ERP, integraciones, nube y servicios de capacitación y soporte. También presenta herramientas de IA.",
+    "lesson": "Explicar el acompañamiento y las conexiones con la operación del cliente, no solo los módulos.",
+    "check": "No incorporar promesas de IA, ecommerce o autonomía a nuestro producto por aparecer en otra oferta."
+  },
+  {
+    "name": "Fudo",
+    "type": "Referencia adyacente de atención gastronómica",
+    "url": "https://fu.do/es-ar/funcionalidades/",
+    "offer": "Publica caja, medios mixtos, inventario y venta por peso. La ayuda argentina describe incorporación del peso desde balanza.",
+    "lesson": "Guiar la demo por tareas cortas de mostrador, cobro y cierre.",
+    "check": "Es una referencia de experiencia operativa. No se asume equivalencia de profundidad cárnica ni de periféricos.",
+    "extra": "https://soporte.fu.do/es/articles/11731634-argentina-venta-de-comida-por-peso"
+  },
+  {
+    "name": "Gestión Comercio",
+    "type": "Propuesta específica para carnicerías minoristas",
+    "url": "https://gestioncomercio.com.ar/software-carniceria/",
+    "offer": "Publica lectura de etiquetas Systel/Kretz, stock, compras, facturación y operación local. Aclara que leer una etiqueta no sincroniza la balanza.",
+    "lesson": "Dar ejemplos precisos del flujo y explicar qué valida cada integración.",
+    "check": "No llamar trazabilidad sanitaria a la identificación operativa de piezas ni prometer sincronización de precios a una balanza."
+  },
+  {
+    "name": "Mantis",
+    "type": "Gestión integral y circuito frigorífico",
+    "url": "https://mantis.com.ar/soluciones/puntos-de-venta/",
+    "offer": "Publica gestión comercial y un circuito frigorífico con recepción, faena, cuarteo, empaque y despachos.",
+    "lesson": "Relacionar recepción, producción y salida con documentos y movimientos visibles.",
+    "check": "El circuito industrial es más amplio que un POS de carnicería. No atribuir faena, control sanitario o genealogía completa a nuestro alcance."
+  },
+  {
+    "name": "Flashki",
+    "type": "Referencia específica de desposte y comunicación por rubro",
+    "url": "https://flashki.com.ar/sistema-para/carnicerias",
+    "offer": "Su página comunica desposte, distribución de costos por corte, merma, rinde por proveedor y elaborados.",
+    "lesson": "Usar situaciones reconocibles del rubro y mostrar la merma dentro de una orden de producción.",
+    "check": "Nuestro balance de masa no demuestra costeo automático por corte ni margen real de cada media res. No trasladar esas promesas."
+  }
+]

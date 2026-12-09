@@ -1,0 +1,807 @@
+[
+  {
+    "slide": 1,
+    "sourceSlideId": "p1",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [
+      {
+        "id": "p1_i7",
+        "action": "keep"
+      },
+      {
+        "id": "p1_i6",
+        "action": "keep"
+      }
+    ],
+    "edits": [
+      {
+        "objectId": "p1_i2",
+        "before": "SOFTWARE PARA TU NEGOCIO",
+        "after": "GESTIÓN PARA CARNICERÍAS"
+      },
+      {
+        "objectId": "p1_i4",
+        "before": "Gestión para el mostrador y para todo el negocio",
+        "after": "Venta por peso y control de tu negocio"
+      }
+    ],
+    "cue": "Preguntar cómo controlan hoy kilos, caja y sucursales. Presentar el alcance completo. No atribuir al POS los 30 años de trayectoria de RI.",
+    "sources": [
+      "Web RI aportada: index.html y estilos.css.",
+      "C:/Proyectos/Carnicerias/REQUERIMIENTOS_MVP.md"
+    ]
+  },
+  {
+    "slide": 2,
+    "sourceSlideId": "p2",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p2_i19",
+        "before": "UNA VENTA CONECTA TODO EL NEGOCIO",
+        "after": "CADA KILO Y CADA COBRO, BAJO CONTROL"
+      },
+      {
+        "objectId": "p2_i2",
+        "before": "Cada operación deja información para la caja, el stock y la administración",
+        "after": "Una operación conectada para atender y revisar los números de tu carnicería"
+      },
+      {
+        "objectId": "p2_i6",
+        "before": "Peso, unidades y piezas trazables",
+        "after": "Kilos, unidades y piezas en una misma venta"
+      },
+      {
+        "objectId": "p2_i9",
+        "before": "COBRO",
+        "after": "COBROS"
+      },
+      {
+        "objectId": "p2_i10",
+        "before": "Medios combinados y vuelto",
+        "after": "Lo cobrado, lo pendiente y el vuelto"
+      },
+      {
+        "objectId": "p2_i13",
+        "before": "REGISTRO",
+        "after": "MERCADERÍA"
+      },
+      {
+        "objectId": "p2_i14",
+        "before": "Comprobante y movimiento de stock",
+        "after": "Ingresos, producción y salidas de stock"
+      },
+      {
+        "objectId": "p2_i17",
+        "before": "CONTROL",
+        "after": "DUEÑO"
+      },
+      {
+        "objectId": "p2_i18",
+        "before": "Caja, historial y sucursales",
+        "after": "Qué pasó en cada caja y sucursal"
+      }
+    ],
+    "cue": "Elegir el problema que más le importa al dueño y enlazarlo al circuito de la demo. La presencia de módulos por sí sola no prueba un ahorro medido.",
+    "sources": [
+      "https://www.infomanager.com.ar/industrias/carnicerias",
+      "C:/Proyectos/Carnicerias/documentacion/producto/inventario-funcional-pos-2026-11-16.md"
+    ]
+  },
+  {
+    "slide": 3,
+    "sourceSlideId": "p3",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p3_i18",
+        "before": "ATENCIÓN PENSADA PARA CARNICERÍAS",
+        "after": "ATENDÉ SIN VOLVER A CARGAR EL PESO"
+      },
+      {
+        "objectId": "p3_i2",
+        "before": "Distintas formas de vender dentro de una misma pantalla",
+        "after": "Balanza, lector y tickets separados para la atención de mostrador"
+      },
+      {
+        "objectId": "p3_i4",
+        "before": "Por kilo",
+        "after": "Pesaje"
+      },
+      {
+        "objectId": "p3_i5",
+        "before": "Captura de peso desde balanza o ingreso manual autorizado.",
+        "after": "El peso de la balanza se incorpora al artículo que estás vendiendo."
+      },
+      {
+        "objectId": "p3_i8",
+        "before": "Por unidad",
+        "after": "Lectura"
+      },
+      {
+        "objectId": "p3_i9",
+        "before": "Productos de almacén con lectura de códigos EAN.",
+        "after": "Etiquetas y códigos identifican cortes, piezas y productos de almacén."
+      },
+      {
+        "objectId": "p3_i12",
+        "before": "Por pieza",
+        "after": "Atención"
+      },
+      {
+        "objectId": "p3_i13",
+        "before": "Identificación individual y kilos asociados a la etiqueta.",
+        "after": "Alterná entre cuatro tickets sin mezclar las compras de los clientes."
+      },
+      {
+        "objectId": "p3_i16",
+        "before": "Ventas en paralelo",
+        "after": "Continuidad"
+      },
+      {
+        "objectId": "p3_i17",
+        "before": "Cuatro tickets independientes para alternar la atención.",
+        "after": "Volvé a un ticket guardado y retomá sus productos y su cliente."
+      }
+    ],
+    "cue": "Mostrar peso, lectura y ticket A–B–A. La recuperación corresponde a tickets guardados. Ensayar el modelo de balanza antes de prometer compatibilidad.",
+    "sources": [
+      "https://soporte.fu.do/es/articles/11731634-argentina-venta-de-comida-por-peso",
+      "C:/Proyectos/Carnicerias/documentacion/producto/inventario-funcional-pos-2026-11-16.md (VEN-05 a VEN-10)"
+    ]
+  },
+  {
+    "slide": 4,
+    "sourceSlideId": "p4",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p4_i13",
+        "before": "PRECIOS CLAROS EN CADA SUCURSAL",
+        "after": "ACTUALIZÁ PRECIOS CON HISTORIAL"
+      },
+      {
+        "objectId": "p4_i2",
+        "before": "Un catálogo administrable que llega al puesto de venta",
+        "after": "La caja toma la lista habilitada para la sucursal y conserva cada venta"
+      },
+      {
+        "objectId": "p4_i4",
+        "before": "ORGANIZACIÓN COMERCIAL",
+        "after": "AL CAMBIAR PRECIOS"
+      },
+      {
+        "objectId": "p4_i5",
+        "before": "Categorías, búsqueda y códigos alternativos.",
+        "after": "Organizá precios por lista y vigencia."
+      },
+      {
+        "objectId": "p4_i6",
+        "before": "Listas de precios por sucursal y vigencia.",
+        "after": "Importá desde Excel y revisá antes de confirmar."
+      },
+      {
+        "objectId": "p4_i7",
+        "before": "Historial de cambios y precios de la venta conservados.",
+        "after": "Los cambios llegan al catálogo de las cajas."
+      },
+      {
+        "objectId": "p4_i9",
+        "before": "CARGA Y MANTENIMIENTO",
+        "after": "AL VENDER"
+      },
+      {
+        "objectId": "p4_i10",
+        "before": "Importación desde Excel con previsualización.",
+        "after": "El cajero trabaja con la lista del ticket."
+      },
+      {
+        "objectId": "p4_i11",
+        "before": "Artículos, clientes, categorías y listas.",
+        "after": "Lo ya vendido conserva su precio original."
+      },
+      {
+        "objectId": "p4_i12",
+        "before": "Descuentos de ticket con permiso y motivo.",
+        "after": "El descuento queda asociado a permiso y motivo."
+      }
+    ],
+    "cue": "Mostrar un cambio de precio y una venta histórica. No prometer envío de precios a la memoria de la balanza ni promociones automáticas.",
+    "sources": [
+      "https://axoft.com/tango/software-para-punto-venta/soluciones/ventas.php",
+      "C:/Proyectos/Carnicerias/SPEC-catalog-pricing.md"
+    ]
+  },
+  {
+    "slide": 5,
+    "sourceSlideId": "p5",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p5_i13",
+        "before": "OPCIONES DE COBRO PARA CADA VENTA",
+        "after": "COBRÁ CON EL MEDIO QUE EL CLIENTE ELIJA"
+      },
+      {
+        "objectId": "p5_i2",
+        "before": "Combinación de medios con seguimiento de los importes pendientes",
+        "after": "Un mismo ticket puede combinar medios y mostrar cuánto falta completar"
+      },
+      {
+        "objectId": "p5_i4",
+        "before": "EN EL MOSTRADOR",
+        "after": "FORMAS DE PAGO"
+      },
+      {
+        "objectId": "p5_i5",
+        "before": "Efectivo y cálculo de vuelto.",
+        "after": "Efectivo con cálculo de vuelto."
+      },
+      {
+        "objectId": "p5_i6",
+        "before": "Débito, crédito, transferencias y cheques.",
+        "after": "Registro de tarjetas, transferencias y cheques."
+      },
+      {
+        "objectId": "p5_i7",
+        "before": "Pago parcial y combinación de medios.",
+        "after": "Cuenta corriente y combinación de importes."
+      },
+      {
+        "objectId": "p5_i9",
+        "before": "PASARELAS INTEGRADAS",
+        "after": "COBROS INTEGRADOS"
+      },
+      {
+        "objectId": "p5_i12",
+        "before": "Verificación del resultado antes de cerrar la venta.",
+        "after": "Resultado verificado antes de completar el cobro."
+      }
+    ],
+    "cue": "Usar efectivo o sandbox ensayado. Tarjetas, transferencias y cheques manuales son registros declarados. Clover figura en el alcance especificado y requiere validación. Nunca tratar pago incierto como acreditado.",
+    "sources": [
+      "https://www.infomanager.com.ar/funcionalidades",
+      "C:/Proyectos/Carnicerias/SPEC-multiple-payment-gateways.md"
+    ]
+  },
+  {
+    "slide": 6,
+    "sourceSlideId": "p6",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p6_i18",
+        "before": "CLIENTES Y CUENTA CORRIENTE",
+        "after": "EL FIADO TAMBIÉN QUEDA REGISTRADO"
+      },
+      {
+        "objectId": "p6_i2",
+        "before": "La relación comercial continúa después de pasar por caja",
+        "after": "Consultá qué debe cada cliente y a qué ventas corresponden sus pagos"
+      },
+      {
+        "objectId": "p6_i4",
+        "before": "Ficha del cliente",
+        "after": "Identificar"
+      },
+      {
+        "objectId": "p6_i5",
+        "before": "Datos fiscales y de contacto asociados a sus operaciones.",
+        "after": "Ficha con datos fiscales, contacto e historial del cliente."
+      },
+      {
+        "objectId": "p6_i8",
+        "before": "Venta a cuenta",
+        "after": "Vender a cuenta"
+      },
+      {
+        "objectId": "p6_i9",
+        "before": "Total o parte de la compra a cuenta corriente.",
+        "after": "Imputá toda la compra o una parte a cuenta corriente."
+      },
+      {
+        "objectId": "p6_i12",
+        "before": "Cobranza",
+        "after": "Cobrar"
+      },
+      {
+        "objectId": "p6_i13",
+        "before": "Pagos parciales o totales con recibo interno.",
+        "after": "Registrá pagos parciales o totales y entregá el recibo interno."
+      },
+      {
+        "objectId": "p6_i16",
+        "before": "Estado de cuenta",
+        "after": "Consultar"
+      },
+      {
+        "objectId": "p6_i17",
+        "before": "Deuda por venta, cobranzas y saldo a favor consultables.",
+        "after": "Revisá deuda por venta, cobranzas y saldo a favor."
+      }
+    ],
+    "cue": "Vincular el fiado a ventas y recibos. Una venta a cuenta no ingresa efectivo y un saldo a favor no cobra dos veces. No prometer límites automáticos de crédito.",
+    "sources": [
+      "https://www.infomanager.com.ar/industrias/carnicerias",
+      "C:/Proyectos/Carnicerias/SPEC-customers-credit.md"
+    ]
+  },
+  {
+    "slide": 7,
+    "sourceSlideId": "p7",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p7_i13",
+        "before": "COMPROBANTES Y DEVOLUCIONES VINCULADOS",
+        "after": "RESOLVÉ LA DEVOLUCIÓN DESDE SU VENTA"
+      },
+      {
+        "objectId": "p7_i2",
+        "before": "Una consulta permite seguir la venta y sus correcciones",
+        "after": "El comprobante original permite seguir los efectos de cada corrección"
+      },
+      {
+        "objectId": "p7_i4",
+        "before": "FACTURACIÓN",
+        "after": "LA VENTA ORIGINAL"
+      },
+      {
+        "objectId": "p7_i5",
+        "before": "Facturas A y B, con tratamiento de IVA.",
+        "after": "Factura A o B, con IVA y emisión ARCA."
+      },
+      {
+        "objectId": "p7_i6",
+        "before": "Emisión electrónica mediante ARCA.",
+        "after": "Comprobante en PDF o impresión."
+      },
+      {
+        "objectId": "p7_i7",
+        "before": "PDF, impresión y consulta de comprobantes.",
+        "after": "Consulta y reimpresión del documento guardado."
+      },
+      {
+        "objectId": "p7_i9",
+        "before": "DESPUÉS DE LA VENTA",
+        "after": "LA DEVOLUCIÓN"
+      },
+      {
+        "objectId": "p7_i10",
+        "before": "Devoluciones totales o parciales.",
+        "after": "Elegí artículos y cantidades a devolver."
+      },
+      {
+        "objectId": "p7_i11",
+        "before": "Nota de crédito asociada al original.",
+        "after": "Vinculá la nota de crédito con la factura."
+      },
+      {
+        "objectId": "p7_i12",
+        "before": "Reintegro, cuenta corriente y reposición según el caso.",
+        "after": "Registrá reintegro y reposición según corresponda."
+      }
+    ],
+    "cue": "Consultar una venta y su NC vinculada. La demo ARCA usa homologación. No duplicar emisión ni reintegro para mostrar un documento.",
+    "sources": [
+      "C:/Proyectos/Carnicerias/SPEC-sale-returns.md",
+      "C:/Proyectos/Carnicerias/SPEC-receipt-reprints.md"
+    ]
+  },
+  {
+    "slide": 8,
+    "sourceSlideId": "p8",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p8_i19",
+        "before": "CADA TURNO TIENE SU RENDICIÓN",
+        "after": "CERRÁ EL TURNO CON LAS CUENTAS CLARAS"
+      },
+      {
+        "objectId": "p8_i2",
+        "before": "Responsables identificados y movimientos que pueden revisarse",
+        "after": "Cada cajero rinde sus movimientos y las diferencias quedan visibles"
+      },
+      {
+        "objectId": "p8_i5",
+        "before": "APERTURA",
+        "after": "ABRIR"
+      },
+      {
+        "objectId": "p8_i6",
+        "before": "Cajero y fondo inicial",
+        "after": "Responsable y fondo inicial"
+      },
+      {
+        "objectId": "p8_i9",
+        "before": "OPERACIÓN",
+        "after": "OPERAR"
+      },
+      {
+        "objectId": "p8_i10",
+        "before": "Ventas y cobros por medio",
+        "after": "Ventas y cobros separados por medio"
+      },
+      {
+        "objectId": "p8_i13",
+        "before": "RETIROS",
+        "after": "RETIRAR"
+      },
+      {
+        "objectId": "p8_i14",
+        "before": "Motivo y autorización con PIN",
+        "after": "Importe y motivo autorizados con PIN"
+      },
+      {
+        "objectId": "p8_i17",
+        "before": "CIERRE",
+        "after": "RENDIR"
+      },
+      {
+        "objectId": "p8_i18",
+        "before": "Contado, entregado y diferencias",
+        "after": "Efectivo contado, entregado y diferencia"
+      }
+    ],
+    "cue": "Distinguir efectivo contable, contado y entregado. Explicar autorización de retiro y bloqueo por operaciones pendientes. No cerrar una caja usada en otros ensayos sin revisar pendientes.",
+    "sources": [
+      "https://fu.do/es-ar/funcionalidades/",
+      "C:/Proyectos/Carnicerias/documentacion/producto/inventario-funcional-pos-2026-11-16.md (CAJ-01 a CAJ-07)"
+    ]
+  },
+  {
+    "slide": 9,
+    "sourceSlideId": "p9",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p9_i18",
+        "before": "STOCK DESDE LA RECEPCIÓN HASTA LA VENTA",
+        "after": "SEGUÍ LA MERCADERÍA QUE ENTRA Y SALE"
+      },
+      {
+        "objectId": "p9_i2",
+        "before": "Kilos, unidades y piezas con sus documentos de movimiento",
+        "after": "Stock por kilo, unidad o pieza con un historial para revisar diferencias"
+      },
+      {
+        "objectId": "p9_i4",
+        "before": "Recepción",
+        "after": "Recibir"
+      },
+      {
+        "objectId": "p9_i5",
+        "before": "Remitos y compras, con conversión de bultos a unidades.",
+        "after": "Registrá remitos, compras y bultos con sus cantidades reales."
+      },
+      {
+        "objectId": "p9_i8",
+        "before": "Disponibilidad",
+        "after": "Reservar"
+      },
+      {
+        "objectId": "p9_i9",
+        "before": "Consulta de existencias y reserva de piezas trazables.",
+        "after": "Identificá las piezas disponibles y las comprometidas en una venta."
+      },
+      {
+        "objectId": "p9_i12",
+        "before": "Transferencias",
+        "after": "Transferir"
+      },
+      {
+        "objectId": "p9_i13",
+        "before": "Despacho y recepción con registro de diferencias.",
+        "after": "Despachá a otra sucursal y registrá lo efectivamente recibido."
+      },
+      {
+        "objectId": "p9_i16",
+        "before": "Control físico",
+        "after": "Comprobar"
+      },
+      {
+        "objectId": "p9_i17",
+        "before": "Conteos, ajustes y kardex por artículo y sucursal.",
+        "after": "Contrastá el conteo físico con el historial de movimientos."
+      }
+    ],
+    "cue": "Mostrar la identidad de una pieza, recepción, transferencia y conteo. La trazabilidad es operativa. No afirmar certificación sanitaria ni integración SENASA.",
+    "sources": [
+      "https://mantis.com.ar/soluciones/puntos-de-venta/",
+      "C:/Proyectos/Carnicerias/SPEC-inventory-traceability.md"
+    ]
+  },
+  {
+    "slide": 10,
+    "sourceSlideId": "p10",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p10_i13",
+        "before": "PRODUCCIÓN CON BALANCE DE MASA",
+        "after": "CONOCÉ LA MERMA DE CADA PRODUCCIÓN"
+      },
+      {
+        "objectId": "p10_i2",
+        "before": "Relacionar insumos y resultados dentro de una orden de trabajo",
+        "after": "Una orden reúne los insumos utilizados y los kilos obtenidos"
+      },
+      {
+        "objectId": "p10_i4",
+        "before": "ENTRADAS",
+        "after": "INSUMOS"
+      },
+      {
+        "objectId": "p10_i5",
+        "before": "Piezas e insumos reservados",
+        "after": "Piezas y kilos que ingresan a la orden"
+      },
+      {
+        "objectId": "p10_i7",
+        "before": "ORDEN DE PRODUCCIÓN",
+        "after": "PRODUCCIÓN"
+      },
+      {
+        "objectId": "p10_i8",
+        "before": "Consumo y registro de resultados",
+        "after": "Consumo y cierre con registro de resultados"
+      },
+      {
+        "objectId": "p10_i10",
+        "before": "SALIDAS",
+        "after": "RESULTADOS"
+      },
+      {
+        "objectId": "p10_i11",
+        "before": "Productos, etiquetas y merma",
+        "after": "Productos, etiquetas y merma registrada"
+      },
+      {
+        "objectId": "p10_i12",
+        "before": "Kilos de entrada = kilos de salida + merma",
+        "after": "Kilos de entrada = kilos obtenidos + merma"
+      }
+    ],
+    "cue": "Mostrar una orden con entrada, productos obtenidos y merma. No convertir balance de masa en una promesa de margen real por corte, costeo automático del desposte o genealogía exacta.",
+    "sources": [
+      "https://flashki.com.ar/sistema-para/carnicerias (tema comercial de merma, sin trasladar su promesa de costeo al POS RI).",
+      "C:/Proyectos/Carnicerias/documentacion/producto/inventario-funcional-pos-2026-11-16.md (PRO-01 a PRO-04)"
+    ]
+  },
+  {
+    "slide": 11,
+    "sourceSlideId": "p11",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p11_i13",
+        "before": "UNA MIRADA SOBRE TODAS LAS SUCURSALES",
+        "after": "REVISÁ TUS SUCURSALES EN UNA MISMA VISTA"
+      },
+      {
+        "objectId": "p11_i2",
+        "before": "Administración web y consulta central del negocio",
+        "after": "Del resumen del negocio al detalle de la operación que necesitás consultar"
+      },
+      {
+        "objectId": "p11_i4",
+        "before": "EN CADA SUCURSAL",
+        "after": "PARA EL ENCARGADO"
+      },
+      {
+        "objectId": "p11_i5",
+        "before": "Tablero de ventas, cobros y turnos.",
+        "after": "Ventas, cobros y turnos de su sucursal."
+      },
+      {
+        "objectId": "p11_i6",
+        "before": "Historial con filtros y detalle.",
+        "after": "Detalle de ventas, caja y movimientos."
+      },
+      {
+        "objectId": "p11_i7",
+        "before": "Cierres, stock y exportaciones.",
+        "after": "Cierres e información exportable."
+      },
+      {
+        "objectId": "p11_i9",
+        "before": "DESDE LA CENTRAL",
+        "after": "PARA EL DUEÑO"
+      },
+      {
+        "objectId": "p11_i10",
+        "before": "Consulta de sucursales por período.",
+        "after": "Consulta central por sucursal y período."
+      },
+      {
+        "objectId": "p11_i11",
+        "before": "Ventas y pagos en una misma vista.",
+        "after": "Lectura conjunta de ventas y pagos."
+      },
+      {
+        "objectId": "p11_i12",
+        "before": "Estado de conexión y cobertura de la información.",
+        "after": "Aviso si falta información de una sucursal."
+      }
+    ],
+    "cue": "La central consulta en vivo y avisa faltantes. No afirmar sincronización persistente o autonomía ante caída de API o LAN.",
+    "sources": [
+      "https://itris.software/",
+      "C:/Proyectos/Carnicerias/SPEC-central-business-view.md"
+    ]
+  },
+  {
+    "slide": 12,
+    "sourceSlideId": "p12",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p12_i13",
+        "before": "CONTROL DE ACCESO Y SOPORTE",
+        "after": "EL RESPALDO DE RECURSOS INFORMÁTICOS"
+      },
+      {
+        "objectId": "p12_i2",
+        "before": "La operación se adapta a las responsabilidades de cada equipo",
+        "after": "Más de 30 años desarrollando software para empresas desde Córdoba"
+      },
+      {
+        "objectId": "p12_i4",
+        "before": "RESPONSABILIDADES",
+        "after": "CONOCER TU OPERACIÓN"
+      },
+      {
+        "objectId": "p12_i5",
+        "before": "Usuarios, roles y permisos por empresa.",
+        "after": "Relevamiento de circuitos y equipamiento."
+      },
+      {
+        "objectId": "p12_i6",
+        "before": "Sucursales y cajas identificadas.",
+        "after": "Integraciones según los sistemas del negocio."
+      },
+      {
+        "objectId": "p12_i7",
+        "before": "Autorización de acciones sensibles y motivos registrados.",
+        "after": "Usuarios y permisos para cada responsabilidad."
+      },
+      {
+        "objectId": "p12_i9",
+        "before": "ACOMPAÑAMIENTO",
+        "after": "ACOMPAÑAR AL EQUIPO"
+      },
+      {
+        "objectId": "p12_i10",
+        "before": "APIs protegidas para integraciones.",
+        "after": "Implementación y capacitación."
+      },
+      {
+        "objectId": "p12_i11",
+        "before": "Diagnóstico y herramientas de mantenimiento.",
+        "after": "Equipo propio de soporte."
+      },
+      {
+        "objectId": "p12_i12",
+        "before": "Manual de uso e instalación guiada.",
+        "after": "Manual de uso y herramientas de diagnóstico."
+      }
+    ],
+    "cue": "Usar la trayectoria corporativa y el equipo propio publicados por RI. Acordar alcance de acompañamiento en la propuesta. No prometer guardia, SLA o certificación del producto sin acuerdo específico.",
+    "sources": [
+      "Web RI aportada: index.html, apartados empresa, implementación y soporte.",
+      "C:/Proyectos/Carnicerias/tasks/nuevasfuncionalidades.md"
+    ]
+  },
+  {
+    "slide": 13,
+    "sourceSlideId": "p13",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p13_i19",
+        "before": "RECORRAMOS UNA JORNADA DE TU NEGOCIO",
+        "after": "COMPROBALO CON UNA VENTA COMPLETA"
+      },
+      {
+        "objectId": "p13_i2",
+        "before": "Demo con datos ficticios de La Rústica",
+        "after": "El mismo ticket permite ver qué cambia en el mostrador y en la gestión"
+      },
+      {
+        "objectId": "p13_i5",
+        "before": "VENDER",
+        "after": "PESAR"
+      },
+      {
+        "objectId": "p13_i6",
+        "before": "Corte por peso y producto por unidad",
+        "after": "Un corte por kilo y un producto por unidad"
+      },
+      {
+        "objectId": "p13_i10",
+        "before": "Otro cliente en un ticket separado",
+        "after": "Otro cliente en un ticket independiente"
+      },
+      {
+        "objectId": "p13_i14",
+        "before": "Comprobante, medios y vuelto",
+        "after": "Medios, vuelto y comprobante"
+      },
+      {
+        "objectId": "p13_i18",
+        "before": "Venta, stock y resumen de caja",
+        "after": "Egreso de stock y resumen del turno"
+      }
+    ],
+    "cue": "Demostración ficticia de La Rústica: agregar un pesable y una unidad, alternar ticket, cobrar y consultar impacto. No usar dinero real ni reiniciar base.",
+    "sources": [
+      "C:/Proyectos/Carnicerias/documentacion/producto/demo-cliente-2026-12-11.md"
+    ]
+  },
+  {
+    "slide": 14,
+    "sourceSlideId": "p14",
+    "method": "Editar copia nativa conservando composición y estilos",
+    "media": [],
+    "edits": [
+      {
+        "objectId": "p14_i9",
+        "before": "DEFINAMOS LA PRUEBA EN TU CARNICERÍA",
+        "after": "PROBÉMOSLO CON TU FORMA DE TRABAJAR"
+      },
+      {
+        "objectId": "p14_i2",
+        "before": "Tomar un circuito real y acordar cómo comprobarlo",
+        "after": "Acordemos un piloto con un resultado que puedas comprobar"
+      },
+      {
+        "objectId": "p14_i3",
+        "before": "CIRCUITO",
+        "after": "TU CIRCUITO"
+      },
+      {
+        "objectId": "p14_i4",
+        "before": "Elegir una venta habitual y su recorrido completo.",
+        "after": "Elegimos una venta y un control que hoy te demanden trabajo."
+      },
+      {
+        "objectId": "p14_i5",
+        "before": "ENTORNO",
+        "after": "TU EQUIPO"
+      },
+      {
+        "objectId": "p14_i6",
+        "before": "Relevar cajas, balanzas, impresoras y sistemas existentes.",
+        "after": "Validamos balanza, impresora, cajas y sistemas a conectar."
+      },
+      {
+        "objectId": "p14_i7",
+        "before": "VALIDACIÓN",
+        "after": "TU DECISIÓN"
+      },
+      {
+        "objectId": "p14_i8",
+        "before": "Acordar responsables y criterios para el piloto.",
+        "after": "Revisamos juntos los resultados y definimos la puesta en marcha."
+      }
+    ],
+    "cue": "Definir con el cliente un circuito y criterios para aceptar el piloto. Tomar preguntas para alcance, equipo y puesta en marcha, sin inventar precio ni plazos.",
+    "sources": [
+      "https://www.infomanager.com.ar/soluciones (enfoque de acompañamiento).",
+      "C:/Proyectos/Carnicerias/documentacion/producto/demo-cliente-2026-12-11.md"
+    ]
+  }
+]

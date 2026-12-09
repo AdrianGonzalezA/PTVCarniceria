@@ -1,5 +1,7 @@
 # Desarrollo del punto de venta
 
+> **Referencia de planificación histórica — revisión del 07/12/2026.** Las casillas y afirmaciones de este plan no son un inventario vigente. Contrastar con [el índice documental](../documentacion/README.md), el inventario funcional y el código antes de reabrir o dar por terminada una capacidad. La aceptación de demo está en [la guía del 11/12](../documentacion/producto/demo-cliente-2026-12-11.md).
+
 ## Piezas trazables en el ticket (8 de octubre de 2026)
 
 - [x] Cada pieza leída conserva un renglón propio, su identificador y sus kilos en el borrador, la venta y el PDF de prueba, aunque comparta artículo con otra pieza.

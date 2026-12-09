@@ -1,0 +1,8 @@
+POS CARNICERIAS / FUNCIONALIDADES E IMPLEMENTACION
+
+Google Slides editable:
+https://docs.google.com/presentation/d/10jAlCNLGU-9exdCxQKob1hy1fgbzOsb23QPyccXd5bM/edit
+
+6 slides. Terminologia de apertura y cierre de cajas. La ultima slide describe servidor local por sucursal, cajas y administracion web, datos compartidos y consulta central independiente. Se indica la dependencia de servidor/LAN y de Internet para ARCA/pasarelas.
+
+PDF exportado de Google e inspeccionado en seis paginas. La topologia corresponde al esquema de implementacion documentado, no a certificacion del despliegue productivo.

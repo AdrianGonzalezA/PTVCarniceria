@@ -1,0 +1,44 @@
+GUION DE PRESENTACION COMERCIAL
+Demo: viernes 11 de diciembre de 2026
+
+1. POS Carnicerías
+Abrir con la situación del cliente: cómo atiende hoy, cuántas cajas tiene y qué necesita controlar. Presentar el alcance del producto sin prometer fechas de entrega.
+
+2. Una venta conecta todo el negocio
+Seguir una misma venta de principio a fin. Preguntar dónde recargan hoy los mismos datos.
+
+3. Atención pensada para carnicerías
+Mostrar un corte por kilo y un artículo por unidad. Cambiar de ticket y recuperar la venta guardada. La compatibilidad del modelo de balanza se valida con el equipo del cliente.
+
+4. Precios claros en cada sucursal
+Relacionar con cambios de precios frecuentes. No prometer promociones automáticas ni cálculo de margen a partir del costo.
+
+5. Opciones de cobro para cada venta
+El slide presenta alcance completo. En demo usar efectivo o el sandbox ensayado. Tarjeta, transferencia y cheque manuales son registros del cajero. Clover pertenece al alcance especificado y requiere equipo y validación. No afirmar autorización bancaria universal.
+
+6. Clientes y cuenta corriente
+Preguntar si venden a comercios o clientes habituales. Explicar que una venta a cuenta no representa dinero cobrado y que usar saldo a favor no cobra dos veces.
+
+7. Comprobantes y devoluciones vinculados
+Demostrar en homologación y aclarar verbalmente que los comprobantes de la demo son de prueba. No afirmar habilitación fiscal productiva. Consultar una NC guardada sin volver a emitir ni reintegrar.
+
+8. Cada turno tiene su rendición
+Distinguir efectivo contable del dinero contado. Mostrar resumen provisional antes del cierre. No cerrar la caja de demo sin revisar tickets y cobros pendientes.
+
+9. Stock desde la recepción hasta la venta
+Seguir un producto desde su recepción. Explicar que la pieza conserva identidad y estado. Las integraciones externas se acuerdan según el sistema de origen.
+
+10. Producción con balance de masa
+Presentar producción y desposte por orden, entradas, salidas y merma. No afirmar genealogía exacta pieza a pieza ni rendimiento anatómico teórico. Elegir una orden ficticia previamente ensayada.
+
+11. Una mirada sobre todas las sucursales
+La central consulta en vivo y muestra faltantes cuando una sucursal no responde. No presentarla como una réplica sincronizada ni como una caja autónoma sin servidor o red local.
+
+12. Control de acceso y soporte
+Presentar el alcance integral de soporte e integración. Las herramientas de mantenimiento e instalación sencilla figuran en el backlog. No afirmar certificación de seguridad del producto ni tiempos de respuesta contratados.
+
+13. Recorramos una jornada de tu negocio
+Usar el recorrido ya documentado para Caja A. Conservar los tickets existentes. Si falla impresión, consultar PDF sin repetir cobro. Si una integración queda incierta, consultar el estado de la operación.
+
+14. Definamos la prueba en tu carnicería
+Cerrar con un próximo paso concreto, sin inventar precio, plazo ni fecha de implantación. Preguntar qué circuito sería decisivo para el cliente.

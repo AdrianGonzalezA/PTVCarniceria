@@ -1,5 +1,7 @@
 # Tareas de platform access
 
+> **Referencia de planificación histórica — revisión del 07/12/2026.** Las casillas y afirmaciones de este plan no son un inventario vigente. Contrastar con [el índice documental](../documentacion/README.md), el inventario funcional y el código antes de reabrir o dar por terminada una capacidad. La aceptación de demo está en [la guía del 11/12](../documentacion/producto/demo-cliente-2026-12-11.md).
+
 **Estado:** aprobadas para implementación  
 **Conciliación pendiente (9/10/2026):** revisar esta lista histórica criterio por criterio contra `tasks/tax-catalog-todo.md` y el producto actual antes de fusionar o cerrar tareas. El avance tributario no cambia automáticamente estas casillas.
 **Fecha de aprobación:** 29 de septiembre de 2026  

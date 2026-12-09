@@ -1,5 +1,7 @@
 # Reglas de desarrollo del POS
 
+- En esta computadora de uso compartido, hasta que el usuario tenga una computadora dedicada para agentes, abrir los servicios o cajas que solicite y dejar la validación de ventanas al usuario. No capturar, enfocar, inspeccionar por accesibilidad/CDP ni manejar ventanas para validar por iniciativa propia; hacerlo solo ante un pedido explícito posterior. Continuar con lectura de código, documentación y verificaciones que no interfieran con su trabajo.
+
 - Este POS se encuentra en desarrollo y **no es un sistema productivo**. Las operaciones que solicita el usuario en este entorno son pruebas de laboratorio con datos ficticios; realizar las verificaciones y cambios autorizados sobre la base de desarrollo indicada abajo, sin tratarlos como operaciones comerciales reales. Esta aclaración no habilita crear otras bases ni guardar secretos en Git.
 - Mantener **una sola base de datos de la aplicación** durante este desarrollo: `carnicerias_test_visual` en el PostgreSQL de Docker (puerto local `55433`). La base de mantenimiento `postgres` es propia del servidor y no cuenta como base de la aplicación.
 - No crear, clonar ni provisionar otra base de datos de Carnicerías, ni siquiera para pruebas, sin autorización explícita del usuario. Si hace falta empezar de cero, limpiar y volver a cargar los datos **en la misma base**.

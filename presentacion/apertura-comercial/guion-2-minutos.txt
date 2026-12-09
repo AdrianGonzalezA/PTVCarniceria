@@ -1,0 +1,14 @@
+APERTURA COMERCIAL BREVE
+Duracion sugerida: 2 a 3 minutos antes del recorrido
+
+1. Vendé con agilidad. Cerrá con control
+Duración sugerida: 25 segundos. Abrir: «En el mostrador necesitás atender. Al cerrar, necesitás saber qué pasó con la mercadería y el dinero. Esa es la propuesta que hoy les queremos mostrar». El producto se presenta por su alcance integral, sin rótulos de backlog. No afirmar resultados cuantificados.
+
+2. Menos carga manual, más control
+Duración sugerida: 45 segundos. Preguntar brevemente cuál de estos puntos les demanda más trabajo hoy. Conectar la respuesta con el recorrido posterior. No enumerar módulos ni prometer ahorro de tiempo medido. La balanza se valida con el modelo real del cliente.
+
+3. Un POS para tu rubro, con respaldo de RI
+Duración sugerida: 35 segundos. Explicar que el cliente va a evaluar el circuito con un equipo de Recursos Informáticos. La trayectoria corresponde a RI, no a la antigüedad del POS. Acordar condiciones de implementación y servicio en la propuesta, sin prometer guardias o plazos. El objetivo es transmitir confianza para el siguiente paso.
+
+4. Veámoslo en tu mostrador
+Duración sugerida: 15 segundos. Decir: «Ahora les propongo seguir una compra, como si estuviéramos atendiendo en su local». Pasar de inmediato al POS. No continuar explicando slides. Usar datos ficticios y el recorrido ensayado. ARCA en homologación y pagos en sandbox si se muestran. No emitir ni cobrar dos veces para consultar un comprobante.

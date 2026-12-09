@@ -1,0 +1,66 @@
+[
+  {
+    "title": "Vendé con agilidad.\nCerrá con control",
+    "sub": "El POS que conecta el mostrador,\nla mercadería y la caja de tu carnicería",
+    "kind": "cover",
+    "cue": "Duración sugerida: 25 segundos. Abrir: «En el mostrador necesitás atender. Al cerrar, necesitás saber qué pasó con la mercadería y el dinero. Esa es la propuesta que hoy les queremos mostrar». El producto se presenta por su alcance integral, sin rótulos de backlog. No afirmar resultados cuantificados.",
+    "source": "REQUERIMIENTOS_MVP.md; inventario-funcional-pos-2026-11-16.md"
+  },
+  {
+    "title": "Menos carga manual, más control",
+    "kind": "benefits",
+    "items": [
+      [
+        "Atendé sin cortar el ritmo",
+        "Balanza y lector en la venta.\nTickets separados para cada cliente."
+      ],
+      [
+        "Cobrá con claridad",
+        "Combiná medios de pago.\nRegistrá el fiado y sus cobranzas."
+      ],
+      [
+        "Seguí cada kilo",
+        "Recepción, venta y producción.\nStock y merma con historial."
+      ]
+    ],
+    "cue": "Duración sugerida: 45 segundos. Preguntar brevemente cuál de estos puntos les demanda más trabajo hoy. Conectar la respuesta con el recorrido posterior. No enumerar módulos ni prometer ahorro de tiempo medido. La balanza se valida con el modelo real del cliente.",
+    "source": "Inventario funcional: VEN, COB, CTA, INV y PRO. Referencias de enfoque comercial: https://www.infomanager.com.ar/industrias/carnicerias y https://flashki.com.ar/sistema-para/carnicerias"
+  },
+  {
+    "title": "Un POS para tu rubro, con respaldo de RI",
+    "kind": "backing",
+    "items": [
+      [
+        "La lógica de una carnicería",
+        "Peso, unidades y piezas.\nDe la recepción al mostrador."
+      ],
+      [
+        "Un equipo que te acompaña",
+        "Más de 30 años desarrollando software.\nImplementación, capacitación y soporte."
+      ]
+    ],
+    "cue": "Duración sugerida: 35 segundos. Explicar que el cliente va a evaluar el circuito con un equipo de Recursos Informáticos. La trayectoria corresponde a RI, no a la antigüedad del POS. Acordar condiciones de implementación y servicio en la propuesta, sin prometer guardias o plazos. El objetivo es transmitir confianza para el siguiente paso.",
+    "source": "Web RI aportada: index.html, empresa, implementación y soporte. Inventario funcional del POS. Referencia de enfoque: https://www.infomanager.com.ar/soluciones"
+  },
+  {
+    "title": "Veámoslo en tu mostrador",
+    "sub": "Hagamos una venta y veamos\nqué cambia en el negocio.",
+    "kind": "demo",
+    "items": [
+      [
+        "VENDER",
+        "Carne y un producto por unidad"
+      ],
+      [
+        "COBRAR",
+        "Medio de pago y comprobante"
+      ],
+      [
+        "COMPROBAR",
+        "Caja y movimiento de stock"
+      ]
+    ],
+    "cue": "Duración sugerida: 15 segundos. Decir: «Ahora les propongo seguir una compra, como si estuviéramos atendiendo en su local». Pasar de inmediato al POS. No continuar explicando slides. Usar datos ficticios y el recorrido ensayado. ARCA en homologación y pagos en sandbox si se muestran. No emitir ni cobrar dos veces para consultar un comprobante.",
+    "source": "documentacion/producto/demo-cliente-2026-12-11.md"
+  }
+]

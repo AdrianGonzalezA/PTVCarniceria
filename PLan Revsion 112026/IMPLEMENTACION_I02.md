@@ -1,6 +1,6 @@
 # I02 — Implementación preparada y puerta de despliegue
 
-**Actualización posterior, 03/11/2026:** I02 fue aplicada y validada técnicamente por el PO en la base única. Ver [resultado de migración](../documentacion/despliegue/resultado-migracion-i02-20261103.md), [pruebas de dos conexiones](../documentacion/despliegue/resultados-pruebas-i02-20261103.md) y los pendientes de homologación del [plan vigente](PLAN_EJECUCION_AJUSTADO.md). Los apartados siguientes conservan la evidencia y las restricciones de la **etapa de preparación previa**; sus menciones a «no aplicada» o «prueba omitida» ya no describen el estado actual. I03 requiere diseño y autorización separados.
+**Actualización posterior, 03/11/2026:** I02 fue aplicada y validada técnicamente por el PO en la base única. Ver [resultado de migración](../documentacion/historico/despliegue/resultado-migracion-i02-20261103.md), [pruebas de dos conexiones](../documentacion/historico/despliegue/resultados-pruebas-i02-20261103.md) y los pendientes de homologación del [plan vigente](PLAN_EJECUCION_AJUSTADO.md). Los apartados siguientes conservan la evidencia y las restricciones de la **etapa de preparación previa**; sus menciones a «no aplicada» o «prueba omitida» ya no describen el estado actual. I03 requiere diseño y autorización separados.
 
 ## Alcance implementado
 
@@ -54,4 +54,4 @@ Rutas nuevas bajo `inventory.stock.manage` y rol `administrator` de la misma emp
 3. Se necesita corte coordinado de escritores. Mezclar API vieja y nueva permitiría rutas antiguas sin transición de estado o intentos de inserción sin columnas obligatorias.
 4. Los estados `Transferred` y `Consumed` son terminales en el modelo actual, pero no tienen flujo de transferencia/producción en I02; dichos módulos requieren diseño y autorización propios.
 
-**Siguiente puerta:** el prevuelo de solo lectura se completó en `carnicerias_test_visual` y se repitió con la consulta de viabilidad de cuarentena; los dos grupos de artículos dieron `READY`. Ver `documentacion/despliegue/preflight-i02-20261102.md`. El respaldo, la aplicación de la migración y el fixture de integración requieren autorización posterior y separada. I02 sigue preparado en código; no se debe iniciar la API nueva sobre el esquema anterior.
+**Siguiente puerta:** el prevuelo de solo lectura se completó en `carnicerias_test_visual` y se repitió con la consulta de viabilidad de cuarentena; los dos grupos de artículos dieron `READY`. Ver `documentacion/historico/despliegue/preflight-i02-20261102.md`. El respaldo, la aplicación de la migración y el fixture de integración requieren autorización posterior y separada. I02 sigue preparado en código; no se debe iniciar la API nueva sobre el esquema anterior.

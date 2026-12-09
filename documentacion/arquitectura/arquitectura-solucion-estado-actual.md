@@ -1,5 +1,7 @@
 # Arquitectura de la solución Carnicerías — estado actual
 
+**Revisión parcial del 07/12/2026:** actualizadas las reglas de peso/piezas y los controladores de impresión. El corte arquitectónico original se conserva; capacidades y aceptación actuales en [el índice documental](../README.md).
+
 **Corte:** 30/10/2026. **Audiencia:** desarrollo, implementación y quien genere diagramas o documentación derivada. **Carácter:** descripción del software existente y de la topología aprobada; no certifica aptitud productiva.
 
 Para metodología, versiones, conexiones, credenciales y fronteras de seguridad, ver el [anexo técnico](anexo-tecnico-metodologia-conectividad-seguridad.md).
@@ -121,7 +123,7 @@ Implementación aprovisiona empresa/sucursal, caja y su credencial. Cada perfil 
 ### 7.2 Venta, borradores, stock y caja
 
 1. El cajero arma hasta cuatro tickets A/B/C/D alternables. Cada borrador guardado queda en PostgreSQL asociado al contexto de caja/cajero/turno y puede recuperarse tras reiniciar Electron; una edición que todavía no llegó al servidor no tiene garantía de recuperación.
-2. La API valida artículo, unidad de venta, precio vigente, lista habilitada y disponibilidad. Las líneas de piezas trazables se mantienen separadas; cada una conserva sus kilos y una pieza física. En una carga manual por peso, el conteo físico es opcional e independiente de los kilos. La disponibilidad del stock se calcula considerando reservas de borradores. Cancelar un borrador libera su reserva.
+2. La API valida artículo, unidad de venta, precio vigente, lista habilitada y disponibilidad. Las líneas de piezas trazables se mantienen separadas; cada una conserva sus kilos y una pieza física. La carga común por peso ya no pide piezas físicas opcionales; una pieza trazable conserva internamente su conteo. Con balanza asignada se lee automáticamente el peso y una excepción manual requiere autorización con PIN y motivo. La disponibilidad del stock se calcula considerando reservas de borradores. Cancelar un borrador libera su reserva.
 3. Al cobrar, la API comprueba turno abierto, permisos, montos/medios de pago, crédito de cliente y, cuando corresponde, intención externa aprobada. La confirmación se ejecuta en transacción serializable: venta y líneas, pago/movimiento de caja, cargo de cuenta corriente si aplica, descuento/movimiento de stock, liberación de reserva y estado del borrador se confirman juntos.
 4. Reintentar la misma confirmación con la misma solicitud es idempotente; una repetición incongruente se rechaza. Una falla de persistencia conserva el detalle para reintentar y no debe presentarse como venta terminada.
 5. Tras el commit, se tramita por separado la emisión ARCA elegida y/o la impresión/descarga del comprobante. Una falla externa se diagnostica y reintenta sin duplicar la venta. El cierre de turno concilia importes por cajero/caja/turno.
@@ -134,15 +136,15 @@ En modo administrado, la API de sucursal está fijada a empresa/sucursal. Un adm
 
 ### 7.4 Producción y balance físico
 
-El módulo `/production` usa la misma API y base de la sucursal, sin servicio ni instalador propio. `ProductionClassifier` define tipos configurables; `ProductionOrder` conserva cabecera y n líneas de entrada/salida. El permiso `production.operate` se evalúa con empresa y sucursal. Una línea de entrada con pieza reserva su ID de forma exclusiva; editarla o cancelar la orden libera la reserva. El cierre en transacción serializable consume insumos, crea salidas y piezas trazables, registra movimientos y eventos y deja la orden inmutable. Una corrección es una orden nueva vinculada. La suma de masa de entrada, salida y merma se conserva en el documento y se agrupa por tipo para consulta. El conteo físico puede guardar el agrupador anatómico del artículo como snapshot de la masa observada, sin modificar el saldo teórico por corte. Ver [resultado I22/I23](../desarrollo/resultado-i22-i23-20261106.md).
+El módulo `/production` usa la misma API y base de la sucursal, sin servicio ni instalador propio. `ProductionClassifier` define tipos configurables; `ProductionOrder` conserva cabecera y n líneas de entrada/salida. El permiso `production.operate` se evalúa con empresa y sucursal. Una línea de entrada con pieza reserva su ID de forma exclusiva; editarla o cancelar la orden libera la reserva. El cierre en transacción serializable consume insumos, crea salidas y piezas trazables, registra movimientos y eventos y deja la orden inmutable. Una corrección es una orden nueva vinculada. La suma de masa de entrada, salida y merma se conserva en el documento y se agrupa por tipo para consulta. El conteo físico puede guardar el agrupador anatómico del artículo como snapshot de la masa observada, sin modificar el saldo teórico por corte. Ver [resultado I22/I23](../historico/desarrollo/resultado-i22-i23-20261106.md).
 
 ## 8. Integraciones y periféricos: qué está disponible
 
 | Área | Estado verificable en el desarrollo | No atribuir todavía |
 | --- | --- | --- |
 | Lector de códigos | Entrada tipo teclado en el POS; búsqueda de artículos y decodificación configurable de peso/identificador de pieza. | Un formato universal definitivo para todos los frigoríficos. |
-| Balanza serial | Lectura por COM asignado al puesto con protocolo de laboratorio configurado; ingreso manual alternativo. | Compatibilidad automática con cualquier balanza USB/serial. |
-| Impresión | Ticket de texto por COM, prueba Hasar SMH/P-441F desafectada y PDF local; asignación por caja. | Que texto enviado a impresora sea un comprobante fiscal legal o que todos los modelos estén homologados. |
+| Balanza serial/virtual | Lectura automática al abrir un artículo pesable; COM configurado para serial o canal local para el simulador. Sin balanza asignada hay ingreso manual; con balanza, la excepción requiere PIN/motivo. | Compatibilidad automática con cualquier balanza USB/serial. |
+| Impresión | Texto serial, ESC/POS de 58/80 mm, Hasar SMH/P-441F de laboratorio y PDF en Descargas; asignación por caja. | Que texto enviado a impresora sea un comprobante fiscal legal o que todos los modelos estén homologados. |
 | ARCA | Emisión electrónica en homologación, CAE y PDF/QR del comprobante aplicable; venta y emisión son estados distintos. | Facturación productiva o aval legal de ticket fiscal de laboratorio. |
 | Mercado Pago | Sandbox con QR dinámico/fijo y Point según caja/configuración; consulta de estado del pago. | Conciliación robusta ante cierre de pantalla, caída de Internet o webhook público aún no desplegado. |
 | Clover | OAuth sandbox, tokens/consulta de comercio y configuración inicial. | Cobros en terminal, devoluciones o asociación física de dispositivo probados. |

@@ -1,5 +1,7 @@
 # Plan de implementación: administrador
 
+> **Referencia de planificación histórica — revisión del 07/12/2026.** Las casillas y afirmaciones de este plan no son un inventario vigente. Contrastar con [el índice documental](../documentacion/README.md), el inventario funcional y el código antes de reabrir o dar por terminada una capacidad. La aceptación de demo está en [la guía del 11/12](../documentacion/producto/demo-cliente-2026-12-11.md).
+
 La prioridad pasa al sitio administrativo sin modificar la base única `carnicerias_test_visual`. Este plan convive con `tasks/plan.md` y `tasks/pos-todo.md`; no sustituye sus pendientes. El usuario autorizó avanzar sin preguntas intermedias salvo una regla de negocio indispensable.
 
 ## Decisiones

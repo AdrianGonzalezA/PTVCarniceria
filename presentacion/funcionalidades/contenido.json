@@ -1,0 +1,154 @@
+[
+  {
+    "title": "POS Carnicerías",
+    "sub": "Resumen de funcionalidades",
+    "panels": [],
+    "cue": "Introducir el alcance por temas antes del recorrido. Presentación integral solicitada, sin etiquetas de estado de desarrollo.",
+    "source": "Inventario funcional POS, revisión 09/12/2026; especificaciones del producto."
+  },
+  {
+    "title": "Ventas y medios de pago",
+    "panels": [
+      [
+        "Ventas",
+        [
+          "Vender por peso, unidad o pieza trazable.",
+          "Leer balanzas, etiquetas y códigos de barras.",
+          "Mantener cuatro tickets independientes.",
+          "Aplicar descuentos autorizados."
+        ]
+      ],
+      [
+        "Medios de pago",
+        [
+          "Combinar efectivo, tarjetas, transferencias y cheques.",
+          "Cobrar con Mercado Pago y Clover.",
+          "Calcular vuelto y consultar el estado del cobro."
+        ]
+      ]
+    ],
+    "cue": "Distinguir los registros manuales de tarjetas, transferencias y cheques de las pasarelas integradas. Clover se incluye como alcance especificado. Usar dispositivos y sandbox ensayados. Las ventas recuperables son las guardadas.",
+    "source": "Inventario funcional VEN y COB; SPEC-multiple-payment-gateways.md."
+  },
+  {
+    "title": "Clientes, comprobantes y caja",
+    "panels": [
+      [
+        "Clientes",
+        [
+          "Registrar datos fiscales y de contacto.",
+          "Vender a cuenta, cobrar deuda y aplicar saldo a favor."
+        ]
+      ],
+      [
+        "Comprobantes",
+        [
+          "Emitir facturas A/B, tickets y notas de crédito.",
+          "Consultar, reimprimir y guardar PDF.",
+          "Registrar devoluciones parciales o totales."
+        ]
+      ],
+      [
+        "Caja",
+        [
+          "Registrar la apertura y el cierre de cajas.",
+          "Registrar retiros con autorización.",
+          "Realizar arqueo y consultar diferencias."
+        ]
+      ]
+    ],
+    "cue": "El entorno de demo usa ARCA en homologación. Mostrar una consulta de comprobante guardado sin repetir emisión. Las devoluciones coordinan reintegro, cuenta y reposición según el caso. No afirmar crédito con límites automáticos.",
+    "source": "Inventario funcional CTA, FIS y CAJ; SPEC-sale-returns.md; SPEC-receipt-reprints.md."
+  },
+  {
+    "title": "Stock y producción",
+    "panels": [
+      [
+        "Stock",
+        [
+          "Recibir mercadería y registrar piezas.",
+          "Reservar, transferir y ajustar existencias.",
+          "Realizar conteos y consultar movimientos."
+        ]
+      ],
+      [
+        "Producción",
+        [
+          "Crear órdenes con insumos y salidas.",
+          "Registrar consumo, productos obtenidos y merma.",
+          "Generar etiquetas y actualizar el stock."
+        ]
+      ]
+    ],
+    "cue": "La trazabilidad es operativa por pieza y orden. El stock se controla por sucursal. No afirmar genealogía exacta, costeo automático por corte ni certificación sanitaria.",
+    "source": "Inventario funcional INV y PRO; SPEC-inventory-traceability.md."
+  },
+  {
+    "title": "Administración y consultas",
+    "panels": [
+      [
+        "Catálogo y precios",
+        [
+          "Administrar artículos, categorías y proveedores.",
+          "Definir listas de precios por sucursal.",
+          "Importar datos desde Excel."
+        ]
+      ],
+      [
+        "Organización",
+        [
+          "Configurar empresas, sucursales y cajas.",
+          "Gestionar usuarios, roles y permisos.",
+          "Asignar balanzas e impresoras."
+        ]
+      ],
+      [
+        "Reportes",
+        [
+          "Consultar ventas, pagos, cierres y stock.",
+          "Exportar informes y Libro IVA Ventas.",
+          "Consultar sucursales desde el portal central."
+        ]
+      ]
+    ],
+    "cue": "Presentar configuración y consultas. Continuar con infraestructura e implementación.",
+    "source": "Inventario funcional CAT, ACC, ADM y DIS; SPEC-central-business-view.md."
+  },
+  {
+    "title": "Infraestructura e implementación",
+    "schema": [
+      [
+        "Cajas del local",
+        "Venta y periféricos"
+      ],
+      [
+        "Servidor de sucursal",
+        "Datos y operación local"
+      ],
+      [
+        "Administración web",
+        "Acceso desde navegador"
+      ]
+    ],
+    "panels": [
+      [
+        "Datos compartidos",
+        "Catálogo y stock comunes a las cajas."
+      ],
+      [
+        "Instalación por puesto",
+        "Cada caja se conecta al servidor sin una base de datos propia."
+      ],
+      [
+        "Central independiente",
+        "El portal central consulta sin intervenir en las ventas."
+      ]
+    ],
+    "condition": "Servidor y red local necesarios para operar. Internet para ARCA y pasarelas.",
+    "source": [
+      "documentacion/arquitectura/arquitectura-solucion-estado-actual.md",
+      "SPEC-despliegue-sucursal.md",
+      "documentacion/despliegue/guia-workshop-por-sucursal.md"
+    ]
+  }
+]

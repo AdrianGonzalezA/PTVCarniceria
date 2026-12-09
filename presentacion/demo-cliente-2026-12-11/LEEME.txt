@@ -1,0 +1,11 @@
+PRESENTACION POS CARNICERIAS
+Demo: viernes 11 de diciembre de 2026
+
+Google Slides editable:
+https://docs.google.com/presentation/d/18GFDpupBtk8St2tStCWrSR-VEWR7rysNr7_bjXh6XZI/edit
+
+14 diapositivas. Alcance completo presentado sin etiquetas de estado de desarrollo. Identidad tomada del ZIP de la web: grafito #0A0D11, turquesa #55B9B8, azul petroleo #0F4C5C, Exo 2 y Saira.
+
+Archivos: Abrir-presentacion.url, guion-demo.txt, presentacion.pdf, contenido.json, recursos de marca y fuentes de armado.
+
+Las notas de cada slide contienen las indicaciones para el presentador. El recorrido real de la caja requiere ensayo separado.

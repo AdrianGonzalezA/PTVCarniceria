@@ -1,0 +1,286 @@
+[
+  {
+    "title": "POS Carnicerías",
+    "sub": "Gestión para el mostrador y para todo el negocio",
+    "kind": "cover",
+    "cue": "Abrir con la situación del cliente: cómo atiende hoy, cuántas cajas tiene y qué necesita controlar. Presentar el alcance del producto sin prometer fechas de entrega.",
+    "source": "REQUERIMIENTOS_MVP.md; inventario-funcional-pos-2026-11-16.md"
+  },
+  {
+    "title": "Una venta conecta todo el negocio",
+    "sub": "Cada operación deja información para la caja, el stock y la administración",
+    "kind": "flow",
+    "items": [
+      [
+        "Mostrador",
+        "Peso, unidades y piezas trazables"
+      ],
+      [
+        "Cobro",
+        "Medios combinados y vuelto"
+      ],
+      [
+        "Registro",
+        "Comprobante y movimiento de stock"
+      ],
+      [
+        "Control",
+        "Caja, historial y sucursales"
+      ]
+    ],
+    "cue": "Seguir una misma venta de principio a fin. Preguntar dónde recargan hoy los mismos datos.",
+    "source": "CAPABILITY_MAP.md; SPEC-pos-sales.md; SPEC-pos-checkout.md"
+  },
+  {
+    "title": "Atención pensada para carnicerías",
+    "sub": "Distintas formas de vender dentro de una misma pantalla",
+    "kind": "rows",
+    "items": [
+      [
+        "Por kilo",
+        "Captura de peso desde balanza o ingreso manual autorizado."
+      ],
+      [
+        "Por unidad",
+        "Productos de almacén con lectura de códigos EAN."
+      ],
+      [
+        "Por pieza",
+        "Identificación individual y kilos asociados a la etiqueta."
+      ],
+      [
+        "Ventas en paralelo",
+        "Cuatro tickets independientes para alternar la atención."
+      ]
+    ],
+    "cue": "Mostrar un corte por kilo y un artículo por unidad. Cambiar de ticket y recuperar la venta guardada. La compatibilidad del modelo de balanza se valida con el equipo del cliente.",
+    "source": "Inventario funcional, VEN-01 a VEN-13; demo-cliente-2026-12-11.md"
+  },
+  {
+    "title": "Precios claros en cada sucursal",
+    "sub": "Un catálogo administrable que llega al puesto de venta",
+    "kind": "split",
+    "items": [
+      [
+        "Organización comercial",
+        "Categorías, búsqueda y códigos alternativos.\nListas de precios por sucursal y vigencia.\nHistorial de cambios y precios de la venta conservados."
+      ],
+      [
+        "Carga y mantenimiento",
+        "Importación desde Excel con previsualización.\nArtículos, clientes, categorías y listas.\nDescuentos de ticket con permiso y motivo."
+      ]
+    ],
+    "cue": "Relacionar con cambios de precios frecuentes. No prometer promociones automáticas ni cálculo de margen a partir del costo.",
+    "source": "Inventario funcional, CAT-01 a CAT-07; VEN-02, VEN-03, VEN-12"
+  },
+  {
+    "title": "Opciones de cobro para cada venta",
+    "sub": "Combinación de medios con seguimiento de los importes pendientes",
+    "kind": "split",
+    "items": [
+      [
+        "En el mostrador",
+        "Efectivo y cálculo de vuelto.\nDébito, crédito, transferencias y cheques.\nPago parcial y combinación de medios."
+      ],
+      [
+        "Pasarelas integradas",
+        "Mercado Pago por QR o Point.\nClover como opción de terminal.\nVerificación del resultado antes de cerrar la venta."
+      ]
+    ],
+    "cue": "El slide presenta alcance completo. En demo usar efectivo o el sandbox ensayado. Tarjeta, transferencia y cheque manuales son registros del cajero. Clover pertenece al alcance especificado y requiere equipo y validación. No afirmar autorización bancaria universal.",
+    "source": "SPEC-multiple-payment-gateways.md; SPEC-mercado-pago.md; inventario COB-01 a COB-10"
+  },
+  {
+    "title": "Clientes y cuenta corriente",
+    "sub": "La relación comercial continúa después de pasar por caja",
+    "kind": "rows",
+    "items": [
+      [
+        "Ficha del cliente",
+        "Datos fiscales y de contacto asociados a sus operaciones."
+      ],
+      [
+        "Venta a cuenta",
+        "Total o parte de la compra a cuenta corriente."
+      ],
+      [
+        "Cobranza",
+        "Pagos parciales o totales con recibo interno."
+      ],
+      [
+        "Estado de cuenta",
+        "Deuda por venta, cobranzas y saldo a favor consultables."
+      ]
+    ],
+    "cue": "Preguntar si venden a comercios o clientes habituales. Explicar que una venta a cuenta no representa dinero cobrado y que usar saldo a favor no cobra dos veces.",
+    "source": "Inventario funcional, CTA-01 a CTA-07; SPEC-customers-credit.md"
+  },
+  {
+    "title": "Comprobantes y devoluciones vinculados",
+    "sub": "Una consulta permite seguir la venta y sus correcciones",
+    "kind": "split",
+    "items": [
+      [
+        "Facturación",
+        "Facturas A y B, con tratamiento de IVA.\nEmisión electrónica mediante ARCA.\nPDF, impresión y consulta de comprobantes."
+      ],
+      [
+        "Después de la venta",
+        "Devoluciones totales o parciales.\nNota de crédito asociada al original.\nReintegro, cuenta corriente y reposición según el caso."
+      ]
+    ],
+    "cue": "Demostrar en homologación y aclarar verbalmente que los comprobantes de la demo son de prueba. No afirmar habilitación fiscal productiva. Consultar una NC guardada sin volver a emitir ni reintegrar.",
+    "source": "SPEC-fiscal-payments.md; SPEC-sale-returns.md; documentacion/producto/devoluciones-y-notas-de-credito.md"
+  },
+  {
+    "title": "Cada turno tiene su rendición",
+    "sub": "Responsables identificados y movimientos que pueden revisarse",
+    "kind": "flow",
+    "items": [
+      [
+        "Apertura",
+        "Cajero y fondo inicial"
+      ],
+      [
+        "Operación",
+        "Ventas y cobros por medio"
+      ],
+      [
+        "Retiros",
+        "Motivo y autorización con PIN"
+      ],
+      [
+        "Cierre",
+        "Contado, entregado y diferencias"
+      ]
+    ],
+    "cue": "Distinguir efectivo contable del dinero contado. Mostrar resumen provisional antes del cierre. No cerrar la caja de demo sin revisar tickets y cobros pendientes.",
+    "source": "Inventario funcional, CAJ-01 a CAJ-07"
+  },
+  {
+    "title": "Stock desde la recepción hasta la venta",
+    "sub": "Kilos, unidades y piezas con sus documentos de movimiento",
+    "kind": "rows",
+    "items": [
+      [
+        "Recepción",
+        "Remitos y compras, con conversión de bultos a unidades."
+      ],
+      [
+        "Disponibilidad",
+        "Consulta de existencias y reserva de piezas trazables."
+      ],
+      [
+        "Transferencias",
+        "Despacho y recepción con registro de diferencias."
+      ],
+      [
+        "Control físico",
+        "Conteos, ajustes y kardex por artículo y sucursal."
+      ]
+    ],
+    "cue": "Seguir un producto desde su recepción. Explicar que la pieza conserva identidad y estado. Las integraciones externas se acuerdan según el sistema de origen.",
+    "source": "Inventario funcional, INV-01 a INV-13; SPEC-inventory-traceability.md"
+  },
+  {
+    "title": "Producción con balance de masa",
+    "sub": "Relacionar insumos y resultados dentro de una orden de trabajo",
+    "kind": "production",
+    "items": [
+      [
+        "Entradas",
+        "Piezas e insumos reservados"
+      ],
+      [
+        "Orden de producción",
+        "Consumo y registro de resultados"
+      ],
+      [
+        "Salidas",
+        "Productos, etiquetas y merma"
+      ]
+    ],
+    "cue": "Presentar producción y desposte por orden, entradas, salidas y merma. No afirmar genealogía exacta pieza a pieza ni rendimiento anatómico teórico. Elegir una orden ficticia previamente ensayada.",
+    "source": "Inventario funcional, PRO-01 a PRO-04"
+  },
+  {
+    "title": "Una mirada sobre todas las sucursales",
+    "sub": "Administración web y consulta central del negocio",
+    "kind": "split",
+    "items": [
+      [
+        "En cada sucursal",
+        "Tablero de ventas, cobros y turnos.\nHistorial con filtros y detalle.\nCierres, stock y exportaciones."
+      ],
+      [
+        "Desde la central",
+        "Consulta de sucursales por período.\nVentas y pagos en una misma vista.\nEstado de conexión y cobertura de la información."
+      ]
+    ],
+    "cue": "La central consulta en vivo y muestra faltantes cuando una sucursal no responde. No presentarla como una réplica sincronizada ni como una caja autónoma sin servidor o red local.",
+    "source": "SPEC-central-business-view.md; inventario ADM-01 a ADM-07"
+  },
+  {
+    "title": "Control de acceso y soporte",
+    "sub": "La operación se adapta a las responsabilidades de cada equipo",
+    "kind": "split",
+    "items": [
+      [
+        "Responsabilidades",
+        "Usuarios, roles y permisos por empresa.\nSucursales y cajas identificadas.\nAutorización de acciones sensibles y motivos registrados."
+      ],
+      [
+        "Acompañamiento",
+        "APIs protegidas para integraciones.\nDiagnóstico y herramientas de mantenimiento.\nManual de uso e instalación guiada."
+      ]
+    ],
+    "cue": "Presentar el alcance integral de soporte e integración. Las herramientas de mantenimiento e instalación sencilla figuran en el backlog. No afirmar certificación de seguridad del producto ni tiempos de respuesta contratados.",
+    "source": "tasks/nuevasfuncionalidades.md; inventario SEG-01 a SEG-04; CAPABILITY_MAP.md"
+  },
+  {
+    "title": "Recorramos una jornada de tu negocio",
+    "sub": "Demo con datos ficticios de La Rústica",
+    "kind": "flow",
+    "items": [
+      [
+        "Vender",
+        "Corte por peso y producto por unidad"
+      ],
+      [
+        "Alternar",
+        "Otro cliente en un ticket separado"
+      ],
+      [
+        "Cobrar",
+        "Comprobante, medios y vuelto"
+      ],
+      [
+        "Revisar",
+        "Venta, stock y resumen de caja"
+      ]
+    ],
+    "cue": "Usar el recorrido ya documentado para Caja A. Conservar los tickets existentes. Si falla impresión, consultar PDF sin repetir cobro. Si una integración queda incierta, consultar el estado de la operación.",
+    "source": "documentacion/producto/demo-cliente-2026-12-11.md"
+  },
+  {
+    "title": "Definamos la prueba en tu carnicería",
+    "sub": "Tomar un circuito real y acordar cómo comprobarlo",
+    "kind": "close",
+    "items": [
+      [
+        "Circuito",
+        "Elegir una venta habitual y su recorrido completo."
+      ],
+      [
+        "Entorno",
+        "Relevar cajas, balanzas, impresoras y sistemas existentes."
+      ],
+      [
+        "Validación",
+        "Acordar responsables y criterios para el piloto."
+      ]
+    ],
+    "cue": "Cerrar con un próximo paso concreto, sin inventar precio, plazo ni fecha de implantación. Preguntar qué circuito sería decisivo para el cliente.",
+    "source": "REQUERIMIENTOS_MVP.md; demo-cliente-2026-12-11.md"
+  }
+]

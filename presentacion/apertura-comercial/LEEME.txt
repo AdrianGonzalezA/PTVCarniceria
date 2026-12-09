@@ -1,0 +1,9 @@
+APERTURA COMERCIAL POS CARNICERIAS
+
+4 slides para una apertura sugerida de 2 a 3 minutos, seguida del recorrido del POS. Creacion nueva, independiente de las presentaciones anteriores.
+
+Google Slides editable: https://docs.google.com/presentation/d/1CPfaYZ7drQ_CIhrozZWpoJX5f4f4qOoSEm6BGnOIz3M/edit
+
+Material: presentacion.pdf; guion-2-minutos.txt; contenido.json.
+
+Estilo de la web RI. Referencias de comunicacion comercial investigadas en la peticion previa; funcionalidades sustentadas en documentacion del POS. No se modifico ni opero el sistema.

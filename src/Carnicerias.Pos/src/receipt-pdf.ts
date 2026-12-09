@@ -30,6 +30,7 @@ export interface CreditNoteDetails {
 }
 
 export interface ReceiptRequest {
+  readonly copy?: boolean;
   readonly creditNote?: CreditNoteDetails;
   readonly companyBranding?: ReceiptBranding;
   readonly saleId: string;
@@ -92,6 +93,7 @@ function amount(value: unknown, positive = false): number {
 
 export function validateReceiptRequest(value: unknown, allowCreditNote = false): ReceiptRequest {
   const data = object(value);
+  if(data['copy']!=null&&typeof data['copy']!=='boolean')throw new Error('Invalid receipt copy flag');
   const lines = data['lines'];
   const payments = data['payments'];
   if (!Array.isArray(lines) || lines.length < 1 || lines.length > 100 ||
@@ -115,6 +117,7 @@ export function validateReceiptRequest(value: unknown, allowCreditNote = false):
     throw new Error('Invalid receipt document type');
   const result: ReceiptRequest = {
     saleId: label(data['saleId'], 80),
+    copy:data['copy']===true,
     ...(data['creditNote']==null?{}:{creditNote:validateCreditNoteDetails(data['creditNote'])}),
     companyBranding: validateReceiptBranding(data['companyBranding']),
     documentType: documentType as ReceiptRequest['documentType'],

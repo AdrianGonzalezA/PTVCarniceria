@@ -204,7 +204,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
       <p>Código Nº ${fiscal.voucherType.toString().padStart(3,'0')}</p>
       <p class="serial">Nº ${number}</p>
       <p>Fecha: ${date(fiscal.issueDate)}</p>
-      <p>ORIGINAL | Moneda: ARS</p>
+      <p>${receipt.copy?'COPIA / REIMPRESIÓN':'ORIGINAL'} | Moneda: ARS</p>
     </section></header>
     <section class="customer"><strong>Cliente: ${escapeHtml(receiver)}</strong>
       <p>Domicilio: ${escapeHtml(fiscal.receiverAddress ?? 'NR')}</p>

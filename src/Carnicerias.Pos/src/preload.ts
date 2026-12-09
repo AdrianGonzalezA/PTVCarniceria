@@ -6,6 +6,7 @@ import type { ShiftClosingReport } from './shift-closing-report';
 
 const nativeApi: CarniceriasNativeApi = Object.freeze({
   getDiagnostic: () => ipcRenderer.invoke(NativeChannel.Diagnostic),
+  printReceiptCopy: (request:ReceiptRequest)=>ipcRenderer.invoke(NativeChannel.PrintReceiptCopy,request),
   previewReceipt: (request: ReceiptRequest) => ipcRenderer.invoke(NativeChannel.PreviewReceipt, request),
   saveReceiptPdf: (request: ReceiptRequest) => ipcRenderer.invoke(NativeChannel.SaveReceiptPdf, request),
   saveShiftReportPdf: (report: ShiftClosingReport) =>

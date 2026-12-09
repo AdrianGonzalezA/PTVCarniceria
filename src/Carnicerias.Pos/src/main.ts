@@ -1,3 +1,5 @@
+import {sendReceiptCopy} from './receipt-copy-print';
+import {createReceiptCopyHtml} from './receipt-preview';
 import {createReceiptPreviewHtml} from './receipt-preview';
 import path from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -18,13 +20,12 @@ import {
 import { resolveAppAsset, toBackendRequest, toBackendUrl } from './app-protocol';
 import { createDiagnostic } from './diagnostic';
 import { parseDeploymentConfig, resolveConfigPath } from './deployment-config';
-import { createFiscalInvoiceHtml } from './fiscal-invoice';
 import { HasarSerialSession } from './hasar-serial';
 import { printHasarSaleWithLedger } from './hasar-sale-ledger';
 import { issueHasarFiscalTicket, issueHasarNonFiscalTicket } from './hasar-ticket';
 import { NativeChannel } from './native-api';
 import { initialUrlForProfile, resolvePosProfile } from './pos-profile';
-import { createReceiptHtml, validateReceiptRequest } from './receipt-pdf';
+import { validateReceiptRequest } from './receipt-pdf';
 import { sendSerialBytes, sendSerialReceipt } from './serial-printer';
 import { sendEscPosReceipt } from './escpos-receipt';
 import { fetchAssignedDevices, noDevices, TerminalDevices, type AssignedDevices } from './terminal-devices';
@@ -89,6 +90,15 @@ function registerNativeApi(devices: TerminalDevices,
       if(!preview.isDestroyed()){preview.show();preview.focus();}
     }catch(error){if(!preview.isDestroyed())preview.destroy();throw error;}
   });
+  ipcMain.handle(NativeChannel.PrintReceiptCopy,async(event,payload:unknown)=>{
+    validateIpcSender(event);
+    const html=await createReceiptCopyHtml(payload);
+    const receiptWindow=new BrowserWindow({parent:BrowserWindow.fromWebContents(event.sender)??undefined,show:false,skipTaskbar:true,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
+    receiptWindow.webContents.on('will-navigate',e=>e.preventDefault());
+    receiptWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+    try{await receiptWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));return await sendReceiptCopy(receiptWindow.webContents);}
+    finally{if(!receiptWindow.isDestroyed())receiptWindow.destroy();}
+  });
   let hasarBusy = false;
   async function withHasar<T>(use: (session: HasarSerialSession, port: string) => Promise<T>): Promise<T> {
     const printer = devices.hasarPrinter();
@@ -110,7 +120,7 @@ function registerNativeApi(devices: TerminalDevices,
   });
   ipcMain.handle(NativeChannel.SaveReceiptPdf, async (event, payload: unknown) => {
     validateIpcSender(event);
-    const receipt = validateReceiptRequest(payload);
+    const receipt = validateReceiptRequest(payload,true);
     const receiptWindow = new BrowserWindow({
       show: false,
       skipTaskbar: true,
@@ -123,7 +133,7 @@ function registerNativeApi(devices: TerminalDevices,
       // https://www.electronjs.org/docs/latest/api/browser-window#winloadurlurl-options
       // https://www.electronjs.org/docs/latest/api/web-contents#contentsprinttopdfoptions
       const electronicInvoice = receipt.fiscal?.saleDocumentType === 'ElectronicInvoice';
-      const html = electronicInvoice ? await createFiscalInvoiceHtml(receipt) : createReceiptHtml(receipt);
+      const html = await createReceiptPreviewHtml(payload);
       await receiptWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
       const pdf = await receiptWindow.webContents.printToPDF({
         printBackground: true,
@@ -135,9 +145,9 @@ function registerNativeApi(devices: TerminalDevices,
       const directory = app.getPath('downloads');
       await mkdir(directory, { recursive: true });
       const fiscalName = receipt.fiscal
-        ? `${receipt.fiscal.saleDocumentType === 'ElectronicInvoice' ? 'factura' : 'ticket-fiscal'}-homo-${receipt.fiscal.voucherType === 1 ? 'a' : 'b'}-${receipt.fiscal.pointOfSale.toString().padStart(5, '0')}-${receipt.fiscal.number.toString().padStart(8, '0')}`
+        ? `${receipt.fiscal.voucherType===3||receipt.fiscal.voucherType===8?'nota-credito':receipt.fiscal.saleDocumentType === 'ElectronicInvoice' ? 'factura' : 'ticket-fiscal'}-homo-${receipt.fiscal.voucherType === 1||receipt.fiscal.voucherType===3 ? 'a' : 'b'}-${receipt.fiscal.pointOfSale.toString().padStart(5, '0')}-${receipt.fiscal.number.toString().padStart(8, '0')}`
         : 'ticket-no-fiscal';
-      const filePath = path.join(directory, `${fiscalName}-${randomUUID()}.pdf`);
+      const filePath = path.join(directory, `${fiscalName}${receipt.copy?'-copia':''}-${randomUUID()}.pdf`);
       await writeFile(filePath, pdf, { flag: 'wx' });
       return { path: filePath };
     } finally {

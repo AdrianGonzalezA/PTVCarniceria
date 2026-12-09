@@ -39,7 +39,7 @@ export function fiscalInvoiceLineAmount(receipt: ReceiptRequest,
   const final = line.netAfterDiscount ?? line.lineTotal;
   if (receipt.discountAmount && line.netAfterDiscount == null)
     throw new Error('Invoice discount allocation is missing');
-  if (receipt.fiscal?.voucherType === 6) return final;
+  if ((receipt.fiscal?.voucherType === 6 || receipt.fiscal?.voucherType === 8)) return final;
   if (line.netAfterDiscount == null || line.taxableBase == null || line.taxAmount == null)
     throw new Error('Invoice tax snapshot is missing');
   if (line.taxableBase === 0 && line.taxAmount === 0) return final;
@@ -54,7 +54,10 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     throw new Error('An authorized electronic invoice is required');
 
   const issuerLogo = validateReceiptBranding(receipt.companyBranding)?.printLogoDataUrl;
-  const isA = fiscal.voucherType === 1;
+  const isA = fiscal.voucherType === 1 || fiscal.voucherType === 3;
+  const isCreditNote = fiscal.voucherType === 3 || fiscal.voucherType === 8;
+  if(isCreditNote!==!!receipt.creditNote)throw new Error("Credit note association is required");
+  const title=isCreditNote?"NOTA DE CRÉDITO":"FACTURA";
   const aReceiver = fiscal.receiverTaxStatus === 'registered' || fiscal.receiverTaxStatus === 'smallTaxpayer';
   if (isA !== aReceiver)
     throw new Error('Invoice class does not match the receiver tax status');
@@ -128,7 +131,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
   const number = `${fiscal.pointOfSale.toString().padStart(5, '0')}-${fiscal.number.toString().padStart(8, '0')}`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-    <title>Factura ${isA ? 'A' : 'B'} ${number}</title><style>
+    <title>${isCreditNote?'Nota de crédito':'Factura'} ${isA ? 'A' : 'B'} ${number}</title><style>
     @page { size: A4; margin: 12mm; }
     * { box-sizing: border-box; }
     body { margin: 0; font: 10pt Arial, sans-serif; color: #192a28; overflow-wrap: anywhere; }
@@ -197,8 +200,8 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
       <p>CUIT: ${escapeHtml(fiscal.issuerCuit)}</p>
       <p>IIBB: ${escapeHtml(fiscal.issuerIibb ?? 'NR')} | Inicio: ${fiscal.issuerActivityStartDate ? date(fiscal.issuerActivityStartDate) : 'NR'}</p>
     </section><section class="document"><span class="badge">${isA ? 'A' : 'B'}</span>
-      <h1>FACTURA ${isA ? 'A' : 'B'}</h1>
-      <p>Código Nº ${isA ? '001' : '006'}</p>
+      <h1>${title} ${isA ? 'A' : 'B'}</h1>
+      <p>Código Nº ${fiscal.voucherType.toString().padStart(3,'0')}</p>
       <p class="serial">Nº ${number}</p>
       <p>Fecha: ${date(fiscal.issueDate)}</p>
       <p>ORIGINAL | Moneda: ARS</p>
@@ -211,7 +214,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
       ${receipt.fiscalCustomerCode ? `<p>Cliente N.º ${escapeHtml(receipt.fiscalCustomerCode)}</p>` : ''}
       <div class="split"><span>Condición IVA: ${taxStatus[fiscal.receiverTaxStatus]}</span><span>${receiverDocument}</span></div>
     </section>
-    <p class="condition">Condición de venta: ${escapeHtml(saleCondition)}</p>
+    ${receipt.creditNote ? '<p class="condition">Comprobante asociado: FACTURA '+(isA?'A':'B')+' '+receipt.creditNote.originalPointOfSale.toString().padStart(5,'0')+'-'+receipt.creditNote.originalNumber.toString().padStart(8,'0')+' · Fecha: '+date(receipt.creditNote.originalIssueDate)+'</p><p class="condition">Motivo: '+escapeHtml(receipt.creditNote.reason)+'</p><p class="condition">La nota de crédito no acredita el reintegro del dinero. Consultá el estado de la devolución DEV '+receipt.creditNote.number+'.</p>' : '<p class="condition">Condición de venta: '+escapeHtml(saleCondition)+'</p>'}
     ${receipt.purchaseOrderNumber
       ? `<p class="condition">Pedido / OC: ${escapeHtml(receipt.purchaseOrderNumber)}</p>` : ''}
     <table><thead><tr><th>Cód.</th><th>Descripción</th><th class="number">${onlyKg ? 'Kg netos' : 'Cantidad'}</th>
@@ -226,7 +229,7 @@ export async function createFiscalInvoiceHtml(receipt: ReceiptRequest): Promise<
     <div class="lower">${transparency}<section class="summary">${taxLines}
       <div class="summary-row"><span>Otros tributos</span><span>0,00</span></div>
       <div class="total"><span>TOTAL ARS</span><span>${money(receipt.total)}</span></div></section></div>
-    <section class="authorization"><img src="${qrImage}" alt="QR de factura electrónica ARCA">
+    <section class="authorization"><img src="${qrImage}" alt="QR de comprobante electrónico ARCA">
       <div><strong>CAE: ${escapeHtml(fiscal.cae)}</strong>
       <p>Vencimiento CAE: ${date(fiscal.caeExpiry)}</p>
       <p class="disclaimer">HOMOLOGACIÓN · SIN VALIDEZ FISCAL</p></div></section>

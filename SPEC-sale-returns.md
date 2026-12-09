@@ -32,4 +32,6 @@ Fuentes: manual WSFEv1 v4.8 (01/12/2026), https://www.arca.gob.ar/fe/ayuda/docum
 
 Implementación disponible para revisión desde el menú. Ver [guía y límites de laboratorio](documentacion/producto/devoluciones-y-notas-de-credito.md). Los pendientes antiguos se recuperan buscando la venta y recorriendo sus devoluciones por páginas. Un reintegro confirmado como failed/canceled conserva evidencia, no contabiliza dinero y no bloquea el cierre; requiere conciliación para continuar. Las piezas completas repuestas pueden venderse nuevamente sin reusar tickets QR ni modificar ventas anteriores. Las correcciones de cobranzas vinculadas a crédito por devolución se bloquean hasta conciliación.
 
-Pendientes explícitos: prueba externa ARCA/MP, PDF/impresión de NC, envío por correo y conciliación asistida de resultados inciertos. El permiso del cajero de La Rústica se concedió el 09/12/2026 tras la autorización explícita del usuario.
+Vista de NC A/B autorizada disponible desde devoluciones, con factura asociada y QR; no vuelve a emitir ni reintegrar. Reposición por producto con clave estable distinta, sin duplicación al finalizar nuevamente.
+
+Pendientes explícitos: prueba externa ARCA/MP, exportación PDF/impresión de NC, envío por correo y conciliación asistida de resultados inciertos. El permiso del cajero de La Rústica se concedió el 09/12/2026 tras la autorización explícita del usuario.

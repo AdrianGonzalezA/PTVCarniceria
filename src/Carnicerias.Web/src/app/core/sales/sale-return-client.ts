@@ -1,3 +1,4 @@
+import type { CreditNoteReceipt } from './receipt-pdf-client';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
@@ -142,6 +143,12 @@ export class SaleReturnClient {
     return this.http.get<SaleReturnRecord>(this.url + '/' + encodeURIComponent(id), {
       withCredentials: true,
     });
+  }
+  creditNoteReceipt(id: string) {
+    return this.http.get<CreditNoteReceipt>(
+      this.url + '/' + encodeURIComponent(id) + '/credit-note-receipt',
+      { withCredentials: true },
+    );
   }
   preview(saleId: string, lines: ReturnLineChoice[]) {
     return this.http.post<ReturnPreview>(

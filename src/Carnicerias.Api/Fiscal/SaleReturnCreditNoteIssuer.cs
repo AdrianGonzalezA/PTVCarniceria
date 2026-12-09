@@ -48,7 +48,7 @@ public sealed class SaleReturnCreditNoteIssuer(PlatformAccessDbContext db,ArcaSe
         var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(),TimeZoneInfo.FindSystemTimeZoneById("America/Argentina/Buenos_Aires")).DateTime);
         var request=FiscalReturnRequestBuilder.Build(returned,original,settings.PointOfSale,lastNumber+1,today);
         var attempt=new FiscalDocument(returned.CompanyId,returned.SaleId,settings.IssuerCuit,request.PointOfSale,type,request.Number,today,
-            returned.Total,request.ReceiverDocumentType,request.ReceiverDocumentNumber,time.GetUtcNow(),settings.IssuerName,settings.IssuerAddress,settings.IssuerIibb,saleReturnId:returned.Id);
+            returned.Total,request.ReceiverDocumentType,request.ReceiverDocumentNumber,time.GetUtcNow(),settings.IssuerName,settings.IssuerAddress,settings.IssuerIibb,issuerActivityStartDate:DateOnly.TryParseExact(settings.IssuerActivityStartDate,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var activityStartDate)?activityStartDate:null,saleReturnId:returned.Id);
         attempt.AttachSnapshot(FiscalSnapshotFactory.Create(attempt,request));db.FiscalDocuments.Add(attempt);await db.SaveChangesAsync(ct);
         ArcaCaeResult result;
         try{result=await wsfe.RequestCaeAsync(ticket,request,ct);}

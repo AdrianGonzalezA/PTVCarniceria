@@ -120,6 +120,14 @@
             autorizada · {{ r.fiscal?.pointOfSale }}-{{ r.fiscal?.number }}
           </p>
           <p>CAE {{ r.fiscal?.cae }} · Homologación ARCA · Sin validez fiscal productiva.</p>
+          <button
+            class="return-preview-credit-note-button"
+            type="button"
+            [disabled]="busy()"
+            (click)="previewCreditNote()"
+          >
+            Ver nota de crédito
+          </button>
         } @else {
           <p>
             {{

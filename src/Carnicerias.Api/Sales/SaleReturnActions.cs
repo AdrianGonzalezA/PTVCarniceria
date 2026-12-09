@@ -100,7 +100,7 @@ public static partial class SaleReturnEndpoints
             if(balance is null){balance=new BranchInventoryBalance(r.CompanyId,r.BranchId,group.Key);db.BranchInventoryBalances.Add(balance);}
             if(balance.IsReconciliationLocked(now))throw new InvalidOperationException("RETURN_STOCK_LOCKED");
             balance.SetQuantities(balance.OnHand+quantity,balance.Reserved,protectedOnHand:balance.ProtectedOnHand+protectedQuantity,allowGenericDeficit:true);
-            db.InventoryMovements.Add(new InventoryMovement(r.CompanyId,r.BranchId,group.Key,accessor.Context.UserId,r.Id,InventoryMovementKind.SaleReturn,quantity,$"Devolución DEV {r.Number}",now));
+            db.InventoryMovements.Add(new InventoryMovement(r.CompanyId,r.BranchId,group.Key,accessor.Context.UserId,group.OrderBy(line=>line.Id).First().Id,InventoryMovementKind.SaleReturn,quantity,$"Devolución DEV {r.Number}",now));
         }
         if(r.AccountAmount>0)
         {

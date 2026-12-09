@@ -2,7 +2,7 @@ import {createFiscalInvoiceHtml} from './fiscal-invoice';
 import {createReceiptHtml,validateReceiptRequest} from './receipt-pdf';
 
 export async function createReceiptPreviewHtml(payload:unknown):Promise<string>{
- const receipt=validateReceiptRequest(payload);
+ const receipt=validateReceiptRequest(payload,true);
  if((receipt.documentType==='electronicInvoice'||receipt.documentType==='fiscalTicket')&&!receipt.fiscal)
   throw new Error('AUTHORIZED_RECEIPT_REQUIRED');
  const invoice=receipt.fiscal?.saleDocumentType==='ElectronicInvoice';

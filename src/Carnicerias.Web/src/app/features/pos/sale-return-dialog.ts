@@ -1,3 +1,4 @@
+import { ReceiptPdfClient } from '../../core/sales/receipt-pdf-client';
 import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -27,6 +28,7 @@ export class SaleReturnDialog implements OnInit {
   readonly closed = output<void>();
   readonly changed = output<void>();
   private readonly client = inject(SaleReturnClient);
+  private readonly receipts = inject(ReceiptPdfClient);
   private readonly destroy = inject(DestroyRef);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -298,6 +300,31 @@ export class SaleReturnDialog implements OnInit {
       this.changed.emit();
       this.loadRecent();
     });
+  }
+  protected previewCreditNote(): void {
+    const returned = this.returned();
+    if (!returned || returned.fiscalStatus !== 'Authorized' || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.client
+      .creditNoteReceipt(returned.id)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (detail) => {
+          void this.receipts
+            .previewCreditNote(detail)
+            .catch(() =>
+              this.error.set(
+                'No se pudo abrir la nota de crédito. El comprobante y los reintegros guardados se conservan; podés reintentar.',
+              ),
+            )
+            .finally(() => this.busy.set(false));
+        },
+        error: (e) => {
+          this.busy.set(false);
+          this.error.set(this.message(e));
+        },
+      });
   }
   protected confirmRefund(id: string): void {
     const r = this.returned();

@@ -7,7 +7,7 @@ export interface FiscalReceipt {
   readonly issuerIibb: string | null;
   readonly issuerActivityStartDate: string | null;
   readonly pointOfSale: number;
-  readonly voucherType: 1 | 6;
+  readonly voucherType: 1 | 6 | 3 | 8;
   readonly number: number;
   readonly issueDate: string;
   readonly receiverName: string | null;
@@ -23,7 +23,14 @@ export interface FiscalReceipt {
   readonly caeExpiry: string;
 }
 
+export interface CreditNoteDetails {
+  readonly returnId: string; readonly number: number; readonly reason: string;
+  readonly originalVoucherType: 1 | 6; readonly originalPointOfSale: number;
+  readonly originalNumber: number; readonly originalIssueDate: string;
+}
+
 export interface ReceiptRequest {
+  readonly creditNote?: CreditNoteDetails;
   readonly companyBranding?: ReceiptBranding;
   readonly saleId: string;
   readonly documentType?: 'nonFiscalTicket' | 'fiscalTicket' | 'electronicInvoice';
@@ -83,7 +90,7 @@ function amount(value: unknown, positive = false): number {
   return value;
 }
 
-export function validateReceiptRequest(value: unknown): ReceiptRequest {
+export function validateReceiptRequest(value: unknown, allowCreditNote = false): ReceiptRequest {
   const data = object(value);
   const lines = data['lines'];
   const payments = data['payments'];
@@ -100,7 +107,7 @@ export function validateReceiptRequest(value: unknown): ReceiptRequest {
       (payments.length === 0 && accountChargeAmount + creditAppliedAmount !== total))
     throw new Error('Invalid receipt settlement');
   const customerCode = accountChargeAmount + creditAppliedAmount > 0 ? label(data['customerCode'], 80) : null;
-  const customerName = accountChargeAmount + creditAppliedAmount > 0 ? label(data['customerName']) : null;
+  const customerName = accountChargeAmount + creditAppliedAmount > 0 ? label(data['customerName'],200) : null;
   const confirmedAtUtc = label(data['confirmedAtUtc'], 40);
   if (Number.isNaN(Date.parse(confirmedAtUtc))) throw new Error('Invalid receipt date');
   const documentType = data['documentType'] ?? 'nonFiscalTicket';
@@ -108,9 +115,10 @@ export function validateReceiptRequest(value: unknown): ReceiptRequest {
     throw new Error('Invalid receipt document type');
   const result: ReceiptRequest = {
     saleId: label(data['saleId'], 80),
+    ...(data['creditNote']==null?{}:{creditNote:validateCreditNoteDetails(data['creditNote'])}),
     companyBranding: validateReceiptBranding(data['companyBranding']),
     documentType: documentType as ReceiptRequest['documentType'],
-    branch: label(data['branch']),
+    branch: label(data['branch'],200),
     terminal: label(data['terminal']),
     cashier: label(data['cashier']),
     confirmedAtUtc,
@@ -142,7 +150,7 @@ export function validateReceiptRequest(value: unknown): ReceiptRequest {
           !['taxed', 'exempt', 'notTaxed'].includes(taxTreatment)))
         throw new Error('Invalid receipt tax treatment');
       return {
-        code: label(line['code']), name: label(line['name']), unit: label(line['unit'], 30),
+        code: label(line['code']), name: label(line['name'],200), unit: label(line['unit'], 30),
         quantity, unitPrice: amount(line['unitPrice']), lineTotal: amount(line['lineTotal']),
         pieceIdentifier: line['pieceIdentifier'] == null ? null : label(line['pieceIdentifier'], 80),
         pieceCount,
@@ -163,15 +171,25 @@ export function validateReceiptRequest(value: unknown): ReceiptRequest {
         appliedAmount: amount(payment['appliedAmount'], true),
       };
     }),
-    ...(data['fiscal'] == null ? {} : { fiscal: validateFiscal(data['fiscal'], data['saleId'], total) }),
+    ...(data['fiscal'] == null ? {} : { fiscal: validateFiscal(data['fiscal'], data['saleId'], total, allowCreditNote) }),
   };
   const settled = result.payments.reduce((sum, payment) => sum + payment.appliedAmount, 0) +
     accountChargeAmount + creditAppliedAmount;
   if (Math.abs(settled - total) > 0.001) throw new Error('Invalid receipt settlement');
+  const isCreditNote=result.fiscal?.voucherType===3||result.fiscal?.voucherType===8;
+  if(isCreditNote!==!!result.creditNote||isCreditNote&&(!allowCreditNote||result.documentType!=='electronicInvoice'||result.fiscal?.saleDocumentType!=='ElectronicInvoice'||result.creditNote!.originalVoucherType!==(result.fiscal.voucherType===3?1:6)||result.creditNote!.originalIssueDate>result.fiscal.issueDate))throw new Error('Invalid credit note association');
   return result;
 }
 
-function validateFiscal(value: unknown, saleId: unknown, total: number): FiscalReceipt {
+function validateCreditNoteDetails(value: unknown): CreditNoteDetails {
+  const data=object(value);
+  const integer=(value:unknown,max:number):number=>{if(typeof value!=='number'||!Number.isSafeInteger(value)||value<1||value>max)throw new Error('Invalid credit note reference');return value;};
+  if(![1,6].includes(Number(data['originalVoucherType'])))throw new Error('Invalid associated invoice type');
+  const originalIssueDate=label(data['originalIssueDate'],10);if(!/^\d{4}-\d{2}-\d{2}$/.test(originalIssueDate)||Number.isNaN(Date.parse(originalIssueDate)))throw new Error('Invalid associated invoice date');
+  return {returnId:label(data['returnId'],80),number:integer(data['number'],Number.MAX_SAFE_INTEGER),reason:label(data['reason'],240),originalVoucherType:Number(data['originalVoucherType']) as 1|6,originalPointOfSale:integer(data['originalPointOfSale'],99999),originalNumber:integer(data['originalNumber'],99999999),originalIssueDate};
+}
+
+function validateFiscal(value: unknown, saleId: unknown, total: number, allowCreditNote: boolean): FiscalReceipt {
   const fiscal = object(value);
   const taxStatus = String(fiscal['receiverTaxStatus']);
   const receiverTaxStatus = `${taxStatus.slice(0, 1).toLowerCase()}${taxStatus.slice(1)}`;
@@ -196,7 +214,7 @@ function validateFiscal(value: unknown, saleId: unknown, total: number): FiscalR
       Number(fiscal['pointOfSale']) > 99999 ||
       !Number.isSafeInteger(fiscal['number']) || Number(fiscal['number']) < 1 ||
       Number(fiscal['number']) > 99999999 ||
-      ![1, 6].includes(Number(fiscal['voucherType'])) ||
+      !(allowCreditNote?[1,6,3,8]:[1,6]).includes(Number(fiscal['voucherType'])) ||
       ![80, 86, 87, 96, 99].includes(Number(fiscal['receiverDocumentType'])) ||
       !['finalConsumer', 'registered', 'smallTaxpayer', 'exempt'].includes(receiverTaxStatus) ||
       !Number.isSafeInteger(fiscal['receiverDocumentNumber']) ||
@@ -215,7 +233,7 @@ function validateFiscal(value: unknown, saleId: unknown, total: number): FiscalR
     issuerIibb: fiscal['issuerIibb'] == null ? null : label(fiscal['issuerIibb'], 40),
     issuerActivityStartDate: issuerActivityStartDate ?? null,
     pointOfSale: Number(fiscal['pointOfSale']),
-    voucherType: Number(fiscal['voucherType']) as 1 | 6,
+    voucherType: Number(fiscal['voucherType']) as FiscalReceipt['voucherType'],
     number: Number(fiscal['number']),
     issueDate: String(fiscal['issueDate']),
     receiverName: fiscal['receiverName'] == null ? null : label(fiscal['receiverName'], 200),

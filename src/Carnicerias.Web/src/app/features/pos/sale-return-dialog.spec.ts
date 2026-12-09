@@ -1,3 +1,4 @@
+import { ReceiptPdfClient } from '../../core/sales/receipt-pdf-client';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -110,14 +111,12 @@ describe('SaleReturnDialog', () => {
       { id: 'mp1', method: 'mercadoPago', amount: 19000, available: 19000 },
       { id: 'debit1', method: 'debit', amount: 10000, available: 10000 },
     ];
-    http
-      .expectOne('/api/pos/returns/sales/sale1')
-      .flush({
-        ...sale,
-        total: 79398.7,
-        lines: [{ ...sale.lines[0], quantity: 2, availableQuantity: 2, total: 79398.7 }],
-        payments,
-      });
+    http.expectOne('/api/pos/returns/sales/sale1').flush({
+      ...sale,
+      total: 79398.7,
+      lines: [{ ...sale.lines[0], quantity: 2, availableQuantity: 2, total: 79398.7 }],
+      payments,
+    });
     http.expectOne('/api/pos/returns?saleId=sale1').flush([]);
     fixture.detectChanges();
     Array.from(page.querySelectorAll('button'))
@@ -186,6 +185,55 @@ describe('SaleReturnDialog', () => {
     fixture.detectChanges();
     expect(page.querySelector<HTMLButtonElement>('.return-create-button')!.disabled).toBe(true);
     http.expectNone((r) => r.method === 'POST' && r.url === '/api/pos/returns');
+  });
+  it('opens an authorized NC without issuing it again or repeating any refund', async () => {
+    const preview = vi.fn().mockResolvedValue(undefined);
+    TestBed.overrideProvider(ReceiptPdfClient, { useValue: { previewCreditNote: preview } });
+    const record = {
+      id: 'return-nc',
+      number: 26,
+      saleId: 'sale1',
+      total: 25,
+      reason: 'Se arrepintió',
+      createdAtUtc: '2026-12-09T11:00:00Z',
+      completedAtUtc: null,
+      canceledAtUtc: null,
+      accountAmount: 0,
+      customer: 'Consumidor final',
+      fiscalRequired: true,
+      fiscalStatus: 'Authorized',
+      fiscal: {
+        id: 'nc',
+        pointOfSale: 99,
+        voucherType: 8,
+        number: 1,
+        cae: '86491146762477',
+        caeExpiry: '2026-12-19',
+      },
+      lines: [],
+      refunds: [{ id: 'refund1', method: 'cash', amount: 25, status: 'Pending' }],
+    };
+    const { fixture, http, page } = open([record]);
+    page.querySelector<HTMLButtonElement>('.return-recent-option')!.click();
+    http.expectOne('/api/pos/returns/return-nc').flush(record);
+    fixture.detectChanges();
+    const button = page.querySelector<HTMLButtonElement>('.return-preview-credit-note-button');
+    expect(button).not.toBeNull();
+    button!.click();
+    const request = http.expectOne('/api/pos/returns/return-nc/credit-note-receipt');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBe(true);
+    const detail = {
+      sale: { id: 'sale1', total: 25 },
+      fiscal: { voucherType: 8, status: 'Authorized' },
+      creditNote: { returnId: 'return-nc', number: 26 },
+      branch: 'Alta Córdoba',
+      terminal: 'Caja 1',
+      cashier: 'demo',
+    };
+    request.flush(detail);
+    await vi.waitFor(() => expect(preview).toHaveBeenCalledExactlyOnceWith(detail));
+    http.expectNone((r) => r.method === 'POST');
   });
   it('keeps an electronic refund pending until the provider confirms that refund', () => {
     const record = {

@@ -81,11 +81,33 @@ public sealed class SaleReturnVisualEndpointTests
         await Ok(await f.Client.PostAsJsonAsync($"/api/sales/{saleId}/fiscal-document",new{}));
         var detail=await Ok(await f.Client.GetAsync($"/api/pos/returns/sales/{saleId}"));var line=detail.GetProperty("lines")[0].GetProperty("id").GetGuid();
         var r=await Ok(await f.Client.PostAsJsonAsync("/api/pos/returns",new{operationId=Guid.NewGuid(),saleId,reason="Nota de crédito parcial de prueba",expectedTotal=121m,lines=new[]{new{saleLineId=line,quantity=1m,restock=false}},refunds=detail.GetProperty("payments").EnumerateArray().Select(p=>new{salePaymentId=p.GetProperty("id").GetGuid(),amount=60.5m}).ToArray(),accountAmount=0m}));var id=r.GetProperty("id").GetGuid();var refundId=r.GetProperty("refunds")[0].GetProperty("id").GetGuid();
+        var receiptUrl = $"/api/pos/returns/{id}/credit-note-receipt";
+        using (var pendingReceipt = await f.Client.GetAsync(receiptUrl))
+            Assert.Equal(HttpStatusCode.Conflict, pendingReceipt.StatusCode);
         using var premature=await f.Client.PostAsJsonAsync($"/api/pos/returns/{id}/refunds/{refundId}",new{confirmDelivered=true,reference="Prueba"});Assert.Equal(HttpStatusCode.Conflict,premature.StatusCode);
         var issued=await Ok(await f.Client.PostAsJsonAsync($"/api/pos/returns/{id}/credit-note",new{}));Assert.Equal("Authorized",issued.GetProperty("fiscalStatus").GetString());Assert.Equal(8,issued.GetProperty("fiscal").GetProperty("voucherType").GetInt32());
         await Ok(await f.Client.PostAsJsonAsync($"/api/pos/returns/{id}/credit-note",new{}));Assert.Equal(1,f.Handler.CreditNoteRequests);
+        await using(var dates=f.Db()){var note=await dates.FiscalDocuments.SingleAsync(d=>d.SaleReturnId==id&&d.CompanyId==f.Company.Id);Assert.Equal(new DateOnly(2020,1,1),note.IssuerActivityStartDate);}
+
         Assert.Contains("CbtesAsoc",f.Handler.LastCreditNote);Assert.Contains("<Tipo>6</Tipo>",f.Handler.LastCreditNote);
         var original=await Ok(await f.Client.GetAsync($"/api/sales/{saleId}/fiscal-document"));Assert.Equal(6,original.GetProperty("voucherType").GetInt32());Assert.Equal(242m,original.GetProperty("total").GetDecimal());
+        var receipt = await Ok(await f.Client.GetAsync(receiptUrl));
+        var receiptSale = receipt.GetProperty("sale");
+        var receiptFiscal = receipt.GetProperty("fiscal");
+        var creditInfo = receipt.GetProperty("creditNote");
+        Assert.Equal(121m, receiptSale.GetProperty("total").GetDecimal());
+        Assert.Equal(121m, receiptSale.GetProperty("lines").EnumerateArray().Sum(l => l.GetProperty("lineTotal").GetDecimal()));
+        Assert.Equal("Authorized", receiptFiscal.GetProperty("status").GetString());
+        Assert.Equal(saleId, receiptFiscal.GetProperty("saleId").GetGuid());
+        Assert.Equal(8, receiptFiscal.GetProperty("voucherType").GetInt32());
+        Assert.Equal("2020-01-01",receiptFiscal.GetProperty("issuerActivityStartDate").GetString());
+        Assert.Equal(id, creditInfo.GetProperty("returnId").GetGuid());
+        Assert.Equal(6, creditInfo.GetProperty("originalVoucherType").GetInt32());
+        Assert.Equal(original.GetProperty("number").GetInt64(), creditInfo.GetProperty("originalNumber").GetInt64());
+        Assert.Equal(1, f.Handler.CreditNoteRequests);
+        await using (var check = f.Db())
+            Assert.False(await check.CashLedgerMovements.AnyAsync(m => m.CompanyId == f.Company.Id &&
+                m.SaleId == saleId && m.Kind == CashLedgerMovementKind.SaleReturnRefund));
         var today=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));var book=await Ok(await f.Client.GetAsync($"/api/admin/fiscal-sales-book?from={today:yyyy-MM-dd}&to={today:yyyy-MM-dd}"));
         Assert.Equal(121m,book.GetProperty("totals").GetProperty("completeTotal").GetDecimal());Assert.Equal(21m,book.GetProperty("totals").GetProperty("vatAmount").GetDecimal());Assert.Contains(book.GetProperty("items").EnumerateArray(),i=>i.GetProperty("documentType").GetString()=="creditNote"&&i.GetProperty("total").GetDecimal()==-121m);
     }
@@ -103,6 +125,89 @@ public sealed class SaleReturnVisualEndpointTests
         using(var duplicate=await f.Client.PutAsJsonAsync("/api/sales/drafts/B",new{priceListId=f.List.Id,lines=new[]{new{productId=f.Product.Id,quantity=1m,inventoryPieceId=pieceId}}})){Assert.Equal(HttpStatusCode.Conflict,duplicate.StatusCode);Assert.Contains("PIECE_ALREADY_USED",await duplicate.Content.ReadAsStringAsync());}
         await Ok(await f.Client.PostAsJsonAsync($"/api/sales/drafts/{draft.GetProperty("id").GetGuid()}/confirmation",new{payments=new[]{new{method="cash",amount=121m}},documentType="nonFiscalTicket",recipientTaxStatus="finalConsumer"}),HttpStatusCode.Created);
         await using(var db=f.Db()){Assert.Equal(2,await db.ConfirmedSaleLines.CountAsync(l=>l.InventoryPieceId==pieceId));Assert.Single(await db.ActiveInventoryPieceSaleLines().Where(l=>l.InventoryPieceId==pieceId).ToArrayAsync());Assert.Equal(InventoryPieceStatus.Sold,(await db.InventoryPieces.SingleAsync(p=>p.Id==pieceId)).Status);}
+    }
+    [ReturnsApprovedVisualWriteFact]
+    public async Task CompletingAThreeProductReturnRestocksEachProductExactlyOnce()
+    {
+        await using var f = await Fixture.CreateAsync();
+        var quantities = new Dictionary<Guid, decimal> { [f.Product.Id] = 1m };
+        await using (var setup = f.Db())
+        {
+            var effectiveFrom = DateTimeOffset.UtcNow.AddMinutes(-1);
+            foreach (var units in new[] { 2, 3 })
+            {
+                var product = new CatalogProduct(f.Company.Id, f.Product.CategoryId,
+                    $"RET-MULTI-{units}", $"Producto para reposición {units}", "u", ProductSaleMode.Unit, null);
+                var balance = new BranchInventoryBalance(f.Company.Id, f.Branch.Id, product.Id);
+                balance.SetQuantities(10m, 0m);
+                setup.AddRange(product, balance,
+                    new ProductPrice(f.Company.Id, f.List.Id, product.Id, 121m, effectiveFrom, f.User.Id),
+                    new ProductTaxRule(f.Company.Id, product.Id, SaleTaxTreatment.Taxed, 21m, f.User.Id, effectiveFrom),
+                    new InventoryMovement(f.Company.Id, f.Branch.Id, product.Id, f.User.Id, Guid.NewGuid(),
+                        InventoryMovementKind.OpeningBalance, 10m, "Stock inicial de prueba", effectiveFrom));
+                quantities.Add(product.Id, units);
+            }
+            await setup.SaveChangesAsync();
+        }
+
+        var draft = await Ok(await f.Client.PutAsJsonAsync("/api/sales/draft", new
+        {
+            priceListId = f.List.Id,
+            lines = quantities.Select(item => new { productId = item.Key, quantity = item.Value }).ToArray()
+        }));
+        var draftId = draft.GetProperty("id").GetGuid();
+        var total = quantities.Values.Sum() * 121m;
+        var sale = await Ok(await f.Client.PostAsJsonAsync($"/api/sales/drafts/{draftId}/confirmation", new
+        {
+            payments = new[] { new { method = "cash", amount = total } },
+            documentType = "electronicInvoice", recipientTaxStatus = "finalConsumer"
+        }), HttpStatusCode.Created);
+        var saleId = sale.GetProperty("id").GetGuid();
+        await Ok(await f.Client.PostAsJsonAsync($"/api/sales/{saleId}/fiscal-document", new {}));
+        var detail = await Ok(await f.Client.GetAsync($"/api/pos/returns/sales/{saleId}"));
+        var returned = await Ok(await f.Client.PostAsJsonAsync("/api/pos/returns", new
+        {
+            operationId = Guid.NewGuid(), saleId, reason = "Reposición de los tres artículos",
+            expectedTotal = total,
+            lines = detail.GetProperty("lines").EnumerateArray().Select(line => new
+            {
+                saleLineId = line.GetProperty("id").GetGuid(),
+                quantity = line.GetProperty("quantity").GetDecimal(), restock = true
+            }).ToArray(),
+            refunds = new[] { new { salePaymentId = detail.GetProperty("payments")[0].GetProperty("id").GetGuid(), amount = total } }
+        }));
+        var returnId = returned.GetProperty("id").GetGuid();
+        var creditNote = await Ok(await f.Client.PostAsJsonAsync($"/api/pos/returns/{returnId}/credit-note", new {}));
+        Assert.Equal("Authorized", creditNote.GetProperty("fiscalStatus").GetString());
+        var refundId = returned.GetProperty("refunds")[0].GetProperty("id").GetGuid();
+        var refunded = await Ok(await f.Client.PostAsJsonAsync($"/api/pos/returns/{returnId}/refunds/{refundId}",
+            new { confirmDelivered = true }));
+        Assert.Equal("Completed", refunded.GetProperty("refunds")[0].GetProperty("status").GetString());
+
+        var path = $"/api/pos/returns/{returnId}/complete";
+        var completed = await Ok(await f.Client.PostAsJsonAsync(path, new {}));
+        var repeated = await Ok(await f.Client.PostAsJsonAsync(path, new {}));
+        Assert.Equal(returnId, repeated.GetProperty("id").GetGuid());
+        Assert.Equal(JsonValueKind.String, completed.GetProperty("completedAtUtc").ValueKind);
+        Assert.Equal(JsonValueKind.String, repeated.GetProperty("completedAtUtc").ValueKind);
+
+        await using var check = f.Db();
+        var movements = await check.InventoryMovements
+            .Where(m => m.CompanyId == f.Company.Id && m.BranchId == f.Branch.Id && m.Kind == InventoryMovementKind.SaleReturn)
+            .ToArrayAsync();
+        Assert.Equal(3, movements.Length);
+        Assert.Equal(3, movements.Select(m => m.OperationId).Distinct().Count());
+        var balances = await check.BranchInventoryBalances
+            .Where(b => b.CompanyId == f.Company.Id && b.BranchId == f.Branch.Id).ToDictionaryAsync(b => b.ProductId);
+        foreach (var (productId, quantity) in quantities)
+        {
+            Assert.Equal(quantity, Assert.Single(movements, m => m.ProductId == productId).QuantityDelta);
+            Assert.Equal(10m, balances[productId].OnHand);
+            Assert.Equal(0m, balances[productId].Reserved);
+        }
+        var refundMovement = await check.CashLedgerMovements.SingleAsync(m =>
+            m.CompanyId == f.Company.Id && m.SaleId == saleId && m.Kind == CashLedgerMovementKind.SaleReturnRefund);
+        Assert.Equal(-total, refundMovement.AmountDelta);
     }
     private static async Task<JsonElement> Ok(HttpResponseMessage response,HttpStatusCode expected=HttpStatusCode.OK)
     {using(response){var body=await response.Content.ReadAsStringAsync();Assert.True(response.StatusCode==expected,$"Expected {(int)expected}, got {(int)response.StatusCode}: {body}");using var json=JsonDocument.Parse(body);return json.RootElement.Clone();}}
@@ -157,7 +262,7 @@ public sealed class SaleReturnVisualEndpointTests
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Testing");builder.ConfigureLogging(l=>l.ClearProviders());builder.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:PlatformAccess",connection},{"ARCA_HOMO_COMPANY_ID",company.ToString()},{"ARCA_HOMO_CUIT","20164755100"},{"ARCA_HOMO_POINT_OF_SALE","99990"},{"ARCA_HOMO_ISSUER_NAME","Returns fixture"},{"ARCA_HOMO_ISSUER_ADDRESS","Calle de Prueba 100"},{"ARCA_HOMO_PFX_PATH",Path.Combine(directory,"fixture.pfx")},{"ARCA_HOMO_PFX_PASSWORD",null},{"ARCA_WSAA_CACHE_DIRECTORY",Path.Combine(directory,"tickets")}}));
+            builder.UseEnvironment("Testing");builder.ConfigureLogging(l=>l.ClearProviders());builder.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:PlatformAccess",connection},{"ARCA_HOMO_COMPANY_ID",company.ToString()},{"ARCA_HOMO_CUIT","20164755100"},{"ARCA_HOMO_POINT_OF_SALE","99990"},{"ARCA_HOMO_ISSUER_NAME","Returns fixture"},{"ARCA_HOMO_ISSUER_ADDRESS","Calle de Prueba 100"},{"ARCA_HOMO_ISSUER_ACTIVITY_START_DATE","2020-01-01"},{"ARCA_HOMO_PFX_PATH",Path.Combine(directory,"fixture.pfx")},{"ARCA_HOMO_PFX_PASSWORD",null},{"ARCA_WSAA_CACHE_DIRECTORY",Path.Combine(directory,"tickets")}}));
             builder.ConfigureTestServices(s=>{s.RemoveAll<PlatformAccessDbContext>();s.RemoveAll<DbContextOptions<PlatformAccessDbContext>>();s.AddDbContext<PlatformAccessDbContext>(o=>o.UseNpgsql(connection));s.RemoveAll<ArcaWsaaClient>();s.AddSingleton(new ArcaWsaaClient(new HttpClient(handler),TimeProvider.System));s.RemoveAll<ArcaWsfeClient>();s.AddSingleton(new ArcaWsfeClient(new HttpClient(handler)));s.RemoveAll<MercadoPagoSaleRefundClient>();s.AddSingleton(new MercadoPagoSaleRefundClient(new HttpClient(handler)));});
         }
     }

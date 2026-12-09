@@ -497,3 +497,8 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 09/12/2026 | Incluido | Incluido | Incluido, sin duplicar | Confirmación de conservar grillas para listados e informes | Respuesta del usuario incorporada al alcance de autocompletado; sin búsqueda de clientes en reimpresión. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2768 min 1 s medidos, más diez tramos menores a 1 min y tramos no cuantificables. Los tramos de presentaciones concurrentes conservan su registro separado y no se suman otra vez.
+
+| 09/12/2026 | 12:29:01 | 12:36:10 | 7 min 10 s medidos | Reponer búsqueda por cliente en comprobantes y explicar DEV | Se corrigió interpretación anterior: nombre y CUIT con/sin guiones en búsqueda autocompletable; sugerencias muestran cliente/documento. Etiqueta usa devolución y acepta DEV, Devolución y Devolucion con número interno, distinto del número fiscal de NC. RED/GREEN de interfaz y HTTP; cinco pruebas de página y prueba HTTP con fixtures retiradas, compilaciones/lint/stage correctos. Sin cambios de esquema ni datos reales de usuario; ventana no inspeccionada. API actualizada PID 26976 healthy. Guías y especificaciones actualizadas. Tramo continuo, sin imputar espera anterior entre mensajes. |
+| 09/12/2026 | Incluido | Incluido | Incluido, sin duplicar | Consulta: qué es DEV | Se explicó que es devolución y se eliminó la abreviatura de la etiqueta del buscador. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2775 min 11 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

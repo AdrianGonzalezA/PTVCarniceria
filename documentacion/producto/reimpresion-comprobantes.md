@@ -2,7 +2,7 @@
 
 Actualización 09/12/2026. Desarrollo disponible con pruebas técnicas; ensayo visual del usuario pendiente.
 
-En Administración → Negocio → Comprobantes y reimpresión se consultan tickets, facturas y notas de crédito de la empresa activa. Requiere permiso de administrar organización; no requiere una caja abierta. Filtrar por tipo, sucursal y fechas. Escribir número de comprobante, identificación de venta/devolución o DEV seguido del número; elegir una sugerencia debajo del campo. No hay búsqueda por cliente en esta pantalla. Sin texto se mantiene el listado paginado.
+En Administración → Negocio → Comprobantes y reimpresión se consultan tickets, facturas y notas de crédito de la empresa activa. Requiere permiso de administrar organización; no requiere una caja abierta. Filtrar por tipo, sucursal y fechas. Escribir nombre o CUIT del cliente (con o sin guiones), número de comprobante, identificación de venta/devolución o «Devolución 52», por ejemplo; elegir una sugerencia debajo del campo. Las sugerencias incluyen nombre y documento del cliente. «DEV» significa devolución y se conserva como abreviatura compatible para búsquedas antiguas; su número interno es distinto del número fiscal de la NC. Sin texto se mantiene el listado paginado.
 
 - **Ver** abre la copia dentro de Electron.
 - **Reimprimir** abre la selección de impresora del sistema; puede cancelarse. No utiliza el comando de emisión fiscal del controlador.

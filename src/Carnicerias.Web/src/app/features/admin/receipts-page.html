@@ -38,7 +38,7 @@
       </header>
       <form class="receipt-filters" (submit)="apply($event)">
         <label for="receipt-search"
-          >Número de comprobante, DEV o identificación<input
+          >Cliente, CUIT, número de comprobante o devolución<input
             id="receipt-search"
             [appAutocomplete]="data()?.items ?? []"
             [autocompleteLabel]="receiptSuggestion"
@@ -120,7 +120,7 @@
                     <strong>{{ title(item) }}</strong
                     ><small>{{ reference(item) }}</small>
                     @if (item.returnNumber) {
-                      <small>DEV {{ item.returnNumber }}</small>
+                      <small>Devolución {{ item.returnNumber }}</small>
                     }
                   </td>
                   <td>

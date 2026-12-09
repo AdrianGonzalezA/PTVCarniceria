@@ -58,8 +58,10 @@ public static class AdminReceiptEndpoints
         {
             var pattern="%"+term.Replace("\\","\\\\").Replace("%","\\%").Replace("_","\\_")+"%";
             var parts=term.Split('-');long number=0;int point=0;var numbered=parts.Length==1?long.TryParse(parts[0],out number):parts.Length==2&&int.TryParse(parts[0],out point)&&long.TryParse(parts[1],out number);
-            var dev=term.StartsWith("DEV",StringComparison.OrdinalIgnoreCase)&&long.TryParse(term[3..].Trim(),out var parsedDev)?parsedDev:0;
-            query=query.Where(r=>EF.Functions.ILike(r.SaleId.ToString(),pattern)||EF.Functions.ILike(r.SourceId.ToString(),pattern)||numbered&&r.Number==number&&(point==0||r.PointOfSale==point)||dev>0&&r.ReturnNumber==dev );
+            var returnText=term.StartsWith("Devolución",StringComparison.OrdinalIgnoreCase)||term.StartsWith("Devolucion",StringComparison.OrdinalIgnoreCase)?term[10..].Trim():term.StartsWith("DEV",StringComparison.OrdinalIgnoreCase)?term[3..].Trim():"";
+            var dev=long.TryParse(returnText,out var parsedDev)?parsedDev:0;
+            var digits=term.All(c=>char.IsAsciiDigit(c)||c is '-' or ' ' or '.')?string.Concat(term.Where(char.IsAsciiDigit)):"";
+            query=query.Where(r=>EF.Functions.ILike(r.Customer,pattern)||EF.Functions.ILike(r.Document,pattern)||digits.Length>0&&EF.Functions.ILike(r.Document.Replace("-","").Replace(" ","").Replace(".",""),"%"+digits+"%")||EF.Functions.ILike(r.SaleId.ToString(),pattern)||EF.Functions.ILike(r.SourceId.ToString(),pattern)||numbered&&r.Number==number&&(point==0||r.PointOfSale==point)||dev>0&&r.ReturnNumber==dev );
         }
         var totalItems=await query.LongCountAsync(ct);
         var items=await query.OrderByDescending(r=>r.Date).ThenBy(r=>r.Id).Skip((page-1)*30).Take(30).ToArrayAsync(ct);

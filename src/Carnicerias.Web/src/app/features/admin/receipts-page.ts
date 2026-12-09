@@ -47,7 +47,8 @@ export class ReceiptsPage implements OnInit {
     this.title(item) +
     ' ' +
     this.reference(item) +
-    (item.returnNumber ? ' · DEV ' + item.returnNumber : '');
+    (item.returnNumber ? ' · Devolución ' + item.returnNumber : '') +
+    ' · ' + item.customer + (item.document ? ' · ' + item.document : '');
   protected readonly search = signal('');
   protected readonly kind = signal<ReceiptKind | ''>('');
   protected readonly branchId = signal('');

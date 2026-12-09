@@ -1,6 +1,6 @@
 # Búsquedas con sugerencias y fechas argentinas
 
-Pedido del 09/12/2026. El usuario confirmó conservar grillas para listados e informes; las coincidencias de búsqueda deben sugerirse bajo el mismo textbox. En reimpresión no se necesita búsqueda de cliente: buscar número de comprobante, identificación de venta o devolución.
+Pedido del 09/12/2026. El usuario confirmó conservar grillas para listados e informes; las coincidencias de búsqueda deben sugerirse bajo el mismo textbox. Aclaración posterior del 09/12: en reimpresión se busca también por nombre o CUIT del cliente, además de número de comprobante e identificación de venta/devolución.
 
 ## Interacción común
 

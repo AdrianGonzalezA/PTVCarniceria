@@ -44,3 +44,5 @@ Se corrigió la finalización con reposición de varios productos: cada movimien
 La emisión conserva inicio de actividades. Para una NC anterior que no guardó ese campo, la vista usa la fecha de la factura asociada únicamente si coincide el CUIT. Se aceptan nombres completos de hasta 200 caracteres admitidos por los catálogos. El visor actual cubre NC A y B del emisor responsable inscripto de esta instalación.
 
 Verificación de esta actualización: 336 pruebas web, 126 pruebas nativas y cinco pruebas HTTP aprobadas; lint y compilaciones correctos. Los casos nuevos fallaron antes de la corrección. Se conservaron las huellas de configuración fiscal, clientes, ventas, caja y stock existentes y no quedaron empresas temporales. No se volvió a emitir la NC ni se repitió el reintegro de DEV 26.
+
+Si después de instalar la vista de NC sigue apareciendo un error al abrirla, cerrar la ventana completa del POS y volver a iniciarlo. Recargar la pantalla con Ctrl+R no reemplaza los componentes nativos que la aplicación ya tiene cargados. No realizar Cierre de caja para esta actualización: comprobantes y devoluciones guardados se conservan.

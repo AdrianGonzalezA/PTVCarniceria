@@ -480,3 +480,7 @@ Se conservan los totales anteriores como subtotal histórico. Las peticiones sin
 | 09/12/2026 | Sin marca independiente | Incluido en tramo anterior | Incluido, sin duplicar | Fijarse en el error mostrado en la captura | Diagnóstico y corrección de finalización incluidos; sin repetir NC ni entrega de efectivo. |
 
 **Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2696 min 30 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.
+
+| 09/12/2026 | 09:24:04 | 09:25:23 | 1 min 19 s medidos | Revisar captura de error al abrir NC de DEV 52 | Se leyó el registro local de Electron: Invalid fiscal authorization desde líneas correspondientes al visor anterior. Se confirmó que permanece activo el mismo proceso PID 24216 iniciado antes de compilar el visor NC a las 09:06:23, mientras los archivos actuales validan NC en vista previa. Diagnóstico: Ctrl+R actualizó la interfaz pero no el componente nativo cargado. Se solicitó cerrar solo la ventana completa del POS, sin Cierre de caja, para reiniciarla con la versión instalada. Sin inspeccionar ni manejar ventanas, sin emitir/reintegrar ni modificar datos comerciales. No se cambiaron archivos de código ni se repitieron pruebas aprobadas. Guía actualizada; respuesta del usuario pendiente, espera posterior sin imputar. |
+
+**Total activo registrado desde el 16/10/2026, actualizado al 09/12/2026:** 2697 min 49 s medidos, más diez tramos menores a 1 min y tramos no cuantificables.

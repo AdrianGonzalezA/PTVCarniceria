@@ -55,7 +55,9 @@ describe('virtual receipt PDF content', () => {
     expect(html).toContain('DOCUMENTO DE PRUEBA');
     expect(html).toContain('NO FISCAL');
     expect(html).toContain('Pan rallado');
-    expect(html).toContain('sale-123');
+    expect(html).toContain('80.01mm 297.18mm');
+    expect(html).toContain('font: 10pt Arial');
+    expect(html).not.toContain('sale-123');
     expect(html).toContain('2.400,00');
   });
 
@@ -140,10 +142,11 @@ describe('virtual receipt PDF content', () => {
 
   it('escapes untrusted sale text and does not load remote assets', () => {
     const html = createReceiptHtml(validateReceiptRequest({
-      ...validRequest, lines: [{ ...validRequest.lines[0], name: '<img src=x onerror=alert(1)>' }],
+      ...validRequest, lines: [{ ...validRequest.lines[0], name: '<img src=x onerror=alert(1)> {{TOTAL}}' }],
     }));
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
     expect(html).not.toContain('<img');
+    expect(html).toContain('{{TOTAL}}');
     expect(html).toContain("default-src 'none'");
   });
 

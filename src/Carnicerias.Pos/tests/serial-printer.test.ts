@@ -38,7 +38,9 @@ describe('serial printer', () => {
 
     expect(result).toEqual({ port: 'COM1', bytesWritten: expect.any(Number), confirmation: 'drained' });
     expect(result.bytesWritten).toBeGreaterThan(100);
-    expect(port?.port?.recording.toString('utf8')).toContain('VENTA-SERIAL');
+    expect(port?.port?.recording.toString('utf8')).not.toContain('VENTA-SERIAL');
+    expect(port?.port?.recording.toString('utf8')).toContain('Asado (1002)');
+    expect(port?.port?.recording.toString('utf8')).toContain('TOTAL $ 2.450,00');
     expect(port?.isOpen).toBe(false);
   });
 
@@ -56,7 +58,9 @@ describe('serial printer', () => {
       return port;
     });
     expect(result.confirmation).toBe('write-only');
-    expect(port?.port?.recording.toString('utf8')).toContain('VENTA-SERIAL');
+    expect(port?.port?.recording.toString('utf8')).not.toContain('VENTA-SERIAL');
+    expect(port?.port?.recording.toString('utf8')).toContain('Asado (1002)');
+    expect(port?.port?.recording.toString('utf8')).toContain('TOTAL $ 2.450,00');
     expect(port?.isOpen).toBe(false);
   });
 

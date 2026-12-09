@@ -321,7 +321,7 @@ export async function createFiscalInvoiceHtml(
       <tbody>${rows}</tbody></table>
     <div class="notes"><p>${isA ? "Precios netos sin IVA" : "Precios finales con IVA incluido"}</p>
       ${receipt.discountAmount ? `<p>Descuento global incluido: $ ${money(receipt.discountAmount)}${receipt.discountReason ? ` · ${escapeHtml(receipt.discountReason)}` : ""}</p>` : ""}
-      <p>${escapeHtml(receipt.terminal)} | Cajero: ${escapeHtml(receipt.cashier)} | Operación interna: ${escapeHtml(receipt.saleId)}</p></div>
+      <p>${escapeHtml(receipt.terminal)} | Cajero: ${escapeHtml(receipt.cashier)}</p></div>
     ${smallTaxpayerLegend}
     <div class="lower">${transparency}<section class="summary">${taxLines}
       <div class="summary-row"><span>Otros tributos</span><span>0,00</span></div>

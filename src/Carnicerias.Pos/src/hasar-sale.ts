@@ -130,7 +130,7 @@ function fiscalTicket(receipt: ReceiptRequest): HasarFiscalTicket {
 function nonFiscalLines(receipt: ReceiptRequest): readonly string[] {
   const date = argentinaDateTime(receipt.confirmedAtUtc);
   const lines = [
-    `VENTA ${receipt.saleId.slice(0, 8).toUpperCase()} - ${date}`,
+    `VENTA - ${date}`,
     `${ascii(receipt.branch, 20)} / ${ascii(receipt.terminal, 20)}`,
     `CAJERO: ${ascii(receipt.cashier, 35)}`,
   ];

@@ -44,13 +44,8 @@ export class ReceiptsPage implements OnInit {
   protected readonly branches = signal<readonly AdminBranch[]>([]);
   protected readonly data = signal<AdminReceiptPage | null>(null);
   protected readonly selectedReceipt = signal<AdminReceiptItem | null>(null);
-  protected readonly receiptSearchValue = (item: AdminReceiptItem): string => this.reference(item);
-  protected readonly receiptSuggestion = (item: AdminReceiptItem): string =>
-    this.title(item) +
-    ' ' +
-    this.reference(item) +
-    (item.returnNumber ? ' · Devolución ' + item.returnNumber : '') +
-    ' · ' + item.customer + (item.document ? ' · ' + item.document : '');
+  protected readonly receiptSearchValue = (item: AdminReceiptItem): string => this.reference(item) || item.customer;
+  protected readonly receiptSuggestion = (item: AdminReceiptItem): string => [this.title(item),this.reference(item),item.returnNumber?'Devolución '+item.returnNumber:'',item.customer,item.document,new Date(item.date).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),item.total.toLocaleString('es-AR',{style:'currency',currency:'ARS'})].filter(Boolean).join(' · ');
   protected readonly search = signal('');
   protected readonly kind = signal<ReceiptKind | ''>('');
   protected readonly branchId = signal('');
@@ -146,6 +141,7 @@ export class ReceiptsPage implements OnInit {
     this.load();
   }
   protected title(item: AdminReceiptItem): string {
+    if(item.kind!=='nonFiscalTicket'&&item.status==='notAuthorized')return 'Venta sin autorización fiscal';
     const letter = item.voucherType === 1 || item.voucherType === 3 ? 'A' : 'B';
     return item.kind === 'creditNote'
       ? 'Nota de crédito ' + letter
@@ -158,7 +154,7 @@ export class ReceiptsPage implements OnInit {
   protected reference(item: AdminReceiptItem): string {
     return item.pointOfSale != null && item.number != null
       ? String(item.pointOfSale).padStart(5, '0') + '-' + String(item.number).padStart(8, '0')
-      : item.saleId.slice(0, 8);
+      : '';
   }
   protected state(item: AdminReceiptItem): string {
     return item.canReprint

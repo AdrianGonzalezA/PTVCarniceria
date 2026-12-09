@@ -82,7 +82,7 @@ describe('Browser receipt viewer', () => {
     );
     expect(request.request.method).toBe('GET');
     request.flush(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
-    expect(await promise).toBe('comprobante-sale1-copia.pdf');
+    expect(await promise).toBe('comprobante-copia.pdf');
     expect(create).toHaveBeenCalledOnce();
   });
 });

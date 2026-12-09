@@ -10,12 +10,14 @@ public sealed class StoredReceiptCopyTests
     [InlineData("l")]
     public void KeepsFractionalQuantityAndEscapesCustomerText(string unit)
     {
-        var root=JsonSerializer.SerializeToElement(new { branch="La Rústica",terminal="Caja 1",cashier="demo",fiscal=(object?)null,sale=new { id=Guid.NewGuid(),total=45m,confirmedAtUtc="2026-12-09T15:00:00Z",customerName="<script>cliente</script>",lines=new[]{new{code="00001",name="<img src=x>",unit,quantity=.45m,unitPrice=100m,lineTotal=45m}},payments=Array.Empty<object>() }});
+        var root=JsonSerializer.SerializeToElement(new { branch="La Rústica",terminal="Caja 1",cashier="demo",fiscal=(object?)null,sale=new { id=Guid.NewGuid(),total=45m,confirmedAtUtc="2026-12-09T15:00:00Z",customerName="<script>cliente</script>",customerCode="DEMO001",lines=new[]{new{code="00001",name="<img src=x> {{TOTAL}}",unit,quantity=.45m,unitPrice=100m,lineTotal=45m}},payments=Array.Empty<object>() }});
         var html=StoredReceiptCopy.Html(root,null);
         Assert.Contains("0,45 "+unit,html);
         Assert.Contains("&lt;script&gt;cliente&lt;/script&gt;",html);
-        Assert.Contains("&lt;img src=x&gt;",html);
+        Assert.Contains("&lt;img src=x&gt; {{TOTAL}}",html);
         Assert.DoesNotContain("<script>cliente</script>",html);
+        Assert.DoesNotContain(root.GetProperty("sale").GetProperty("id").GetString()!,html);
+        Assert.DoesNotContain(root.GetProperty("sale").GetProperty("id").GetString()!,StoredReceiptCopy.FileName(root));
     }
     [Fact]
     public void NonFiscalCopyKeepsCapturedUnitPriceAndDiscountSeparate()
@@ -24,7 +26,7 @@ public sealed class StoredReceiptCopyTests
         {
             var root=JsonSerializer.SerializeToElement(new{branch="La Rústica",terminal="Caja 1",cashier="demo",fiscal=(object?)null,sale=new{id=Guid.NewGuid(),documentType="nonFiscalTicket",total=item.Total,discountAmount=item.Discount,confirmedAtUtc="2026-12-09T15:00:00Z",lines=new[]{new{code="1",name="Artículo",unit="kg",quantity=item.Quantity,unitPrice=item.Price,lineTotal=item.Line,netAfterDiscount=item.Net}},payments=Array.Empty<object>()}});
             var html=StoredReceiptCopy.Html(root,null);
-            Assert.Contains("<td class=\"numeric\">"+item.Expected+"</td>",html);
+            Assert.Contains("× $ "+item.Expected,html);
         }
     }
 
@@ -43,6 +45,16 @@ public sealed class StoredReceiptCopyTests
         Assert.Contains("Piezas físicas: 3",html);Assert.Contains("Localidad / provincia",html);Assert.Contains("DEMO001",html);Assert.Contains("86491146776380",html);Assert.Contains("231,50",html);Assert.Contains("09/12/2026",html);
         if(voucher is 6 or 8){Assert.Contains("IVA contenido</td><td class=\"numeric\">$ 31,50",html);}else{Assert.Contains("<td class=\"numeric\">100,00</td>",html);}
         if(note)Assert.Contains("00099-00000030",html);
+    }
+
+    [Fact]
+    public async Task TicketCopyUsesTheSaleTicketLayoutAndPaperWidth()
+    {
+        var root=JsonSerializer.SerializeToElement(new{branch="La Rústica",terminal="Caja 1",cashier="demo",fiscal=(object?)null,sale=new{id=Guid.NewGuid(),documentType="nonFiscalTicket",total=121m,confirmedAtUtc="2026-12-09T15:00:00Z",lines=new[]{new{code="1",name="Artículo",unit="kg",quantity=1m,unitPrice=121m,lineTotal=121m}},payments=Array.Empty<object>()}});
+        var html=StoredReceiptCopy.Html(root,null);
+        Assert.Contains("receipt-format",html);Assert.Contains("80.01mm 297.18mm",html);Assert.Contains("font: 10pt Arial",html);Assert.Contains("border-bottom: 1px dashed #aaa",html);Assert.Contains("Pagos y saldo a cuenta",html);Assert.DoesNotContain("class=\"heading\"",html);
+        var pdf=await StoredReceiptCopy.PdfAsync(html);Assert.Equal("%PDF",System.Text.Encoding.ASCII.GetString(pdf,0,4));
+        Assert.Matches(@"/MediaBox\s*\[0 0 226\.8 842\.4\]",System.Text.Encoding.Latin1.GetString(pdf));
     }
 
 }

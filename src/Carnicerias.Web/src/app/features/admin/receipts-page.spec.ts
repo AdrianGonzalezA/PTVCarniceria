@@ -73,6 +73,7 @@ describe('ReceiptsPage', () => {
         ...invoice,
         id: 'pending',
         sourceId: 'sale2',
+        saleId: '781969a9-1111-2222-3333-444444444444',
         number: null,
         canReprint: false,
         status: 'notAuthorized',
@@ -82,6 +83,8 @@ describe('ReceiptsPage', () => {
     expect(page.textContent).toContain('Ana Demo');
     const pending = page.querySelectorAll('tbody tr')[1];
     expect(Array.from(pending.querySelectorAll('button')).every((b) => b.disabled)).toBe(true);
+    expect(pending.textContent).toContain('Venta sin autorización fiscal');
+    expect(page.textContent).not.toContain('781969a9');
     http.expectNone((r) => r.method !== 'GET');
   });
   it('uses read-only document queries for preview, printing and PDF copies', async () => {

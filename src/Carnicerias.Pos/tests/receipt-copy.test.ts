@@ -25,7 +25,8 @@ describe("receipt copies", () => {
   it("marks a stored receipt as a reprint without changing its original identity or amount", async () => {
     const html = await createReceiptPreviewHtml({ ...receipt, copy: true });
     expect(html).toContain("REIMPRESIÓN");
-    expect(html).toContain("original-sale");
+    expect(html).not.toContain("original-sale");
+    expect(validateReceiptRequest({...receipt,copy:true}).saleId).toBe("original-sale");
     expect(html).toContain("original-cashier");
     expect(html).toContain("121,00");
   });

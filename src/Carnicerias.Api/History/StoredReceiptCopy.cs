@@ -2,30 +2,34 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Carnicerias.Api.Contracts;
 using PeachPDF;
 using QRCoder;
 namespace Carnicerias.Api.History;
 
-public static class StoredReceiptCopy
+public static partial class StoredReceiptCopy
 {
     private static readonly JsonElement EmptyArray=JsonSerializer.SerializeToElement(Array.Empty<int>());
     private static readonly CultureInfo Argentine = CultureInfo.GetCultureInfo("es-AR");
     public static async Task<byte[]> PdfAsync(string html)
     {
-        var document = await new PdfGenerator().GeneratePdf(html, new PdfGenerateConfig { PageSize=PageSize.A4, PageOrientation=PageOrientation.Portrait });
+        var ticket = html.Contains("<meta name=\"receipt-format\" content=\"ticket\">", StringComparison.Ordinal);
+        var config = ticket ? new PdfGenerateConfig { PageSize=PageSize.Undefined, ManualPageWidth=226.8, ManualPageHeight=842.4 } : new PdfGenerateConfig { PageSize=PageSize.A4, PageOrientation=PageOrientation.Portrait };
+        var document = await new PdfGenerator().GeneratePdf(html, config);
         using var stream = new MemoryStream(); document.Save(stream); return stream.ToArray();
     }
     public static string FileName(JsonElement root)
     {
         var fiscal=Get(root,"fiscal");var note=Get(root,"creditNote").ValueKind==JsonValueKind.Object;
-        return fiscal.ValueKind==JsonValueKind.Object?$"{(note?"nota-credito":"comprobante")}-{N(fiscal,"pointOfSale"):00000}-{N(fiscal,"number"):00000000}-copia.pdf":$"ticket-{S(Get(root,"sale"),"id")}-copia.pdf";
+        return fiscal.ValueKind==JsonValueKind.Object?$"{(note?"nota-credito":"comprobante")}-{N(fiscal,"pointOfSale"):00000}-{N(fiscal,"number"):00000000}-copia.pdf":"ticket-copia.pdf";
     }
     public static string Html(JsonElement root, CompanyBrandingResponse? branding)
     {
         var sale=Get(root,"sale");var fiscal=Get(root,"fiscal");var note=Get(root,"creditNote");var hasFiscal=fiscal.ValueKind==JsonValueKind.Object;var isNote=note.ValueKind==JsonValueKind.Object;var voucher=N(fiscal,"voucherType");var isA=voucher is 1 or 3;var invoice=hasFiscal&&S(sale,"documentType")=="electronicInvoice";var letter=isA?"A":"B";
+        if (!invoice && !isNote) return TicketHtml(root, branding);
         var title=hasFiscal?(isNote?"NOTA DE CRÉDITO ":S(sale,"documentType")=="fiscalTicket"?"TICKET FISCAL ":"FACTURA ")+letter:"TICKET NO FISCAL";
-        var number=hasFiscal?$"{N(fiscal,"pointOfSale"):00000}-{N(fiscal,"number"):00000000}":S(sale,"id");
+        var number=hasFiscal?$"{N(fiscal,"pointOfSale"):00000}-{N(fiscal,"number"):00000000}":"";
         var issuer=hasFiscal?S(fiscal,"issuerName"):branding?.DisplayName??S(root,"branch");
         var logo=branding?.PrintLogoDataUrl;
         if(logo is not null&&(!logo.StartsWith("data:image/png;base64,",StringComparison.Ordinal)||logo.Length>1398126))logo=null;
@@ -50,7 +54,7 @@ public static class StoredReceiptCopy
         if(logo is not null)html.Append("<img alt=\"Logo de la empresa\" style=\"width:90px;height:90px;object-fit:contain\" src=\"").Append(E(logo)).Append("\">");
         html.Append("</td></tr></table><p>").Append(E(hasFiscal?S(fiscal,"issuerAddress"):branding?.Address??"")).Append("</p>");
         if(hasFiscal)html.Append("<p>IVA: Responsable Inscripto</p><p>CUIT: ").Append(E(S(fiscal,"issuerCuit"))).Append("</p><p>IIBB: ").Append(E(S(fiscal,"issuerIibb","NR"))).Append(" · Inicio: ").Append(Date(S(fiscal,"issuerActivityStartDate"))).Append("</p>");
-        html.Append("</td><td class=\"badge\">").Append(hasFiscal?letter:"").Append("</td><td><h2>").Append(E(title)).Append("</h2><p><strong>Nº ").Append(E(number)).Append("</strong></p><p>Fecha: ").Append(hasFiscal?Date(S(fiscal,"issueDate")):Instant(S(sale,"confirmedAtUtc"))).Append("</p><p>COPIA / REIMPRESIÓN · Moneda: ARS</p>");
+        html.Append("</td><td class=\"badge\">").Append(hasFiscal?letter:"").Append("</td><td><h2>").Append(E(title)).Append("</h2>").Append(hasFiscal?"<p><strong>Nº "+E(number)+"</strong></p>":"").Append("<p>Fecha: ").Append(hasFiscal?Date(S(fiscal,"issueDate")):Instant(S(sale,"confirmedAtUtc"))).Append("</p><p>COPIA / REIMPRESIÓN · Moneda: ARS</p>");
         if(hasFiscal)html.Append("<p>Código Nº ").Append(voucher.ToString("000",CultureInfo.InvariantCulture)).Append("</p>");
         html.Append("</td></tr></tbody></table><section class=\"customer\"><strong>Cliente: ").Append(E(hasFiscal?S(fiscal,"receiverName","Consumidor final"):S(sale,"customerName","Consumidor final"))).Append("</strong>");
         if(hasFiscal)html.Append("<p>Domicilio: ").Append(E(S(fiscal,"receiverAddress","NR"))).Append("</p><p>Condición IVA: ").Append(E(TaxStatus(S(fiscal,"receiverTaxStatus")))).Append(" · Documento: ").Append(N(fiscal,"receiverDocumentNumber").ToString("0",CultureInfo.InvariantCulture)).Append("</p>");
@@ -87,8 +91,80 @@ public static class StoredReceiptCopy
             html.Append("<table class=\"authorization\"><tr><td style=\"width:115px\"><img style=\"width:110px;height:110px\" alt=\"QR de ARCA\" src=\"data:image/png;base64,").Append(image).Append("\"></td><td><strong>CAE: ").Append(E(S(fiscal,"cae"))).Append("</strong><p>Vencimiento CAE: ").Append(Date(S(fiscal,"caeExpiry"))).Append("</p><strong>HOMOLOGACIÓN · SIN VALIDEZ FISCAL</strong></td></tr></table>");
             if(isA&&S(fiscal,"receiverTaxStatus")=="smallTaxpayer")html.Append("<p>El crédito fiscal discriminado en el presente comprobante, sólo podrá ser computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para Pequeños Contribuyentes de la Ley Nº 27.618.</p>");
         }
-        html.Append("<p class=\"footer\">").Append(E(S(root,"terminal"))).Append(" · Cajero: ").Append(E(S(root,"cashier"))).Append(" · Operación interna: ").Append(E(S(sale,"id"))).Append("<br>La copia conserva los datos guardados; no genera otra venta, autorización fiscal ni reintegro.</p></body></html>");return html.ToString();
+        html.Append("<p class=\"footer\">").Append(E(S(root,"terminal"))).Append(" · Cajero: ").Append(E(S(root,"cashier"))).Append("<br>La copia conserva los datos guardados; no genera otra venta, autorización fiscal ni reintegro.</p></body></html>");return html.ToString();
     }
+
+    private static readonly Lazy<string> SaleTicketTemplate = new(() =>
+    {
+        using var stream=typeof(StoredReceiptCopy).Assembly.GetManifestResourceStream("Carnicerias.Api.SaleTicketTemplate")
+            ?? throw new InvalidOperationException("Missing sale ticket template");
+        using var json=JsonDocument.Parse(stream);
+        return json.RootElement.GetProperty("html").GetString()!;
+    });
+    [GeneratedRegex(@"\{\{([A-Z_]+)\}\}", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex TicketTokens();
+    private static string TicketHtml(JsonElement root, CompanyBrandingResponse? branding)
+    {
+        var sale=Get(root,"sale");var fiscal=Get(root,"fiscal");var hasFiscal=fiscal.ValueKind==JsonValueKind.Object;
+        var rows=new StringBuilder();
+        foreach(var line in Rows(sale,"lines"))
+        {
+            var quantity=N(line,"quantity");if(quantity<=0)throw new InvalidDataException("Invalid stored quantity");
+            rows.Append("<tr><td>").Append(E(S(line,"name"))).Append("<small>").Append(E(S(line,"code")));
+            if(!string.IsNullOrEmpty(S(line,"pieceIdentifier")))rows.Append(" · Pieza ").Append(E(S(line,"pieceIdentifier")));
+            if(Get(line,"pieceCount").ValueKind==JsonValueKind.Number)rows.Append(" · ").Append(N(line,"pieceCount").ToString("0",CultureInfo.InvariantCulture)).Append(N(line,"pieceCount")==1?" pieza físicas":" piezas físicas");
+            rows.Append(" · ").Append(quantity.ToString(S(line,"unit")=="kg"?"N3":"#,0.###",Argentine)).Append(' ').Append(E(S(line,"unit"))).Append(" × $ ").Append(Money(N(line,"unitPrice"))).Append("</small></td><td>$ ").Append(Money(N(line,"lineTotal"))).Append("</td></tr>");
+        }
+        string PaymentRow(string label,decimal value)=>"<tr><td>"+E(label)+"</td><td>$ "+Money(value)+"</td></tr>";
+        string OptionalRow(string label,decimal value)=>value>0?PaymentRow(label,value):"";
+        var payments=new StringBuilder();foreach(var payment in Rows(sale,"payments"))payments.Append(PaymentRow(Payment(S(payment,"method")),N(payment,"appliedAmount")));
+        var company=new StringBuilder();
+        if(branding is not null)
+        {
+            company.Append("<section class=\"receipt-company\" style=\"text-align:center;margin-bottom:4mm\">");
+            var logo=branding.PrintLogoDataUrl;
+            if(logo is not null&&logo.StartsWith("data:image/png;base64,",StringComparison.Ordinal)&&logo.Length<=1398126)
+                company.Append("<img src=\"").Append(E(logo)).Append("\" alt=\"\" style=\"max-width:50mm;max-height:28mm;object-fit:contain\" />");
+            company.Append("<div style=\"font-size:13pt;font-weight:bold\">").Append(E(branding.DisplayName)).Append("</div>");
+            if(!string.IsNullOrWhiteSpace(branding.Address))company.Append("<div>").Append(E(branding.Address)).Append("</div>");
+            if(!string.IsNullOrWhiteSpace(branding.Phone))company.Append("<div>").Append(E(branding.Phone)).Append("</div>");
+            company.Append("</section>");
+        }
+        var header=hasFiscal?$"""
+            <div class="warning">HOMOLOGACIÓN ARCA<br>SIN VALIDEZ FISCAL</div>
+            <h1>TICKET FISCAL DE PRUEBA {(N(fiscal,"voucherType")==1?"A":"B")}</h1>
+            <p class="meta">{E(S(fiscal,"issuerName"))} · CUIT {E(S(fiscal,"issuerCuit"))}</p>
+            <p class="meta">{E(S(fiscal,"issuerAddress"))}</p>
+            <p class="meta">Punto de venta {N(fiscal,"pointOfSale"):00000} · N.º {N(fiscal,"number"):00000000} · {Date(S(fiscal,"issueDate"))}</p>
+            <p class="meta">Receptor: {E(S(fiscal,"receiverName","Consumidor final"))} · Documento {N(fiscal,"receiverDocumentType")}: {N(fiscal,"receiverDocumentNumber")}</p>
+            """:"""<div class="warning">DOCUMENTO DE PRUEBA<br>NO FISCAL</div>""";
+        if(hasFiscal&&!string.IsNullOrWhiteSpace(S(fiscal,"receiverAddress")))header+="<p class=\"meta\">Domicilio: "+E(S(fiscal,"receiverAddress"))+"</p>";
+        var taxes=new StringBuilder();
+        if(hasFiscal)
+        {
+            taxes.Append("<h2>Desglose impositivo de prueba</h2><table>");
+            foreach(var tax in Rows(fiscal,"vatBreakdown"))
+            {
+                var rate=N(tax,"ratePercent").ToString("0.##",Argentine);
+                taxes.Append(PaymentRow("Neto gravado "+rate+"%",N(tax,"taxableBase"))).Append(PaymentRow("IVA "+rate+"% incluido",N(tax,"taxAmount")));
+            }
+            taxes.Append(OptionalRow("Exento",N(fiscal,"exemptAmount"))).Append(OptionalRow("No gravado",N(fiscal,"notTaxedAmount"))).Append("</table>");
+        }
+        var customer=S(sale,"customerName");var code=S(sale,"customerCode");
+        var sections=new Dictionary<string,string>
+        {
+            ["BRANDING"]=company.ToString(),["FISCAL_HEADER"]=header,["BRANCH"]=E(S(root,"branch")),["TERMINAL"]=E(S(root,"terminal")),["CASHIER"]=E(S(root,"cashier")),
+            ["DATE"]=Instant(S(sale,"confirmedAtUtc")),["CUSTOMER"]=customer.Length>0&&code.Length>0?"<p class=\"meta\">Cliente: "+E(customer)+" ("+E(code)+")</p>":"",
+            ["ROWS"]=rows.ToString(),["DISCOUNT"]=N(sale,"discountAmount")>0?"<tr><td>Descuento global<small>"+E(S(sale,"discountReason"))+"</small></td><td>− $ "+Money(N(sale,"discountAmount"))+"</td></tr>":"",
+            ["FISCAL_TAXES"]=taxes.ToString(),["PAYMENTS"]=payments.ToString(),["ACCOUNT_CHARGE"]=OptionalRow("Cuenta corriente",N(sale,"accountChargeAmount")),
+            ["CREDIT_APPLIED"]=OptionalRow("Saldo a favor aplicado",N(sale,"creditAppliedAmount")),["TOTAL"]=Money(N(sale,"total")),["CHANGE"]=OptionalRow("Vuelto",N(sale,"changeAmount")),
+            ["FOOTER"]=hasFiscal?"CAE "+E(S(fiscal,"cae"))+" · Vencimiento "+Date(S(fiscal,"caeExpiry"))+"<br>Homologación: no usar como comprobante válido. El QR corresponde solo a factura electrónica.":"Simulación de impresión. No es factura ni comprobante fiscal válido."
+        };
+        var html=TicketTokens().Replace(SaleTicketTemplate.Value,match=>sections[match.Groups[1].Value]);
+        return html.Replace("</head>","<style>@media screen{html{background:#ececec}body{box-sizing:border-box;width:80mm;max-width:100%;margin:12px auto;padding:3mm;background:white;box-shadow:0 1px 12px #0002}} .copy{text-align:center;border:1px solid #555;padding:2mm;margin:0 0 4mm;font-weight:bold}</style></head>",StringComparison.Ordinal)
+            .Replace("<body>","<body><div class=\"copy\">REIMPRESIÓN · COPIA</div>",StringComparison.Ordinal);
+    }
+
     private static JsonElement Get(JsonElement element,string key)=>element.ValueKind==JsonValueKind.Object&&element.TryGetProperty(key,out var value)?value:default;
     private static string S(JsonElement element,string key,string fallback="")=>Get(element,key) is {ValueKind:JsonValueKind.String} value?value.GetString()??fallback:fallback;
     private static decimal N(JsonElement element,string key)=>Get(element,key) is {ValueKind:JsonValueKind.Number} value?value.GetDecimal():0;

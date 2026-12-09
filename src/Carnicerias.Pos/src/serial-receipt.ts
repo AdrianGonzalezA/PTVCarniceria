@@ -74,7 +74,6 @@ export function formatSerialReceipt(receipt: ReceiptRequest): string {
       : []),
     printable(receipt.branch),
     `${printable(receipt.terminal)} - ${printable(receipt.cashier)}`,
-    `Venta ${printable(receipt.saleId)}`,
     ...(receipt.purchaseOrderNumber
       ? [`Pedido / OC ${printable(receipt.purchaseOrderNumber)}`]
       : []),

@@ -115,7 +115,7 @@
             <tbody>
               @for (item of data()!.items; track item.id) {
                 <tr>
-                  <td>{{ item.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ item.date | date: 'dd/MM/yyyy HH:mm' : '-0300' }}</td>
                   <td>
                     <strong>{{ title(item) }}</strong
                     ><small>{{ reference(item) }}</small>
@@ -173,7 +173,7 @@
         <section class="context-bar" aria-label="Comprobante seleccionado">
           <strong>{{ title(item) }} {{ reference(item) }}</strong
           ><span
-            >{{ item.date | date: 'dd/MM/yyyy HH:mm' }} · $ {{ item.total | number: '1.2-2' }}</span
+            >{{ item.date | date: 'dd/MM/yyyy HH:mm' : '-0300' }} · $ {{ item.total | number: '1.2-2' }}</span
           >
           <div class="receipt-actions">
             <button

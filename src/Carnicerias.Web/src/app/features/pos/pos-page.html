@@ -1773,7 +1773,6 @@
       >
         <p class="eyebrow">Venta registrada · {{ session()?.context?.branchName }}</p>
         <h2 id="receipt-title">Venta confirmada</h2>
-        <p class="receipt-reference">Operación {{ sale.id }}</p>
         @if ((sale.discountAmount ?? 0) > 0) {
           <p class="payment-balance">
             <span>Descuento: {{ sale.discountReason }}</span

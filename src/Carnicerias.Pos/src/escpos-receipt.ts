@@ -170,7 +170,6 @@ export function formatEscPosReceipt(
   } else lines(receipt.branch);
   rule();
   lines(`${receipt.branch} / ${receipt.terminal} / ${receipt.cashier}`);
-  lines(`Venta ${receipt.saleId}`);
   if (receipt.purchaseOrderNumber)
     lines(`Pedido / OC ${receipt.purchaseOrderNumber}`);
   rule();

@@ -53,7 +53,7 @@ public static partial class SaleReturnEndpoints
         }
         var sales=await query.OrderByDescending(s=>s.ConfirmedAtUtc).ThenBy(s=>s.Id).Take(30).ToArrayAsync(ct);
         var ids=sales.Select(s=>s.Id).ToArray();var documents=await db.FiscalDocuments.AsNoTracking().Where(d=>ids.Contains(d.SaleId)&&d.CompanyId==accessor.Context.CompanyId&&d.SaleReturnId==null&&d.Status==FiscalDocumentStatus.Authorized).ToDictionaryAsync(d=>d.SaleId,ct);
-        return Results.Ok(sales.Select(s=>new{s.Id,date=s.ConfirmedAtUtc,s.Total,customer=s.RecipientName??s.CustomerName??"Consumidor final",document=s.RecipientDocumentNumber,receipt=documents.TryGetValue(s.Id,out var d)?$"{d.PointOfSale:D5}-{d.Number:D8}":s.Id.ToString("N")[..8],fiscal=s.DocumentType!=SaleDocumentType.NonFiscalTicket}));
+        return Results.Ok(sales.Select(s=>new{s.Id,date=s.ConfirmedAtUtc,s.Total,customer=s.RecipientName??s.CustomerName??"Consumidor final",document=s.RecipientDocumentNumber,receipt=documents.TryGetValue(s.Id,out var d)?$"{d.PointOfSale:D5}-{d.Number:D8}":s.DocumentType==SaleDocumentType.NonFiscalTicket?"Ticket sin numeración fiscal":"Venta sin autorización fiscal",fiscal=s.DocumentType!=SaleDocumentType.NonFiscalTicket}));
     }
     private static async Task<IResult> SaleAsync(Guid saleId,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)
     {var sale=await FindSaleAsync(db,accessor,saleId,ct);return sale is null?Error(404,"RETURN_SALE_NOT_FOUND"):Results.Ok(await SaleResponseAsync(db,sale,ct));}
@@ -119,7 +119,7 @@ public static partial class SaleReturnEndpoints
         var document=await db.FiscalDocuments.AsNoTracking().Where(d=>d.CompanyId==sale.CompanyId&&d.SaleId==sale.Id&&d.SaleReturnId==null&&d.Status==FiscalDocumentStatus.Authorized).FirstOrDefaultAsync(ct);
         return new{sale.Id,sale.Total,date=sale.ConfirmedAtUtc,customer=sale.RecipientName??sale.CustomerName??"Consumidor final",document=sale.RecipientDocumentNumber,
             fiscalRequired=sale.DocumentType!=SaleDocumentType.NonFiscalTicket,originalAuthorized=document is not null,
-            receipt=document is null?sale.Id.ToString("N")[..8]:$"{document.PointOfSale:D5}-{document.Number:D8}",
+            receipt=document is null?(sale.DocumentType==SaleDocumentType.NonFiscalTicket?"Ticket sin numeración fiscal":"Venta sin autorización fiscal"):$"{document.PointOfSale:D5}-{document.Number:D8}",
             accountAvailable=sale.AccountChargeAmount+sale.CreditAppliedAmount-previous.Sum(r=>r.AccountAmount),
             lines=sale.Lines.Select(l=>new{l.Id,code=l.ProductCode,name=l.ProductName,l.Unit,l.Quantity,l.UnitPrice,total=l.NetAfterDiscount??l.LineTotal,
                 returnedQuantity=used.Where(u=>u.SaleLineId==l.Id).Sum(u=>u.Quantity),returnedAmount=used.Where(u=>u.SaleLineId==l.Id).Sum(u=>u.Total),

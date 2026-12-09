@@ -1,3 +1,4 @@
+import ticketTemplate from "./sale-ticket-template.json";
 import { argentinaDate, argentinaDateTime } from "./argentina-date";
 import {
   brandingHtml,
@@ -535,18 +536,23 @@ export function createReceiptHtml(receipt: ReceiptRequest): string {
     ${fiscal.exemptAmount > 0 ? `<tr><td>Exento</td><td>$ ${money(fiscal.exemptAmount)}</td></tr>` : ""}
     ${fiscal.notTaxedAmount > 0 ? `<tr><td>No gravado</td><td>$ ${money(fiscal.notTaxedAmount)}</td></tr>` : ""}</table>`
     : "";
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>Ticket de prueba</title><style>
-    @page { margin: 3mm; } body { font: 10pt Arial, sans-serif; color: #171717; margin: 0; overflow-wrap: anywhere; }
-    h1 { font-size: 15pt; margin: 0 0 4mm; } h2 { font-size: 11pt; margin: 5mm 0 2mm; }
-    .warning { border: 2px solid #171717; padding: 2mm; margin: 0 0 5mm; text-align: center; font-weight: bold; font-size: 12pt; }
-    .meta { margin: 1mm 0; } table { border-collapse: collapse; width: 100%; } td { padding: 2mm 0; border-bottom: 1px dashed #aaa; vertical-align: top; }
-    td:last-child { text-align: right; white-space: nowrap; } small { display: block; font-size: 8pt; color: #555; margin-top: 1mm; }
-    .total { font-size: 13pt; font-weight: bold; } .footer { border-top: 1px solid #555; margin-top: 5mm; padding-top: 3mm; font-size: 9pt; }
-  </style></head><body>${brandingHtml(receipt.companyBranding)}${fiscalHeader}
-    <h1>${escapeHtml(receipt.branch)}</h1><p class="meta">${escapeHtml(receipt.terminal)} · ${escapeHtml(receipt.cashier)}</p>
-    <p class="meta">Venta ${escapeHtml(receipt.saleId)}</p><p class="meta">${escapeHtml(date)}</p>${customer}
-    <h2>Productos</h2><table>${rows}${discount}</table>${fiscalTaxes}<h2>Pagos y saldo a cuenta</h2><table>${payments}${accountCharge}${creditApplied}
-    <tr class="total"><td>Total</td><td>$ ${money(receipt.total)}</td></tr>
-    ${receipt.changeAmount > 0 ? `<tr><td>Vuelto</td><td>$ ${money(receipt.changeAmount)}</td></tr>` : ""}</table>
-    <p class="footer">${fiscalFooter}</p></body></html>`;
+  const sections: Record<string, string> = {
+    BRANDING: brandingHtml(receipt.companyBranding),
+    FISCAL_HEADER: fiscalHeader,
+    BRANCH: escapeHtml(receipt.branch),
+    TERMINAL: escapeHtml(receipt.terminal),
+    CASHIER: escapeHtml(receipt.cashier),
+    DATE: escapeHtml(date),
+    CUSTOMER: customer,
+    ROWS: rows,
+    DISCOUNT: discount,
+    FISCAL_TAXES: fiscalTaxes,
+    PAYMENTS: payments,
+    ACCOUNT_CHARGE: accountCharge,
+    CREDIT_APPLIED: creditApplied,
+    TOTAL: money(receipt.total),
+    CHANGE: receipt.changeAmount > 0 ? `<tr><td>Vuelto</td><td>$ ${money(receipt.changeAmount)}</td></tr>` : "",
+    FOOTER: fiscalFooter,
+  };
+  return ticketTemplate.html.replace(/\{\{([A-Z_]+)\}\}/g, (_match, key: string) => sections[key] ?? "");
 }

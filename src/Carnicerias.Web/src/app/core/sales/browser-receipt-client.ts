@@ -23,14 +23,8 @@ export class BrowserReceiptClient {
       }),
     );
     if (!response.body) throw new Error('No se pudo descargar la copia PDF.');
-    const filename =
-      (detail.creditNote ? 'nota-credito-' : 'comprobante-') +
-      (detail.fiscal
-        ? String(detail.fiscal.pointOfSale).padStart(5, '0') +
-          '-' +
-          String(detail.fiscal.number).padStart(8, '0')
-        : detail.sale.id) +
-      '-copia.pdf';
+    const number=detail.fiscal?String(detail.fiscal.pointOfSale).padStart(5,'0')+'-'+String(detail.fiscal.number).padStart(8,'0'):'';
+    const filename=(detail.creditNote?'nota-credito':'comprobante')+(number?'-'+number:'')+'-copia.pdf';
     const url = URL.createObjectURL(response.body);
     const anchor = this.document.createElement('a');
     anchor.href = url;

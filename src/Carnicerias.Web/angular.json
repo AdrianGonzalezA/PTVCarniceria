@@ -67,7 +67,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "hmr": false,
+            "liveReload": false,
+            "poll": 1000
           },
           "configurations": {
             "production": {

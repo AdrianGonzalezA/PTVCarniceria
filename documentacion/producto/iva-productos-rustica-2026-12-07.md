@@ -121,3 +121,7 @@ Para harina leudante, un catálogo Morixe de 2021 alojado por [IEATPE, página 8
 - Respaldo antes de 80 reglas: 628854 bytes, SHA256 e7143f8abc881ca3d07f468a70cc875c20c4d1fa472ef089981926c2ef3d3764. Antes de las tres provisorias: 634354 bytes, SHA256 4e3af5aee07051dfe1721f11ff7c87e856594330f527cf49b3836f8e7890115c. Ambos custom verificados con pg_restore -l, excluidos de Git.
 - Comparaciones antes/después: productos, códigos, precios finales e inventario conservados; todas las reglas anteriores intactas. Otros gravámenes no fueron asignados ni modificados. Sin ventas o comprobantes nuevos y sin inspección de ventanas.
 - 18 pruebas unitarias de cálculo, catálogo fiscal y reglas aprobadas. Aunque están en el proyecto de pruebas de integración, se filtraron solo las clases puras, sin fixtures de base ni creación de otra base. No se alteró el cálculo del POS: extrae el IVA contenido en el precio final, no suma nuevamente la tasa al precio publicado.
+
+## Alta de panes · 09/12/2026
+
+Se agregaron Pan común fresco por kg (50083, IVA 10,5%) y Pan blanco Bimbo 400 g preenvasado por unidad (50084, IVA 21%). Ambos en Almacén/despensa; clasificación solicitada después de consultar el artículo 28 inciso a punto 7 de la ley vigente. Quedan 122 activos: 67 al 10,5% y 55 al 21%. Detalle y procedencia en [catálogo demo](catalogo-demo-rustica.md#pan-en-despensa--actualización-del-09122026). Las cifras del 07/12 de este documento conservan su carácter histórico.

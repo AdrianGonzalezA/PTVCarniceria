@@ -2,7 +2,7 @@
 
 **Carga aplicada el 07/12/2026** en `carnicerias_test_visual`, empresa Carniceria Rustica SRL, sucursal Alta Córdoba, lista **Mostrador**. Se agregaron **70 artículos** a los existentes: quedaron **107 activos** (corrección aritmética verificada el 07/12: la tabla de categorías ya sumaba 107), con precio, en las siete categorías acordadas. Hay además un artículo previo inactivo, que se conservó. Los precios del catálogo nuevo son referencias públicas online de Jumbo observadas hoy; no son una cotización de proveedor ni una lista específica de Córdoba. Los artículos anteriores conservan sus precios y no pasan a considerarse investigados por esta carga.
 
-**Ampliación posterior aplicada el 07/12/2026:** 13 altas adicionales; estado actual **120 activos**, todos con precio Mostrador, en las mismas siete categorías. Ver [detalle y fuentes de la ampliación](ampliacion-catalogo-fotos-2026-12-07.md).
+**Ampliación posterior aplicada el 07/12/2026:** 13 altas adicionales; estado al 07/12 **120 activos**, todos con precio Mostrador, en las mismas siete categorías. Ver [detalle y fuentes de la ampliación](ampliacion-catalogo-fotos-2026-12-07.md).
 
 ## Distribución e iconos · primera carga de 70 altas
 
@@ -133,3 +133,16 @@ Se compilaron Web y Electron y se preparó el bundle conservando los archivos an
 Vacuna queda como categoría inicial cuando no existe una preferencia local válida. Usar al abrir permite cambiarla explícitamente para esta caja en esta computadora. El buscador ahora consulta por texto parcial sin Enter desde tres caracteres, con 250 ms de pausa, sin abrir ni agregar productos automáticamente. Se conservan las lecturas exactas con Enter. Es un cambio de interfaz: no agrega datos ni requiere migraciones. Contrato: [navegación del catálogo](../../SPEC-pos-catalog-navigation.md).
 
 Verificación de navegación: **90 pruebas POS y 316 Web aprobadas**, lint/build/stage correctos. Categoría preferida, su ausencia, fallo de almacenamiento, escritura sin Enter, respuesta antigua de texto/código, limpiar y destruir la pantalla cubiertos. La ventana abierta no fue recargada ni inspeccionada por el agente.
+
+## Pan en despensa · actualización del 09/12/2026
+
+Se incorporaron dos artículos en **Almacén**, el rubro existente para despensa. Se mantienen las siete categorías. Estado verificado después de la carga: **122 productos activos**, todos con IVA (67 al 10,5% y 55 al 21%).
+
+| Código / PLU | Producto | Venta | Precio final ARS | IVA | EAN comercial | Stock inicial ficticio |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| 50083 | Pan común fresco por kg | kg, pesable | 6.990,00/kg | 10,5% | No corresponde | 50 kg |
+| 50084 | Pan blanco Bimbo 400 g | unidad / paquete | 6.020,00 | 21% | 7793890261233 | 24 paquetes |
+
+Precios de referencia, no cotización: pan a granel según [mediana de Irene](https://irene.ar/comparar/pan-frances); Bimbo según precio de lista Carrefour publicado en [Historial](https://historial.com.ar/producto/pan-blanco-bimbo-400-grs). Presentación y EAN contrastados en [Promoductos](https://promoductos.com.ar/producto/pan-bimbo-blanco-x-400-g-6742). La clasificación del pan común supone harina de trigo y venta sin preenvasar, conforme al artículo 28 inciso a punto 7 de la [Ley de IVA](https://www.argentina.gob.ar/normativa/nacional/decreto-280-1997-42701/actualizacion). Bimbo se carga al 21% por tratarse de pan industrial preenvasado, según lo solicitado.
+
+Carga reproducible en [SQL de panes](../../tools/sql/20261209_lab_rustica_pan.sql) y [manifiesto de procedencia](../../tools/data/rustica-pan-20261209.json). Se aplicó y repitió en la misma base autorizada: exactamente dos productos/precios/reglas IVA y dos movimientos iniciales; stock conservado en la repetición y un EAN activo de venta para Bimbo. Se conservan ventas, reservas y artículos anteriores. La consulta posterior confirmó unidad, modo de venta, precio Mostrador y alícuota de ambos productos. Sin operaciones de venta ni inspección de ventanas.

@@ -1,0 +1,50 @@
+{
+  "observedAt": "2026-12-09",
+  "company": "La Rústica",
+  "branch": "Alta Córdoba",
+  "category": "Almacén",
+  "requestedCategory": "despensa",
+  "currency": "ARS",
+  "pricesIncludeVat": true,
+  "notes": "Precios de referencia para demo; no son cotización comercial garantizada. Stock inicial ficticio; se carga una sola vez. Código visible coincide con PLU de cinco dígitos; sólo Bimbo tiene EAN comercial.",
+  "products": [
+    {
+      "code": "50083",
+      "name": "Pan común fresco por kg",
+      "unit": "kg",
+      "price": 6990,
+      "vat": 10.5,
+      "openingStock": 50,
+      "ean": null,
+      "sources": [
+        {
+          "url": "https://irene.ar/comparar/pan-frances",
+          "observation": "Mediana publicada 6990 ARS/kg; referencia de comparador observada en búsqueda."
+        },
+        {
+          "url": "https://www.argentina.gob.ar/normativa/nacional/decreto-280-1997-42701/actualizacion",
+          "observation": "Articulo 28 inciso a punto 7; pan trigo sin preenvasar."
+        }
+      ]
+    },
+    {
+      "code": "50084",
+      "name": "Pan blanco Bimbo 400 g",
+      "unit": "unidad",
+      "price": 6020,
+      "vat": 21,
+      "openingStock": 24,
+      "ean": "7793890261233",
+      "sources": [
+        {
+          "url": "https://promoductos.com.ar/producto/pan-bimbo-blanco-x-400-g-6742",
+          "observation": "EAN y presentación 400 g; precio de lista Carrefour 6020, sin promoción."
+        },
+        {
+          "url": "https://historial.com.ar/producto/pan-blanco-bimbo-400-grs",
+          "observation": "Precio de referencia Carrefour 6020, consultado 09/12/2026."
+        }
+      ]
+    }
+  ]
+}

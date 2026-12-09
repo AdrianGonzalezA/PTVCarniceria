@@ -57,4 +57,4 @@ Base técnica: [reportes](../../SPEC-reporting.md), [cuentas](../../SPEC-custome
 
 ## Comprobantes y reimpresión · 09/12/2026
 
-En Negocio, abrir Comprobantes y reimpresión. Escribir nombre/CUIT del cliente, número de comprobante o devolución y elegir una sugerencia; los listados sin búsqueda siguen en grilla. Se puede ver la copia dentro del POS, guardar PDF o elegir impresora del sistema. La copia no repite venta, NC ni cobro. No requiere caja abierta. Ver [procedimiento completo](../producto/reimpresion-comprobantes.md).
+En Negocio, abrir Comprobantes y reimpresión. Escribir nombre/CUIT del cliente, número de comprobante o devolución y elegir una sugerencia; los listados sin búsqueda siguen en grilla. Se puede ver la copia desde el portal Chrome o desde el POS, descargar PDF y abrir el diálogo de impresión correspondiente. La copia no repite venta, NC ni cobro. No requiere caja abierta. Ver [procedimiento completo](../producto/reimpresion-comprobantes.md).

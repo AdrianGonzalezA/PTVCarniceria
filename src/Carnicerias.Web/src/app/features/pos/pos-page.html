@@ -1270,11 +1270,10 @@
                     @if (instrumentFields(method.id).length > 0) {
                       <div class="payment-instrument-fields">
                         @for (field of instrumentFields(method.id); track field.key) {
-                          <label class="payment-field"
-                            >{{ field.label }}
-                            <input
-                              [attr.data-instrument-field]="field.key"
-                              [type]="field.type ?? 'text'"
+                          <label class="payment-field" [attr.for]="'instrument-'+payment.id+'-'+field.key">{{ field.label }}
+                            @if(field.type==='date'){<input type="text" [id]="'instrument-'+payment.id+'-'+field.key" [attr.data-instrument-field]="field.key" [appArgentinaDate]="payment.details?.[field.key] ?? ''" [disabled]="checkoutCommitted()" (appArgentinaDateChange)="updateInstrumentField(payment.id,field.key,$event)" />} @else{<input
+                              [id]="'instrument-'+payment.id+'-'+field.key" [attr.data-instrument-field]="field.key"
+                              type="text"
                               [attr.list]="
                                 catalogOptions(method.id, field.key).length
                                   ? 'payment-options-' + payment.id + '-' + field.key
@@ -1289,7 +1288,7 @@
                               "
                               [disabled]="checkoutCommitted()"
                               (input)="updateInstrumentField(payment.id, field.key, $event)"
-                            />
+                            />}
                             @if (catalogOptions(method.id, field.key).length) {
                               <datalist [id]="'payment-options-' + payment.id + '-' + field.key">
                                 @for (
@@ -1374,11 +1373,10 @@
               @if (instrumentFields(replacementMethod()).length > 0) {
                 <div class="payment-instrument-fields">
                   @for (field of instrumentFields(replacementMethod()); track field.key) {
-                    <label class="payment-field"
-                      >{{ field.label }}
-                      <input
-                        [attr.data-replacement-field]="field.key"
-                        [type]="field.type ?? 'text'"
+                    <label class="payment-field" [attr.for]="'replacement-'+field.key">{{ field.label }}
+                      @if(field.type==='date'){<input type="text" [id]="'replacement-'+field.key" [attr.data-replacement-field]="field.key" [appArgentinaDate]="replacementDetails()[field.key] ?? ''" [disabled]="checkoutBusy()" (appArgentinaDateChange)="updateReplacementField(field.key,$event)" />} @else{<input
+                        [id]="'replacement-'+field.key" [attr.data-replacement-field]="field.key"
+                        type="text"
                         [attr.list]="
                           catalogOptions(replacementMethod(), field.key).length
                             ? 'replacement-options-' + field.key
@@ -1393,7 +1391,7 @@
                         "
                         [disabled]="checkoutBusy()"
                         (input)="updateReplacementField(field.key, $event)"
-                      />
+                      />}
                       @if (catalogOptions(replacementMethod(), field.key).length) {
                         <datalist [id]="'replacement-options-' + field.key">
                           @for (

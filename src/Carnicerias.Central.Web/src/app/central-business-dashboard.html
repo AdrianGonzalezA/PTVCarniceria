@@ -10,8 +10,8 @@
   <div class="period-controls">
     <button type="button" [class.selected]="todaySelected()" [disabled]="busy()" (click)="loadToday()">Hoy</button>
     <form class="period-form" [formGroup]="periodForm" (ngSubmit)="loadDates()" novalidate>
-      <div><label for="business-from-date">Desde</label><input id="business-from-date" type="date" formControlName="fromDate" required /></div>
-      <div><label for="business-to-date">Hasta</label><input id="business-to-date" type="date" formControlName="toDate" required /></div>
+      <div><label for="business-from-date">Desde</label><input id="business-from-date" appArgentinaDate type="text" formControlName="fromDate" required /></div>
+      <div><label for="business-to-date">Hasta</label><input id="business-to-date" appArgentinaDate type="text" formControlName="toDate" required /></div>
       <button type="submit" [disabled]="busy()">Consultar período</button>
     </form>
     <p>Fechas inclusivas de Argentina · máximo 31 días.</p>

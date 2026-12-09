@@ -1,6 +1,7 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal , viewChildren} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { InventoryTransferReceiptClient, TransferReceipt, TransferReceiptPage,
@@ -13,12 +14,13 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 @Component({
   selector: 'app-inventory-transfer-receipts-page',
-  imports: [CompanyBrand, RouterLink, AdminDetailDialog],
+  imports: [ArgentinaDateInputDirective,CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './inventory-transfer-receipts-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss',
     './inventory-receipts-page.scss', './inventory-transfers-page.scss'],
 })
 export class InventoryTransferReceiptsPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(InventoryTransferReceiptClient);
   private readonly receipts = inject(InventoryReceiptClient);
   private readonly sessions = inject(SessionClient);
@@ -85,6 +87,7 @@ export class InventoryTransferReceiptsPage implements OnInit {
   protected close(): void { this.selected.set(null); }
 
   protected create(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const sourceBranchName = this.sourceBranchName().trim();
     const documentNumber = this.documentNumber().trim();
     const documentDate = this.documentDate();

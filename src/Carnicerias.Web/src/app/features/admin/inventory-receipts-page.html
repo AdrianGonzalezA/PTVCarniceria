@@ -38,7 +38,7 @@
         <div class="receipt-fields">
           <div><label for="receipt-type">Tipo de comprobante</label><input id="receipt-type" maxlength="40" [value]="documentType()" (input)="documentType.set($any($event.target).value)" required /></div>
           <div><label for="receipt-number">Número</label><input id="receipt-number" maxlength="80" [value]="documentNumber()" (input)="documentNumber.set($any($event.target).value)" required /></div>
-          <div><label for="receipt-date">Fecha del comprobante</label><input id="receipt-date" type="date" [value]="documentDate()" (change)="documentDate.set($any($event.target).value)" required /></div>
+          <div><label for="receipt-date">Fecha del comprobante</label><input id="receipt-date" type="text" [appArgentinaDate]="documentDate()" (appArgentinaDateChange)="documentDate.set($event)" required /></div>
           <div><label for="receipt-destination">Destino (opcional)</label><input id="receipt-destination" maxlength="120" [value]="destination()" (input)="destination.set($any($event.target).value)" /></div>
           <div><label for="receipt-reference">Referencia externa (opcional)</label><input id="receipt-reference" maxlength="120" [value]="externalReference()" (input)="externalReference.set($any($event.target).value)" /></div>
         </div>

@@ -1,10 +1,11 @@
+import {DatePipe} from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component,inject,OnInit,signal } from '@angular/core';
 import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CompanyProfile,CompanyProfileClient } from '../../core/company/company-profile-client';
 type LogoKind='screen'|'print';
-@Component({selector:'app-company-profile-panel',imports:[ReactiveFormsModule,RouterLink],
+@Component({selector:'app-company-profile-panel',imports:[DatePipe,ReactiveFormsModule,RouterLink],
  templateUrl:'./company-profile-panel.html',styleUrl:'./company-profile-panel.scss'})
 export class CompanyProfilePanel implements OnInit {
  private readonly client=inject(CompanyProfileClient);private readonly fb=inject(FormBuilder);

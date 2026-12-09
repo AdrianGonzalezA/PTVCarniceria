@@ -1,0 +1,93 @@
+.argentina-date-control {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+.argentina-date-control input.argentina-date-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 2.6rem;
+}
+.argentina-date-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 2rem !important;
+  min-height: 2rem;
+  padding: 2px !important;
+  color: #243b38 !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.argentina-date-calendar {
+  position: fixed;
+  box-sizing: border-box;
+  overflow: auto;
+  top: 100%;
+  right: 0;
+  z-index: 2000;
+  width: 280px;
+  padding: 12px;
+  background: #fff;
+  color: #17302c;
+  border: 1px solid #78918b;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px #0003;
+  font-size: 14px;
+}
+.argentina-date-calendar-heading,
+.argentina-date-calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.argentina-date-calendar button {
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 8px;
+  background: #f4f7f6;
+  color: #17302c;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+}
+.argentina-date-calendar button:hover,
+.argentina-date-calendar button:focus-visible {
+  border-color: #008582;
+  outline: 2px solid #008582;
+  outline-offset: 1px;
+}
+.argentina-date-calendar button[aria-selected='true'] {
+  background: #008582;
+  color: #fff;
+}
+.argentina-date-calendar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.argentina-date-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 12px 0;
+  text-align: center;
+}
+.argentina-date-days span {
+  font-size: 12px;
+}
+.argentina-date-days button {
+  padding: 3px;
+}
+.argentina-date-calendar-footer {
+  border-top: 1px solid #d4deda;
+  padding-top: 8px;
+}
+
+.argentina-date-control input[aria-invalid="true"] { border-color:#b42318; outline:1px solid #b42318; }

@@ -163,12 +163,12 @@
         <label for="history-from">Desde</label>
         <input
           id="history-from"
-          type="date"
-          [value]="fromDate()"
-          (change)="updateDate('from', $event)"
+          type="text"
+          [appArgentinaDate]="fromDate()"
+          (appArgentinaDateChange)="updateDate('from', $event)"
         />
         <label for="history-to">Hasta</label>
-        <input id="history-to" type="date" [value]="toDate()" (change)="updateDate('to', $event)" />
+        <input id="history-to" type="text" [appArgentinaDate]="toDate()" (appArgentinaDateChange)="updateDate('to', $event)" />
         <button type="button" (click)="applyDates()">Aplicar fechas</button>
         <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">
           Actualizar

@@ -43,11 +43,11 @@
           <label for="return-from"
             >Desde<input
               id="return-from"
-              type="date"
-              [value]="from()"
-              (change)="from.set(input($event))" /></label
+              type="text"
+              [appArgentinaDate]="from()"
+              (appArgentinaDateChange)="from.set($event)" /></label
           ><label for="return-to"
-            >Hasta<input id="return-to" type="date" [value]="to()" (change)="to.set(input($event))"
+            >Hasta<input id="return-to" type="text" [appArgentinaDate]="to()" (appArgentinaDateChange)="to.set($event)"
           /></label>
           <button type="button" [disabled]="busy()" (click)="search()">Buscar</button>
         </div>

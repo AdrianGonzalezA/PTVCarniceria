@@ -1,6 +1,7 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { ReceiptPdfClient } from '../../core/sales/receipt-pdf-client';
-import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, output, signal , viewChildren} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +22,7 @@ import {
 
 @Component({
   selector: 'app-sale-return-dialog',
-  imports: [
+  imports: [ArgentinaDateInputDirective,
     AutocompleteDirective,
     SearchGridDirective,
     AdminDetailDialog,
@@ -32,6 +33,7 @@ import {
   styleUrl: './sale-return-dialog.scss',
 })
 export class SaleReturnDialog implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   readonly closed = output<void>();
   readonly changed = output<void>();
   private readonly client = inject(SaleReturnClient);
@@ -111,6 +113,7 @@ export class SaleReturnDialog implements OnInit {
   }
   private searchRevision = 0;
   protected search(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const revision = ++this.searchRevision;
     this.busy.set(true);
     this.error.set(null);

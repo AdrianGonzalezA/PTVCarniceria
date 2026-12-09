@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.Json;
+using Carnicerias.Api.Organization;
 using Carnicerias.Api.Sales;
 using Carnicerias.Api.Security;
 using Carnicerias.Domain.Sales;
@@ -8,6 +11,7 @@ namespace Carnicerias.Api.History;
 
 public static class AdminReceiptEndpoints
 {
+    private static readonly JsonSerializerOptions CopyJsonOptions=new(JsonSerializerDefaults.Web);
     private static readonly string[] Kinds=["nonFiscalTicket","fiscalTicket","electronicInvoice","creditNote"];
     public static IEndpointRouteBuilder MapAdminReceiptEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -16,7 +20,20 @@ public static class AdminReceiptEndpoints
         group.MapGet("",ListAsync);
         group.MapGet("/sales/{id:guid}/document",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>StoredReceiptBuilder.SaleAsync(accessor.Context.CompanyId,id,db,ct));
         group.MapGet("/returns/{id:guid}/document",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>StoredReceiptBuilder.CreditNoteAsync(accessor.Context.CompanyId,null,id,db,ct));
+        group.MapGet("/sales/{id:guid}/copy.html",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,false,false,db,accessor,ct));
+        group.MapGet("/sales/{id:guid}/copy.pdf",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,false,true,db,accessor,ct));
+        group.MapGet("/returns/{id:guid}/copy.html",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,true,false,db,accessor,ct));
+        group.MapGet("/returns/{id:guid}/copy.pdf",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,true,true,db,accessor,ct));
         return endpoints;
+    }
+    private static async Task<IResult> CopyAsync(Guid id,bool note,bool pdf,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)
+    {
+        var company=accessor.Context.CompanyId;
+        var result=note?await StoredReceiptBuilder.CreditNoteAsync(company,null,id,db,ct):await StoredReceiptBuilder.SaleAsync(company,id,db,ct);
+        if(result is not IValueHttpResult {Value:{} value}||result is not IStatusCodeHttpResult {StatusCode:200})return result;
+        var root=JsonSerializer.SerializeToElement(value,CopyJsonOptions);
+        var html=StoredReceiptCopy.Html(root,await CompanyProfileEndpoints.BrandAsync(db,company,ct));
+        return pdf?Results.File(await StoredReceiptCopy.PdfAsync(html),"application/pdf",StoredReceiptCopy.FileName(root)):Results.Content(html,"text/html",Encoding.UTF8);
     }
     private static async Task<IResult> ListAsync(PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct,string? search=null,string? kind=null,Guid? branchId=null,DateOnly? from=null,DateOnly? to=null,int page=1)
     {

@@ -1,5 +1,6 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal , viewChildren} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminBranch, AdminOrganizationClient } from '../../core/admin/admin-organization-client';
 import {
@@ -18,11 +19,12 @@ function todayInArgentina(): string {
 
 @Component({
   selector: 'app-fiscal-sales-book-page',
-  imports: [CompanyBrand, RouterLink, AdminAreaTabs],
+  imports: [ArgentinaDateInputDirective,CompanyBrand, RouterLink, AdminAreaTabs],
   templateUrl: './fiscal-sales-book-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './fiscal-sales-book-page.scss'],
 })
 export class FiscalSalesBookPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(FiscalSalesBookClient);
   private readonly organization = inject(AdminOrganizationClient);
   private readonly sessions = inject(SessionClient);
@@ -62,8 +64,8 @@ export class FiscalSalesBookPage implements OnInit {
     });
   }
 
-  protected changeDate(field: 'from' | 'to', event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  protected changeDate(field: 'from' | 'to', event: Event | string): void {
+    const value = typeof event === 'string' ? event : (event.target as HTMLInputElement).value;
     if (field === 'from') this.from.set(value);
     else this.to.set(value);
   }
@@ -87,6 +89,7 @@ export class FiscalSalesBookPage implements OnInit {
   }
 
   protected load(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const from = this.from();
     const to = this.to();
     if (!from || !to || from > to ||

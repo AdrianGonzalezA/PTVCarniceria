@@ -92,7 +92,7 @@ describe('FiscalSalesBookPage', () => {
 
   it('exports the applied filters and recovers after a failed request', () => {
     const { fixture, http, host } = open();
-    host.querySelector<HTMLButtonElement>('.book-filters button:last-child')!.click();
+    host.querySelector<HTMLButtonElement>('.book-filters > button:last-child')!.click();
     const exportRequest = http.expectOne(request => request.url === '/api/admin/fiscal-sales-book/export');
     expect(exportRequest.request.params.get('from')).toBe(page.from);
     expect(exportRequest.request.params.get('to')).toBe(page.to);
@@ -103,6 +103,8 @@ describe('FiscalSalesBookPage', () => {
     host.querySelector<HTMLButtonElement>('.book-filters .secondary-button')!.click();
     http.expectOne(request => request.url === '/api/admin/fiscal-sales-book').flush(page);
     fixture.detectChanges();
-    expect(host.querySelector<HTMLButtonElement>('.book-filters button:last-child')!.disabled).toBe(false);
+    expect(host.querySelector<HTMLButtonElement>('.book-filters > button:last-child')!.disabled).toBe(false);
   });
+  it('does not query an older date when the draft is invalid and the branch changes',()=>{const{fixture,http,host}=open();const input=host.querySelector<HTMLInputElement>('#book-from')!;input.value='31/02/2026';input.dispatchEvent(new Event('input',{bubbles:true}));const branch=host.querySelector<HTMLSelectElement>('#book-branch')!;branch.value='branch-id';branch.dispatchEvent(new Event('change'));http.expectNone(request=>request.url==='/api/admin/fiscal-sales-book');fixture.detectChanges();expect(host.textContent).toContain('Revisá las fechas');fixture.destroy();});
+
 });

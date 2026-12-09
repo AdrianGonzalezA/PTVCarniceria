@@ -69,7 +69,7 @@ public static class ShiftClosingPdf
             .Append(amount.ToString("N2", Argentine)).Append("</td></tr>");
 
     private static string Date(DateTimeOffset value) =>
-        value.ToLocalTime().ToString("dd/MM/yyyy HH:mm", Argentine);
+        value.ToOffset(TimeSpan.FromHours(-3)).ToString("dd/MM/yyyy HH:mm", Argentine);
 
     private static string E(string value) => WebUtility.HtmlEncode(value);
 

@@ -1,3 +1,4 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
@@ -9,7 +10,7 @@ import { AdminAreaTabs } from './admin-area-tabs';
 
 @Component({
   selector: 'app-arca-settings-page',
-  imports: [CompanyBrand, RouterLink, ReactiveFormsModule, AdminAreaTabs],
+  imports: [ArgentinaDateInputDirective,CompanyBrand, RouterLink, ReactiveFormsModule, AdminAreaTabs],
   templateUrl: './arca-settings-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss', './arca-settings-page.scss'],
 })

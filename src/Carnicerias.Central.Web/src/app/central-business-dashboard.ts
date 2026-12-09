@@ -1,3 +1,4 @@
+import {ArgentinaDateInputDirective} from './shared/argentina-date-input.directive';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ const argentinaMoney = new Intl.NumberFormat('es-AR', {
 @Component({
   selector: 'app-central-business-dashboard',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ArgentinaDateInputDirective,ReactiveFormsModule],
   templateUrl: './central-business-dashboard.html',
   styleUrl: './central-business-dashboard.scss',
 })

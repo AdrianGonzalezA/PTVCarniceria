@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import {BrowserReceiptClient} from './browser-receipt-client';
+import { inject, Injectable, Injector } from '@angular/core';
 import { CompanyBranding, CompanyBrandingStore } from '../company/company-branding-store';
 import { ConfirmedSale } from './sale-draft-client';
 import { AuthorizedFiscalDocument } from './fiscal-document-client';
@@ -70,6 +71,8 @@ export function receiptPayload(
 
 @Injectable({ providedIn: 'root' })
 export class ReceiptPdfClient {
+  private readonly injector=inject(Injector);
+  private get browser():BrowserReceiptClient{return this.injector.get(BrowserReceiptClient);}
   private readonly branding = inject(CompanyBrandingStore);
   preview(
     sale: ConfirmedSale,
@@ -90,31 +93,15 @@ export class ReceiptPdfClient {
   }
   previewStored(detail: StoredReceiptDocument, copy = true): Promise<void> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    if (!bridge?.previewReceipt)
-      return Promise.reject(
-        new Error('Esta acción requiere abrir Administración desde la aplicación POS actualizada.'),
-      );
-    return bridge.previewReceipt(this.storedPayload(detail, copy));
+    return bridge?.previewReceipt ? bridge.previewReceipt(this.storedPayload(detail,copy)) : this.browser.preview(detail);
   }
-  printStored(
-    detail: StoredReceiptDocument,
-  ): Promise<{ readonly status: 'submitted' | 'canceled' }> {
+  printStored(detail: StoredReceiptDocument): Promise<{readonly status:'submitted'|'canceled'|'dialogOpened'}> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    if (!bridge?.printReceiptCopy)
-      return Promise.reject(
-        new Error('Para reimprimir, abrí Administración desde la aplicación POS actualizada.'),
-      );
-    return bridge.printReceiptCopy(this.storedPayload(detail, true));
+    return bridge?.printReceiptCopy ? bridge.printReceiptCopy(this.storedPayload(detail,true)) : this.browser.print(detail).then(()=>({status:'dialogOpened'}));
   }
   saveStored(detail: StoredReceiptDocument): Promise<string> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    if (!bridge?.saveReceiptPdf)
-      return Promise.reject(
-        new Error(
-          'Para guardar la copia, abrí Administración desde la aplicación POS actualizada.',
-        ),
-      );
-    return bridge.saveReceiptPdf(this.storedPayload(detail, true)).then((result) => result.path);
+    return bridge?.saveReceiptPdf ? bridge.saveReceiptPdf(this.storedPayload(detail,true)).then(result=>result.path) : this.browser.save(detail);
   }
   private storedPayload(detail: StoredReceiptDocument, copy: boolean): ReceiptPayload {
     return {

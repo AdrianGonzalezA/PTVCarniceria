@@ -38,7 +38,7 @@
   <button class="save-company" type="submit" [disabled]="saving() || imageBusy() || form.invalid">{{saving()?'Guardando…':'Guardar datos y logos'}}</button>
  </form>
  <section class="company-fiscal" aria-labelledby="company-fiscal-title"><h3 id="company-fiscal-title">Datos fiscales de emisión</h3>
- @if(p.fiscal;as fiscal){<dl><div><dt>Razón social fiscal</dt><dd>{{fiscal.name}}</dd></div><div><dt>CUIT</dt><dd>{{fiscal.cuit}}</dd></div><div><dt>Domicilio fiscal</dt><dd>{{fiscal.address}}</dd></div><div><dt>Ingresos Brutos</dt><dd>{{fiscal.iibb || 'Sin informar'}}</dd></div><div><dt>Inicio de actividad</dt><dd>{{fiscal.activityStartDate || 'Sin informar'}}</dd></div></dl>}@else{<p>Todavía no hay datos fiscales configurados.</p>}
+ @if(p.fiscal;as fiscal){<dl><div><dt>Razón social fiscal</dt><dd>{{fiscal.name}}</dd></div><div><dt>CUIT</dt><dd>{{fiscal.cuit}}</dd></div><div><dt>Domicilio fiscal</dt><dd>{{fiscal.address}}</dd></div><div><dt>Ingresos Brutos</dt><dd>{{fiscal.iibb || 'Sin informar'}}</dd></div><div><dt>Inicio de actividad</dt><dd>{{fiscal.activityStartDate ? (fiscal.activityStartDate | date:'dd/MM/yyyy':'+0000':'es-AR') : 'Sin informar'}}</dd></div></dl>}@else{<p>Todavía no hay datos fiscales configurados.</p>}
  <a routerLink="/admin/arca">Editar datos fiscales en ARCA</a><p>Los datos de emisión se mantienen en su configuración fiscal. Cambiar un logo no modifica los datos fiscales de comprobantes emitidos. Las reimpresiones usan la marca vigente.</p></section>
  }
 </section>

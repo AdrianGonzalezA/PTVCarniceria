@@ -1,7 +1,8 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal , viewChildren} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminAreaTabs } from './admin-area-tabs';
 import { AdminBranch, AdminOrganizationClient } from '../../core/admin/admin-organization-client';
@@ -27,7 +28,7 @@ type HistoryTab = 'sales' | 'shifts' | 'cash' | 'stock';
 
 @Component({
   selector: 'app-history-page',
-  imports: [
+  imports: [ArgentinaDateInputDirective,
     AutocompleteDirective,
     CompanyBrand,
     RouterLink,
@@ -40,6 +41,7 @@ type HistoryTab = 'sales' | 'shifts' | 'cash' | 'stock';
   styleUrls: ['./admin-page.scss', './categories-page.scss', './history-page.scss'],
 })
 export class HistoryPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(AdminHistoryClient);
   private readonly organization = inject(AdminOrganizationClient);
   private readonly terminalsClient = inject(AdminTerminalClient);
@@ -196,8 +198,8 @@ export class HistoryPage implements OnInit {
     this.load();
   }
 
-  protected updateDate(field: 'from' | 'to', event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  protected updateDate(field: 'from' | 'to', event: Event | string): void {
+    const value = typeof event === 'string' ? event : (event.target as HTMLInputElement).value;
     if (field === 'from') this.fromDate.set(value);
     else this.toDate.set(value);
   }
@@ -347,6 +349,7 @@ export class HistoryPage implements OnInit {
   }
 
   protected load(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.loadError.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const revision = ++this.requestRevision;
     const from = this.fromDate() ? new Date(`${this.fromDate()}T00:00:00-03:00`) : null;
     const to = this.toDate() ? new Date(`${this.toDate()}T00:00:00-03:00`) : null;

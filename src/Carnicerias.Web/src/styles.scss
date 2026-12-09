@@ -1,3 +1,4 @@
+@use '../../shared-ui/argentina-date-input';
 @use './app/features/pos/pos-page.scss';
 
 html {
@@ -78,3 +79,5 @@ select:focus-visible {
   display: block;
   padding: 0.5rem 0.65rem;
 }
+
+.browser-receipt-dialog{width:95vw;max-width:1100px;height:92vh;padding:0;border:1px solid #78918b;border-radius:6px;background:#f2f4f3;color:#17302c}.browser-receipt-dialog[open]{display:flex;flex-direction:column}.browser-receipt-dialog::backdrop{background:#0009}.browser-receipt-toolbar{display:flex;align-items:center;gap:10px;padding:10px;background:#fff;flex-wrap:wrap}.browser-receipt-toolbar strong{margin-right:auto}.browser-receipt-toolbar button{padding:8px 16px}.browser-receipt-toolbar [role=status]{width:100%;font-size:13px}.browser-receipt-dialog iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}

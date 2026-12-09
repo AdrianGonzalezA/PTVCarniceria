@@ -1,3 +1,4 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { SaleReturnDialog } from './sale-return-dialog';
 import { CompanyBrand } from '../../core/company/company-brand';
@@ -12,8 +13,7 @@ import {
   HostListener,
   OnInit,
   signal,
-  ViewChild,
-} from '@angular/core';
+  ViewChild, viewChildren} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
@@ -278,7 +278,7 @@ const catalogRefreshIntervalMs = 15_000;
 
 @Component({
   selector: 'app-pos-page',
-  imports: [
+  imports: [ArgentinaDateInputDirective,
     AutocompleteDirective,
     SearchGridDirective,
     CompanyBrand,
@@ -292,6 +292,7 @@ const catalogRefreshIntervalMs = 15_000;
   templateUrl: './pos-page.html',
 })
 export class PosPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   protected readonly isPosElectron = inject(POS_ELECTRON_MODE);
   private readonly sessionClient = inject(SessionClient);
   private readonly catalogClient = inject(CatalogClient);
@@ -3349,24 +3350,24 @@ export class PosPage implements OnInit {
     this.replacementDetails.set({});
   }
 
-  protected updateReplacementField(field: keyof PaymentInstrumentDetails, event: Event): void {
-    const input = event.target as HTMLInputElement;
+  protected updateReplacementField(field: keyof PaymentInstrumentDetails, event: Event | string): void {
+    const input = typeof event === 'string' ? null : event.target as HTMLInputElement;
     const value =
-      field === 'holderCuit' ? input.value.replace(/\D/g, '').slice(0, 11) : input.value;
-    if (field === 'holderCuit') input.value = this.formatCuit(value);
+      typeof event === 'string' ? event : field === 'holderCuit' ? (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 11) : (event.target as HTMLInputElement).value;
+    if (field === 'holderCuit' && input) input.value = this.formatCuit(value);
     this.replacementDetails.update((details) => ({ ...details, [field]: value }));
   }
 
   protected updateInstrumentField(
     id: string,
     field: keyof PaymentInstrumentDetails,
-    event: Event,
+    event: Event | string,
   ): void {
     if (this.checkoutCommitted()) return;
-    const input = event.target as HTMLInputElement;
+    const input = typeof event === 'string' ? null : event.target as HTMLInputElement;
     const value =
-      field === 'holderCuit' ? input.value.replace(/\D/g, '').slice(0, 11) : input.value;
-    if (field === 'holderCuit') input.value = this.formatCuit(value);
+      typeof event === 'string' ? event : field === 'holderCuit' ? (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 11) : (event.target as HTMLInputElement).value;
+    if (field === 'holderCuit' && input) input.value = this.formatCuit(value);
     this.selectedPayments.update((payments) =>
       payments.map((payment) =>
         payment.id === id
@@ -3450,6 +3451,7 @@ export class PosPage implements OnInit {
   }
 
   protected async addReplacement(): Promise<void> {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.checkoutError.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const checkout = this.checkout();
     if (
       !checkout ||
@@ -4243,6 +4245,7 @@ export class PosPage implements OnInit {
   }
 
   protected async confirmSale(): Promise<void> {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.checkoutError.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     if (!this.draftId() || !this.canOperate() || this.checkoutBusy()) return;
     const problem = this.documentProblem() ?? this.paymentProblem();
     if (problem) {

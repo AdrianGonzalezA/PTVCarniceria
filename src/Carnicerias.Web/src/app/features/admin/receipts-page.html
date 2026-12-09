@@ -17,7 +17,7 @@
     <h1>Comprobantes y reimpresión</h1>
     <p class="intro">
       Consultá facturas, tickets y notas de crédito. Las copias conservan su fecha, número e
-      importes originales. La impresión y el PDF se realizan desde la aplicación POS.
+      importes originales. Podés ver, imprimir y descargar la copia PDF desde este portal.
     </p>
     @if (session()?.context; as context) {
       <section class="context-bar" aria-label="Empresa de los comprobantes">
@@ -80,15 +80,15 @@
         <label for="receipt-from"
           >Desde<input
             id="receipt-from"
-            type="date"
-            [value]="from()"
-            (change)="from.set(value($event))" /></label
+            type="text"
+            [appArgentinaDate]="from()"
+            (appArgentinaDateChange)="from.set($event)" /></label
         ><label for="receipt-to"
           >Hasta<input
             id="receipt-to"
-            type="date"
-            [value]="to()"
-            (change)="to.set(value($event))" /></label
+            type="text"
+            [appArgentinaDate]="to()"
+            (appArgentinaDateChange)="to.set($event)" /></label
         ><button type="submit" [disabled]="loading()">Buscar</button>
       </form>
       @if (error(); as error) {

@@ -1,6 +1,7 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild , viewChildren} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CreateReceiptInput, InventoryReceipt, InventoryReceiptClient, ReceiptLineInput,
   ReceiptImportPreview, ReceiptPage, ReceiptProductOption,
@@ -19,12 +20,13 @@ interface EditableLine {
 
 @Component({
   selector: 'app-inventory-receipts-page',
-  imports: [CompanyBrand, RouterLink, AdminDetailDialog],
+  imports: [ArgentinaDateInputDirective,CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './inventory-receipts-page.html',
   styleUrls: ['./admin-page.scss', './categories-page.scss',
     './admin-excel-import-actions.scss', './inventory-receipts-page.scss'],
 })
 export class InventoryReceiptsPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly receiptsClient = inject(InventoryReceiptClient);
   private readonly sessions = inject(SessionClient);
   private readonly router = inject(Router);
@@ -116,6 +118,7 @@ export class InventoryReceiptsPage implements OnInit {
   }
 
   protected create(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const input = this.createInput();
     if (!input || this.saving()) {
       this.error.set('Elegí proveedor, fecha y completá tipo y número de comprobante.');

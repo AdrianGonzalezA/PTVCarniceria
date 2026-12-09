@@ -28,9 +28,9 @@
 
       <div class="book-filters">
         <label for="book-from">Desde</label>
-        <input id="book-from" type="date" [value]="from()" (change)="changeDate('from', $event)" />
+        <input id="book-from" type="text" [appArgentinaDate]="from()" (appArgentinaDateChange)="changeDate('from', $event)" />
         <label for="book-to">Hasta</label>
-        <input id="book-to" type="date" [value]="to()" (change)="changeDate('to', $event)" />
+        <input id="book-to" type="text" [appArgentinaDate]="to()" (appArgentinaDateChange)="changeDate('to', $event)" />
         <button type="button" (click)="applyPeriod()" [disabled]="loading()">Aplicar período</button>
         <label for="book-branch">Sucursal</label>
         <select id="book-branch" [value]="branchId()" (change)="changeBranch($event)">

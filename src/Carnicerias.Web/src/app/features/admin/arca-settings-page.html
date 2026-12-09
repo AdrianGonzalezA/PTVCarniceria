@@ -35,7 +35,7 @@
           <label>Razón social <input formControlName="issuerName" maxlength="200" required /></label>
           <label>Domicilio fiscal <input formControlName="issuerAddress" maxlength="300" required /></label>
           <label>Ingresos brutos <input formControlName="issuerIibb" maxlength="40" /></label>
-          <label>Inicio de actividades <input formControlName="issuerActivityStartDate" type="date" /></label>
+          <label>Inicio de actividades <input formControlName="issuerActivityStartDate" appArgentinaDate type="text" /></label>
           @if (form.touched && form.invalid) {
             <p class="field-error" role="alert">Completá CUIT de 11 dígitos, punto de venta y datos obligatorios.</p>
           }

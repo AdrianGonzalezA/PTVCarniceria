@@ -1,6 +1,7 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal , viewChildren} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { CompanyBrand } from '../../core/company/company-brand';
@@ -18,7 +19,7 @@ import { ReceiptPdfClient, StoredReceiptDocument } from '../../core/sales/receip
 type OutputAction = 'preview' | 'print' | 'pdf';
 @Component({
   selector: 'app-receipts-page',
-  imports: [
+  imports: [ArgentinaDateInputDirective,
     AutocompleteDirective,
     SearchGridDirective,
     RouterLink,
@@ -31,6 +32,7 @@ type OutputAction = 'preview' | 'print' | 'pdf';
   styleUrls: ['./admin-page.scss', './categories-page.scss', './receipts-page.scss'],
 })
 export class ReceiptsPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(AdminReceiptClient);
   private readonly sessions = inject(SessionClient);
   private readonly organization = inject(AdminOrganizationClient);
@@ -100,6 +102,7 @@ export class ReceiptsPage implements OnInit {
     this.load();
   }
   protected load(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     this.selectedReceipt.set(null);
     const revision = ++this.revision;
     this.loading.set(true);
@@ -200,11 +203,11 @@ export class ReceiptsPage implements OnInit {
     }
     if (action === 'print') {
       const result = await this.output.printStored(detail);
-      return result.status === 'submitted'
+      return result.status === 'dialogOpened' ? 'Se abrió el diálogo de impresión de Chrome.' : result.status === 'submitted'
         ? 'Copia enviada a la cola de impresión.'
         : 'Impresión cancelada.';
     }
     await this.output.saveStored(detail);
-    return 'Copia PDF guardada en Descargas.';
+    return 'Copia PDF descargada.';
   }
 }

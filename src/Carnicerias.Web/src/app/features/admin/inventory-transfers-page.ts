@@ -1,7 +1,8 @@
+import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal , viewChildren} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   InventoryTransfer,
@@ -25,7 +26,7 @@ interface EditableLine {
 
 @Component({
   selector: 'app-inventory-transfers-page',
-  imports: [AutocompleteDirective, CompanyBrand, RouterLink, AdminDetailDialog],
+  imports: [ArgentinaDateInputDirective,AutocompleteDirective, CompanyBrand, RouterLink, AdminDetailDialog],
   templateUrl: './inventory-transfers-page.html',
   styleUrls: [
     './admin-page.scss',
@@ -35,6 +36,7 @@ interface EditableLine {
   ],
 })
 export class InventoryTransfersPage implements OnInit {
+  private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(InventoryTransferClient);
   private readonly sessions = inject(SessionClient);
   private readonly router = inject(Router);
@@ -105,6 +107,7 @@ export class InventoryTransfersPage implements OnInit {
   }
 
   protected create(): void {
+    if(this.dateInputs().some(input=>!input.validateAndReport())){this.error.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     const destinationName = this.destinationName().trim();
     const documentDate = this.documentDate();
     if (

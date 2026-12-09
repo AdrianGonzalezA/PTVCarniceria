@@ -10,7 +10,7 @@ Los listados sin búsqueda y los informes permanecen en grilla. Los selectores d
 
 ## Fechas
 
-Presentación es-AR: dd/MM/yyyy, hora 24 horas y zona Argentina UTC-3. Fechas fiscales puras conservan su día calendario. Mantener ISO y UTC en contratos y almacenamiento; no transformarlos en texto localizado para persistir. Visor, PDF/tickets y administración central deben seguir la misma convención. Los calendarios nativos de Electron usan idioma es-AR.
+Presentación es-AR: dd/MM/yyyy, hora 24 horas y zona Argentina UTC-3. Fechas fiscales puras conservan su día calendario. Mantener ISO y UTC en contratos y almacenamiento; no transformarlos en texto localizado para persistir. Visor, PDF/tickets y administración central deben seguir la misma convención. Los campos usan texto dd/mm/aaaa y calendario propio en español, compartido entre el portal y Central, sin depender del idioma de Chrome/Windows. Se conservan valores ISO en formularios/API; se valida antes de consultar o confirmar sin bloquear cancelar/volver. Se acepta también ddmmaaaa al escribir.
 
 ## Alcance revisado
 

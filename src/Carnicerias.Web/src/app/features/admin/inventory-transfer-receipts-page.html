@@ -33,7 +33,7 @@
         <div class="receipt-fields">
           <div><label for="source-name">Sucursal de origen</label><input id="source-name" required maxlength="200" [value]="sourceBranchName()" (input)="sourceBranchName.set($any($event.target).value)" /></div>
           <div><label for="remito-number">Número de remito</label><input id="remito-number" required maxlength="80" [value]="documentNumber()" (input)="documentNumber.set($any($event.target).value)" /></div>
-          <div><label for="remito-date">Fecha</label><input id="remito-date" type="date" required [value]="documentDate()" (change)="documentDate.set($any($event.target).value)" /></div>
+          <div><label for="remito-date">Fecha</label><input id="remito-date" type="text" required [appArgentinaDate]="documentDate()" (appArgentinaDateChange)="documentDate.set($event)" /></div>
         </div>
         <button type="submit" [disabled]="saving()">Crear borrador</button>
       </form>

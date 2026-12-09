@@ -72,10 +72,10 @@
             <label for="transfer-date">Fecha del remito</label>
             <input
               id="transfer-date"
-              type="date"
+              type="text"
               required
-              [value]="documentDate()"
-              (change)="documentDate.set($any($event.target).value)"
+              [appArgentinaDate]="documentDate()"
+              (appArgentinaDateChange)="documentDate.set($event)"
             />
           </div>
         </div>

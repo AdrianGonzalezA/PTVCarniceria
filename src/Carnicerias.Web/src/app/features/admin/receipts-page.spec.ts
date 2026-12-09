@@ -108,7 +108,7 @@ describe('ReceiptsPage', () => {
         expect(page.querySelector<HTMLButtonElement>(css)!.disabled).toBe(false);
       });
     }
-    expect(page.textContent).toContain('Descargas');
+    expect(page.textContent).toContain('descargada');
     http.expectNone((r) => r.method !== 'GET');
   });
   it('opens a credit note from its stored return document without issuing it', async () => {
@@ -153,4 +153,6 @@ describe('ReceiptsPage', () => {
     next.flush({ items: [], page: 2, pageSize: 30, totalItems: 31 });
   });
   it('selects a suggested document and clears it when filters are applied again',async()=>{const {fixture,http,page}=open();const input=page.querySelector<HTMLInputElement>('#receipt-search')!;input.value='Ana';input.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(resolve=>setTimeout(resolve,240));http.expectOne(r=>r.url==='/api/admin/receipts').flush({items:[invoice],page:1,pageSize:30,totalItems:1});fixture.detectChanges();expect(page.querySelector('[role="option"]')?.textContent).toContain('Ana Demo');expect(page.querySelector('[role="option"]')?.textContent).toContain('20164755100');input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));fixture.detectChanges();expect(input.value).toBe('00099-00000030');expect(page.querySelector('[aria-label="Comprobante seleccionado"]')).not.toBeNull();expect((page.querySelector('.table-wrap') as HTMLElement).style.display).toBe('none');page.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));http.expectOne(r=>r.url==='/api/admin/receipts').flush({items:[],page:1,pageSize:30,totalItems:0});fixture.detectChanges();expect(page.querySelector('[aria-label="Comprobante seleccionado"]')).toBeNull();fixture.destroy();});
+ it('shows Argentine dates while submitting ISO dates and blocks impossible dates',()=>{const{fixture,http,page}=open();const from=page.querySelector<HTMLInputElement>('#receipt-from')!;const to=page.querySelector<HTMLInputElement>('#receipt-to')!;expect(from.type).toBe('text');for(const [input,date]of[[from,'09/12/2026'],[to,'10/12/2026']]as const){input.value=date;input.dispatchEvent(new Event('change',{bubbles:true}));}page.querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();const request=http.expectOne(r=>r.url==='/api/admin/receipts');expect(request.request.params.get('from')).toBe('2026-12-09');expect(request.request.params.get('to')).toBe('2026-12-10');request.flush({items:[],page:1,pageSize:30,totalItems:0});fixture.detectChanges();from.value='31/02/2026';from.dispatchEvent(new Event('input',{bubbles:true}));page.querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();http.expectNone(r=>r.url==='/api/admin/receipts');fixture.destroy();});
+
 });

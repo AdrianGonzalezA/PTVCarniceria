@@ -1,3 +1,4 @@
+using Carnicerias.Api.Cloud;
 using Carnicerias.Infrastructure;
 using Carnicerias.PlatformAccess;
 using Carnicerias.Api.Sessions;
@@ -23,6 +24,14 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Configuration.GetValue<bool>("CloudTenant:Enabled"))
+    builder.Configuration.AddKeyPerFile("/run/secrets/aspnet", optional: false);
+var cloudTenant = CloudTenantSettings.FromConfiguration(builder.Configuration);
+if (cloudTenant is { IntegrationsEnabled: false })
+{
+    builder.Services.AddTransient<CloudDisabledIntegrationHandler>();
+    builder.Services.ConfigureHttpClientDefaults(client => client.AddHttpMessageHandler<CloudDisabledIntegrationHandler>());
+}
 if (builder.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 {
     // The tunnel is a separate process; Windows EventLog is not writable by the dev account.
@@ -32,7 +41,7 @@ if (builder.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 builder.Services.AddDbContext<PlatformAccessDbContext>((services, options) =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
-    var connectionString = configuration.GetConnectionString("PlatformAccess")
+    var connectionString = cloudTenant?.ConnectionString ?? configuration.GetConnectionString("PlatformAccess")
         ?? Environment.GetEnvironmentVariable("CARNICERIAS_CONNECTION_STRING")
         ?? throw new InvalidOperationException("Configure the application database explicitly before accessing it.");
     options.UseNpgsql(connectionString);
@@ -41,7 +50,10 @@ builder.Services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(services => BranchServiceSettings.FromConfiguration(
     services.GetRequiredService<IConfiguration>()));
-builder.Services.AddDataProtection().SetApplicationName("Carnicerias.Fiscal");
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Carnicerias.Fiscal");
+if (cloudTenant is not null)
+    dataProtection.SetApplicationName("Carnicerias.Cloud." + cloudTenant.TenantId)
+        .PersistKeysToFileSystem(new DirectoryInfo(cloudTenant.DataProtectionKeysPath));
 builder.Services.AddHttpClient<ArcaWsaaClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
 builder.Services.AddHttpClient<ArcaWsfeClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
 builder.Services.AddHttpClient<ArcaRegistryClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
@@ -119,6 +131,24 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+if (cloudTenant is not null)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<PlatformAccessDbContext>();
+    if (!await CloudTenantValidation.MatchesAsync(db, cloudTenant) ||
+        !await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>()))
+        throw new InvalidOperationException("Cloud tenant does not match the provisioned database.");
+    app.Use(async (context, next) =>
+    {
+        if (!CloudTenantBoundary.AllowsRequest(context.Request.Method, context.Request.Path.Value ?? "", cloudTenant.IntegrationsEnabled))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(new { error = new { code = "CLOUD_LAB_SERVICE_DISABLED", message = "Servicio deshabilitado en el laboratorio cloud." } });
+            return;
+        }
+        await next(context);
+    });
+}
 var branchServiceSettings = app.Services.GetRequiredService<BranchServiceSettings>();
 if (branchServiceSettings.IsRequested && !branchServiceSettings.IsEnabled)
     BranchServiceEndpoints.LogConfigurationIncomplete(app.Logger);
@@ -157,6 +187,21 @@ if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
     app.MapBranchServiceEndpoints(branchServiceSettings);
 if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
     app.MapAdminBranchCentralConnectionEndpoints(branchServiceSettings);
+if (cloudTenant is not null)
+    app.MapGet("/api/health/ready", async (PlatformAccessDbContext db, IDataProtectionProvider protection, CancellationToken ct) =>
+    {
+        try
+        {
+            return await CloudTenantValidation.MatchesAsync(db, cloudTenant, ct) &&
+                await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, protection, ct)
+                ? Results.Ok(new { status = "ready", tenant = cloudTenant.Code })
+                : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+    });
 app.MapSessionEndpoints();
 app.MapManufacturerEndpoints();
 app.MapUserEndpoints();

@@ -28,8 +28,10 @@ La viabilidad comercial depende de escala, presupuesto y nivel de servicio. La s
 | D02 | Varias cajas sin nube | Confirmado: independientes; sincronizan y concilian eventos | Sin coordinador local ni base compartida por LAN. Datos comerciales provisionales durante el corte. |
 | D03 | Duración del corte | Configurable; minimizarla | Política versionada por tenant/sucursal/caja, con avisos, límites y escalamiento. Sin cantidad de horas universal. |
 | D04 | Continuidad del servicio | Verificar después y continuar atendiendo | Registrar operaciones/pagos pendientes bajo política de riesgo; separar venta, autorización fiscal y acreditación. |
-| D05 | Escala, nube y presupuesto | A definir | Proveedor, capacidad, SLA y precio mensual quedan abiertos. |
+| D05 | Escala, nube productiva y presupuesto | A definir; desarrollo localizado en D07 | Proveedor productivo, capacidad, SLA y precio mensual quedan abiertos. |
 | D06 | IA/Codex inicial | Aceptada la propuesta: diagnóstico, acciones controladas y cambios revisados | Sin acceso autónomo irrestricto a dinero, fiscalidad, datos ni despliegues. |
+| D07 | Servidor de nube de desarrollo | Confirmado por el usuario: Linux con Docker en 10.10.0.7; cajas/sucursales simuladas en LAN | Laboratorio cloud separado; inventario y aislamiento pendientes antes de desplegar. No equivale a nube pública productiva. |
+| D08 | Protección de la demo | Reafirmado por el usuario: nada de esta evolución puede afectar la demo del 11/12 | Durante esta tarea, sólo documentación en la feature. No modificar main, base, servicios, periféricos ni configuración del entorno de presentación. |
 
 Antes de producción, el PO definirá importes máximos pendientes por caja/cliente, autorizaciones de excepción, tratamiento del crédito excedido y responsabilidad por rechazos. Son parámetros comerciales que no debe inventar el desarrollador.
 
@@ -144,6 +146,25 @@ Cada restauración genera una nueva época de recuperación del tenant en el con
 El procedimiento de restauración debe considerar operaciones que ya se enviaron a bancos o ARCA después del punto recuperado. Pausar los efectos externos, reconstruir/conciliar con el archivo durable de operaciones, las cajas y los proveedores, y reanudarlos tras verificar su identidad. Reproducir jobs desde un backup sin esta comprobación puede duplicar cobros o documentos.
 
 PITR administrado puede restaurar la instancia completa. Recuperar un tenant podría exigir restaurar en un entorno aislado y extraer su base; no prometer PITR individual sin verificar al proveedor. Incluir archivos y claves necesarias para leerlos.
+
+### Laboratorio de nube de desarrollo: 10.10.0.7
+
+Definido por el usuario el 10/12/2026: **10.10.0.7 es el servidor Linux con Docker que representará nuestra nube de desarrollo**. La existencia/configuración del servidor se toma de su indicación; no se realizó conexión ni inventario remoto en esta tarea. Esto resuelve el destino del laboratorio, no el proveedor ni la capacidad de la futura nube productiva.
+
+| Lugar | Papel en el laboratorio | Aislamiento esperado |
+| --- | --- | --- |
+| Linux/Docker 10.10.0.7 | API/web SaaS, workers y persistencia de desarrollo según las fases aprobadas | Proyecto Docker propio, redes/volúmenes/secretos identificados y puertos elegidos después del inventario |
+| PCs de la LAN | Cajas de sucursales simuladas de una empresa/tenant con un único CUIT | Identidad, perfil, journal y periféricos por caja; sin servidor por sucursal |
+| Otro tenant de prueba futuro | Verificar que otra empresa no acceda a la anterior | Datos y credenciales separados, dentro del entorno que se autorice |
+| Entorno actual de La Rústica/main | Demo del 11/12/2026 | No reutilizar sus perfiles, credenciales, servicios o base para experimentar |
+
+Ejemplo de distribución lógica: empresa A/CUIT A → sucursal A1 con cajas 1 y 2, y sucursal A2 con caja 3. Se puede ensayar más de un perfil nuevo en una misma PC, pero eso no acredita independencia física ni sustituye las pruebas multicaja reales. No copiar perfiles ya aprovisionados de la demo.
+
+El acceso por LAN a 10.10.0.7 no reproduce latencia, pérdida ni fallos de Internet. Añadir pruebas acotadas al entorno SaaS: corte de una caja mientras otra sigue conectada; corte de todas las cajas de prueba; nube de prueba caída con Internet disponible; retraso/pérdida de respuestas; reconexión y conciliación de dos sucursales. No aplicar cortes globales a la LAN ni al puesto de presentación.
+
+Antes de desplegar: inventariar versión/distribución Linux, arquitectura, CPU/RAM, almacenamiento libre, Docker, servicios/redes/volúmenes/puertos existentes y destino de respaldos. Definir acceso administrado, DNS de desarrollo y TLS confiable para las cajas. No desactivar validaciones de seguridad del POS para aceptar un certificado.
+
+Usar un proyecto separado, por ejemplo carnicerias-saas-dev; evitar detener Docker globalmente o reutilizar volúmenes y credenciales de otros sistemas del host. La selección del servidor no constituye una migración de carnicerias_test_visual ni una habilitación para crear bases ahora. La topología y las bases del laboratorio se concretarán en su fase, con el alcance autorizado y la protección de la demo verificada.
 
 ## 7. Aprovisionamiento sencillo
 
@@ -323,8 +344,8 @@ Diseñar juntas las interfaces de journal/fiscalidad antes del circuito completo
 
 | Fase | Entrega vertical | Criterio de salida | Riesgo/esfuerzo relativo |
 | --- | --- | --- | --- |
-| P0 — decisiones | Este plan con D01 resuelta y contratos de riesgo/fiscalidad/escala | Relación empresa/CUIT incorporada; completar parámetros de riesgo, D05 y entorno separado de la demo | Medio; identidad resuelta, compromisos comerciales aún pendientes |
-| P1 — viabilidad | API/PDF en Linux y caja con journal que sobrevive reinicio; receptor simulado deduplica | Corte durante escritura, disco lleno y respuesta perdida reproducidos; motor/cifrado local elegidos con evidencia | Alto; comprobar temprano |
+| P0 — decisiones | D01 resuelta, servidor D07 definido y contratos de riesgo/fiscalidad/escala | Completar parámetros de riesgo, D05 e inventario/aislamiento de 10.10.0.7; proteger la demo según D08 | Medio; identidad y destino de desarrollo resueltos, operación/compromisos pendientes |
+| P1 — viabilidad | API/PDF en Linux 10.10.0.7 y caja LAN con journal que sobrevive reinicio; receptor simulado deduplica | Corte durante escritura, disco lleno y respuesta perdida reproducidos; motor/cifrado local elegidos con evidencia | Alto; comprobar temprano |
 | P2 — SaaS online | Operador crea tenant/sucursal/caja; instalador activa; venta online y configuración | Otro tenant no accede a sus datos, archivos o jobs; alta reintentable y restauración verificadas | Alto |
 | P3 — continuidad | Dos cajas independientes venden y sincronizan en laboratorio con efectivo, medios declarados y dobles de integraciones | Reinicio, stock discrepante y pago declarado conservados; conciliación sin borrar hechos. No habilita aún pagos/fiscalidad reales offline | Muy alto |
 | P4 — fiscalidad/pagos | Contingencia apta para piloto, conciliadores y webhooks; terminales comprobados | Pago incierto/rechazado y emisión incierta sin duplicar efectos; validación productiva/fiscal correspondiente | Muy alto; dependencia externa |
@@ -391,6 +412,7 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 ## 16. Migración y protección de la demo
 
 - Conservar main como línea de demo del 11/12 y la feature como diseño/evolución. Preparar servicios desde la línea elegida, sin mezclar prototipos.
+- D08 es una condición obligatoria: no alterar código/builds de main, base, credenciales, dispositivos, puertos ni servicios usados en la presentación. En esta tarea no se accede ni despliega en 10.10.0.7. Cualquier experimento futuro exige aislamiento comprobado; ante riesgo de interferencia, se posterga hasta después de la demo.
 - Git no separa ni restaura la base: checkouts pueden apuntar a carnicerias_test_visual. No aplicar migraciones SaaS antes de la presentación.
 - Este plan no autoriza crear bases ahora. La regla de una sola base de laboratorio sigue vigente; definir y autorizar el entorno posterior para pruebas con varias bases/journal.
 - No llevar datos ficticios de La Rústica como histórico comercial. El piloto real necesita datos autorizados y ambientes separados.
@@ -414,6 +436,6 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 
 ## 18. Próximo punto de decisión
 
-D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. Permanecen pendientes escala/presupuesto y los parámetros de riesgo/contingencia fiscal para el piloto.
+D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. D07 fija 10.10.0.7 como nube de desarrollo y D08 protege la demo. Permanecen pendientes escala/presupuesto productivos, inventario/aislamiento del laboratorio y parámetros de riesgo/contingencia fiscal.
 
 Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. El resultado de este trabajo es un documento de planificación; no se implementó ni desplegó la arquitectura ni se cambiaron los servicios de la demo.

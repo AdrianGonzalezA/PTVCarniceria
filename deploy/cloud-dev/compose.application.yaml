@@ -11,10 +11,12 @@ services:
       ASPNETCORE_URLS: https://+:8443
       CloudTenant__Enabled: "true"
     user: "1000:1000"
-    secrets: [runtime_connection, tenant_resources]
+    secrets: [runtime_connection, tenant_resources, control_api_connection]
     volumes:
       - ./.secrets/aspnet:/run/secrets/aspnet:ro
       - ./.secrets/data-protection:/keys
+      - ./.secrets/tenant-resources:/run/tenant-resources:ro
+      - ./.secrets/tenant-keys:/tenant-keys
       - ./.secrets/tls.pfx:/run/secrets/tls.pfx:ro
       - ./.secrets/tls.crt:/run/secrets/tls.crt:ro
     networks: [db]
@@ -40,8 +42,45 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+  provisioner:
+    image: ${CARNICERIAS_BOOTSTRAP_IMAGE:?Definir la imagen versionada del aprovisionador}
+    container_name: carnicerias-saas-dev-provisioner
+    command: [run-saas-provisioner]
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      CARNICERIAS_SAAS_PROVISIONER_CONNECTION_FILE: /run/secrets/provisioner_connection
+    secrets: [provisioner_connection]
+    volumes:
+      - ./.secrets/provisioner-tenants:/provisioning
+      - ./.secrets/tenant-resources:/resources
+      - ./.secrets/tenant-keys:/tenant-keys
+    networks: [db]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, dotnet, /app/Carnicerias.Bootstrap.dll, probe-saas-provisioner]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
 secrets:
   runtime_connection:
     file: ./.secrets/runtime_connection
   tenant_resources:
     file: ./.secrets/tenant_resources
+  control_api_connection:
+    file: ./.secrets/control_api_connection
+  provisioner_connection:
+    file: ./.secrets/provisioner_connection

@@ -1,6 +1,6 @@
-# Laboratorio SaaS — Carnicerías Torito
+# Laboratorio SaaS — empresas y micrositios
 
-Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito online y enrutamiento de API por empresa operativos; un solo tenant/base real autorizado. No es una versión productiva.
+Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa y micrositios operativos. No es una versión productiva.
 
 ## Estado disponible para probar
 
@@ -49,18 +49,18 @@ El portal de Chrome usa un certificado propio de laboratorio. Puede requerir ace
 | Host / acceso | RI-VM, `usuario@10.10.0.7:22`, llave local existente |
 | Directorio privado | `/home/usuario/carnicerias-saas-dev`, modo 0700 |
 | Proyecto Docker | `carnicerias-saas-dev` |
-| Contenedores | `carnicerias-saas-dev-db`, `carnicerias-saas-dev-api` |
+| Contenedores | `carnicerias-saas-dev-db`, `carnicerias-saas-dev-api`, `carnicerias-saas-dev-provisioner` |
 | Base / volumen | `carnicerias_saas_dev` / `carnicerias-saas-dev-pgdata` |
 | Red | `carnicerias-saas-dev-net`, bridge propio |
 | SQL | Sólo loopback Linux `127.0.0.1:55434`; por túnel SSH desde otro equipo |
 | PostgreSQL | 18.7 bookworm, digest fijado en Compose; montaje v18 en `/var/lib/postgresql` |
 | Roles SQL | Owner para migraciones y `carnicerias_saas_app` para ejecución, sin superusuario, crear bases ni roles; runtime sin DDL y sólo lectura sobre el vínculo tenant/empresa |
-| Recursos | DB 512 MiB/0,5 CPU; API 512 MiB/0,5 CPU; sin swap adicional |
+| Recursos | DB/API/worker: cada uno 512 MiB y 0,5 CPU, sin swap adicional |
 | API | Usuario 1000, filesystem de sólo lectura, sin capabilities, no-new-privileges, temporales limitados |
 | Claves | `.secrets/data-protection`, persistentes por tenant; tickets ARCA cifrados en `/keys/wsaa-tickets` |
 | Credenciales SQL/TLS | Archivos privados del servidor; no variables de entorno con contraseñas ni valores en Compose |
-| Artefacto desplegado | `9ff7d365cfe27c0c1fe67620a0b44ca61a0f1b3c9b2a630f923fe735b8174ee3` |
-| Imagen API | `carnicerias/saas-api:9ff7d365cfe2` |
+| Artefacto desplegado | `59b08f8b20646c83490d979795745f41141e3fba6a539ab010434d06f9f795ce` |
+| Imagen API | `carnicerias/saas-api:59b08f8b2064` |
 
 El servidor compartido tiene 2 CPU y aproximadamente 5,8 GiB de RAM. Los límites sirven para el laboratorio; no son capacidad comercial. No ejecutar compilaciones pesadas allí durante la preparación de la demo. .NET y Angular se publicaron desde Windows en carpetas de salida independientes.
 
@@ -116,7 +116,7 @@ Procedimiento: cerrar ambas cajas de Torito, renovar con el despliegue controlad
 
 Los avisos de dependencias se evaluaron en [el registro de revisión](../../documentacion/desarrollo/revision-dependencias-saas-2026-12-10.md). No se actualizaron instalaciones compartidas con la demo.
 
-Pendiente: alta y validación real de un segundo tenant/base, selector multiempresa del portal, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
+Pendiente: separación física del control, réplicas/balanceador con coordinación distribuida, dominios propios, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Superadmin, provisión, micrositios y segunda base ya están implementados y verificados en laboratorio. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
 
 ## Historial
 
@@ -131,7 +131,7 @@ El nombre acentuado de la aplicación generaba un User-Agent que Electron conver
 
 Se reprodujo el fallo exacto en Chromium sin ventana, cargando documento, módulo y fetch a API simulada. La prueba versionada protocol-user-agent-smoke.cjs falla con --raw-agent y pasa aplicando la normalización; no inspecciona DOM ni ventanas del usuario. 152 pruebas nativas y compilación aprobadas. Se actualizó sólo la salida nativa Torito y se volvió a iniciar Centro después de que el usuario cerró la ventana blanca. Aceptación visual a cargo del usuario. Main y los servicios de la demo se conservan.
 
-## Directorio persistente — 10/12/2026
+## Historial: directorio persistente — 10/12/2026
 
 Torito tiene un registro en `saas_control.tenant_directory`, dentro de la única base Linux autorizada. Identifica tenant, empresa, código, nombre y CUIT emisor; contiene referencias lógicas a recursos, versión de esquema, estado técnico, revisión y fechas. No almacena conexiones, claves ni certificados. El CUIT queda ligado a esta identidad; cambiarlo desde configuración fiscal devuelve 409 sin guardar. No define políticas comerciales de suscripción.
 
@@ -143,7 +143,7 @@ La API compara estado, referencias esperadas, empresa activa, vínculo, CUIT y m
 
 Evidencia: 223 pruebas C#, publicación API/Bootstrap Linux, registro/reintento y rechazo de conflicto, lectura runtime de esquema/directorio y denegación de INSERT/UPDATE/DELETE, admin/cajeros, rechazo de cambio CUIT, catálogo de 122 productos/siete categorías y aislamiento entre sucursales. Sin llamadas externas ni ventas/emisiones/reintegros de validación. Los 17 contenedores anteriores mantienen identidad, estado, inicio y reinicios. La caja abierta no se cerró ni se relanzó.
 
-Release activa: `carnicerias/saas-api:5f634ef818b3`; artefacto `release-20261210-04.tar.gz`, SHA-256 `5f634ef818b3e66c6981616bd8d82409f202f83cd2dedcce230ee9845debf375`. Certificado, claves y credenciales se conservaron. Respaldo previo: `backups/torito-20261210T153804Z.dump`, índice verificado y paquete privado de claves; restauración real/automatización pendientes. Evidencia adicional del host: `directory-sql-verification.json` y `directory-http-verification.json`.
+Release al cerrar ese incremento: `carnicerias/saas-api:5f634ef818b3`; artefacto `release-20261210-04.tar.gz`, SHA-256 `5f634ef818b3e66c6981616bd8d82409f202f83cd2dedcce230ee9845debf375`. Certificado, claves y credenciales se conservaron. Respaldo previo: `backups/torito-20261210T153804Z.dump`, índice verificado y paquete privado de claves; restauración real/automatización pendientes. Evidencia adicional del host: `directory-sql-verification.json` y `directory-http-verification.json`.
 
 Verificación repetible, sólo en el Linux y entorno autorizados:
 
@@ -156,7 +156,7 @@ Estos scripts usan archivos privados existentes sin imprimir credenciales; prueb
 
 La primera ejecución falló antes de sustituir la API: EF interpretaba llaves de regex del DDL como formato compuesto. La herramienta ahora envía ese recurso estático mediante DbCommand literal; los valores variables siguen parametrizados. Se repitió el despliegue con éxito. La recuperación restaura la imagen anterior si la validación o arranque falla o agota su tiempo; se revisó el código, sin inyectar caídas en la instancia usada por el usuario. Ver [checklist del incremento](../../tasks/saas-directorio-tenants-todo.md).
 
-## Enrutamiento de API R1 — 10/12/2026
+## Historial: enrutamiento de API R1 — 10/12/2026
 
 Ruta canónica: `/tenants/TORITO/api/...`. La API valida código, busca el registro central con conexión de control independiente y resuelve sólo recursos de la allowlist privada `.secrets/tenant_resources`, montada como secreto. `CloudTenant__RoutingEnabled=true` y `CloudTenant__ResourcesFile=/run/secrets/tenant_resources` activan el modo. La allowlist contiene referencias y ubicaciones del servidor, sin contraseñas. Los secretos se leen al construir el router; cambios requieren despliegue/reinicio controlado. Un recurso inválido o compartido con otra empresa no recurre a otra conexión.
 
@@ -172,8 +172,56 @@ Health global `/api/health/ready` comprueba control; el campo tenant identifica 
 
 Evidencia: 255 tests C#, 40 requests concurrentes con dos configuraciones sin conexión SQL, pruebas de discriminador/cookies y handler HTTP, arranque legado Development con validación de dependencias y conexión ficticia sin abrir. HTTP Linux: login/catálogo/fiscal en raíz y ruta explícita; cookies y logout, rechazo de manipulación/reenvío entre rutas, empresa distinta/terminal inválido y scopes Centro/Norte; 12 health concurrentes. Los otros 17 contenedores siguen iguales. Sin inspección de UI, ventas, emisiones ni llamadas de proveedores.
 
-Release activa: `carnicerias/saas-api:6a64df4f2a81`, artefacto `release-20261210-05.tar.gz`, SHA-256 `6a64df4f2a81d468c84b5362ac54fb957c508840a1ab2bce72ef92d8b49d52ef`. Respaldo previo `backups/torito-20261210T161313Z.dump` y claves privadas, índice verificado; restauración real/automatización pendientes. Evidencia `routing-http-verification.json`. Repetir en Linux: `python3 verify-routing-http.py`. Ver [contrato, pruebas y límites R1](../../tasks/saas-enrutamiento-todo.md).
+Release al cerrar ese incremento: `carnicerias/saas-api:6a64df4f2a81`, artefacto `release-20261210-05.tar.gz`, SHA-256 `6a64df4f2a81d468c84b5362ac54fb957c508840a1ab2bce72ef92d8b49d52ef`. Respaldo previo `backups/torito-20261210T161313Z.dump` y claves privadas, índice verificado; restauración real/automatización pendientes. Evidencia `routing-http-verification.json`. Repetir en Linux: `python3 verify-routing-http.py`. Ver [contrato, pruebas y límites R1](../../tasks/saas-enrutamiento-todo.md).
 
 **R2 pendiente:** prueba real con dos bases, separación física del control plane, provisión de nuevos tenants/secretos, selector del portal, instalador, métricas, balanceador y coordinación distribuida. No se creó otra empresa/base. Control y Torito comparten físicamente la única base autorizada; su caída afecta al directorio. El enrutamiento implementado permite resolver recursos distintos, pero no demuestra aislamiento real entre dos bases aún.
 
 Referencias del diseño: [EF Core multitenancy y duración del contexto](https://learn.microsoft.com/en-us/ef/core/miscellaneous/multitenancy), [Data Protection y aislamiento de aplicaciones](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0). No se agregaron paquetes ni se recompilaron binarios nativos/portal compartidos con la demo.
+
+
+## Superadmin, provisión y micrositios — estado actual 10/12/2026
+
+| Acceso | Uso | Credenciales privadas en Windows |
+| --- | --- | --- |
+| [Superadmin](https://10.10.0.7:18444/superadmin) | Alta de empresas y consulta de su estructura | .local-backups/clouddev/.secrets/acceso-superadmin-saas.txt |
+| [Torito](https://10.10.0.7:18444/empresas/TORITO/) | Administración propia de Torito | acceso-torito.txt en la misma carpeta |
+| [PILOTO](https://10.10.0.7:18444/empresas/PILOTO/) | Empresa ficticia de prueba, administración propia | acceso-piloto-saas.txt en la misma carpeta |
+
+Cada nueva empresa nace sin sucursales/cajas, productos ni integraciones heredadas. Su administrador crea la primera sucursal al ingresar y las restantes/cajas en Organización. PILOTO ya tiene Centro y Norte, una Caja 1 en cada una, creadas durante la prueba con su administrador. Su contraseña actual se conserva en el archivo privado; no usar la inicial de la solicitud. No se emitieron ventas ni comprobantes para validar.
+
+API y Bootstrap activos: 59b08f8b2064. Paquete release-20261210-08.tar.gz, SHA-256 59b08f8b20646c83490d979795745f41141e3fba6a539ab010434d06f9f795ce. Artefactos nativos de Torito y perfiles congelados conservados. Sin reiniciar/cerrar la ventana del usuario.
+
+### Recursos y permisos nuevos
+
+- El directorio central sigue en carnicerias_saas_dev. Control privado en saas_operator; la API comercial no puede leerlo. ControlAPI usa carnicerias_saas_control_api sin DDL ni acceso comercial; worker usa carnicerias_saas_provisioner con CREATEDB/CREATEROLE, NOINHERIT y sin superusuario. Preparación rechaza membresías ajenas antes de conceder permisos.
+- Nueva base carnicerias_t_UUID, roles ct_UUID_owner/app y marcador de propiedad por tenant. CREATE DATABASE inicialmente ALLOW_CONNECTIONS false, después ACL privadas y habilitación. No se aceptan nombres SQL desde formularios, no se reutilizan bases con objetos ajenos y no hay DROP/reset automático.
+- Secretos inmutables bajo .secrets/provisioner-tenants/UUID, manifiestos dinámicos .secrets/tenant-resources/UUID.json, claves .secrets/tenant-keys/UUID. Directorios 0700; contraseñas/DSN privadas. API monta recursos sólo lectura y keyrings para su operación. Nuevos tenants publicados sin reiniciar la API.
+- El worker es un servicio separado, sin socket Docker ni credenciales owner del control, con límites de recursos. Su healthcheck ejecuta probe-saas-provisioner: heartbeat reciente, directorios esperados, consulta real de cola y permisos mínimos. El heartbeat de lote tiene el límite de cinco minutos descrito en la arquitectura; carga masiva no ensayada.
+- prepare-saas-control.py crea esquema/cuenta inicial sólo si faltan; no restablece passwords. Deploys existentes verifican Torito con show-cloud-tenant sin volver a sembrar su organización. Mantienen el sobre cifrado inicial. La rotación de integraciones continúa siendo una operación separada.
+
+### Despliegue y recuperación
+
+Transferir también compose.application.yaml, deploy-application.py y prepare-saas-control.py versionados. El despliegue configura las nuevas rutas y recursos, exige readiness Torito, HTML de micrositio y worker saludable/probe antes de aceptar. Si falla tras actualizar imágenes, restaura la imagen anterior de API; conserva el worker anterior si aún no comenzó su actualización, o restaura su imagen y contrato de healthcheck anterior si ya fue reemplazado. Revisión estática y cinco pruebas del handler real con CLI simulada, incluyendo worker previo sin sonda o con NONE; no se provocó caída de la instancia en uso. No revierte migraciones ni restaura un backup antiguo automáticamente.
+
+CARNICERIAS_LAB_START_PROVISIONER=false detiene y verifica detenido el worker normal antes de las pruebas exclusivas de interrupción/recuperación. En operación normal omitir esa variable: el worker procesa altas pendientes. No ejecutar recover contra el worker normal activo ni repetir esas mutaciones después de la validación inicial.
+
+### Evidencia y verificación
+
+276 tests C#, 366 web, ESLint de archivos modificados, build web y publicaciones Linux aprobados. Se corrigió el reemplazo del base href minificado y se añadió regresión; los micrositios cargan HTML/assets por HTTP. La prueba de POS ahora exige ocultar el ID interno y conservar Ticket interno no fiscal, según el comportamiento solicitado. Warnings existentes de presupuestos CSS/CommonJS no bloqueantes; sin nuevas dependencias.
+
+Pruebas reales Torito/PILOTO: reserva e idempotencia concurrentes, conflictos antes de DDL, dos workers/un trabajo, interrupción con base cerrada y recuperación conservando OID/secretos, rechazo de adopción de objetos, CONNECT y sesiones/credenciales cruzadas rechazados. Administrador crea 2 sucursales y 2 cajas; estructura Superadmin sin credenciales. Cambio de contraseña y organización sobreviven reanudación. Tenant no disponible devuelve 503 sin afectar al otro. No hay fallback a otra base. Regresión Torito mantiene catálogo, fiscal y scopes. Los 17 contenedores preexistentes mantienen ID/estado/inicio/reinicios.
+
+Evidencia privada Linux: saas-superadmin-verification.json, saas-superadmin-final-verification.json y routing-http-verification.json. Esta última corresponde a regresión Torito; su campo secondDatabaseTested=false no representa la prueba separada de PILOTO. Verificación posterior no destructiva de instalación, salvo creación de nuevos respaldos al ejecutar finish:
+
+```sh
+python3 verify-saas-superadmin.py verify
+python3 verify-saas-superadmin.py finish
+python3 verify-routing-http.py
+python3 test-deploy-recovery.py
+```
+
+verify reconoce la validación inicial persistida y comprueba health; las pruebas mutables completas de enqueue/recover/verify se ejecutaron durante el alta inicial autorizada. No son una batería para ejecutar en una base productiva. Aceptación visual del portal y periféricos pendiente del usuario; no se inspeccionaron ventanas.
+
+Respaldos finales: backups/torito-20261210T174535Z.dump, backups/piloto-20261210T174535Z.dump y backups/saas-keys-20261210T174535Z.tar.gz, archivos privados con TOC verificado. Restauración real, automatización, roles globales y copia externa requieren un procedimiento ensayado; no se afirma recuperabilidad productiva.
+
+Contrato detallado y límites: [Superadmin y micrositios](../../documentacion/arquitectura/superadmin-saas-y-micrositios.md). Main/origin/main se conservan en 6693dfd para la demo; estas capacidades pertenecen a la feature.

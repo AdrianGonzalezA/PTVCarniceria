@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Despliega una release compilada de Torito en el laboratorio Linux autorizado."""
-import hashlib, json, os, pathlib, platform, secrets, socket, subprocess, sys, tarfile, uuid
+import hashlib, json, os, pathlib, platform, secrets, socket, subprocess, sys, tarfile, time, uuid
 ROOT = pathlib.Path("/home/usuario/carnicerias-saas-dev")
 def require(condition, message):
     if not condition: raise SystemExit(message)
@@ -36,6 +36,21 @@ if not release.exists():
 else:
     require((release / ".artifact").read_text() == digest, "Release sin marca")
 require(not release.is_symlink(), "Release no confiable")
+def worker_state():
+    result = subprocess.run(["docker", "inspect", "carnicerias-saas-dev-provisioner"], text=True, capture_output=True)
+    if result.returncode: return None
+    item = json.loads(result.stdout)[0]
+    labels = item["Config"].get("Labels") or {}
+    require(labels.get("com.docker.compose.project") == "carnicerias-saas-dev" and labels.get("com.docker.compose.service") == "provisioner", "Worker ajeno al proyecto")
+    return item
+start_provisioner = os.environ.get("CARNICERIAS_LAB_START_PROVISIONER", "true") == "true"
+old_worker = worker_state()
+previous_worker_running = bool(old_worker and old_worker["State"]["Running"])
+if not start_provisioner and previous_worker_running:
+    run(["docker", "stop", "--time", "15", "carnicerias-saas-dev-provisioner"], timeout=30)
+if not start_provisioner:
+    stopped = worker_state()
+    require(not stopped or not stopped["State"]["Running"], "El worker normal debe estar detenido en modo de prueba")
 seed_image = "carnicerias/saas-bootstrap:" + digest[:12]
 api_image = "carnicerias/saas-api:" + digest[:12]
 for target, image in (("bootstrap", seed_image), ("api", api_image)):
@@ -65,11 +80,16 @@ base_command = ["docker", "run", "--rm", "--user", "1000:1000",
     "--read-only", "--tmpfs", "/tmp:rw,nosuid,noexec,size=128m,mode=1777",
     "-v", str(release) + ":/release:ro",
     "-e", "CARNICERIAS_CLOUD_OWNER_CONNECTION_FILE=/private/owner_connection"]
-print("Aprovisionando empresa y catálogos", flush=True)
-print(run(base_command + ["-v", str(private) + ":/private",
-    "-e", "CARNICERIAS_CLOUD_ADMIN_PASSWORD_FILE=/private/admin_password",
-    "-e", "CARNICERIAS_CLOUD_CASHIER_PASSWORD_FILE=/private/cashier_password",
-    seed_image, "seed-cloud-lab", "/release/catalog.json", "/private/installation.json"], timeout=180))
+if (private / "installation.json").exists():
+    print("Verificando Torito sin resembrar configuración ni credenciales", flush=True)
+    print(run(base_command + ["-v", str(private) + ":/private:ro", seed_image,
+        "show-cloud-tenant", "/private/installation.json"], timeout=60))
+else:
+    print("Aprovisionando empresa y catálogos", flush=True)
+    print(run(base_command + ["-v", str(private) + ":/private",
+        "-e", "CARNICERIAS_CLOUD_ADMIN_PASSWORD_FILE=/private/admin_password",
+        "-e", "CARNICERIAS_CLOUD_CASHIER_PASSWORD_FILE=/private/cashier_password",
+        seed_image, "seed-cloud-lab", "/release/catalog.json", "/private/installation.json"], timeout=180))
 installation = json.loads((private / "installation.json").read_text())
 target_terminal = installation["terminals"][0]["terminalId"]
 require(installation["code"] == "TORITO" and len(installation["terminals"]) == 2, "Instalación inesperada")
@@ -93,7 +113,7 @@ for schema in business_schemas:
     sql += "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA " + schema + " TO carnicerias_saas_app;\n"
     sql += "GRANT USAGE,SELECT,UPDATE ON ALL SEQUENCES IN SCHEMA " + schema + " TO carnicerias_saas_app;\n"
     sql += "ALTER DEFAULT PRIVILEGES FOR ROLE carnicerias_saas_owner IN SCHEMA " + schema + " GRANT SELECT,INSERT,UPDATE,DELETE ON TABLES TO carnicerias_saas_app;\n"
-sql += "GRANT USAGE ON SCHEMA saas_control TO carnicerias_saas_app; GRANT SELECT ON ALL TABLES IN SCHEMA saas_control TO carnicerias_saas_app;\n"
+sql += "GRANT USAGE ON SCHEMA saas_control TO carnicerias_saas_app; GRANT SELECT ON TABLE saas_control.tenant_installations, saas_control.tenant_directory TO carnicerias_saas_app;\n"
 sql += 'GRANT SELECT ON TABLE public."__EFMigrationsHistory" TO carnicerias_saas_app;\n'
 # El directorio ya existe antes de conceder SELECT al runtime.
 run(["docker", "exec", "-i", "carnicerias-saas-dev-db", "psql", "-U", "postgres", "-d", "carnicerias_saas_dev", "-q", "-v", "ON_ERROR_STOP=1"], input=sql)
@@ -124,6 +144,8 @@ if renew_tls:
     os.replace(private / (renewal + ".pfx"), private / "tls.pfx")
 os.chmod(private / "tls.pfx", 0o400)
 os.chmod(private / "tls.crt", 0o400)
+print("Preparando control y aprovisionador SaaS", flush=True)
+print(run(["python3", str(ROOT / "prepare-saas-control.py"), seed_image], timeout=180))
 config = private / "aspnet"
 config.mkdir(mode=0o700, exist_ok=True)
 os.chmod(config, 0o700)
@@ -168,6 +190,10 @@ values = {
     "CloudTenant__DirectoryEnabled": "true",
     "CloudTenant__RoutingEnabled": "true",
     "CloudTenant__ResourcesFile": "/run/secrets/tenant_resources",
+    "CloudTenant__DynamicResourcesDirectory": "/run/tenant-resources",
+    "CloudTenant__DynamicKeysDirectory": "/tenant-keys",
+    "SaasOperator__Enabled": "true",
+    "SaasOperator__ConnectionStringFile": "/run/secrets/control_api_connection",
     "Kestrel__Certificates__Default__Path": "/run/secrets/tls.pfx",
     "Kestrel__Certificates__Default__Password": secret("tls_password")
 }
@@ -182,21 +208,61 @@ for name, value in values.items():
     os.replace(temporary, path)
     config_changed = True
 previous_application = (ROOT / "application.env").read_text() if (ROOT / "application.env").exists() else None
-(ROOT / "application.env").write_text("CARNICERIAS_API_IMAGE=" + api_image + "\n")
+(ROOT / "application.env").write_text("CARNICERIAS_API_IMAGE=" + api_image + "\nCARNICERIAS_BOOTSTRAP_IMAGE=" + seed_image + "\n")
 compose = ["docker", "compose", "--project-directory", str(ROOT), "--env-file", str(ROOT / "application.env"),
     "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.application.yaml")]
 print("Iniciando API HTTPS", flush=True)
 restart = ["--force-recreate"] if renew_tls or config_changed else []
+worker_update_started = False
 try:
     run(compose + ["config", "--quiet"])
     print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150"] + restart + ["api"], timeout=180))
     print(run(["docker", "exec", "carnicerias-saas-dev-api", "curl", "--fail", "--silent",
         "--cacert", "/run/secrets/tls.crt", "https://localhost:8443/tenants/TORITO/api/health/ready"], timeout=30))
+    run(["docker", "exec", "carnicerias-saas-dev-api", "curl", "--fail", "--silent", "--output", "/dev/null",
+        "--cacert", "/run/secrets/tls.crt", "https://localhost:8443/empresas/TORITO/"], timeout=30)
+    if start_provisioner:
+        worker_update_started = True
+        print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150", "provisioner"], timeout=180))
+        run(["docker", "exec", "carnicerias-saas-dev-provisioner", "dotnet", "/app/Carnicerias.Bootstrap.dll", "probe-saas-provisioner"], timeout=30)
+    else:
+        stopped = worker_state()
+        require(not stopped or not stopped["State"]["Running"], "Worker activo durante prueba exclusiva")
+        print("Aprovisionador detenido para verificación exclusiva de recuperación.", flush=True)
 except (SystemExit, subprocess.TimeoutExpired):
+    failed_worker = worker_state()
+    if worker_update_started and failed_worker and failed_worker["State"]["Running"]:
+        run(["docker", "stop", "--time", "15", "carnicerias-saas-dev-provisioner"], timeout=30)
     if previous_application is not None:
-        (ROOT / "application.env").write_text(previous_application)
+        restored = previous_application
+        if "CARNICERIAS_BOOTSTRAP_IMAGE=" not in restored:
+            restored += "\nCARNICERIAS_BOOTSTRAP_IMAGE=" + seed_image + "\n"
+        (ROOT / "application.env").write_text(restored)
         print("Restaurando imagen anterior de la API", flush=True)
         run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150", "--force-recreate", "api"], timeout=180)
+        if previous_worker_running and start_provisioner and worker_update_started:
+            # Preserve the old image and its health contract, including versions without a probe.
+            health = old_worker["Config"].get("Healthcheck")
+            has_probe = bool(health and health.get("Test") and health["Test"][0] != "NONE")
+            converted = {"test": health["Test"]} if has_probe else {"disable": True}
+            if has_probe:
+                for source, target in (("Interval", "interval"), ("Timeout", "timeout"), ("StartPeriod", "start_period"), ("StartInterval", "start_interval")):
+                    if health.get(source): converted[target] = str(health[source]) + "ns"
+                if health.get("Retries"): converted["retries"] = health["Retries"]
+            recovery = ROOT / "worker-rollback.compose.json"
+            recovery.write_text(json.dumps({"services": {"provisioner": {"image": old_worker["Config"]["Image"], "healthcheck": converted}}}))
+            try:
+                wait_args = ["--wait", "--wait-timeout", "150"] if has_probe else []
+                run(compose + ["-f", str(recovery), "up", "-d", "--no-deps"] + wait_args + ["--force-recreate", "provisioner"], timeout=180)
+                if not has_probe:
+                    recovered_id = None
+                    for attempt in range(6):
+                        restored_worker = worker_state()
+                        require(restored_worker and restored_worker["State"]["Running"] and restored_worker["RestartCount"] == 0, "Worker anterior sin sonda no permanece en ejecución")
+                        if recovered_id is None: recovered_id = restored_worker["Id"]
+                        require(restored_worker["Id"] == recovered_id, "Worker reemplazado durante recuperación")
+                        if attempt < 5: time.sleep(1)
+            finally: recovery.unlink(missing_ok=True)
     raise
 print(json.dumps({"tenant":"TORITO", "url":"https://10.10.0.7:18444", "image":api_image, "artifact":digest,
     "branches":[t["branchName"] for t in installation["terminals"]], "terminals":len(installation["terminals"])}))

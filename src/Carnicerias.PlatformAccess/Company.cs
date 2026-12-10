@@ -18,6 +18,12 @@ public sealed class Company
         IsActive = true;
     }
 
+    public static Company CreateWithId(Guid id, string name, string code)
+    {
+        if (id == Guid.Empty) throw new ArgumentException("Company identity is required.", nameof(id));
+        return new Company(name, code) { Id = id };
+    }
+
     public Guid Id { get; private set; }
 
     public string Name { get; private set; }

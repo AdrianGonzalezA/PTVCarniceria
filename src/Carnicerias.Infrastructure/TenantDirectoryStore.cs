@@ -43,13 +43,29 @@ public sealed class TenantDirectoryStore(PlatformAccessDbContext db)
             cancellationToken);
     }
 
-    public async Task<TenantDirectoryEntry> RegisterVerifiedAsync(TenantDirectoryRegistration registration,
+    public Task<TenantDirectoryEntry> RegisterVerifiedAsync(TenantDirectoryRegistration registration,
         DateTimeOffset now, CancellationToken cancellationToken = default)
+        => RegisterCoreAsync(registration, now, true, cancellationToken);
+
+    public async Task<TenantDirectoryEntry> RegisterFromVerifiedInstallationAsync(PlatformAccessDbContext installation,
+        TenantDirectoryRegistration registration, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(installation);
+        var local = new TenantDirectoryStore(installation);
+        await local.VerifyInstallationAsync(registration, cancellationToken);
+        var entry = await local.FindByIdAsync(registration.TenantId, cancellationToken);
+        if (entry is null || !TenantDirectoryBinding.MatchesRegistration(entry.Registration, registration))
+            throw new InvalidOperationException("TENANT_DIRECTORY_BINDING_MISMATCH");
+        return await RegisterCoreAsync(registration, now, false, cancellationToken);
+    }
+
+    private async Task<TenantDirectoryEntry> RegisterCoreAsync(TenantDirectoryRegistration registration,
+        DateTimeOffset now, bool verifyLocal, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(registration);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(1128352846,1413829716);", cancellationToken);
-        await VerifyInstallationAsync(registration, cancellationToken);
+        if (verifyLocal) await VerifyInstallationAsync(registration, cancellationToken);
         var existing = await FindAsync(SelectColumns + " WHERE \"TenantId\"=@identity FOR UPDATE",
             new NpgsqlParameter("identity", registration.TenantId), cancellationToken);
         var next = existing is null

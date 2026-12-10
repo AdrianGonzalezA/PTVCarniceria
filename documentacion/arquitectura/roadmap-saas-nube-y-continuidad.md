@@ -2,7 +2,7 @@
 
 **Fecha:** 10/12/2026. **Rama:** feature/ArquitecturaNubeSASS.
 
-**Estado:** plan de evolución con primer laboratorio online Torito desplegado el 10/12. API compartida multiempresa, instalador y continuidad offline pendientes; sin certificación productiva.
+**Estado:** plan de evolución con primer laboratorio online Torito desplegado el 10/12. API compartida, Superadmin, base por empresa y micrositios verificados con Torito/PILOTO. Instalador y continuidad offline pendientes; sin certificación productiva.
 
 **Continuidad elegida:** cajas independientes durante el corte, sincronización posterior y eventos de conciliación.
 
@@ -439,7 +439,7 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 
 D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. D07 fija 10.10.0.7 como nube de desarrollo y D08 protege la demo. Inventario/aislamiento inicial verificados en D09. Permanecen pendientes escala/presupuesto productivos y parámetros de riesgo/contingencia fiscal.
 
-Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. Torito ya tiene base, API/portal Linux y dos cajas aprovisionadas. La API compartida multiempresa, el instalador y el journal siguen pendientes. No se cambiaron los servicios de la demo.
+Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. Torito ya tiene base, API/portal Linux y dos cajas aprovisionadas. La API compartida, el alta de empresas con base propia y sus micrositios ya se verificaron; el instalador y el journal siguen pendientes. No se cambiaron los servicios de la demo.
 
 ## Actualización del 10/12/2026 — infraestructura inicial
 
@@ -453,7 +453,7 @@ Se desplegaron API y portal HTTPS con base propia, 122 productos, siete categor�
 
 Evidencia: 194 pruebas C#, 149 nativas, builds Linux/web y pruebas HTTP de catálogo/login/aislamiento; carga de PFX en Linux y conexión Chromium sin ventanas. Detalle, límites y accesos en el [laboratorio Torito](../../deploy/cloud-dev/README.md). No se emitieron ventas/comprobantes ni pagos de prueba para validar; no hubo inspección visual. La base Windows sólo se inició para lectura autorizada de catálogos. Main sigue protegido.
 
-**P1 sigue parcial:** este primer tenant usa una instancia dedicada para comprobar operación online en Linux. En el primer despliegue todavía no había directorio/enrutamiento multiempresa ni API compartida entre varias bases, balanceador/réplicas, journal offline o instalador. Es un paso transitorio, no un cambio de la recomendación de aplicación compartida. Próxima capacidad: directorio de tenants e identidad/enrutamiento autenticado antes de aprovisionar un segundo tenant; después persistencia local y sincronización. Pruebas con otro tenant/base requieren el alcance específico autorizado.
+**Estado histórico del primer despliegue (superado parcialmente por los incrementos siguientes):** este primer tenant usa una instancia dedicada para comprobar operación online en Linux. En el primer despliegue todavía no había directorio/enrutamiento multiempresa ni API compartida entre varias bases, balanceador/réplicas, journal offline o instalador. Es un paso transitorio, no un cambio de la recomendación de aplicación compartida. Próxima capacidad: directorio de tenants e identidad/enrutamiento autenticado antes de aprovisionar un segundo tenant; después persistencia local y sincronización. Pruebas con otro tenant/base requieren el alcance específico autorizado.
 
 Los avisos de dependencias existentes se registraron con exposición y revisión posterior a la demo. La aceptación visual, periféricos y operación fiscal/pagos externos quedan al usuario; la aprobación productiva requiere los controles del roadmap.
 
@@ -469,4 +469,13 @@ Implementadas rutas canónicas `/tenants/{CODE}/api`, resolución central con al
 
 255 tests C# y pruebas HTTP de Torito aprobadas; concurrencia con dos configuraciones sin abrir bases adicionales. DP/WSAA e integraciones salientes aislados por tenant; Clover bloqueado hasta adaptar callback y MP requiere entrega por ruta/cuenta correcta. Release05 desplegada en Linux; main, datos, servicios y binarios de demo intactos. Detalle en [R1](../../tasks/saas-enrutamiento-todo.md) y runbook.
 
-Esto completa R1 de API y reemplaza ese pendiente del apartado anterior. R2 conserva pruebas reales de segundo tenant/base (autorización específica), control plane independiente, provisión, selector del portal e instalador, y réplicas. El journal offline sigue sin implementar. La única base autorizada sigue compartiendo control/Torito; no se afirma haber validado dos empresas reales.
+Estado al cerrar R1 (anterior a Superadmin): R2 conservaba pruebas reales de segundo tenant/base (autorización específica), control plane independiente, provisión, selector del portal e instalador, y réplicas. El journal offline sigue sin implementar. La única base autorizada sigue compartiendo control/Torito; no se afirma haber validado dos empresas reales.
+
+
+## Actualización Superadmin y micrositios — 10/12/2026
+
+El usuario autorizó bases independientes para nuevas empresas dentro del mismo PostgreSQL SaaS Linux. Superadmin crea la empresa y su administrador inicial; cada administrador crea sucursales/cajas desde su micrositio /empresas/CODIGO/. No se duplican aplicaciones por empresa y se prevé registro de dominios propios futuro, todavía pendiente.
+
+Desplegados API, portal y worker con roles y recursos separados. PILOTO es el segundo tenant real, con base propia; su administrador creó dos sucursales y una caja por sucursal. Probados aislamiento de sesiones/credenciales/CONNECT, alta concurrente, reintento tras interrupción, rechazo de adopción de objetos y conservación de contraseña/estructura. 276 tests C# y 366 web aprobados. Nueva empresa sin integraciones heredadas ni ventas de validación. Main se mantiene en 6693dfd.
+
+Este incremento completa alta de tenants, portal y prueba entre dos bases. P1 continúa parcial: control aún comparte físicamente la base de Torito; faltan separación de control, réplicas/coordinación, restauración ensayada, instalador y journal offline. No cambia la evaluación productiva ni los parámetros pendientes del PO. Detalle: [Superadmin y micrositios](superadmin-saas-y-micrositios.md).

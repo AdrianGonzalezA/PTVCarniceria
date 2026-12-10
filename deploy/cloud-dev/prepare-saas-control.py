@@ -67,4 +67,3 @@ GRANT INSERT,UPDATE ON saas_control.tenant_directory TO carnicerias_saas_provisi
 require(sql("SELECT has_table_privilege('carnicerias_saas_app','saas_operator.operator_users','SELECT') OR has_table_privilege('carnicerias_saas_app','saas_operator.operator_sessions','SELECT') OR has_table_privilege('carnicerias_saas_app','saas_operator.tenant_provisioning_jobs','SELECT')")=='f','Se expusieron tablas de control al rol comercial')
 require(sql("SELECT has_table_privilege('carnicerias_saas_control_api','platform_access.users','SELECT') OR has_table_privilege('carnicerias_saas_provisioner','platform_access.users','SELECT')")=='f','Control o worker heredaron acceso comercial')
 print('Control SaaS preparado con roles separados; credenciales privadas conservadas.')
-

@@ -66,3 +66,8 @@ Pruebas HTTP/SQL sólo sobre Torito y datos de control propios. Sin ventas, cobr
 El primer intento detectó FormatException por llaves de regex al ejecutar el DDL con formateo de EF; se corrigió con DbCommand literal antes de reemplazar la API. Release válida: 5f634ef818b3. La recuperación de imagen ante fallo/timeout se revisó estáticamente; no se provocó una caída del servicio para comprobarla. Detalle y verificación repetible en el runbook del laboratorio. R1 se completó después en el [incremento de enrutamiento](saas-enrutamiento-todo.md); R2 sigue abierto.
 
 Actualización R1: API con rutas de tenant, conexión/claves por request y cookies ligadas a tenant desplegada el 10/12. Ver checklist específico. Pruebas reales con un segundo tenant/base y réplicas siguen pendientes; no se crean bases adicionales implícitamente.
+
+
+## Actualización posterior: Superadmin y segundo tenant
+
+Los límites anteriores describen el cierre de este incremento. El 10/12 se autorizó y verificó PILOTO con base independiente, alta durable desde Superadmin, micrositio propio y dos sucursales/cajas creadas por su administrador. Aislamiento real de sesiones/credenciales/CONNECT y recuperación comprobados. Ver [S1–S6](saas-superadmin-todo.md). R2 sigue abierto sólo para réplicas/balanceador, separación física del control y coordinación distribuida; offline e instalador permanecen en roadmap.

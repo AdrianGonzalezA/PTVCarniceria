@@ -36,3 +36,8 @@ Se probó arranque real legado Development con validación de dependencias en un
 La allowlist se carga por despliegue. Fallos de un secreto no se reutilizan como conexión de otro tenant; destinos físicos duplicados quedan no disponibles. La caché DP se reutiliza por tenant; los proveedores ARCA del modo enrutado son scoped y reutilizan tickets cifrados y bloqueo de archivo persistentes. Se pierde la caché en memoria entre requests, sin renovar tickets por ese motivo; optimización posterior si las mediciones lo requieren.
 
 Limitaciones: único tenant/base real autorizado; control comparte físicamente esa base (punto único de disponibilidad), sin pruebas de dos bases ni réplicas. No hay selector multiempresa en portal ni instalador. Callbacks Clover bloqueados; MP requiere URL canónica y cuenta/vinculación correcta por tenant, no escaneo global de bases. No habilitar otra empresa con cuentas MP compartidas sin resolver entrega de notificaciones. El aislamiento por ruta no habilita contenido activo arbitrario de tenants en el mismo origen.
+
+
+## Actualización posterior: Superadmin y segundo tenant
+
+Los límites anteriores describen el cierre de este incremento. El 10/12 se autorizó y verificó PILOTO con base independiente, alta durable desde Superadmin, micrositio propio y dos sucursales/cajas creadas por su administrador. Aislamiento real de sesiones/credenciales/CONNECT y recuperación comprobados. Ver [S1–S6](saas-superadmin-todo.md). R2 sigue abierto sólo para réplicas/balanceador, separación física del control y coordinación distribuida; offline e instalador permanecen en roadmap.

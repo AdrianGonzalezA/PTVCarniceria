@@ -15,13 +15,18 @@
 
 ## Ejecución
 
-- [ ] S1 Contratos/modelo/SQL de control y pruebas.
-- [ ] S2 Autenticación y API de SuperAdmin; enqueue/listado/estructura/reintento.
-- [ ] S3 Worker idempotente, recursos dinámicos y permisos separados.
-- [ ] S4 Micrositios, primer acceso sin sucursales y portal web.
-- [ ] S5 Build/pruebas/entorno Linux con una empresa ficticia nueva persistente y aislamiento real; regresión Torito y main protegida.
-- [ ] S6 Documentación, accesos privados, horas y publicación de feature.
+- [x] S1 Contratos/modelo/SQL de control y pruebas.
+- [x] S2 Autenticación y API de SuperAdmin; enqueue/listado/estructura/reintento.
+- [x] S3 Worker idempotente, recursos dinámicos y permisos separados.
+- [x] S4 Micrositios, primer acceso sin sucursales y portal web.
+- [x] S5 Build/pruebas/entorno Linux con una empresa ficticia nueva persistente y aislamiento real; regresión Torito y main protegida.
+- [x] S6 Documentación, accesos privados, horas y publicación de feature.
 
 ## Riesgos y verificación
 
 No elevar rol comercial, no aceptar nombres SQL/rutas desde HTTP, no filtrar hashes ni contraseñas, no doble alta por reintento, no marcar listo antes de migración/recursos, no copiar certificados/MP a una nueva empresa ni usar callback de otro tenant. Bloqueo de trabajo entre procesos y recuperación sin DROP. Pruebas HTTP/SQL/componentes sin abrir ni inspeccionar ventanas; aceptación visual corresponde al usuario. Mantener recursos/artefactos separados de demo.
+
+
+## Resultado
+
+Release08 desplegada con worker saludable. 276 pruebas C# y 366 web; ESLint de archivos cambiados, build web y publicaciones Linux correctos. Torito/PILOTO en bases independientes, dos sucursales y dos cajas PILOTO creadas por administrador, Superadmin sólo consulta; idempotencia y recuperación sin DROP verificadas. Regresión Torito y sus perfiles correctos, 17 contenedores preexistentes sin cambios. Respaldos de ambas bases y claves con índice verificado; restauración/automatización pendientes. Ver runbook para evidencia y accesos privados. Validación visual queda al usuario.

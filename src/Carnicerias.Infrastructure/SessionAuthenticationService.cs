@@ -12,7 +12,7 @@ public sealed record AuthenticatedUserSession(UserIdentity User, UserSession Ses
 public sealed class SessionAuthenticationService(
     PlatformAccessDbContext db,
     IPasswordHasher passwordHasher,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider, Guid? companyScope = null)
 {
     private static readonly Lazy<string> DummyPasswordHash = new(
         () => new Argon2idPasswordHasher().Hash("not-a-real-user-password"));
@@ -26,6 +26,7 @@ public sealed class SessionAuthenticationService(
         Guid? terminalId = null,
         CancellationToken cancellationToken = default)
     {
+        if (companyScope is Guid scopedCompany && companyId != scopedCompany) return null;
         var normalizedCredential = Normalize(credential);
         var normalizedUsername = normalizedCredential.ToUpperInvariant();
         var normalizedEmail = normalizedCredential.ToLowerInvariant();
@@ -95,7 +96,7 @@ public sealed class SessionAuthenticationService(
             return null;
 
         var tokenHash = HashCredential(credential);
-        var session = await db.Sessions.SingleOrDefaultAsync(candidate => candidate.TokenHash == tokenHash,
+        var session = await db.Sessions.SingleOrDefaultAsync(candidate => candidate.TokenHash == tokenHash && (!companyScope.HasValue || candidate.CompanyId == companyScope.Value),
             cancellationToken);
         if (session is null)
             return null;

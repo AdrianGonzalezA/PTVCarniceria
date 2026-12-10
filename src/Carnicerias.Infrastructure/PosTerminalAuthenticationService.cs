@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Carnicerias.Infrastructure;
 
-public sealed class PosTerminalAuthenticationService(PlatformAccessDbContext db)
+public sealed class PosTerminalAuthenticationService(PlatformAccessDbContext db, Guid? companyScope = null)
 {
     public async Task<PosTerminal?> FindActiveAsync(
         string? credential, CancellationToken cancellationToken = default)
@@ -21,7 +21,8 @@ public sealed class PosTerminalAuthenticationService(PlatformAccessDbContext db)
         }
 
         return await db.PosTerminals.AsNoTracking().SingleOrDefaultAsync(
-            terminal => terminal.CredentialHash == hash && terminal.IsActive && !terminal.IsHistorical,
+            terminal => terminal.CredentialHash == hash && terminal.IsActive && !terminal.IsHistorical &&
+                (!companyScope.HasValue || terminal.CompanyId == companyScope.Value),
             cancellationToken);
     }
 }

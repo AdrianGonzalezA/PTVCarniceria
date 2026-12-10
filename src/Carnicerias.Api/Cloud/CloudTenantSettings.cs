@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Carnicerias.PlatformAccess;
 using Npgsql;
 
 namespace Carnicerias.Api.Cloud;
@@ -6,15 +7,19 @@ namespace Carnicerias.Api.Cloud;
 /// <summary>Opt-in lab binding. A cloud installation never falls back to local connection settings.</summary>
 public sealed class CloudTenantSettings
 {
-    private CloudTenantSettings(Guid tenantId, Guid companyId, string code, string connectionString, string keysPath, bool integrationsEnabled, bool directoryEnabled)
+    private CloudTenantSettings(Guid tenantId, Guid companyId, string code, string connectionString, string keysPath, bool integrationsEnabled, bool directoryEnabled, TenantDirectoryRegistration? directoryRegistration = null)
     {
-        TenantId = tenantId; CompanyId = companyId; Code = code;
+        TenantId = tenantId; CompanyId = companyId; Code = code; DirectoryRegistration = directoryRegistration;
         ConnectionString = connectionString; DataProtectionKeysPath = keysPath; IntegrationsEnabled = integrationsEnabled; DirectoryEnabled = directoryEnabled;
     }
 
+    internal static CloudTenantSettings FromDirectory(TenantDirectoryRegistration entry, string connection, string keys, bool integrations)
+        => new(entry.TenantId, entry.CompanyId, entry.Code, connection, keys, integrations, true, entry);
+
+    public TenantDirectoryRegistration? DirectoryRegistration { get; }
     public bool DirectoryEnabled { get; }
-    public string ConnectionSecretReference => Code.ToLowerInvariant() + "-runtime-connection";
-    public string DataProtectionKeyReference => Code.ToLowerInvariant() + "-data-protection";
+    public string ConnectionSecretReference => DirectoryRegistration?.ConnectionSecretReference ?? Code.ToLowerInvariant() + "-runtime-connection";
+    public string DataProtectionKeyReference => DirectoryRegistration?.DataProtectionKeyReference ?? Code.ToLowerInvariant() + "-data-protection";
     public bool IntegrationsEnabled { get; }
     public Guid TenantId { get; }
     public Guid CompanyId { get; }

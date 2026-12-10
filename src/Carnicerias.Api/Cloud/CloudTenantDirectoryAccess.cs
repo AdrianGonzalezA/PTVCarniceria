@@ -28,7 +28,9 @@ public sealed class CloudTenantDirectoryAccess(TenantDirectoryStore directory, P
             }
             var available = TenantDirectoryBinding.MatchesInstallation(snapshot, settings.TenantId,
                 settings.CompanyId, settings.Code, settings.ConnectionSecretReference,
-                settings.DataProtectionKeyReference, db.Database.GetMigrations().LastOrDefault());
+                settings.DataProtectionKeyReference, db.Database.GetMigrations().LastOrDefault()) &&
+                (settings.DirectoryRegistration is null ||
+                 TenantDirectoryBinding.MatchesRegistration(entry.Registration, settings.DirectoryRegistration));
             if (!available) LogUnavailable(logger, settings.TenantId, null);
             return new(entry, available);
         }

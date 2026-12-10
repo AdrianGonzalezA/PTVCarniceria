@@ -27,7 +27,21 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration.GetValue<bool>("CloudTenant:Enabled"))
     builder.Configuration.AddKeyPerFile("/run/secrets/aspnet", optional: false);
 var cloudTenant = CloudTenantSettings.FromConfiguration(builder.Configuration);
-if (cloudTenant is { IntegrationsEnabled: false })
+var tenantRouting = CloudTenantRouterOptions.FromConfiguration(builder.Configuration, cloudTenant);
+builder.Services.AddScoped<CloudTenantRequestContext>();
+if (tenantRouting is not null)
+{
+    builder.Host.UseDefaultServiceProvider(options => { options.ValidateScopes = true; options.ValidateOnBuild = true; });
+    builder.Services.AddSingleton(cloudTenant!);
+    builder.Services.AddSingleton(tenantRouting);
+    builder.Services.AddSingleton<CloudTenantRouter>();
+    builder.Services.AddSingleton<ICloudTenantResolver>(services => services.GetRequiredService<CloudTenantRouter>());
+    builder.Services.AddSingleton<CloudTenantProtectionProviders>();
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddTransient<CloudTenantIntegrationHandler>();
+    builder.Services.ConfigureHttpClientDefaults(client => client.AddHttpMessageHandler<CloudTenantIntegrationHandler>());
+}
+if (tenantRouting is null && cloudTenant is { IntegrationsEnabled: false })
 {
     builder.Services.AddTransient<CloudDisabledIntegrationHandler>();
     builder.Services.ConfigureHttpClientDefaults(client => client.AddHttpMessageHandler<CloudDisabledIntegrationHandler>());
@@ -41,7 +55,9 @@ if (builder.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 builder.Services.AddDbContext<PlatformAccessDbContext>((services, options) =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
-    var connectionString = cloudTenant?.ConnectionString ?? configuration.GetConnectionString("PlatformAccess")
+    var connectionString = (tenantRouting is not null
+        ? services.GetRequiredService<CloudTenantRequestContext>().Tenant.ConnectionString
+        : cloudTenant?.ConnectionString) ?? configuration.GetConnectionString("PlatformAccess")
         ?? Environment.GetEnvironmentVariable("CARNICERIAS_CONNECTION_STRING")
         ?? throw new InvalidOperationException("Configure the application database explicitly before accessing it.");
     options.UseNpgsql(connectionString);
@@ -56,6 +72,9 @@ var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Ca
 if (cloudTenant is not null)
     dataProtection.SetApplicationName("Carnicerias.Cloud." + cloudTenant.TenantId)
         .PersistKeysToFileSystem(new DirectoryInfo(cloudTenant.DataProtectionKeysPath));
+if (tenantRouting is not null)
+    builder.Services.AddScoped<IDataProtectionProvider>(services => services.GetRequiredService<CloudTenantProtectionProviders>()
+        .Get(services.GetRequiredService<CloudTenantRequestContext>().Tenant));
 builder.Services.AddHttpClient<ArcaWsaaClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
 builder.Services.AddHttpClient<ArcaWsfeClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
 builder.Services.AddHttpClient<ArcaRegistryClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
@@ -70,19 +89,34 @@ builder.Services.AddHttpClient<CloverMerchantProbeClient>(client => client.Timeo
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient<CloverDeviceInventoryClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddSingleton<ArcaWsaaTicketCache>();
-builder.Services.AddSingleton<ArcaHomologationTicketProvider>();
+if (tenantRouting is null)
+{
+    builder.Services.AddSingleton(services => new ArcaWsaaTicketCache(
+        services.GetRequiredService<IDataProtectionProvider>(), services.GetRequiredService<IConfiguration>(),
+        services.GetRequiredService<ILogger<ArcaWsaaTicketCache>>()));
+    builder.Services.AddSingleton<ArcaHomologationTicketProvider>();
+    builder.Services.AddSingleton<ArcaProductionRegistryTicketProvider>();
+}
+else
+{
+    // Persistent encrypted cache and its file lock coordinate requests; no request captures another tenant.
+    builder.Services.AddScoped<ArcaWsaaTicketCache>();
+    builder.Services.AddScoped<ArcaHomologationTicketProvider>();
+    builder.Services.AddScoped<ArcaProductionRegistryTicketProvider>();
+}
 builder.Services.AddScoped<ArcaSettingsResolver>();
 builder.Services.AddScoped<ArcaRegistrySettingsResolver>();
 builder.Services.AddScoped<ArcaRegistryAccess>();
 builder.Services.AddScoped<SaleReturnCreditNoteIssuer>();
 builder.Services.AddHttpClient<MercadoPagoSaleRefundClient>(client => client.Timeout = TimeSpan.FromSeconds(25));
-builder.Services.AddSingleton<ArcaProductionRegistryTicketProvider>();
 builder.Services.AddScoped<MercadoPagoSettingsResolver>();
 builder.Services.AddScoped<CloverSettingsProtector>();
 builder.Services.AddScoped<CloverAccessTokenResolver>();
-builder.Services.AddScoped<SessionAuthenticationService>();
-builder.Services.AddScoped<PosTerminalAuthenticationService>();
+builder.Services.AddScoped(services => new SessionAuthenticationService(
+    services.GetRequiredService<PlatformAccessDbContext>(), services.GetRequiredService<IPasswordHasher>(),
+    services.GetRequiredService<TimeProvider>(), tenantRouting is null ? null : services.GetRequiredService<CloudTenantRequestContext>().Tenant.CompanyId));
+builder.Services.AddScoped(services => new PosTerminalAuthenticationService(
+    services.GetRequiredService<PlatformAccessDbContext>(), tenantRouting is null ? null : services.GetRequiredService<CloudTenantRequestContext>().Tenant.CompanyId));
 builder.Services.AddScoped<PosTerminalProvisioningService>();
 builder.Services.AddScoped<OperationalContextAccessService>();
 builder.Services.AddScoped<OperationalContextAccessor>();
@@ -133,17 +167,26 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+if (tenantRouting is not null)
+    app.UseCloudTenantRouting(cloudTenant!);
 if (cloudTenant is not null)
 {
+    if (tenantRouting is null)
+    {
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<PlatformAccessDbContext>();
     if (!await CloudTenantValidation.MatchesAsync(db, cloudTenant) ||
         !await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>()) ||
         cloudTenant.DirectoryEnabled && await scope.ServiceProvider.GetRequiredService<CloudTenantDirectoryAccess>().FindReadyAsync(cloudTenant) is null)
         throw new InvalidOperationException("Cloud tenant does not match the provisioned database.");
+    }
     app.Use(async (context, next) =>
     {
-        if (!CloudTenantBoundary.AllowsRequest(context.Request.Method, context.Request.Path.Value ?? "", cloudTenant.IntegrationsEnabled))
+        if (!context.Request.Path.StartsWithSegments("/api") && !context.Request.Path.StartsWithSegments("/clover") ||
+            context.Request.Path.StartsWithSegments("/api/health"))
+        { await next(context); return; }
+        var selected = tenantRouting is null ? cloudTenant : context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Tenant;
+        if (!CloudTenantBoundary.AllowsRequest(context.Request.Method, context.Request.Path.Value ?? "", selected.IntegrationsEnabled))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             await context.Response.WriteAsJsonAsync(new { error = new { code = "CLOUD_LAB_SERVICE_DISABLED", message = "Servicio deshabilitado en el laboratorio cloud." } });
@@ -152,7 +195,7 @@ if (cloudTenant is not null)
         await next(context);
     });
 }
-app.UseCloudTenantDirectory(cloudTenant);
+app.UseCloudTenantDirectory(cloudTenant, tenantRouting is not null);
 var branchServiceSettings = app.Services.GetRequiredService<BranchServiceSettings>();
 if (branchServiceSettings.IsRequested && !branchServiceSettings.IsEnabled)
     BranchServiceEndpoints.LogConfigurationIncomplete(app.Logger);
@@ -192,14 +235,22 @@ if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
     app.MapAdminBranchCentralConnectionEndpoints(branchServiceSettings);
 if (cloudTenant is not null)
-    app.MapGet("/api/health/ready", async (PlatformAccessDbContext db, IDataProtectionProvider protection, CloudTenantDirectoryAccess directory, CancellationToken ct) =>
+    app.MapGet("/api/health/ready", async (HttpContext context, CancellationToken ct) =>
     {
         try
         {
-            return await CloudTenantValidation.MatchesAsync(db, cloudTenant, ct) &&
-                await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, protection, ct) &&
-                (!cloudTenant.DirectoryEnabled || await directory.FindReadyAsync(cloudTenant, ct) is not null)
-                ? Results.Ok(new { status = "ready", tenant = cloudTenant.Code })
+            if (tenantRouting is not null && !context.Request.PathBase.HasValue)
+                return await context.RequestServices.GetRequiredService<CloudTenantRouter>().ControlIsReadyAsync(ct)
+                    ? Results.Ok(new { status = "ready", tenant = cloudTenant.Code })
+                    : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            var selected = tenantRouting is null ? cloudTenant : context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Tenant;
+            var db = context.RequestServices.GetRequiredService<PlatformAccessDbContext>();
+            var protection = context.RequestServices.GetRequiredService<IDataProtectionProvider>();
+            var directory = context.RequestServices.GetRequiredService<CloudTenantDirectoryAccess>();
+            return await CloudTenantValidation.MatchesAsync(db, selected, ct) &&
+                await CloudTenantValidation.CanReadIntegrationsAsync(db, selected, protection, ct) &&
+                (!selected.DirectoryEnabled || await directory.FindReadyAsync(selected, ct) is not null)
+                ? Results.Ok(new { status = "ready", tenant = selected.Code })
                 : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -207,7 +258,7 @@ if (cloudTenant is not null)
             return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
     });
-app.MapCloudTenantDirectoryEndpoints(cloudTenant);
+app.MapCloudTenantDirectoryEndpoints(cloudTenant, tenantRouting is not null);
 app.MapSessionEndpoints();
 app.MapManufacturerEndpoints();
 app.MapUserEndpoints();

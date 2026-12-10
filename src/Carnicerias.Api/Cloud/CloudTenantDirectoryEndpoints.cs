@@ -19,7 +19,7 @@ public sealed record CloudTenantDirectoryResponse(Guid TenantId, Guid CompanyId,
 
 public static class CloudTenantDirectoryEndpoints
 {
-    public static void UseCloudTenantDirectory(this WebApplication app, CloudTenantSettings? settings)
+    public static void UseCloudTenantDirectory(this WebApplication app, CloudTenantSettings? settings, bool routed = false)
     {
         if (settings is not { DirectoryEnabled: true }) return;
         app.Use(async (context, next) =>
@@ -27,7 +27,8 @@ public static class CloudTenantDirectoryEndpoints
             if (CloudTenantDirectoryBoundary.RequiresCheck(context.Request.Path.Value ?? "/"))
             {
                 var directory = context.RequestServices.GetRequiredService<CloudTenantDirectoryAccess>();
-                if (await directory.FindReadyAsync(settings, context.RequestAborted) is null)
+                var selected = routed ? context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Tenant : settings;
+                if (await directory.FindReadyAsync(selected, context.RequestAborted) is null)
                 {
                     context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
                     context.Response.Headers.CacheControl = "no-store";
@@ -41,16 +42,17 @@ public static class CloudTenantDirectoryEndpoints
     }
 
     public static IEndpointRouteBuilder MapCloudTenantDirectoryEndpoints(this IEndpointRouteBuilder endpoints,
-        CloudTenantSettings? settings)
+        CloudTenantSettings? settings, bool routed = false)
     {
         if (settings is not { DirectoryEnabled: true }) return endpoints;
         endpoints.MapGet("/api/admin/cloud-tenant", async (CloudTenantDirectoryAccess directory,
             OperationalContextAccessor accessor, HttpContext context, CancellationToken cancellationToken) =>
         {
             context.Response.Headers.CacheControl = "no-store";
-            if (accessor.Context.CompanyId != settings.CompanyId)
+            var selected = routed ? context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Tenant : settings;
+            if (accessor.Context.CompanyId != selected.CompanyId)
                 return Results.Json(Error("TENANT_NOT_FOUND", "No se encontró la empresa."), statusCode: 404);
-            var check = await directory.CheckAsync(settings, cancellationToken);
+            var check = await directory.CheckAsync(selected, cancellationToken);
             if (check.Entry is null)
                 return Results.Json(Error("TENANT_UNAVAILABLE", "La empresa no está disponible."), statusCode: 503);
             return Results.Ok(CloudTenantDirectoryResponse.FromEntry(check.Entry, check.IsAvailable));

@@ -1,3 +1,4 @@
+using Carnicerias.Api.Cloud;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -11,7 +12,7 @@ namespace Carnicerias.Api.Fiscal;
 /// </summary>
 public sealed class ArcaWsaaTicketCache(
     IDataProtectionProvider protectionProvider, IConfiguration configuration,
-    ILogger<ArcaWsaaTicketCache> logger)
+    ILogger<ArcaWsaaTicketCache> logger, CloudTenantRequestContext? tenantContext = null)
 {
     private static readonly Action<ILogger, Exception?> LogCacheWriteFailure =
         LoggerMessage.Define(LogLevel.Warning, new EventId(1, "WsaaTicketCacheWriteFailure"),
@@ -20,7 +21,8 @@ public sealed class ArcaWsaaTicketCache(
         LoggerMessage.Define(LogLevel.Warning, new EventId(2, "WsaaTicketCacheReadFailure"),
             "WSAA ticket cache could not be read; requesting a new ticket");
     private readonly IDataProtector _protector = protectionProvider.CreateProtector("Arca.Wsaa.Tickets.v1");
-    private readonly string _directory = ResolveDirectory(configuration);
+    private readonly string _directory = tenantContext is { IsBound: true }
+        ? Path.Combine(tenantContext.Tenant.DataProtectionKeysPath, "wsaa-tickets") : ResolveDirectory(configuration);
 
     public async Task<ArcaAccessTicket> GetOrRequestAsync(string key, string issuerCuit,
         TimeProvider timeProvider, Func<CancellationToken, Task<ArcaAccessTicket>> request,

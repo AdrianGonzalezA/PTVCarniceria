@@ -1,3 +1,4 @@
+using Carnicerias.Api.Cloud;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -69,7 +70,7 @@ public static class AdminArcaSettingsEndpoints
     private static async Task<IResult> UpdateAsync(ArcaMetadataRequest? request,
         PlatformAccessDbContext db, OperationalContextAccessor accessor,
         TimeProvider timeProvider, HttpContext httpContext, TenantDirectoryStore tenantDirectory,
-        IConfiguration configuration, CancellationToken cancellationToken)
+        IConfiguration configuration, CloudTenantRequestContext tenantContext, CancellationToken cancellationToken)
     {
         if (!AllowedOrigin(httpContext)) return Error(403, "CSRF_REJECTED");
         if (request is null || request.IssuerCuit is null || request.IssuerCuit.Length != 11 ||
@@ -87,7 +88,9 @@ public static class AdminArcaSettingsEndpoints
         if (configuration.GetValue<bool>("CloudTenant:Enabled") &&
             configuration.GetValue<bool>("CloudTenant:DirectoryEnabled"))
         {
-            if (!Guid.TryParse(configuration["CloudTenant:TenantId"], out var tenantId))
+            var tenantId = tenantContext.IsBound ? tenantContext.Tenant.TenantId :
+                Guid.TryParse(configuration["CloudTenant:TenantId"], out var configuredTenant) ? configuredTenant : Guid.Empty;
+            if (tenantId == Guid.Empty)
                 return Error(503, "TENANT_UNAVAILABLE");
             var tenant = await tenantDirectory.FindByIdAsync(tenantId, cancellationToken);
             if (!TenantDirectoryBinding.AllowsFiscalIdentity(tenant, companyId, request.IssuerCuit))

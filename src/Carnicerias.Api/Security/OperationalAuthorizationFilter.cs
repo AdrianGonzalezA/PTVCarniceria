@@ -1,3 +1,4 @@
+using Carnicerias.Api.Cloud;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Api.Federation;
 using Carnicerias.Api.Sessions;
@@ -20,7 +21,7 @@ public sealed class OperationalAuthorizationFilter(string? requiredPermission) :
         var accessor = services.GetRequiredService<OperationalContextAccessor>();
         var branchBinding = services.GetRequiredService<BranchServiceSettings>();
         var current = await sessions.FindActiveAsync(
-            httpContext.Request.Cookies[SessionEndpoints.CookieName],
+            CloudTenantSessionCookies.Read(httpContext),
             httpContext.RequestAborted);
 
         if (current is null)

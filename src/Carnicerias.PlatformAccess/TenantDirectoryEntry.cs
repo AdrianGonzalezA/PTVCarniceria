@@ -93,6 +93,12 @@ public sealed record TenantDirectorySnapshot(TenantDirectoryEntry Entry, string?
 
 public static class TenantDirectoryBinding
 {
+    public static bool MatchesRegistration(TenantDirectoryRegistration local, TenantDirectoryRegistration expected)
+    {
+        ArgumentNullException.ThrowIfNull(local); ArgumentNullException.ThrowIfNull(expected);
+        return local.HasSameIdentityAndResources(expected) && local.SchemaVersion == expected.SchemaVersion;
+    }
+
     public static bool MatchesInstallation(TenantDirectorySnapshot? snapshot, Guid tenantId, Guid companyId,
         string code, string connectionReference, string keyReference, string? compiledSchema) =>
         snapshot is not null &&

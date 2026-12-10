@@ -1,3 +1,4 @@
+using Carnicerias.Api.Cloud;
 using Carnicerias.Api.Organization;
 using Carnicerias.Api.Contracts;
 using Carnicerias.Api.Federation;
@@ -10,7 +11,6 @@ namespace Carnicerias.Api.Sessions;
 public static class SessionEndpoints
 {
     public const string CookieName = "carnicerias.session";
-    private const string CookiePath = "/api";
 
     public static IEndpointRouteBuilder MapSessionEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -75,12 +75,12 @@ public static class SessionEndpoints
             return Error(StatusCodes.Status401Unauthorized, "AUTHENTICATION_FAILED");
         }
 
-        httpContext.Response.Cookies.Append(CookieName, created.Credential, new CookieOptions
+        httpContext.Response.Cookies.Append(CookieName, CloudTenantSessionCookies.Protect(httpContext, created.Credential), new CookieOptions
         {
             HttpOnly = true,
             Secure = true,
             SameSite = SameSiteMode.Strict,
-            Path = CookiePath,
+            Path = CloudTenantRoute.CookiePath(httpContext.Request.PathBase),
             Expires = created.Session.ExpiresAtUtc
         });
 
@@ -101,7 +101,7 @@ public static class SessionEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
-        var credential = httpContext.Request.Cookies[CookieName];
+        var credential = CloudTenantSessionCookies.Read(httpContext);
         var current = await sessions.FindActiveAsync(credential, cancellationToken);
         if (current is null || !(await TerminalSessionValidator.ValidateAsync(
                 current.Session, httpContext, terminals, cancellationToken)).IsValid)
@@ -133,7 +133,7 @@ public static class SessionEndpoints
         CancellationToken cancellationToken)
     {
         var current = await sessions.FindActiveAsync(
-            httpContext.Request.Cookies[CookieName],
+            CloudTenantSessionCookies.Read(httpContext),
             cancellationToken);
         if (current is null)
         {
@@ -192,7 +192,7 @@ public static class SessionEndpoints
         }
 
         var current = await sessions.FindActiveAsync(
-            httpContext.Request.Cookies[CookieName],
+            CloudTenantSessionCookies.Read(httpContext),
             cancellationToken);
         if (current is null)
         {
@@ -278,18 +278,18 @@ public static class SessionEndpoints
             return Error(StatusCodes.Status403Forbidden, "CSRF_REJECTED");
         }
 
-        var current = await sessions.FindActiveAsync(httpContext.Request.Cookies[CookieName], cancellationToken);
+        var current = await sessions.FindActiveAsync(CloudTenantSessionCookies.Read(httpContext), cancellationToken);
         if (current is null || !(await TerminalSessionValidator.ValidateAsync(
                 current.Session, httpContext, terminals, cancellationToken)).IsValid)
             return Error(StatusCodes.Status401Unauthorized, "NOT_AUTHENTICATED");
 
-        await sessions.RevokeAsync(httpContext.Request.Cookies[CookieName], cancellationToken);
+        await sessions.RevokeAsync(CloudTenantSessionCookies.Read(httpContext), cancellationToken);
         httpContext.Response.Cookies.Delete(CookieName, new CookieOptions
         {
             HttpOnly = true,
             Secure = true,
             SameSite = SameSiteMode.Strict,
-            Path = CookiePath
+            Path = CloudTenantRoute.CookiePath(httpContext.Request.PathBase)
         });
         return Results.NoContent();
     }

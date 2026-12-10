@@ -124,3 +124,9 @@ Pendiente: directorio/enrutamiento multiempresa de API compartida, réplicas/bal
 - 10/12, primer despliegue online: se aprovisionó Torito, copiaron catálogos autorizados y trasladaron integraciones cifradas; se prepararon perfiles separados y verificaciones sin ventanas. Se actualiza este documento para que no confunda el estado inicial vacío con el actual.
 
 Referencias: [PostgreSQL oficial](https://hub.docker.com/_/postgres), [secretos Compose](https://docs.docker.com/compose/how-tos/use-secrets/), [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0), [verificación de certificados Electron](https://www.electronjs.org/docs/latest/api/session#sessetcertificateverifyprocproc).
+
+## Corrección de arranque — 10/12/2026
+
+El nombre acentuado de la aplicación generaba un User-Agent que Electron convertía a U+FFFD al construir encabezados de peticiones secundarias del protocolo app. El documento inicial podía cargar, pero el módulo JavaScript fallaba con ByteString y dejaba la caja en blanco. Se normaliza únicamente el encabezado a ASCII antes de crear la ventana; no se cambia el nombre visible, credenciales ni perfiles.
+
+Se reprodujo el fallo exacto en Chromium sin ventana, cargando documento, módulo y fetch a API simulada. La prueba versionada protocol-user-agent-smoke.cjs falla con --raw-agent y pasa aplicando la normalización; no inspecciona DOM ni ventanas del usuario. 152 pruebas nativas y compilación aprobadas. Se actualizó sólo la salida nativa Torito y se volvió a iniciar Centro después de que el usuario cerró la ventana blanca. Aceptación visual a cargo del usuario. Main y los servicios de la demo se conservan.

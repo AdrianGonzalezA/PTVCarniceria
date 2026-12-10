@@ -1,3 +1,4 @@
+import { toAsciiUserAgent } from "./http-user-agent";
 import { verifyPinnedApiCertificate } from "./api-certificate-policy";
 import { sendReceiptCopy } from "./receipt-copy-print";
 import { createReceiptCopyHtml } from "./receipt-preview";
@@ -493,6 +494,9 @@ function createWindow(): BrowserWindow {
 app
   .whenReady()
   .then(async () => {
+    const userAgent = toAsciiUserAgent(app.userAgentFallback);
+    app.userAgentFallback = userAgent;
+    session.defaultSession.setUserAgent(userAgent);
     const configPath = resolveConfigPath(process.argv);
     const deploymentConfig = parseDeploymentConfig(
       configPath

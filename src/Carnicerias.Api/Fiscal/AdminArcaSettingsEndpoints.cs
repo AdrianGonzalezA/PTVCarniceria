@@ -68,10 +68,12 @@ public static class AdminArcaSettingsEndpoints
 
     private static async Task<IResult> UpdateAsync(ArcaMetadataRequest? request,
         PlatformAccessDbContext db, OperationalContextAccessor accessor,
-        TimeProvider timeProvider, HttpContext httpContext, CancellationToken cancellationToken)
+        TimeProvider timeProvider, HttpContext httpContext, TenantDirectoryStore tenantDirectory,
+        IConfiguration configuration, CancellationToken cancellationToken)
     {
         if (!AllowedOrigin(httpContext)) return Error(403, "CSRF_REJECTED");
-        if (request is null) return Error(400, "VALIDATION_ERROR");
+        if (request is null || request.IssuerCuit is null || request.IssuerCuit.Length != 11 ||
+            !request.IssuerCuit.All(char.IsAsciiDigit)) return Error(400, "VALIDATION_ERROR");
         DateOnly? activityStartDate = null;
         if (!string.IsNullOrWhiteSpace(request.IssuerActivityStartDate))
         {
@@ -82,6 +84,17 @@ public static class AdminArcaSettingsEndpoints
             activityStartDate = date;
         }
         var companyId = accessor.Context.CompanyId;
+        if (configuration.GetValue<bool>("CloudTenant:Enabled") &&
+            configuration.GetValue<bool>("CloudTenant:DirectoryEnabled"))
+        {
+            if (!Guid.TryParse(configuration["CloudTenant:TenantId"], out var tenantId))
+                return Error(503, "TENANT_UNAVAILABLE");
+            var tenant = await tenantDirectory.FindByIdAsync(tenantId, cancellationToken);
+            if (!TenantDirectoryBinding.AllowsFiscalIdentity(tenant, companyId, request.IssuerCuit))
+                return Error(409, "TENANT_FISCAL_IDENTITY_IMMUTABLE",
+                    "El CUIT está vinculado a la empresa SaaS y requiere un cambio administrado.");
+        }
+
         var settings = await db.ArcaCompanySettings.SingleOrDefaultAsync(item => item.CompanyId == companyId,
             cancellationToken);
         try
@@ -169,9 +182,9 @@ public static class AdminArcaSettingsEndpoints
         return string.IsNullOrEmpty(origin) || RequestOriginValidator.IsAllowed(origin, context.Request);
     }
 
-    private static IResult Error(int status, string code) => Results.Json(new
+    private static IResult Error(int status, string code, string message = "No se pudo guardar la configuración de ARCA") => Results.Json(new
     {
-        error = new { code, message = "No se pudo guardar la configuración de ARCA" }
+        error = new { code, message }
     }, statusCode: status);
 
     private sealed record ArcaMetadataRequest(string IssuerCuit, int PointOfSale,

@@ -46,6 +46,8 @@ builder.Services.AddDbContext<PlatformAccessDbContext>((services, options) =>
         ?? throw new InvalidOperationException("Configure the application database explicitly before accessing it.");
     options.UseNpgsql(connectionString);
 });
+builder.Services.AddScoped<TenantDirectoryStore>();
+builder.Services.AddScoped<CloudTenantDirectoryAccess>();
 builder.Services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(services => BranchServiceSettings.FromConfiguration(
@@ -136,7 +138,8 @@ if (cloudTenant is not null)
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<PlatformAccessDbContext>();
     if (!await CloudTenantValidation.MatchesAsync(db, cloudTenant) ||
-        !await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>()))
+        !await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>()) ||
+        cloudTenant.DirectoryEnabled && await scope.ServiceProvider.GetRequiredService<CloudTenantDirectoryAccess>().FindReadyAsync(cloudTenant) is null)
         throw new InvalidOperationException("Cloud tenant does not match the provisioned database.");
     app.Use(async (context, next) =>
     {
@@ -149,6 +152,7 @@ if (cloudTenant is not null)
         await next(context);
     });
 }
+app.UseCloudTenantDirectory(cloudTenant);
 var branchServiceSettings = app.Services.GetRequiredService<BranchServiceSettings>();
 if (branchServiceSettings.IsRequested && !branchServiceSettings.IsEnabled)
     BranchServiceEndpoints.LogConfigurationIncomplete(app.Logger);
@@ -188,12 +192,13 @@ if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
     app.MapAdminBranchCentralConnectionEndpoints(branchServiceSettings);
 if (cloudTenant is not null)
-    app.MapGet("/api/health/ready", async (PlatformAccessDbContext db, IDataProtectionProvider protection, CancellationToken ct) =>
+    app.MapGet("/api/health/ready", async (PlatformAccessDbContext db, IDataProtectionProvider protection, CloudTenantDirectoryAccess directory, CancellationToken ct) =>
     {
         try
         {
             return await CloudTenantValidation.MatchesAsync(db, cloudTenant, ct) &&
-                await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, protection, ct)
+                await CloudTenantValidation.CanReadIntegrationsAsync(db, cloudTenant, protection, ct) &&
+                (!cloudTenant.DirectoryEnabled || await directory.FindReadyAsync(cloudTenant, ct) is not null)
                 ? Results.Ok(new { status = "ready", tenant = cloudTenant.Code })
                 : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
@@ -202,6 +207,7 @@ if (cloudTenant is not null)
             return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
     });
+app.MapCloudTenantDirectoryEndpoints(cloudTenant);
 app.MapSessionEndpoints();
 app.MapManufacturerEndpoints();
 app.MapUserEndpoints();

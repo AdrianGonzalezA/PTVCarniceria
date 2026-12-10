@@ -6,12 +6,15 @@ namespace Carnicerias.Api.Cloud;
 /// <summary>Opt-in lab binding. A cloud installation never falls back to local connection settings.</summary>
 public sealed class CloudTenantSettings
 {
-    private CloudTenantSettings(Guid tenantId, Guid companyId, string code, string connectionString, string keysPath, bool integrationsEnabled)
+    private CloudTenantSettings(Guid tenantId, Guid companyId, string code, string connectionString, string keysPath, bool integrationsEnabled, bool directoryEnabled)
     {
         TenantId = tenantId; CompanyId = companyId; Code = code;
-        ConnectionString = connectionString; DataProtectionKeysPath = keysPath; IntegrationsEnabled = integrationsEnabled;
+        ConnectionString = connectionString; DataProtectionKeysPath = keysPath; IntegrationsEnabled = integrationsEnabled; DirectoryEnabled = directoryEnabled;
     }
 
+    public bool DirectoryEnabled { get; }
+    public string ConnectionSecretReference => Code.ToLowerInvariant() + "-runtime-connection";
+    public string DataProtectionKeyReference => Code.ToLowerInvariant() + "-data-protection";
     public bool IntegrationsEnabled { get; }
     public Guid TenantId { get; }
     public Guid CompanyId { get; }
@@ -42,6 +45,6 @@ public sealed class CloudTenantSettings
             string.IsNullOrWhiteSpace(connection.Password))
             throw new InvalidOperationException("Cloud database configuration does not match the isolated lab.");
 
-        return new CloudTenantSettings(tenantId, companyId, code, connectionString, keysPath, section.GetValue<bool>("IntegrationsEnabled"));
+        return new CloudTenantSettings(tenantId, companyId, code, connectionString, keysPath, section.GetValue<bool>("IntegrationsEnabled"), section.GetValue<bool>("DirectoryEnabled"));
     }
 }

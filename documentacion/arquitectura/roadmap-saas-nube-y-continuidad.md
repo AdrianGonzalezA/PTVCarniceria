@@ -30,8 +30,9 @@ La viabilidad comercial depende de escala, presupuesto y nivel de servicio. La s
 | D04 | Continuidad del servicio | Verificar después y continuar atendiendo | Registrar operaciones/pagos pendientes bajo política de riesgo; separar venta, autorización fiscal y acreditación. |
 | D05 | Escala, nube productiva y presupuesto | A definir; desarrollo localizado en D07 | Proveedor productivo, capacidad, SLA y precio mensual quedan abiertos. |
 | D06 | IA/Codex inicial | Aceptada la propuesta: diagnóstico, acciones controladas y cambios revisados | Sin acceso autónomo irrestricto a dinero, fiscalidad, datos ni despliegues. |
-| D07 | Servidor de nube de desarrollo | Confirmado por el usuario: Linux con Docker en 10.10.0.7; cajas/sucursales simuladas en LAN | Laboratorio cloud separado; inventario y aislamiento pendientes antes de desplegar. No equivale a nube pública productiva. |
-| D08 | Protección de la demo | Reafirmado por el usuario: nada de esta evolución puede afectar la demo del 11/12 | Durante esta tarea, sólo documentación en la feature. No modificar main, base, servicios, periféricos ni configuración del entorno de presentación. |
+| D07 | Servidor de nube de desarrollo | Confirmado por el usuario: Linux con Docker en 10.10.0.7; cajas/sucursales simuladas en LAN | Laboratorio inventariado; base Docker propia desplegada según D09. No equivale a nube pública productiva. |
+| D08 | Protección de la demo | Reafirmado por el usuario: nada de esta evolución puede afectar la demo del 11/12 | Desarrollo y despliegues exclusivamente aislados en la feature y el Linux. No modificar main, base, servicios, periféricos ni configuración del entorno de presentación. |
+| D09 | Base cloud de desarrollo | Autorización explícita del 10/12: base nueva en Docker Linux, sin tocar la actual | carnicerias_saas_dev en contenedor/volumen propios; vacía, PostgreSQL 18.7, loopback 55434, rol sin privilegios elevados, 512 MiB/0,5 CPU. Persistencia y reintento verificados; 17 contenedores anteriores sin cambios. |
 
 Antes de producción, el PO definirá importes máximos pendientes por caja/cliente, autorizaciones de excepción, tratamiento del crédito excedido y responsabilidad por rechazos. Son parámetros comerciales que no debe inventar el desarrollador.
 
@@ -149,7 +150,7 @@ PITR administrado puede restaurar la instancia completa. Recuperar un tenant pod
 
 ### Laboratorio de nube de desarrollo: 10.10.0.7
 
-Definido por el usuario el 10/12/2026: **10.10.0.7 es el servidor Linux con Docker que representará nuestra nube de desarrollo**. La existencia/configuración del servidor se toma de su indicación; no se realizó conexión ni inventario remoto en esta tarea. Esto resuelve el destino del laboratorio, no el proveedor ni la capacidad de la futura nube productiva.
+Definido por el usuario el 10/12/2026: **10.10.0.7 es el servidor Linux con Docker que representará nuestra nube de desarrollo**. Inventario remoto realizado posteriormente el 10/12: host RI-VM compartido, 2 CPU, aproximadamente 5,8 GiB RAM, Docker 29.1.2 y Compose 2.40.3. Esto resuelve el destino del laboratorio, no el proveedor ni la capacidad de la futura nube productiva.
 
 | Lugar | Papel en el laboratorio | Aislamiento esperado |
 | --- | --- | --- |
@@ -164,7 +165,7 @@ El acceso por LAN a 10.10.0.7 no reproduce latencia, pérdida ni fallos de Inter
 
 Antes de desplegar: inventariar versión/distribución Linux, arquitectura, CPU/RAM, almacenamiento libre, Docker, servicios/redes/volúmenes/puertos existentes y destino de respaldos. Definir acceso administrado, DNS de desarrollo y TLS confiable para las cajas. No desactivar validaciones de seguridad del POS para aceptar un certificado.
 
-Usar un proyecto separado, por ejemplo carnicerias-saas-dev; evitar detener Docker globalmente o reutilizar volúmenes y credenciales de otros sistemas del host. La selección del servidor no constituye una migración de carnicerias_test_visual ni una habilitación para crear bases ahora. La topología y las bases del laboratorio se concretarán en su fase, con el alcance autorizado y la protección de la demo verificada.
+El usuario autorizó después una base nueva sin tocar la actual (D09). Se desplegó carnicerias-saas-dev con volumen, red, secretos y límites propios; no se migró carnicerias_test_visual. Ver [despliegue y evidencia](../../deploy/cloud-dev/README.md). Evitar detener Docker globalmente o reutilizar recursos de otros proyectos.
 
 ## 7. Aprovisionamiento sencillo
 
@@ -344,7 +345,7 @@ Diseñar juntas las interfaces de journal/fiscalidad antes del circuito completo
 
 | Fase | Entrega vertical | Criterio de salida | Riesgo/esfuerzo relativo |
 | --- | --- | --- | --- |
-| P0 — decisiones | D01 resuelta, servidor D07 definido y contratos de riesgo/fiscalidad/escala | Completar parámetros de riesgo, D05 e inventario/aislamiento de 10.10.0.7; proteger la demo según D08 | Medio; identidad y destino de desarrollo resueltos, operación/compromisos pendientes |
+| P0 — decisiones | D01 resuelta, servidor D07 definido y contratos de riesgo/fiscalidad/escala | Completar parámetros de riesgo y D05; inventario/aislamiento inicial de 10.10.0.7 verificado en D09, conservar protección D08 | Medio; identidad y destino de desarrollo resueltos, operación/compromisos pendientes |
 | P1 — viabilidad | API/PDF en Linux 10.10.0.7 y caja LAN con journal que sobrevive reinicio; receptor simulado deduplica | Corte durante escritura, disco lleno y respuesta perdida reproducidos; motor/cifrado local elegidos con evidencia | Alto; comprobar temprano |
 | P2 — SaaS online | Operador crea tenant/sucursal/caja; instalador activa; venta online y configuración | Otro tenant no accede a sus datos, archivos o jobs; alta reintentable y restauración verificadas | Alto |
 | P3 — continuidad | Dos cajas independientes venden y sincronizan en laboratorio con efectivo, medios declarados y dobles de integraciones | Reinicio, stock discrepante y pago declarado conservados; conciliación sin borrar hechos. No habilita aún pagos/fiscalidad reales offline | Muy alto |
@@ -412,9 +413,9 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 ## 16. Migración y protección de la demo
 
 - Conservar main como línea de demo del 11/12 y la feature como diseño/evolución. Preparar servicios desde la línea elegida, sin mezclar prototipos.
-- D08 es una condición obligatoria: no alterar código/builds de main, base, credenciales, dispositivos, puertos ni servicios usados en la presentación. En esta tarea no se accede ni despliega en 10.10.0.7. Cualquier experimento futuro exige aislamiento comprobado; ante riesgo de interferencia, se posterga hasta después de la demo.
+- D08 es una condición obligatoria: no alterar código/builds de main, base, credenciales, dispositivos, puertos ni servicios usados en la presentación. D09 autoriza la base nueva aislada en 10.10.0.7 y el usuario habilitó continuar el desarrollo allí. Cualquier incremento exige aislamiento comprobado; ante riesgo de interferencia, se posterga hasta después de la demo.
 - Git no separa ni restaura la base: checkouts pueden apuntar a carnicerias_test_visual. No aplicar migraciones SaaS antes de la presentación.
-- Este plan no autoriza crear bases ahora. La regla de una sola base de laboratorio sigue vigente; definir y autorizar el entorno posterior para pruebas con varias bases/journal.
+- Excepción explícita D09: sólo carnicerias_saas_dev en el proyecto Linux autorizado. No habilita otras bases ni pruebas que creen bases arbitrarias; la base Windows de demo se conserva.
 - No llevar datos ficticios de La Rústica como histórico comercial. El piloto real necesita datos autorizados y ambientes separados.
 - Migración: inventario y backup verificado → carga inicial/comparación → resolver ventas/pagos/fiscalidad pendientes → corte de escrituras → delta final → activar cajas cloud → validar totales/dispositivos.
 - No permitir dos escritores independientes, servidor antiguo y nube, sobre la misma operación/sucursal. Un retorno exige conciliar/exportar operaciones nuevas; restaurar un backup viejo puede perder ventas.
@@ -432,10 +433,14 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 | Vinculación incorrecta empresa/sucursal/caja | Acceso o imputación fuera del tenant | Aplicar D01: un CUIT por tenant, relación 1:1 con empresa y pruebas de pertenencia/aislamiento |
 | Escala/costo no definido | Capacidad o precio de servicio inviable | Medir P1 y dimensionar/cotizar con D05 |
 | Soporte con privilegios excesivos | Incidente transversal entre clientes | Ámbito, herramientas acotadas, auditoría y aprobación según política |
-| Migrar durante preparación de demo | Interrupción del entorno de presentación | Sólo documentación ahora; experimentos después y fuera de la base de demo |
+| Migrar durante preparación de demo | Interrupción del entorno de presentación | Infraestructura y desarrollo aislados, sin migrar ni reutilizar la base de demo |
 
 ## 18. Próximo punto de decisión
 
-D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. D07 fija 10.10.0.7 como nube de desarrollo y D08 protege la demo. Permanecen pendientes escala/presupuesto productivos, inventario/aislamiento del laboratorio y parámetros de riesgo/contingencia fiscal.
+D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. D07 fija 10.10.0.7 como nube de desarrollo y D08 protege la demo. Inventario/aislamiento inicial verificados en D09. Permanecen pendientes escala/presupuesto productivos y parámetros de riesgo/contingencia fiscal.
 
-Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. El resultado de este trabajo es un documento de planificación; no se implementó ni desplegó la arquitectura ni se cambiaron los servicios de la demo.
+Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. La base vacía de laboratorio está desplegada y verificada; la arquitectura SaaS, API cloud y journal siguen pendientes. No se cambiaron los servicios de la demo.
+
+## Actualización del 10/12/2026 — infraestructura inicial
+
+D09 registra la autorización posterior al análisis inicial. Se versionan Compose, inicialización y bootstrap, y se despliega únicamente la base vacía. P1 queda iniciada; sus criterios de API/PDF, journal, corte y conciliación aún no están cumplidos. El usuario autoriza continuar el desarrollo aislado durante el día y probar cuando haya una versión disponible.

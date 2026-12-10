@@ -28,6 +28,14 @@ if (builder.Configuration.GetValue<bool>("CloudTenant:Enabled"))
     builder.Configuration.AddKeyPerFile("/run/secrets/aspnet", optional: false);
 var cloudTenant = CloudTenantSettings.FromConfiguration(builder.Configuration);
 var tenantRouting = CloudTenantRouterOptions.FromConfiguration(builder.Configuration, cloudTenant);
+var saasOperator = SaasOperatorSettings.FromConfiguration(builder.Configuration);
+if (saasOperator is not null)
+{
+    builder.Services.AddSingleton(saasOperator);
+    builder.Services.AddSingleton(new SaasControlStore(saasOperator.ConnectionString));
+    builder.Services.AddScoped<SaasOperatorAuthorization>();
+    builder.Services.AddScoped<SaasTenantInspector>();
+}
 builder.Services.AddScoped<CloudTenantRequestContext>();
 if (tenantRouting is not null)
 {
@@ -125,6 +133,10 @@ builder.Services.AddScoped<IOperationalContextChangeBlocker, CashierShiftContext
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    if (saasOperator is not null)
+        options.AddPolicy("saas-operator-login", context => RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
+            { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0, AutoReplenishment = true }));
     options.OnRejected = async (rejection, cancellationToken) =>
     {
         if (!rejection.HttpContext.Request.Path.StartsWithSegments("/api/central/v1")) return;
@@ -205,6 +217,7 @@ var serveWeb = !app.Configuration.GetValue<bool>("Clover:TunnelOnly") &&
 
 if (serveWeb)
 {
+    if (tenantRouting is not null) app.UseCloudCompanyMicrosites();
     app.UseDefaultFiles();
     app.UseStaticFiles();
 }
@@ -259,6 +272,12 @@ if (cloudTenant is not null)
         }
     });
 app.MapCloudTenantDirectoryEndpoints(cloudTenant, tenantRouting is not null);
+if (saasOperator is not null)
+{
+    app.MapSaasOperatorEndpoints();
+    app.MapFallback("/superadmin/api/{**path}", () => Results.NotFound());
+}
+if (tenantRouting is not null) app.MapSaasCompanySetupEndpoints();
 app.MapSessionEndpoints();
 app.MapManufacturerEndpoints();
 app.MapUserEndpoints();

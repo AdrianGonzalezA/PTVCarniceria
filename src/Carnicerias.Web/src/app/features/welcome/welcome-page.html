@@ -19,7 +19,7 @@
       <div class="panel-accent" aria-hidden="true"></div>
       <div class="panel-content">
         <p class="eyebrow">Plataforma de gestión</p>
-        <h1 id="page-title">Carnicerías</h1>
+        <h1 id="page-title">{{ companySiteCode ? (companyBranding.current()?.displayName ?? companySiteCode) : 'Carnicerías' }}</h1>
 
         <p class="api-status" role="status" aria-live="polite">
           @if (apiStatus() === 'available') {
@@ -95,6 +95,15 @@
                 <p class="loading-message" role="status">Verificando el acceso a la sucursal de esta instalación…</p>
               }
             </section>
+          } @else if (firstBranchSetup(); as setup) {
+            <section class="context-picker" aria-labelledby="setup-title">
+              <h2 id="setup-title">Configurá tu primera sucursal</h2><p>{{ setup.name }} ya tiene su administración. Creá una sucursal para continuar; después podrás agregar las cajas.</p>
+              <form [formGroup]="firstBranchForm" (ngSubmit)="createFirstBranch()"><label for="company-first-branch">Nombre de la sucursal</label>
+                <input id="company-first-branch" formControlName="name" maxlength="200" autocomplete="off" required />
+                @if(contextError(); as error){<p class="form-error" role="alert">{{ error }}</p>}
+                <button type="submit" [disabled]="firstBranchForm.invalid || isSubmitting()">{{ isSubmitting() ? 'Creando…' : 'Crear sucursal y continuar' }}</button>
+              </form>
+            </section>
           } @else {
             <section class="context-picker" aria-labelledby="context-title" [attr.aria-busy]="isLoadingContexts()">
               <h2 id="context-title">¿Dónde vas a trabajar?</h2>
@@ -161,6 +170,7 @@
               <label for="company-code">Código de empresa</label>
               <input
                 id="company-code"
+                [readOnly]="companySiteCode !== null"
                 name="company-code"
                 type="text"
                 formControlName="companyCode"

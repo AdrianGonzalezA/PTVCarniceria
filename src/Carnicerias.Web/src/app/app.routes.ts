@@ -1,3 +1,4 @@
+import { saasPortalGuard, rootPortalGuard } from './core/saas/saas-portal.guard';
 import { Routes } from '@angular/router';
 import { WelcomePage } from './features/welcome/welcome-page';
 import { userAdminGuard } from './core/users/user-admin.guard';
@@ -13,8 +14,10 @@ import { productionGuard } from './core/production/production.guard';
 
 export const routes: Routes = [
   { path: '', component: WelcomePage },
+  { path: 'superadmin', canMatch: [saasPortalGuard], loadComponent: () => import('./features/saas/saas-admin-page').then(page => page.SaasAdminPage) },
   {
     path: 'superadmin',
+    canMatch: [rootPortalGuard],
     loadComponent: () =>
       import('./features/manufacturer/manufacturer-page').then((page) => page.ManufacturerPage),
   },

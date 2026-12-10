@@ -1,3 +1,4 @@
+import { CompanySiteContext } from '../../core/saas/company-site-context';
 import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective } from '../../shared/autocomplete.directive';
 import { CompanyBrand } from '../../core/company/company-brand';
@@ -36,6 +37,7 @@ interface EditableLine {
   ],
 })
 export class InventoryTransfersPage implements OnInit {
+  private readonly companySite = inject(CompanySiteContext);
   private readonly dateInputs=viewChildren(ArgentinaDateInputDirective);
   private readonly client = inject(InventoryTransferClient);
   private readonly sessions = inject(SessionClient);
@@ -343,7 +345,7 @@ export class InventoryTransfersPage implements OnInit {
   }
 
   protected exportUrl(id: string): string {
-    return `/api/inventory/transfers/${id}/export`;
+    return this.companySite.apiUrl(`/api/inventory/transfers/${encodeURIComponent(id)}/export`);
   }
 
   private localToday(): string {

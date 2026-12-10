@@ -2768,7 +2768,8 @@ describe('PosPage', () => {
     expect(confirmationAttempts).toBe(1);
     const receipt = fixture.nativeElement.querySelector('.sale-receipt') as HTMLElement;
     expect(receipt.textContent).toContain('Venta confirmada');
-    expect(receipt.textContent).toContain('sale-id');
+    expect(receipt.textContent).not.toContain('sale-id');
+    expect(receipt.textContent).toContain('Ticket interno no fiscal');
     expect(receipt.textContent).toContain('2.400,00');
     expect(receipt.textContent).toContain('Efectivo');
     await fixture.whenStable();

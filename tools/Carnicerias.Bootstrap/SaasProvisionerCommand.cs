@@ -23,7 +23,9 @@ internal static partial class SaasProvisionerCommand
             var store=new SaasControlStore(text);
             do
             {
-                foreach(var id in await store.PendingJobsAsync(stop.Token))
+                var pending = await store.PendingJobsAsync(stop.Token);
+                await File.WriteAllTextAsync("/tmp/saas-provisioner-heartbeat", DateTimeOffset.UtcNow.ToString("O"), stop.Token);
+                foreach(var id in pending)
                 {
                     await using var cluster=new NpgsqlConnection(text);await cluster.OpenAsync(stop.Token);
                     var key=BinaryPrimitives.ReadInt32LittleEndian(id.ToByteArray());

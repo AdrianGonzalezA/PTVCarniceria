@@ -1,4 +1,5 @@
-import { provideHttpClient } from '@angular/common/http';
+import { companySiteInterceptor } from './core/saas/company-site-context';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { DATE_PIPE_DEFAULT_OPTIONS, registerLocaleData } from '@angular/common';
 import localeEsAr from '@angular/common/locales/es-AR';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
@@ -10,7 +11,7 @@ registerLocaleData(localeEsAr);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([companySiteInterceptor])),
     provideRouter(routes),
     { provide: LOCALE_ID, useValue: 'es-AR' },
     {

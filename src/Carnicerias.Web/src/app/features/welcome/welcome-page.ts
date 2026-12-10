@@ -1,5 +1,7 @@
+import { CompanySiteContext } from '../../core/saas/company-site-context';
+import { CompanyBranding, CompanyBrandingStore } from '../../core/company/company-branding-store';
 import { CompanyBrand } from '../../core/company/company-brand';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,6 +17,11 @@ import { CurrentSession, OperationalCompanyOption, SessionClient } from '../../c
   styleUrl: './welcome-page.scss',
 })
 export class WelcomePage implements OnInit {
+  private readonly site = inject(CompanySiteContext);
+  private readonly http = inject(HttpClient);
+  protected readonly companyBranding = inject(CompanyBrandingStore);
+  protected readonly companySiteCode = this.site.code;
+  protected readonly firstBranchSetup = signal<{companyId:string;name:string;canCreateFirstBranch:boolean}|null>(null);
   private readonly healthClient = inject(HealthClient);
   private readonly posTerminalClient = inject(PosTerminalClient);
   private readonly sessionClient = inject(SessionClient);
@@ -48,12 +55,18 @@ export class WelcomePage implements OnInit {
       !this.isLoadingContexts(),
   );
   protected readonly credentialsForm = this.formBuilder.nonNullable.group({
-    companyCode: ['', this.isPosElectron ? [Validators.maxLength(40)] : [Validators.required, Validators.maxLength(40)]],
+    companyCode: [this.companySiteCode ?? '', this.isPosElectron ? [Validators.maxLength(40)] : [Validators.required, Validators.maxLength(40)]],
     credential: ['', [Validators.required, Validators.maxLength(320)]],
     password: ['', [Validators.required, Validators.maxLength(1024)]],
   });
 
+  protected readonly firstBranchForm = this.formBuilder.nonNullable.group({name:['',[Validators.required,Validators.maxLength(200)]]});
+
   ngOnInit(): void {
+    if (this.companySiteCode) this.http.get<{code:string;branding:CompanyBranding}>('/api/company-site').subscribe({
+      next:site=>{if(site.code===this.companySiteCode)this.companyBranding.applyTerminal(site.branding);},
+      error:()=>this.apiStatus.set('unavailable'),
+    });
     if (this.isPosElectron) {
       this.posTerminalClient.current().subscribe({
         next: (terminal) => {
@@ -179,6 +192,7 @@ export class WelcomePage implements OnInit {
     this.sessionClient.logout().subscribe({
       next: () => {
         this.currentSession.set(null);
+        this.firstBranchSetup.set(null);
         this.contextOptions.set([]);
         this.isChangingContext.set(false);
         this.isSubmitting.set(false);
@@ -199,6 +213,11 @@ export class WelcomePage implements OnInit {
       next: (options) => {
         this.contextOptions.set(options);
         this.isLoadingContexts.set(false);
+        if (this.companySiteCode && options.every(company=>company.branches.length===0)) {
+          this.http.get<{companyId:string;name:string;canCreateFirstBranch:boolean}>('/api/company-setup').subscribe({
+            next:setup=>{if(setup.canCreateFirstBranch)this.firstBranchSetup.set(setup);}, error:()=>undefined,
+          });
+        }
         if (this.currentSession()?.branchBound && options.length === 1 &&
             options[0].branches.length === 1) {
           const company = options[0];
@@ -214,6 +233,15 @@ export class WelcomePage implements OnInit {
         this.contextError.set('No se pudieron cargar las empresas y sucursales. Intentá de nuevo.');
         this.isLoadingContexts.set(false);
       },
+    });
+  }
+
+  protected createFirstBranch(): void {
+    if(this.firstBranchForm.invalid||this.isSubmitting())return;
+    this.isSubmitting.set(true);this.contextError.set(null);
+    this.http.post<{companyId:string;branchId:string}>('/api/company-setup/branches',this.firstBranchForm.getRawValue()).subscribe({
+      next:created=>{this.firstBranchSetup.set(null);this.isSubmitting.set(false);this.selectContext(created.companyId,created.branchId);},
+      error:()=>{this.isSubmitting.set(false);this.contextError.set('No se pudo crear la primera sucursal. Revisá el nombre y volvé a intentar.');},
     });
   }
 

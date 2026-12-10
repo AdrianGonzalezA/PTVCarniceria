@@ -1,0 +1,5 @@
+.saas-empty,.saas-structure { padding:1.25rem; }
+.saas-structure h3 { color:var(--manufacturer-teal);margin:1rem 0 .5rem; }
+.table-wrap { overflow-x:auto; }
+.manufacturer-actions { display:flex;gap:.75rem;flex-wrap:wrap;align-items:center; }
+@media(max-width:48rem){.panel-heading{align-items:flex-start;flex-direction:column;}}

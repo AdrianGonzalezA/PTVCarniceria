@@ -30,7 +30,7 @@ public static class CloudTenantRoutingMiddleware
                     tenant = await context.RequestServices.GetRequiredService<ICloudTenantResolver>()
                         .ResolveAsync(route.Code ?? defaultTenant.Code, context.RequestAborted);
                 }
-                catch (Exception error) when (error is DbException or InvalidOperationException or IOException or ArgumentException)
+                catch (Exception error) when (error is DbException or InvalidOperationException or IOException or UnauthorizedAccessException or ArgumentException)
                 { await Reject(context, 503, "TENANT_UNAVAILABLE"); return; }
                 if (tenant is null) { await Reject(context, 404, "TENANT_NOT_FOUND"); return; }
                 context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Bind(tenant);

@@ -18,17 +18,31 @@ internal static class SaasTenantDatabase
             if(await reader.ReadAsync(ct)){owner=reader.GetString(0);savedMarker=reader.IsDBNull(1)?null:reader.GetString(1);}
         }
         if(owner is null)
-            await ExecuteAsync(cluster,"CREATE DATABASE "+Quote(names.Database)+" OWNER "+Quote(names.OwnerRole)+" TEMPLATE template0",ct);
+            await ExecuteAsync(cluster,"CREATE DATABASE "+Quote(names.Database)+" OWNER "+Quote(names.OwnerRole)+" TEMPLATE template0 ALLOW_CONNECTIONS false",ct);
         else if(owner!=names.OwnerRole||savedMarker is not null&&savedMarker!=marker)
             throw new InvalidOperationException("DATABASE_OWNERSHIP_CONFLICT");
         var ownerConnection=new NpgsqlConnectionStringBuilder{Host="db",Port=5432,Database=names.Database,Username=names.OwnerRole,
             Password=ownerPassword,MaxPoolSize=5,Timeout=15,CommandTimeout=120}.ConnectionString;
         if(Environment.GetEnvironmentVariable("CARNICERIAS_SAAS_LAB_HALT_AFTER_DATABASE")==spec.RequestId.ToString())
             throw new InvalidOperationException("LAB_AFTER_DATABASE");
+        // The database is born closed. Publish a private ACL before permitting its first connection.
+        await ExecuteAsync(cluster,"SET ROLE "+Quote(names.OwnerRole),ct);
+        try
+        {
+            await ExecuteAsync(cluster,"REVOKE ALL ON DATABASE "+Quote(names.Database)+" FROM PUBLIC; GRANT CONNECT ON DATABASE "+Quote(names.Database)+
+                " TO "+Quote(names.OwnerRole)+","+Quote(names.RuntimeRole)+"; ALTER DATABASE "+Quote(names.Database)+" ALLOW_CONNECTIONS true",ct);
+        }
+        finally{await ExecuteAsync(cluster,"RESET ROLE",CancellationToken.None);}
         await using var database=new NpgsqlConnection(ownerConnection);await database.OpenAsync(ct);
         if(savedMarker is null)
         {
-            await using var empty=new NpgsqlCommand("SELECT count(*) FROM pg_namespace WHERE nspname NOT IN ('public','pg_catalog','information_schema') AND left(nspname,3)<>'pg_'",database);
+            await using var empty=new NpgsqlCommand("""
+                SELECT (SELECT count(*) FROM pg_namespace WHERE nspname NOT IN ('public','pg_catalog','information_schema') AND left(nspname,3)<>'pg_')
+                    +(SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public')
+                    +(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public')
+                    +(SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname='public')
+                    +(SELECT count(*) FROM pg_extension WHERE extname<>'plpgsql')
+                """,database);
             if((long)(await empty.ExecuteScalarAsync(ct))! !=0)throw new InvalidOperationException("UNMARKED_DATABASE_NOT_EMPTY");
             await ExecuteAsync(database,"COMMENT ON DATABASE "+Quote(names.Database)+" IS '"+marker+"'",ct);
         }
@@ -53,9 +67,16 @@ internal static class SaasTenantDatabase
         if(!exists)
         {
             var verifier=SaasProvisioningFiles.ScramVerifier(password);
-            await ExecuteAsync(connection,"CREATE ROLE "+Quote(name)+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 30 PASSWORD '"+verifier+"'",ct);
+            await using var transaction=await connection.BeginTransactionAsync(ct);
+            await using var create=new NpgsqlCommand("CREATE ROLE "+Quote(name)+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 30 PASSWORD '"+verifier+"'; COMMENT ON ROLE "+Quote(name)+" IS '"+marker+"'",connection,transaction);
+            await create.ExecuteNonQueryAsync(ct);await transaction.CommitAsync(ct);saved=marker;
         }
-        if(saved is not null&&saved!=marker)throw new InvalidOperationException("ROLE_OWNERSHIP_CONFLICT");
+        if(saved!=marker)throw new InvalidOperationException("ROLE_OWNERSHIP_CONFLICT");
+        await using(var memberships=new NpgsqlCommand("SELECT EXISTS(SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname=@name)",connection))
+        {
+            memberships.Parameters.AddWithValue("name",name);
+            if((bool)(await memberships.ExecuteScalarAsync(ct))!)throw new InvalidOperationException("ROLE_MEMBERSHIP_CONFLICT");
+        }
         await using(var admin=new NpgsqlCommand("""
             SELECT EXISTS(SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid
                 JOIN pg_roles u ON u.oid=m.member WHERE r.rolname=@name AND u.rolname=current_user AND m.admin_option)
@@ -64,7 +85,6 @@ internal static class SaasTenantDatabase
             admin.Parameters.AddWithValue("name",name);
             if(!(bool)(await admin.ExecuteScalarAsync(ct))!)throw new InvalidOperationException("ROLE_CREATOR_CONFLICT");
         }
-        if(saved is null)await ExecuteAsync(connection,"COMMENT ON ROLE "+Quote(name)+" IS '"+marker+"'",ct);
     }
     internal static string Quote(string name)
     {

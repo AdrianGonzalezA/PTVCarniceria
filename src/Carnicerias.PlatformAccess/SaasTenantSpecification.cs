@@ -1,3 +1,4 @@
+using System.Text;
 using System.Net.Mail;
 
 namespace Carnicerias.PlatformAccess;
@@ -9,6 +10,8 @@ public sealed record SaasTenantSpecification
     {
         if (requestId == Guid.Empty || tenantId == Guid.Empty || companyId == Guid.Empty || requestedBy == Guid.Empty)
             throw new ArgumentException("Provisioning identities are required.");
+        adminUsername = (adminUsername ?? "").Trim().Normalize(NormalizationForm.FormKC);
+        adminEmail = (adminEmail ?? "").Trim().Normalize(NormalizationForm.FormKC);
         Code = code?.Trim().ToUpperInvariant() ?? "";
         if (Code.Length is < 2 or > 40 || Code[0] == '-' || Code[^1] == '-' ||
             Code.Any(c => !char.IsAsciiLetterUpper(c) && !char.IsAsciiDigit(c) && c != '-'))

@@ -1,0 +1,47 @@
+<main class="admin-shell">
+  <header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>Carnicerías <small>· SuperAdmin SaaS</small></div>
+    @if(session(); as current){<div class="account-bar"><span>{{current.username}}</span><button class="header-button" type="button" [disabled]="busy()" (click)="logout()">Cerrar sesión</button></div>}
+  </header>
+  <div class="workspace manufacturer-workspace">
+    <p class="eyebrow">Administración de la plataforma</p><h1>Empresas SaaS</h1>
+    <p class="intro">Cada empresa tiene su administración y sus datos separados. Su administrador crea las sucursales y cajas.</p>
+    @if(error(); as text){<p class="error-message" role="alert">{{text}}</p>}
+    @if(message(); as text){<p class="success-message" role="status">{{text}}</p>}
+    @if(!checked()){<p role="status">Verificando sesión…</p>}
+    @else if(!session()){
+      <section class="category-panel manufacturer-login" aria-labelledby="saas-login-title"><h2 id="saas-login-title">Ingresar como SuperAdmin</h2>
+        <form [formGroup]="loginForm" (ngSubmit)="login()"><label for="saas-credential">Usuario de SuperAdmin</label><input id="saas-credential" formControlName="credential" autocomplete="username" maxlength="100" required />
+          <label for="saas-password">Contraseña</label><input id="saas-password" formControlName="password" type="password" autocomplete="current-password" required />
+          <button type="submit" [disabled]="loginForm.invalid || busy()">{{busy()?'Ingresando…':'Ingresar'}}</button></form>
+      </section>
+    } @else {
+      <section class="category-panel" aria-labelledby="saas-companies-title" [attr.aria-busy]="loading()"><header class="panel-heading"><div><h2 id="saas-companies-title">Empresas</h2><p>El alta estará disponible cuando su estado sea Lista.</p></div>
+          <div class="manufacturer-actions"><button class="secondary-button" type="button" [disabled]="loading()" (click)="refresh()">Actualizar estado</button><button type="button" [disabled]="busy()" (click)="openCreate()">Nueva empresa</button></div></header>
+        @if(tenants().length===0){<p class="saas-empty" role="status">{{loading()?'Cargando empresas…':'Todavía no hay empresas para mostrar.'}}</p>}
+        @else {<div class="table-wrap"><table><thead><tr><th scope="col">Empresa</th><th scope="col">CUIT</th><th scope="col">Código</th><th scope="col">Alta</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody>
+          @for(tenant of tenants(); track tenant.tenantId){<tr><td>{{tenant.name}}</td><td>{{tenant.issuerCuit}}</td><td><code>{{tenant.code}}</code></td><td>{{tenant.createdAtUtc | date:'dd/MM/yyyy HH:mm':'-0300'}}</td><td>{{statusLabel(tenant.status)}}</td>
+              <td class="manufacturer-actions">@if(tenant.status==='ready'){<a [href]="'/empresas/'+tenant.code+'/'" target="_blank" rel="noopener noreferrer">Abrir administración</a><button type="button" class="secondary-button" (click)="inspect(tenant)">Ver sucursales y cajas</button>}
+                @else if(tenant.status==='failed'){<button type="button" class="secondary-button" [disabled]="busy()" (click)="retry(tenant)">Reintentar alta</button>}</td></tr>}
+        </tbody></table></div>}
+      </section>
+      @if(selected(); as tenant){<section class="category-panel" aria-labelledby="saas-structure-title" [attr.aria-busy]="structureLoading()"><header class="panel-heading"><div><h2 id="saas-structure-title">{{tenant.name}} · Sucursales y cajas</h2><p>Consulta. Las altas y configuraciones las realiza el administrador de la empresa.</p></div><button type="button" class="secondary-button" (click)="selected.set(null)">Cerrar consulta</button></header>
+          <div class="saas-structure">@if(structureLoading()){<p role="status">Consultando estructura…</p>}@else if(branches().length===0){<p>El administrador todavía no creó sucursales.</p>}
+            @for(branch of branches(); track branch.id){<h3>{{branch.name}} · {{branch.isActive?'Activa':'Inactiva'}}</h3><ul>@for(terminal of branch.terminals; track terminal.id){<li>{{terminal.name}} · {{terminal.isActive?'Activa':'Inactiva'}}</li>}@empty{<li>Sin cajas creadas.</li>}</ul>}
+          </div></section>}
+    }
+  </div>
+  @if(createOpen()){
+    <app-admin-detail-dialog labelledBy="saas-create-title" [compact]="true" [canClose]="!busy()" (closed)="closeCreate()"><form class="manufacturer-form" [formGroup]="createForm" (ngSubmit)="create()">
+      <h2 id="saas-create-title">Nueva empresa</h2><p>Se creará su administración y una base propia. Su administrador dará de alta las sucursales y cajas.</p>
+      <label for="saas-cuit">CUIT de la empresa</label><input id="saas-cuit" formControlName="issuerCuit" inputmode="numeric" maxlength="13" autocomplete="off" required />
+      <label for="saas-name">Nombre de la empresa</label><input id="saas-name" formControlName="name" maxlength="200" autocomplete="organization" required />
+      <label for="saas-code">Código de acceso</label><input id="saas-code" formControlName="code" maxlength="40" autocomplete="off" required /><p class="field-help">De 2 a 40 letras, números o guiones. Identifica su micrositio y no cambia después del alta.</p>
+      <label for="saas-admin-user">Administrador de la empresa · usuario</label><input id="saas-admin-user" formControlName="adminUsername" maxlength="100" autocomplete="off" required />
+      <label for="saas-admin-email">Correo del administrador</label><input id="saas-admin-email" formControlName="adminEmail" type="email" maxlength="320" autocomplete="off" required />
+      <label for="saas-admin-password">Contraseña inicial del administrador</label><input id="saas-admin-password" formControlName="adminPassword" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required /><p class="field-help">Al menos 12 caracteres. No se mostrará en el listado de empresas.</p>
+      @if(createForm.touched && createForm.invalid){<p class="error-message" role="alert">Revisá los datos obligatorios, el CUIT, código, correo y contraseña.</p>}
+      @if(error(); as text){<p class="error-message" role="alert">{{text}}</p>}
+      <div class="manufacturer-actions"><button type="submit" [disabled]="busy()">{{busy()?'Registrando…':'Crear empresa'}}</button><button class="secondary-button" type="button" [disabled]="busy()" (click)="closeCreate()">Cancelar</button></div>
+    </form></app-admin-detail-dialog>
+  }
+</main>

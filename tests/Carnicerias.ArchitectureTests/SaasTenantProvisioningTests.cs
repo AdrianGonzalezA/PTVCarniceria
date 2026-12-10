@@ -43,6 +43,13 @@ public sealed class SaasTenantProvisioningTests
         Assert.False(SaasTenantProvisioningPolicy.CanRetry("pending"));
     }
 
+    [Fact]
+    public void UserIdentityNormalizationIsAppliedBeforeReservingResources()
+    {
+        Assert.Throws<ArgumentException>(() => new SaasTenantSpecification(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),
+            "Empresa","PILOTO","20000000001","admin＠empresa","admin@example.test","$argon2id$test-hash",Guid.NewGuid()));
+    }
+
     private static SaasTenantSpecification Specification(string code) => new(Guid.NewGuid(), Guid.NewGuid(),
         Guid.NewGuid(), "Empresa de prueba", code, "20000000001", "admin", "ADMIN@example.test",
         "$argon2id$test-hash", Guid.NewGuid());

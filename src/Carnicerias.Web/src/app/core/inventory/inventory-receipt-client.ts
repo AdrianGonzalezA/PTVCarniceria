@@ -1,3 +1,4 @@
+import { CompanySiteContext } from '../saas/company-site-context';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
@@ -141,6 +142,7 @@ export interface ReceiptImportPreview {
 
 @Injectable({ providedIn: 'root' })
 export class InventoryReceiptClient {
+  private readonly site = inject(CompanySiteContext);
   private readonly http = inject(HttpClient);
   private readonly root = '/api/inventory/receipts';
   private readonly xlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -173,7 +175,7 @@ export class InventoryReceiptClient {
   }
 
   templateUrl(id: string): string {
-    return `${this.root}/${id}/import/template`;
+    return this.site.apiUrl(`${this.root}/${encodeURIComponent(id)}/import/template`);
   }
 
   previewImport(id: string, version: number, file: File) {

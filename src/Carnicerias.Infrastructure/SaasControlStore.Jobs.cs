@@ -10,7 +10,7 @@ public sealed partial class SaasControlStore
         await using var command = new NpgsqlCommand("""
             SELECT COALESCE(d."TenantId",j."TenantId"),COALESCE(d."CompanyId",j."CompanyId"),
                 COALESCE(d."Code",j."Code"),COALESCE(d."DisplayName",j."Name"),COALESCE(d."IssuerCuit",j."IssuerCuit"),
-                COALESCE(j."Status",d."Status"),j."RequestId",j."ErrorCode",COALESCE(j."CreatedAtUtc",d."CreatedAtUtc")
+                CASE WHEN d."Status"='unavailable' THEN 'unavailable' ELSE COALESCE(j."Status",d."Status") END,j."RequestId",j."ErrorCode",COALESCE(j."CreatedAtUtc",d."CreatedAtUtc")
             FROM saas_control.tenant_directory d FULL JOIN saas_operator.tenant_provisioning_jobs j ON j."TenantId"=d."TenantId"
             ORDER BY COALESCE(j."CreatedAtUtc",d."CreatedAtUtc") DESC LIMIT 200
             """, connection);

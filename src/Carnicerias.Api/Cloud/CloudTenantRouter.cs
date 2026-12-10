@@ -55,7 +55,13 @@ public sealed class CloudTenantRouter : ICloudTenantResolver
         var resource = options.Resources.SingleOrDefault(r =>
             r.ConnectionSecretReference == entry.Registration.ConnectionSecretReference &&
             r.DataProtectionKeyReference == entry.Registration.DataProtectionKeyReference)
-            ?? throw new InvalidOperationException("Tenant resources are unavailable.");
+            ;
+        if (resource is null)
+        {
+            if (options.DynamicResourcesDirectory is null || options.DynamicKeysDirectory is null)
+                throw new InvalidOperationException("Tenant resources are unavailable.");
+            return new CloudTenantDynamicResources(options.DynamicResourcesDirectory, options.DynamicKeysDirectory).Resolve(entry.Registration);
+        }
         var connection = connections[resource] ?? throw new InvalidOperationException("Tenant resource is unavailable or ambiguous.");
         var tenant = resource.Bind(entry.Registration, _ => connection);
         return tenant;

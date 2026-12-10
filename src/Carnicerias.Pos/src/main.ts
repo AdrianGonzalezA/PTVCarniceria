@@ -1,3 +1,4 @@
+import { verifyPinnedApiCertificate } from "./api-certificate-policy";
 import { sendReceiptCopy } from "./receipt-copy-print";
 import { createReceiptCopyHtml } from "./receipt-preview";
 import { createReceiptPreviewHtml } from "./receipt-preview";
@@ -499,6 +500,12 @@ app
         : undefined,
       app.isPackaged,
     );
+    const pin = deploymentConfig.trustedCertificateSha256;
+    if (pin) {
+      session.defaultSession.setCertificateVerifyProc((request, callback) => {
+        callback(verifyPinnedApiCertificate(deploymentConfig.apiOrigin, pin, request.hostname, request.certificate.data));
+      });
+    }
     const terminalCredential = await loadTerminalCredential(
       app.getPath("userData"),
       initialTerminalCredential,

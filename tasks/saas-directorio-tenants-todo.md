@@ -24,19 +24,19 @@ Durante el laboratorio, los metadatos de control residen en saas_control dentro 
 
 ## Orden de ejecución y aceptación
 
-- [x] D1 — Modelo y política de vínculo. 17 pruebas unitarias aprobadas; reintento idéntico estable y cambio de identidad rechazado.
+- [x] D1 — Modelo y política de vínculo. 19 pruebas unitarias aprobadas; reintento idéntico estable y cambio de identidad rechazado.
   - Aceptar referencias lógicas y datos válidos; rechazar IDs/códigos/referencias inválidos.
   - Pruebas unitarias primero, sin bases nuevas.
   - Archivos: PlatformAccess/TenantDirectoryEntry.cs; prueba de arquitectura.
-- [ ] D2 — Persistencia y registro de la instalación existente.
+- [x] D2 — Persistencia y registro de la instalación existente.
   - SQL versionado y registro con bloqueo/transacción; propietario escribe, app sólo lee.
   - Reintento idéntico estable; conflicto de identidad sin sobrescritura.
   - Herramienta limitada al Linux/base autorizados; ninguna migración Windows.
-- [ ] D3 — Consulta propia y comprobación de la API.
+- [x] D3 — Consulta propia y comprobación de la API.
   - Endpoint administrativo propio con permiso de organización.
   - DTO sin secretos/referencias de infraestructura.
   - Guard opcional habilitado sólo después de registrar Torito; estado/vínculo inválido devuelve servicio no disponible.
-- [ ] D4 — Integración, despliegue y regresión.
+- [x] D4 — Integración, despliegue y regresión.
   - Verificar metadata, reintento, rechazo de escritura con rol runtime y consulta admin/cajero.
   - Compilar y desplegar sólo Linux; mantener interfaz/sesiones de Torito y demo main.
   - Actualizar documentación y registro de horas; publicar en feature.
@@ -58,3 +58,9 @@ dotnet publish src/Carnicerias.Api/Carnicerias.Api.csproj -c Release -r linux-x6
 ```
 
 Pruebas HTTP/SQL sólo sobre Torito y datos de control propios. Sin ventas, cobros, emisiones ni inspección de ventanas. El usuario realiza la aceptación visual.
+
+## Resultado del 10/12/2026
+
+223 pruebas C# aprobadas y publicaciones Linux correctas. Torito registrado en revisión 1; reintento estable, identidad en conflicto rechazada y DML de control denegado al runtime. HTTPS confirma DTO propio, 403 al cajero y 409 al cambiar CUIT, sin modificar el emisor guardado. Se compara esquema registrado, aplicado y compilado, CUIT, empresa activa y vínculo persistente. El guard cubre API y OAuth Clover; el endpoint administrativo permite diagnosticar disponibilidad efectiva. Sin llamadas a proveedores ni operaciones comerciales de validación. Los 17 contenedores anteriores siguen sin cambios.
+
+El primer intento detectó FormatException por llaves de regex al ejecutar el DDL con formateo de EF; se corrigió con DbCommand literal antes de reemplazar la API. Release válida: 5f634ef818b3. La recuperación de imagen ante fallo/timeout se revisó estáticamente; no se provocó una caída del servicio para comprobarla. Detalle y verificación repetible en el runbook del laboratorio. R1/R2 siguen abiertos.

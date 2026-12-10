@@ -2,7 +2,7 @@
 
 Revisión: **09/12/2026** · demo prevista: **viernes 11/12/2026** · proyecto: `C:\Proyectos\Carnicerias` · rama revisada: `feature/ui-v2`, base `0a73a73` más cambios locales previos. Esta instalación es de laboratorio y contiene datos ficticios.
 
-**Actualización de planificación del 10/12/2026:** incorporado el roadmap SaaS de la rama feature/ArquitecturaNubeSASS. La arquitectura operativa y la demo de main mantienen su alcance actual.
+**Actualización SaaS del 10/12/2026:** roadmap, laboratorio Torito online y directorio persistente en la rama feature/ArquitecturaNubeSASS. Enrutamiento multiempresa y offline pendientes. La arquitectura operativa y la demo de main mantienen su alcance actual.
 
 ## Por dónde empezar
 
@@ -26,6 +26,7 @@ Revisión: **09/12/2026** · demo prevista: **viernes 11/12/2026** · proyecto: 
 | Consultar arquitectura y fronteras | [Arquitectura](arquitectura/arquitectura-solucion-estado-actual.md) y [anexo técnico](arquitectura/anexo-tecnico-metodologia-conectividad-seguridad.md) |
 | Planificar SaaS en nube, operación offline y soporte remoto | [Roadmap de arquitectura SaaS](arquitectura/roadmap-saas-nube-y-continuidad.md) — plan del 10/12; Torito online en Linux, multiempresa/offline pendientes |
 | Probar Torito SaaS y revisar acceso, despliegue y evidencia | [Laboratorio Linux](../deploy/cloud-dev/README.md) |
+| Revisar el directorio SaaS implementado y próximo enrutamiento | [Checklist del directorio](../tasks/saas-directorio-tenants-todo.md) |
 | Registrar trabajo por petición | [Registro de tiempo](desarrollo/registro-tiempo.md) |
 | Saber qué se revisó en diciembre | [Revisión documental](desarrollo/revision-documental-2026-12-07.md) |
 

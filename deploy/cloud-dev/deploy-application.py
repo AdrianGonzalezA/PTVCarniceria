@@ -78,6 +78,9 @@ print(run(base_command + ["-v", str(private) + ":/private:ro", "-v", str(keys) +
     seed_image, "import-cloud-integrations", "/private/integration-transfer-private.pem",
     "/release/integrations.sealed.json", "/private/installation.json", "/keys",
     source_terminal, target_terminal], timeout=120))
+print("Registrando directorio verificado", flush=True)
+print(run(base_command + ["-v", str(private) + ":/private:ro", seed_image,
+    "register-cloud-tenant", "/private/installation.json"], timeout=60))
 app_password = secret("app_password")
 sql = "\\set app_password '" + app_password + "'\n"
 sql += """SELECT format('CREATE ROLE carnicerias_saas_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD %L', :'app_password')
@@ -91,6 +94,8 @@ for schema in business_schemas:
     sql += "GRANT USAGE,SELECT,UPDATE ON ALL SEQUENCES IN SCHEMA " + schema + " TO carnicerias_saas_app;\n"
     sql += "ALTER DEFAULT PRIVILEGES FOR ROLE carnicerias_saas_owner IN SCHEMA " + schema + " GRANT SELECT,INSERT,UPDATE,DELETE ON TABLES TO carnicerias_saas_app;\n"
 sql += "GRANT USAGE ON SCHEMA saas_control TO carnicerias_saas_app; GRANT SELECT ON ALL TABLES IN SCHEMA saas_control TO carnicerias_saas_app;\n"
+sql += 'GRANT SELECT ON TABLE public."__EFMigrationsHistory" TO carnicerias_saas_app;\n'
+# El directorio ya existe antes de conceder SELECT al runtime.
 run(["docker", "exec", "-i", "carnicerias-saas-dev-db", "psql", "-U", "postgres", "-d", "carnicerias_saas_dev", "-q", "-v", "ON_ERROR_STOP=1"], input=sql)
 runtime_connection = private / "runtime_connection"
 expected_connection = "Host=db;Port=5432;Database=carnicerias_saas_dev;Username=carnicerias_saas_app;Password=" + app_password + ";Maximum Pool Size=20"
@@ -134,6 +139,7 @@ values = {
     "CloudTenant__DataProtectionKeysPath": "/keys",
     "ARCA_WSAA_CACHE_DIRECTORY": "/keys/wsaa-tickets",
     "CloudTenant__IntegrationsEnabled": integrations,
+    "CloudTenant__DirectoryEnabled": "true",
     "Kestrel__Certificates__Default__Path": "/run/secrets/tls.pfx",
     "Kestrel__Certificates__Default__Password": secret("tls_password")
 }
@@ -147,12 +153,20 @@ for name, value in values.items():
     with os.fdopen(fd, "w") as f: f.write(value)
     os.replace(temporary, path)
     config_changed = True
+previous_application = (ROOT / "application.env").read_text() if (ROOT / "application.env").exists() else None
 (ROOT / "application.env").write_text("CARNICERIAS_API_IMAGE=" + api_image + "\n")
 compose = ["docker", "compose", "--project-directory", str(ROOT), "--env-file", str(ROOT / "application.env"),
     "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.application.yaml")]
-run(compose + ["config", "--quiet"])
 print("Iniciando API HTTPS", flush=True)
 restart = ["--force-recreate"] if renew_tls or config_changed else []
-print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150"] + restart + ["api"], timeout=180))
+try:
+    run(compose + ["config", "--quiet"])
+    print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150"] + restart + ["api"], timeout=180))
+except (SystemExit, subprocess.TimeoutExpired):
+    if previous_application is not None:
+        (ROOT / "application.env").write_text(previous_application)
+        print("Restaurando imagen anterior de la API", flush=True)
+        run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150", "--force-recreate", "api"], timeout=180)
+    raise
 print(json.dumps({"tenant":"TORITO", "url":"https://10.10.0.7:18444", "image":api_image, "artifact":digest,
     "branches":[t["branchName"] for t in installation["terminals"]], "terminals":len(installation["terminals"])}))

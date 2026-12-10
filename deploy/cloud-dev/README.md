@@ -116,7 +116,7 @@ Procedimiento: cerrar ambas cajas de Torito, renovar con el despliegue controlad
 
 Los avisos de dependencias se evaluaron en [el registro de revisión](../../documentacion/desarrollo/revision-dependencias-saas-2026-12-10.md). No se actualizaron instalaciones compartidas con la demo.
 
-Pendiente: directorio/enrutamiento multiempresa de API compartida, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
+Pendiente: enrutamiento multiempresa de API compartida, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
 
 ## Historial
 
@@ -130,3 +130,28 @@ Referencias: [PostgreSQL oficial](https://hub.docker.com/_/postgres), [secretos 
 El nombre acentuado de la aplicación generaba un User-Agent que Electron convertía a U+FFFD al construir encabezados de peticiones secundarias del protocolo app. El documento inicial podía cargar, pero el módulo JavaScript fallaba con ByteString y dejaba la caja en blanco. Se normaliza únicamente el encabezado a ASCII antes de crear la ventana; no se cambia el nombre visible, credenciales ni perfiles.
 
 Se reprodujo el fallo exacto en Chromium sin ventana, cargando documento, módulo y fetch a API simulada. La prueba versionada protocol-user-agent-smoke.cjs falla con --raw-agent y pasa aplicando la normalización; no inspecciona DOM ni ventanas del usuario. 152 pruebas nativas y compilación aprobadas. Se actualizó sólo la salida nativa Torito y se volvió a iniciar Centro después de que el usuario cerró la ventana blanca. Aceptación visual a cargo del usuario. Main y los servicios de la demo se conservan.
+
+## Directorio persistente — 10/12/2026
+
+Torito tiene un registro en `saas_control.tenant_directory`, dentro de la única base Linux autorizada. Identifica tenant, empresa, código, nombre y CUIT emisor; contiene referencias lógicas a recursos, versión de esquema, estado técnico, revisión y fechas. No almacena conexiones, claves ni certificados. El CUIT queda ligado a esta identidad; cambiarlo desde configuración fiscal devuelve 409 sin guardar. No define políticas comerciales de suscripción.
+
+El despliegue ejecuta `register-cloud-tenant /private/installation.json` con el propietario, después verifica permisos y habilita `CloudTenant__DirectoryEnabled=true`. Repetir datos idénticos conserva revisión y fechas; no sustituye identidad/recursos ni reactiva un registro no disponible. El rol runtime sólo lee directorio, vínculo e historial de migraciones; no escribe metadatos de control.
+
+La API compara estado, referencias esperadas, empresa activa, vínculo, CUIT y migración registrada/aplicada/compilada antes de atender rutas de datos, incluidas las rutas OAuth Clover. Inconsistencia devuelve 503 y readiness falla. Administración puede consultar sólo su registro mediante `GET /api/admin/cloud-tenant`, con permiso OrganizationManage; muestra identidad pública y disponibilidad efectiva, sin CUIT, referencias ni secretos. El cajero recibe 403. No existe listado global ni provisión HTTP.
+
+**Todavía es una API dedicada a Torito.** Este directorio prepara R1, pero no selecciona conexiones/claves por sesión ni permite un segundo tenant. Sigue pendiente el enrutamiento autenticado compartido; no basta con enviar un header de empresa.
+
+Evidencia: 223 pruebas C#, publicación API/Bootstrap Linux, registro/reintento y rechazo de conflicto, lectura runtime de esquema/directorio y denegación de INSERT/UPDATE/DELETE, admin/cajeros, rechazo de cambio CUIT, catálogo de 122 productos/siete categorías y aislamiento entre sucursales. Sin llamadas externas ni ventas/emisiones/reintegros de validación. Los 17 contenedores anteriores mantienen identidad, estado, inicio y reinicios. La caja abierta no se cerró ni se relanzó.
+
+Release activa: `carnicerias/saas-api:5f634ef818b3`; artefacto `release-20261210-04.tar.gz`, SHA-256 `5f634ef818b3e66c6981616bd8d82409f202f83cd2dedcce230ee9845debf375`. Certificado, claves y credenciales se conservaron. Respaldo previo: `backups/torito-20261210T153804Z.dump`, índice verificado y paquete privado de claves; restauración real/automatización pendientes. Evidencia adicional del host: `directory-sql-verification.json` y `directory-http-verification.json`.
+
+Verificación repetible, sólo en el Linux y entorno autorizados:
+
+```sh
+python3 verify-directory-sql.py
+python3 verify-directory-http.py
+```
+
+Estos scripts usan archivos privados existentes sin imprimir credenciales; prueban metadatos de control y sesiones de comprobación, sin emitir/cobrar. La prueba SQL de conflicto usa un manifiesto temporal inválido, verifica rechazo y lo elimina; no crea otro tenant ni base.
+
+La primera ejecución falló antes de sustituir la API: EF interpretaba llaves de regex del DDL como formato compuesto. La herramienta ahora envía ese recurso estático mediante DbCommand literal; los valores variables siguen parametrizados. Se repitió el despliegue con éxito. La recuperación restaura la imagen anterior si la validación o arranque falla o agota su tiempo; se revisó el código, sin inyectar caídas en la instancia usada por el usuario. Ver [checklist del incremento](../../tasks/saas-directorio-tenants-todo.md).

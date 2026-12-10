@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="CloudLabInstallation.sql" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\src\Carnicerias.Infrastructure\Carnicerias.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

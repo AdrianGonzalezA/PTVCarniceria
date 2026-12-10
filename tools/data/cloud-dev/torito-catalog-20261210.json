@@ -1,0 +1,4130 @@
+{
+  "Codes": [
+    {
+      "Code": "000000000094",
+      "Kind": "SaleAlternative",
+      "ProductId": "fbbc9782-8683-482f-ab72-79074bb1b075",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071000",
+      "Kind": "SaleAlternative",
+      "ProductId": "e20712a2-5b28-4daf-badc-06c926e1bd95",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071001",
+      "Kind": "SaleAlternative",
+      "ProductId": "42f793b1-e283-4a85-a07e-64a56832fd88",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071100",
+      "Kind": "SaleAlternative",
+      "ProductId": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071152",
+      "Kind": "SaleAlternative",
+      "ProductId": "1c775a29-7f47-480e-9b67-7b67b9496cad",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071154",
+      "Kind": "SaleAlternative",
+      "ProductId": "c0622028-cd30-49f8-b8e7-b6310bf5eed4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071155",
+      "Kind": "SaleAlternative",
+      "ProductId": "56dbbb85-2c7b-4b21-bbc7-43701274129b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071250",
+      "Kind": "SaleAlternative",
+      "ProductId": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071350",
+      "Kind": "SaleAlternative",
+      "ProductId": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071400",
+      "Kind": "SaleAlternative",
+      "ProductId": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071401",
+      "Kind": "SaleAlternative",
+      "ProductId": "d2a68ba1-b523-4811-9017-e614b688b755",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071402",
+      "Kind": "SaleAlternative",
+      "ProductId": "80d509a1-b5e3-49e5-8829-4e1230f9b32d",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071450",
+      "Kind": "SaleAlternative",
+      "ProductId": "c6c0d0b3-947b-4025-9003-b6e51725fe7c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071451",
+      "Kind": "SaleAlternative",
+      "ProductId": "e1767fee-554a-4995-af33-b41dddb487ae",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071600",
+      "Kind": "SaleAlternative",
+      "ProductId": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071650",
+      "Kind": "SaleAlternative",
+      "ProductId": "8b1f6814-b262-4ccb-9ea1-299feed28534",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071700",
+      "Kind": "SaleAlternative",
+      "ProductId": "c9878f64-c935-4010-99b7-6e729eb15307",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071701",
+      "Kind": "SaleAlternative",
+      "ProductId": "8437e334-e0be-4d0c-94e5-e37c985c5cbe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071702",
+      "Kind": "SaleAlternative",
+      "ProductId": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071750",
+      "Kind": "SaleAlternative",
+      "ProductId": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071801",
+      "Kind": "SaleAlternative",
+      "ProductId": "767a417b-4a56-4afa-90c0-e19ff68a456f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071802",
+      "Kind": "SaleAlternative",
+      "ProductId": "5c20ef48-f719-42c8-90fb-988b0585114c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071850",
+      "Kind": "SaleAlternative",
+      "ProductId": "423e1363-b321-4e9b-9352-1cfad633f3ff",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071900",
+      "Kind": "SaleAlternative",
+      "ProductId": "6208658c-328f-4578-85e0-a15412b04157",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071901",
+      "Kind": "SaleAlternative",
+      "ProductId": "11256c4d-1f67-4f13-8c01-280261943d05",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000071902",
+      "Kind": "SaleAlternative",
+      "ProductId": "da99b938-655b-4087-a1c0-233c8bb47f19",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072000",
+      "Kind": "SaleAlternative",
+      "ProductId": "b99bd694-51db-4d62-ae68-baa7fe5fbc80",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072050",
+      "Kind": "SaleAlternative",
+      "ProductId": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072100",
+      "Kind": "SaleAlternative",
+      "ProductId": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072150",
+      "Kind": "SaleAlternative",
+      "ProductId": "272e061d-86f3-49e1-9a76-b9bd4641dca0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072200",
+      "Kind": "SaleAlternative",
+      "ProductId": "adfc298c-a168-45ee-9179-47e656dcfca4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072250",
+      "Kind": "SaleAlternative",
+      "ProductId": "2f6313e0-25d9-4027-af0c-3106d87722b8",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072350",
+      "Kind": "SaleAlternative",
+      "ProductId": "ceb5802e-7371-4d22-b17c-e7358303f7bd",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072500",
+      "Kind": "SaleAlternative",
+      "ProductId": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "000000072503",
+      "Kind": "SaleAlternative",
+      "ProductId": "3c0e4463-407b-41de-afb2-02dd995d80cb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "123456789",
+      "Kind": "SaleAlternative",
+      "ProductId": "413a7d78-62c1-4357-a515-48c5b902d189",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "234567890",
+      "Kind": "SaleAlternative",
+      "ProductId": "29f30be6-47a0-4d65-af52-93e18eeb1c87",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.000",
+      "Kind": "SaleAlternative",
+      "ProductId": "e20712a2-5b28-4daf-badc-06c926e1bd95",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.001",
+      "Kind": "SaleAlternative",
+      "ProductId": "42f793b1-e283-4a85-a07e-64a56832fd88",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.100",
+      "Kind": "SaleAlternative",
+      "ProductId": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.152",
+      "Kind": "SaleAlternative",
+      "ProductId": "1c775a29-7f47-480e-9b67-7b67b9496cad",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.154",
+      "Kind": "SaleAlternative",
+      "ProductId": "c0622028-cd30-49f8-b8e7-b6310bf5eed4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.155",
+      "Kind": "SaleAlternative",
+      "ProductId": "56dbbb85-2c7b-4b21-bbc7-43701274129b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.250",
+      "Kind": "SaleAlternative",
+      "ProductId": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.350",
+      "Kind": "SaleAlternative",
+      "ProductId": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.400",
+      "Kind": "SaleAlternative",
+      "ProductId": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.401",
+      "Kind": "SaleAlternative",
+      "ProductId": "d2a68ba1-b523-4811-9017-e614b688b755",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.402",
+      "Kind": "SaleAlternative",
+      "ProductId": "80d509a1-b5e3-49e5-8829-4e1230f9b32d",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.450",
+      "Kind": "SaleAlternative",
+      "ProductId": "c6c0d0b3-947b-4025-9003-b6e51725fe7c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.451",
+      "Kind": "SaleAlternative",
+      "ProductId": "e1767fee-554a-4995-af33-b41dddb487ae",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.600",
+      "Kind": "SaleAlternative",
+      "ProductId": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.650",
+      "Kind": "SaleAlternative",
+      "ProductId": "8b1f6814-b262-4ccb-9ea1-299feed28534",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.700",
+      "Kind": "SaleAlternative",
+      "ProductId": "c9878f64-c935-4010-99b7-6e729eb15307",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.701",
+      "Kind": "SaleAlternative",
+      "ProductId": "8437e334-e0be-4d0c-94e5-e37c985c5cbe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.702",
+      "Kind": "SaleAlternative",
+      "ProductId": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.750",
+      "Kind": "SaleAlternative",
+      "ProductId": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.801",
+      "Kind": "SaleAlternative",
+      "ProductId": "767a417b-4a56-4afa-90c0-e19ff68a456f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.802",
+      "Kind": "SaleAlternative",
+      "ProductId": "5c20ef48-f719-42c8-90fb-988b0585114c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.850",
+      "Kind": "SaleAlternative",
+      "ProductId": "423e1363-b321-4e9b-9352-1cfad633f3ff",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.900",
+      "Kind": "SaleAlternative",
+      "ProductId": "6208658c-328f-4578-85e0-a15412b04157",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.901",
+      "Kind": "SaleAlternative",
+      "ProductId": "11256c4d-1f67-4f13-8c01-280261943d05",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "71.902",
+      "Kind": "SaleAlternative",
+      "ProductId": "da99b938-655b-4087-a1c0-233c8bb47f19",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.000",
+      "Kind": "SaleAlternative",
+      "ProductId": "b99bd694-51db-4d62-ae68-baa7fe5fbc80",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.050",
+      "Kind": "SaleAlternative",
+      "ProductId": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.100",
+      "Kind": "SaleAlternative",
+      "ProductId": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.150",
+      "Kind": "SaleAlternative",
+      "ProductId": "272e061d-86f3-49e1-9a76-b9bd4641dca0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.200",
+      "Kind": "SaleAlternative",
+      "ProductId": "adfc298c-a168-45ee-9179-47e656dcfca4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.250",
+      "Kind": "SaleAlternative",
+      "ProductId": "2f6313e0-25d9-4027-af0c-3106d87722b8",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.350",
+      "Kind": "SaleAlternative",
+      "ProductId": "ceb5802e-7371-4d22-b17c-e7358303f7bd",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.500",
+      "Kind": "SaleAlternative",
+      "ProductId": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "72.503",
+      "Kind": "SaleAlternative",
+      "ProductId": "3c0e4463-407b-41de-afb2-02dd995d80cb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790060023684",
+      "Kind": "SaleAlternative",
+      "ProductId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070012050",
+      "Kind": "SaleAlternative",
+      "ProductId": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070036315",
+      "Kind": "SaleAlternative",
+      "ProductId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070336026",
+      "Kind": "SaleAlternative",
+      "ProductId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070336385",
+      "Kind": "SaleAlternative",
+      "ProductId": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070336392",
+      "Kind": "SaleAlternative",
+      "ProductId": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790070760562",
+      "Kind": "SaleAlternative",
+      "ProductId": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790079021619",
+      "Kind": "SaleAlternative",
+      "ProductId": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790079022593",
+      "Kind": "SaleAlternative",
+      "ProductId": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790147547577",
+      "Kind": "SaleAlternative",
+      "ProductId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790147547591",
+      "Kind": "SaleAlternative",
+      "ProductId": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790147547607",
+      "Kind": "SaleAlternative",
+      "ProductId": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790199000020",
+      "Kind": "SaleAlternative",
+      "ProductId": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790199000051",
+      "Kind": "SaleAlternative",
+      "ProductId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790240042108",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790314003226",
+      "Kind": "SaleAlternative",
+      "ProductId": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790314063848",
+      "Kind": "SaleAlternative",
+      "ProductId": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790315058201",
+      "Kind": "SaleAlternative",
+      "ProductId": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790360982445",
+      "Kind": "SaleAlternative",
+      "ProductId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790670050605",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790670052609",
+      "Kind": "SaleAlternative",
+      "ProductId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790742141101",
+      "Kind": "SaleAlternative",
+      "ProductId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790742335500",
+      "Kind": "SaleAlternative",
+      "ProductId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790742335609",
+      "Kind": "SaleAlternative",
+      "ProductId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790742625304",
+      "Kind": "SaleAlternative",
+      "ProductId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790895000997",
+      "Kind": "SaleAlternative",
+      "ProductId": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790895001000",
+      "Kind": "SaleAlternative",
+      "ProductId": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790895003301",
+      "Kind": "SaleAlternative",
+      "ProductId": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790895006715",
+      "Kind": "SaleAlternative",
+      "ProductId": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7790895012259",
+      "Kind": "SaleAlternative",
+      "ProductId": "962ed790-a586-a657-b936-178ff3f185ef",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7791120021565",
+      "Kind": "SaleAlternative",
+      "ProductId": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7791120031557",
+      "Kind": "SaleAlternative",
+      "ProductId": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7791203003389",
+      "Kind": "SaleAlternative",
+      "ProductId": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7791728006407",
+      "Kind": "SaleAlternative",
+      "ProductId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7791728247800",
+      "Kind": "SaleAlternative",
+      "ProductId": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7792540250450",
+      "Kind": "SaleAlternative",
+      "ProductId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7792798014835",
+      "Kind": "SaleAlternative",
+      "ProductId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7792900000428",
+      "Kind": "SaleAlternative",
+      "ProductId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7792900613079",
+      "Kind": "SaleAlternative",
+      "ProductId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7793704000911",
+      "Kind": "SaleAlternative",
+      "ProductId": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7793704000928",
+      "Kind": "SaleAlternative",
+      "ProductId": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7793890261233",
+      "Kind": "SaleAlternative",
+      "ProductId": "a53e773a-9ad0-dbf0-6b91-05fc0358c648",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7795254526439",
+      "Kind": "SaleAlternative",
+      "ProductId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7797906000700",
+      "Kind": "SaleAlternative",
+      "ProductId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7798016338387",
+      "Kind": "SaleAlternative",
+      "ProductId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7798068288142",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7798074865191",
+      "Kind": "SaleAlternative",
+      "ProductId": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7798140550587",
+      "Kind": "SaleAlternative",
+      "ProductId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7799155000173",
+      "Kind": "SaleAlternative",
+      "ProductId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7799155000197",
+      "Kind": "SaleAlternative",
+      "ProductId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7799155000210",
+      "Kind": "SaleAlternative",
+      "ProductId": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7891515547066",
+      "Kind": "SaleAlternative",
+      "ProductId": "f416b501-11f4-6643-d491-512969962d6a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "7891515575014",
+      "Kind": "SaleAlternative",
+      "ProductId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "94",
+      "Kind": "SaleAlternative",
+      "ProductId": "fbbc9782-8683-482f-ab72-79074bb1b075",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "bcarbon",
+      "Kind": "SaleAlternative",
+      "ProductId": "29f30be6-47a0-4d65-af52-93e18eeb1c87",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-1060",
+      "Kind": "SaleAlternative",
+      "ProductId": "5562a0d9-cb92-7e38-1436-d13ba2ec9341",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-109355",
+      "Kind": "SaleAlternative",
+      "ProductId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-12978",
+      "Kind": "SaleAlternative",
+      "ProductId": "827e318a-b6dd-49d3-729f-15932c784b79",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-12999",
+      "Kind": "SaleAlternative",
+      "ProductId": "5e1e1155-be26-c612-8fce-f940efa259c1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-13018",
+      "Kind": "SaleAlternative",
+      "ProductId": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-13021",
+      "Kind": "SaleAlternative",
+      "ProductId": "8f5f8574-99df-a48a-9184-33724090f516",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-13032",
+      "Kind": "SaleAlternative",
+      "ProductId": "618ec3d5-e543-be78-7abf-df77a8794228",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-1372433",
+      "Kind": "SaleAlternative",
+      "ProductId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-15985",
+      "Kind": "SaleAlternative",
+      "ProductId": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-1642",
+      "Kind": "SaleAlternative",
+      "ProductId": "e9aa8619-8202-43c4-70b7-c32445444bac",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-16912",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-170145",
+      "Kind": "SaleAlternative",
+      "ProductId": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-170146",
+      "Kind": "SaleAlternative",
+      "ProductId": "df335842-9c59-ab8b-f1cd-13c1e0d13cab",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-17722",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-19397",
+      "Kind": "SaleAlternative",
+      "ProductId": "49d47d9b-d657-2c8e-a758-5a95a36803b1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-200428",
+      "Kind": "SaleAlternative",
+      "ProductId": "a35215eb-daa4-7517-9cf4-d35814297036",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-211762",
+      "Kind": "SaleAlternative",
+      "ProductId": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-211858",
+      "Kind": "SaleAlternative",
+      "ProductId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-21602",
+      "Kind": "SaleAlternative",
+      "ProductId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-23057",
+      "Kind": "SaleAlternative",
+      "ProductId": "92558157-7a97-d3f0-9b34-5069504ef187",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-242331",
+      "Kind": "SaleAlternative",
+      "ProductId": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-26997",
+      "Kind": "SaleAlternative",
+      "ProductId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-270147",
+      "Kind": "SaleAlternative",
+      "ProductId": "962ed790-a586-a657-b936-178ff3f185ef",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-277931",
+      "Kind": "SaleAlternative",
+      "ProductId": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-293966",
+      "Kind": "SaleAlternative",
+      "ProductId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-29665",
+      "Kind": "SaleAlternative",
+      "ProductId": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-300227",
+      "Kind": "SaleAlternative",
+      "ProductId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-300228",
+      "Kind": "SaleAlternative",
+      "ProductId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-302370",
+      "Kind": "SaleAlternative",
+      "ProductId": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-3065740",
+      "Kind": "SaleAlternative",
+      "ProductId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-3073181",
+      "Kind": "SaleAlternative",
+      "ProductId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-3078381",
+      "Kind": "SaleAlternative",
+      "ProductId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-3090001",
+      "Kind": "SaleAlternative",
+      "ProductId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-3094623",
+      "Kind": "SaleAlternative",
+      "ProductId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-311712",
+      "Kind": "SaleAlternative",
+      "ProductId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-311718",
+      "Kind": "SaleAlternative",
+      "ProductId": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-311719",
+      "Kind": "SaleAlternative",
+      "ProductId": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-316566",
+      "Kind": "SaleAlternative",
+      "ProductId": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-316570",
+      "Kind": "SaleAlternative",
+      "ProductId": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-320761",
+      "Kind": "SaleAlternative",
+      "ProductId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-321618",
+      "Kind": "SaleAlternative",
+      "ProductId": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-323274",
+      "Kind": "SaleAlternative",
+      "ProductId": "8e2be625-8819-7e73-a41d-06bc2c4aefa1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-323276",
+      "Kind": "SaleAlternative",
+      "ProductId": "7b802763-ee38-e7e3-8902-78cabb088922",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-323305",
+      "Kind": "SaleAlternative",
+      "ProductId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-332744",
+      "Kind": "SaleAlternative",
+      "ProductId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-332915",
+      "Kind": "SaleAlternative",
+      "ProductId": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-33536",
+      "Kind": "SaleAlternative",
+      "ProductId": "89a4541b-7222-84c9-27b8-64f0b42ed39c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-336571",
+      "Kind": "SaleAlternative",
+      "ProductId": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-33766",
+      "Kind": "SaleAlternative",
+      "ProductId": "e56f8621-e43c-ccd1-10e2-03106471488f",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-33912",
+      "Kind": "SaleAlternative",
+      "ProductId": "e8ae8824-1d96-80ca-a315-aa41d3d5518b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-33956",
+      "Kind": "SaleAlternative",
+      "ProductId": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-340216",
+      "Kind": "SaleAlternative",
+      "ProductId": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-341471",
+      "Kind": "SaleAlternative",
+      "ProductId": "f416b501-11f4-6643-d491-512969962d6a",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-34719",
+      "Kind": "SaleAlternative",
+      "ProductId": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-348327",
+      "Kind": "SaleAlternative",
+      "ProductId": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-355164",
+      "Kind": "SaleAlternative",
+      "ProductId": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-36258",
+      "Kind": "SaleAlternative",
+      "ProductId": "79eff48b-ab1a-fd99-761f-b49937eb52bb",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-38644",
+      "Kind": "SaleAlternative",
+      "ProductId": "34d49baf-c681-a759-eeac-6e97edf562aa",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-390129",
+      "Kind": "SaleAlternative",
+      "ProductId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-396595",
+      "Kind": "SaleAlternative",
+      "ProductId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-397366",
+      "Kind": "SaleAlternative",
+      "ProductId": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-402464",
+      "Kind": "SaleAlternative",
+      "ProductId": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-407478",
+      "Kind": "SaleAlternative",
+      "ProductId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-410005",
+      "Kind": "SaleAlternative",
+      "ProductId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-410009",
+      "Kind": "SaleAlternative",
+      "ProductId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-410011",
+      "Kind": "SaleAlternative",
+      "ProductId": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-411345",
+      "Kind": "SaleAlternative",
+      "ProductId": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-411356",
+      "Kind": "SaleAlternative",
+      "ProductId": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-411720",
+      "Kind": "SaleAlternative",
+      "ProductId": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-412581",
+      "Kind": "SaleAlternative",
+      "ProductId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-4133",
+      "Kind": "SaleAlternative",
+      "ProductId": "4f5377af-c1c2-1f75-d757-306f2c2b702b",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-4251",
+      "Kind": "SaleAlternative",
+      "ProductId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-4531",
+      "Kind": "SaleAlternative",
+      "ProductId": "072e055a-ba29-cd9d-87ef-c525d77b680d",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-49242",
+      "Kind": "SaleAlternative",
+      "ProductId": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-509",
+      "Kind": "SaleAlternative",
+      "ProductId": "bf992283-cbda-0b70-0c0b-acb0860da8e5",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-5152",
+      "Kind": "SaleAlternative",
+      "ProductId": "a154e806-9065-de4c-5f81-0877929895e8",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-5506",
+      "Kind": "SaleAlternative",
+      "ProductId": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-5527",
+      "Kind": "SaleAlternative",
+      "ProductId": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-5614",
+      "Kind": "SaleAlternative",
+      "ProductId": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-66377",
+      "Kind": "SaleAlternative",
+      "ProductId": "ed09c188-166f-06ae-e10b-1d10631c6e83",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-8824",
+      "Kind": "SaleAlternative",
+      "ProductId": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-9011",
+      "Kind": "SaleAlternative",
+      "ProductId": "94f22027-3815-6658-fe74-9001a68b60c0",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "RD-9982",
+      "Kind": "SaleAlternative",
+      "ProductId": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3",
+      "UnitsPerPackage": null
+    },
+    {
+      "Code": "vn01",
+      "Kind": "SaleAlternative",
+      "ProductId": "413a7d78-62c1-4357-a515-48c5b902d189",
+      "UnitsPerPackage": null
+    }
+  ],
+  "Rules": [
+    {
+      "ProductId": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "072e055a-ba29-cd9d-87ef-c525d77b680d",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "11256c4d-1f67-4f13-8c01-280261943d05",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "1c775a29-7f47-480e-9b67-7b67b9496cad",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "272e061d-86f3-49e1-9a76-b9bd4641dca0",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "29f30be6-47a0-4d65-af52-93e18eeb1c87",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "2f6313e0-25d9-4027-af0c-3106d87722b8",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "34d49baf-c681-a759-eeac-6e97edf562aa",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "3c0e4463-407b-41de-afb2-02dd995d80cb",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "413a7d78-62c1-4357-a515-48c5b902d189",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "423e1363-b321-4e9b-9352-1cfad633f3ff",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "42f793b1-e283-4a85-a07e-64a56832fd88",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "493393f0-c8e8-834b-85de-e7219c60a4d5",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "49d47d9b-d657-2c8e-a758-5a95a36803b1",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "4f5377af-c1c2-1f75-d757-306f2c2b702b",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "5562a0d9-cb92-7e38-1436-d13ba2ec9341",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "56dbbb85-2c7b-4b21-bbc7-43701274129b",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "5c20ef48-f719-42c8-90fb-988b0585114c",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "5e1e1155-be26-c612-8fce-f940efa259c1",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "618ec3d5-e543-be78-7abf-df77a8794228",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "6208658c-328f-4578-85e0-a15412b04157",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "767a417b-4a56-4afa-90c0-e19ff68a456f",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "79eff48b-ab1a-fd99-761f-b49937eb52bb",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "7b802763-ee38-e7e3-8902-78cabb088922",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "80d509a1-b5e3-49e5-8829-4e1230f9b32d",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "827e318a-b6dd-49d3-729f-15932c784b79",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8437e334-e0be-4d0c-94e5-e37c985c5cbe",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "89a4541b-7222-84c9-27b8-64f0b42ed39c",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8b1f6814-b262-4ccb-9ea1-299feed28534",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "8e2be625-8819-7e73-a41d-06bc2c4aefa1",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8f5f8574-99df-a48a-9184-33724090f516",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "92558157-7a97-d3f0-9b34-5069504ef187",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "94f22027-3815-6658-fe74-9001a68b60c0",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "962ed790-a586-a657-b936-178ff3f185ef",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "a154e806-9065-de4c-5f81-0877929895e8",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "a35215eb-daa4-7517-9cf4-d35814297036",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "a53e773a-9ad0-dbf0-6b91-05fc0358c648",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "adfc298c-a168-45ee-9179-47e656dcfca4",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "b99bd694-51db-4d62-ae68-baa7fe5fbc80",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "bf992283-cbda-0b70-0c0b-acb0860da8e5",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "c0622028-cd30-49f8-b8e7-b6310bf5eed4",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "c6c0d0b3-947b-4025-9003-b6e51725fe7c",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "c9878f64-c935-4010-99b7-6e729eb15307",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "ceb5802e-7371-4d22-b17c-e7358303f7bd",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "d2a68ba1-b523-4811-9017-e614b688b755",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "da99b938-655b-4087-a1c0-233c8bb47f19",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "df335842-9c59-ab8b-f1cd-13c1e0d13cab",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "e1767fee-554a-4995-af33-b41dddb487ae",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "e20712a2-5b28-4daf-badc-06c926e1bd95",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "e56f8621-e43c-ccd1-10e2-03106471488f",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "e8ae8824-1d96-80ca-a315-aa41d3d5518b",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "e9aa8619-8202-43c4-70b7-c32445444bac",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "ed09c188-166f-06ae-e10b-1d10631c6e83",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    },
+    {
+      "ProductId": "f416b501-11f4-6643-d491-512969962d6a",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "Treatment": 0,
+      "RatePercent": 21,
+      "TaxCatalogEntryId": "1a156ff1-0797-4250-bca9-a4e43715c433"
+    },
+    {
+      "ProductId": "fbbc9782-8683-482f-ab72-79074bb1b075",
+      "Treatment": 0,
+      "RatePercent": 10.5,
+      "TaxCatalogEntryId": "ede1b79b-575c-490d-bb76-550f503d73d3"
+    }
+  ],
+  "Taxes": [
+    {
+      "Id": "ede1b79b-575c-490d-bb76-550f503d73d3",
+      "Code": "IVA10",
+      "Kind": 0,
+      "Name": "IVA 10.5 %",
+      "RatePercent": 10.5
+    },
+    {
+      "Id": "1a156ff1-0797-4250-bca9-a4e43715c433",
+      "Code": "IVA21",
+      "Kind": 0,
+      "Name": "Iva 21",
+      "RatePercent": 21
+    }
+  ],
+  "Prices": [
+    {
+      "Amount": 10295,
+      "ProductId": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba"
+    },
+    {
+      "Amount": 2000,
+      "ProductId": "01827570-e54c-1a6e-888c-c48fe172c799"
+    },
+    {
+      "Amount": 8100,
+      "ProductId": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf"
+    },
+    {
+      "Amount": 1650,
+      "ProductId": "06e39c07-6ab5-652b-13e2-49a7ebd55578"
+    },
+    {
+      "Amount": 2791,
+      "ProductId": "0708865b-5b51-e447-0d40-91d96b5747d8"
+    },
+    {
+      "Amount": 2999,
+      "ProductId": "072e055a-ba29-cd9d-87ef-c525d77b680d"
+    },
+    {
+      "Amount": 10999,
+      "ProductId": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f"
+    },
+    {
+      "Amount": 10034,
+      "ProductId": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75"
+    },
+    {
+      "Amount": 13990,
+      "ProductId": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9"
+    },
+    {
+      "Amount": 12623,
+      "ProductId": "11256c4d-1f67-4f13-8c01-280261943d05"
+    },
+    {
+      "Amount": 2200,
+      "ProductId": "18259c7a-c189-35d4-7ffe-980677c28249"
+    },
+    {
+      "Amount": 10100,
+      "ProductId": "1be63a39-aee8-d574-4bfb-c896ab3d0e89"
+    },
+    {
+      "Amount": 7556,
+      "ProductId": "1c775a29-7f47-480e-9b67-7b67b9496cad"
+    },
+    {
+      "Amount": 10087,
+      "ProductId": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3"
+    },
+    {
+      "Amount": 4650,
+      "ProductId": "24b94ff1-1f4f-4ab0-da39-1e519030f638"
+    },
+    {
+      "Amount": 2850,
+      "ProductId": "25130ff3-5ca1-4e34-1966-9731c75ae011"
+    },
+    {
+      "Amount": 12763,
+      "ProductId": "272e061d-86f3-49e1-9a76-b9bd4641dca0"
+    },
+    {
+      "Amount": 5000,
+      "ProductId": "29f30be6-47a0-4d65-af52-93e18eeb1c87"
+    },
+    {
+      "Amount": 11800,
+      "ProductId": "2e59887f-c9c9-01e2-70c0-519ec26cfa71"
+    },
+    {
+      "Amount": 11978,
+      "ProductId": "2f6313e0-25d9-4027-af0c-3106d87722b8"
+    },
+    {
+      "Amount": 11700,
+      "ProductId": "2fdb3505-fb4a-af57-813c-dabc7b796578"
+    },
+    {
+      "Amount": 2300,
+      "ProductId": "32187d1a-8e64-9fc8-ea22-eb74cdc24497"
+    },
+    {
+      "Amount": 6690,
+      "ProductId": "33a7b18d-298f-5eab-58e6-03a134599e11"
+    },
+    {
+      "Amount": 52690,
+      "ProductId": "34d49baf-c681-a759-eeac-6e97edf562aa"
+    },
+    {
+      "Amount": 1499,
+      "ProductId": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3"
+    },
+    {
+      "Amount": 9169,
+      "ProductId": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7"
+    },
+    {
+      "Amount": 4600,
+      "ProductId": "396e9ae0-3357-0571-9a32-bed1de4f4ce1"
+    },
+    {
+      "Amount": 7276,
+      "ProductId": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe"
+    },
+    {
+      "Amount": 13937,
+      "ProductId": "3c0e4463-407b-41de-afb2-02dd995d80cb"
+    },
+    {
+      "Amount": 8608,
+      "ProductId": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3"
+    },
+    {
+      "Amount": 1899,
+      "ProductId": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4"
+    },
+    {
+      "Amount": 18500.15,
+      "ProductId": "413a7d78-62c1-4357-a515-48c5b902d189"
+    },
+    {
+      "Amount": 13709,
+      "ProductId": "423e1363-b321-4e9b-9352-1cfad633f3ff"
+    },
+    {
+      "Amount": 12602,
+      "ProductId": "42f793b1-e283-4a85-a07e-64a56832fd88"
+    },
+    {
+      "Amount": 6990,
+      "ProductId": "493393f0-c8e8-834b-85de-e7219c60a4d5"
+    },
+    {
+      "Amount": 7999,
+      "ProductId": "49d47d9b-d657-2c8e-a758-5a95a36803b1"
+    },
+    {
+      "Amount": 3830,
+      "ProductId": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6"
+    },
+    {
+      "Amount": 7350,
+      "ProductId": "4e0c2395-6d24-464d-a897-7a624a5477da"
+    },
+    {
+      "Amount": 16199,
+      "ProductId": "4f5377af-c1c2-1f75-d757-306f2c2b702b"
+    },
+    {
+      "Amount": 1600,
+      "ProductId": "51efabd9-f20d-9548-7c33-d4b84e9f46fe"
+    },
+    {
+      "Amount": 6350,
+      "ProductId": "52d5f335-27bd-2609-10b9-356adf3e4a90"
+    },
+    {
+      "Amount": 2999,
+      "ProductId": "5562a0d9-cb92-7e38-1436-d13ba2ec9341"
+    },
+    {
+      "Amount": 10649,
+      "ProductId": "56dbbb85-2c7b-4b21-bbc7-43701274129b"
+    },
+    {
+      "Amount": 18349,
+      "ProductId": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48"
+    },
+    {
+      "Amount": 14961,
+      "ProductId": "5c20ef48-f719-42c8-90fb-988b0585114c"
+    },
+    {
+      "Amount": 2499,
+      "ProductId": "5e1e1155-be26-c612-8fce-f940efa259c1"
+    },
+    {
+      "Amount": 2499,
+      "ProductId": "618ec3d5-e543-be78-7abf-df77a8794228"
+    },
+    {
+      "Amount": 7827,
+      "ProductId": "6208658c-328f-4578-85e0-a15412b04157"
+    },
+    {
+      "Amount": 3400,
+      "ProductId": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1"
+    },
+    {
+      "Amount": 1950,
+      "ProductId": "720b7a0a-a3e5-b482-6c02-90ea23697c99"
+    },
+    {
+      "Amount": 4300,
+      "ProductId": "75605ac7-bbe3-1b83-2d64-cb151443992a"
+    },
+    {
+      "Amount": 9186,
+      "ProductId": "767a417b-4a56-4afa-90c0-e19ff68a456f"
+    },
+    {
+      "Amount": 8900,
+      "ProductId": "772718af-4267-a480-bc69-4ef5371c17e0"
+    },
+    {
+      "Amount": 2000,
+      "ProductId": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e"
+    },
+    {
+      "Amount": 2050,
+      "ProductId": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf"
+    },
+    {
+      "Amount": 5649,
+      "ProductId": "79eff48b-ab1a-fd99-761f-b49937eb52bb"
+    },
+    {
+      "Amount": 12999,
+      "ProductId": "7b802763-ee38-e7e3-8902-78cabb088922"
+    },
+    {
+      "Amount": 7632,
+      "ProductId": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6"
+    },
+    {
+      "Amount": 9506,
+      "ProductId": "80d509a1-b5e3-49e5-8829-4e1230f9b32d"
+    },
+    {
+      "Amount": 3599,
+      "ProductId": "827e318a-b6dd-49d3-729f-15932c784b79"
+    },
+    {
+      "Amount": 10011,
+      "ProductId": "8437e334-e0be-4d0c-94e5-e37c985c5cbe"
+    },
+    {
+      "Amount": 16449,
+      "ProductId": "89a4541b-7222-84c9-27b8-64f0b42ed39c"
+    },
+    {
+      "Amount": 1762,
+      "ProductId": "8a293cec-dfec-9793-e9fb-1ee57071dd2a"
+    },
+    {
+      "Amount": 7572,
+      "ProductId": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f"
+    },
+    {
+      "Amount": 8293,
+      "ProductId": "8b1f6814-b262-4ccb-9ea1-299feed28534"
+    },
+    {
+      "Amount": 16400,
+      "ProductId": "8ca43b07-7d32-eabd-a440-a0ecd11709f9"
+    },
+    {
+      "Amount": 19965,
+      "ProductId": "8e2be625-8819-7e73-a41d-06bc2c4aefa1"
+    },
+    {
+      "Amount": 3899,
+      "ProductId": "8f5f8574-99df-a48a-9184-33724090f516"
+    },
+    {
+      "Amount": 18990,
+      "ProductId": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1"
+    },
+    {
+      "Amount": 8204,
+      "ProductId": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd"
+    },
+    {
+      "Amount": 17900,
+      "ProductId": "92558157-7a97-d3f0-9b34-5069504ef187"
+    },
+    {
+      "Amount": 6350,
+      "ProductId": "94da2068-3ce4-567f-9738-061a98ab3ca9"
+    },
+    {
+      "Amount": 14699,
+      "ProductId": "94f22027-3815-6658-fe74-9001a68b60c0"
+    },
+    {
+      "Amount": 5650,
+      "ProductId": "962ed790-a586-a657-b936-178ff3f185ef"
+    },
+    {
+      "Amount": 1700,
+      "ProductId": "97ae95ad-58e8-3c29-4f55-80d6213e1eac"
+    },
+    {
+      "Amount": 2199,
+      "ProductId": "a154e806-9065-de4c-5f81-0877929895e8"
+    },
+    {
+      "Amount": 3299,
+      "ProductId": "a35215eb-daa4-7517-9cf4-d35814297036"
+    },
+    {
+      "Amount": 6020,
+      "ProductId": "a53e773a-9ad0-dbf0-6b91-05fc0358c648"
+    },
+    {
+      "Amount": 11000,
+      "ProductId": "a754556c-1f77-d1d1-0618-2b63ebfd797c"
+    },
+    {
+      "Amount": 3500,
+      "ProductId": "aab23b87-8884-a350-726a-4a50ea45f0da"
+    },
+    {
+      "Amount": 3990,
+      "ProductId": "aacddf9f-3938-7c2f-a244-a57af55d3ce4"
+    },
+    {
+      "Amount": 8433,
+      "ProductId": "adfc298c-a168-45ee-9179-47e656dcfca4"
+    },
+    {
+      "Amount": 10599,
+      "ProductId": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95"
+    },
+    {
+      "Amount": 12285,
+      "ProductId": "b99bd694-51db-4d62-ae68-baa7fe5fbc80"
+    },
+    {
+      "Amount": 11445,
+      "ProductId": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124"
+    },
+    {
+      "Amount": 5250,
+      "ProductId": "bae2b800-3256-0116-a4bd-25eccf5bfc38"
+    },
+    {
+      "Amount": 4500,
+      "ProductId": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b"
+    },
+    {
+      "Amount": 12673,
+      "ProductId": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb"
+    },
+    {
+      "Amount": 8703,
+      "ProductId": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5"
+    },
+    {
+      "Amount": 3400,
+      "ProductId": "bd98639c-2c4e-808c-189a-e1f287a09f99"
+    },
+    {
+      "Amount": 3999,
+      "ProductId": "bf992283-cbda-0b70-0c0b-acb0860da8e5"
+    },
+    {
+      "Amount": 9364,
+      "ProductId": "c0622028-cd30-49f8-b8e7-b6310bf5eed4"
+    },
+    {
+      "Amount": 9390,
+      "ProductId": "c47bfede-2c38-9700-f95d-e7c26532f538"
+    },
+    {
+      "Amount": 4150,
+      "ProductId": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6"
+    },
+    {
+      "Amount": 8540,
+      "ProductId": "c6c0d0b3-947b-4025-9003-b6e51725fe7c"
+    },
+    {
+      "Amount": 2100,
+      "ProductId": "c87d2a09-e887-068a-447a-e7ae5020f957"
+    },
+    {
+      "Amount": 8706,
+      "ProductId": "c9878f64-c935-4010-99b7-6e729eb15307"
+    },
+    {
+      "Amount": 6000,
+      "ProductId": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b"
+    },
+    {
+      "Amount": 10998,
+      "ProductId": "ceb5802e-7371-4d22-b17c-e7358303f7bd"
+    },
+    {
+      "Amount": 7100,
+      "ProductId": "d1272892-e8f2-5cdd-af07-bde791bd096e"
+    },
+    {
+      "Amount": 8766,
+      "ProductId": "d2a68ba1-b523-4811-9017-e614b688b755"
+    },
+    {
+      "Amount": 1899,
+      "ProductId": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2"
+    },
+    {
+      "Amount": 14181,
+      "ProductId": "da99b938-655b-4087-a1c0-233c8bb47f19"
+    },
+    {
+      "Amount": 2430,
+      "ProductId": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb"
+    },
+    {
+      "Amount": 7299,
+      "ProductId": "df335842-9c59-ab8b-f1cd-13c1e0d13cab"
+    },
+    {
+      "Amount": 7000,
+      "ProductId": "e1767fee-554a-4995-af33-b41dddb487ae"
+    },
+    {
+      "Amount": 3150,
+      "ProductId": "e1bad078-453b-c2b9-eaa6-d02495592cd0"
+    },
+    {
+      "Amount": 8701,
+      "ProductId": "e20712a2-5b28-4daf-badc-06c926e1bd95"
+    },
+    {
+      "Amount": 17249,
+      "ProductId": "e56f8621-e43c-ccd1-10e2-03106471488f"
+    },
+    {
+      "Amount": 4810,
+      "ProductId": "e61d2d4e-1320-eb3f-5152-bf58a273e110"
+    },
+    {
+      "Amount": 19899,
+      "ProductId": "e8ae8824-1d96-80ca-a315-aa41d3d5518b"
+    },
+    {
+      "Amount": 12449,
+      "ProductId": "e9aa8619-8202-43c4-70b7-c32445444bac"
+    },
+    {
+      "Amount": 2249,
+      "ProductId": "ec4188ad-2832-233b-02ec-34dc5217cf91"
+    },
+    {
+      "Amount": 1999,
+      "ProductId": "ed09c188-166f-06ae-e10b-1d10631c6e83"
+    },
+    {
+      "Amount": 5208,
+      "ProductId": "eecd582f-23ea-86e8-e062-27c39f4c3c99"
+    },
+    {
+      "Amount": 3899,
+      "ProductId": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2"
+    },
+    {
+      "Amount": 14900,
+      "ProductId": "f416b501-11f4-6643-d491-512969962d6a"
+    },
+    {
+      "Amount": 5350,
+      "ProductId": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f"
+    },
+    {
+      "Amount": 9999,
+      "ProductId": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b"
+    },
+    {
+      "Amount": 7350,
+      "ProductId": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa"
+    },
+    {
+      "Amount": 3400,
+      "ProductId": "fa170850-91a1-53b7-3073-ea1a805945b3"
+    },
+    {
+      "Amount": 10743,
+      "ProductId": "fbbc9782-8683-482f-ab72-79074bb1b075"
+    }
+  ],
+  "Source": "La Rústica; catálogos autorizados; 10/12/2026",
+  "Products": [
+    {
+      "Id": "b99bd694-51db-4d62-ae68-baa7fe5fbc80",
+      "Code": "00123",
+      "Cost": 1250,
+      "Name": "TAPA DE ASADO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "00123",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "e20712a2-5b28-4daf-badc-06c926e1bd95",
+      "Code": "10000",
+      "Cost": 1250,
+      "Name": "AGUJA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10000",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "42f793b1-e283-4a85-a07e-64a56832fd88",
+      "Code": "10001",
+      "Cost": 1250,
+      "Name": "AGUJA PORC.",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10001",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "223a7759-9cbb-43c6-96f1-a0d833ef7cb3",
+      "Code": "10002",
+      "Cost": 1250,
+      "Name": "AZOTILLO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10002",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "1c775a29-7f47-480e-9b67-7b67b9496cad",
+      "Code": "10003",
+      "Cost": 1250,
+      "Name": "BIFE ANCHO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10003",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "c0622028-cd30-49f8-b8e7-b6310bf5eed4",
+      "Code": "10004",
+      "Cost": 1250,
+      "Name": "BIFE ANGOSTO CARNI",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10004",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "56dbbb85-2c7b-4b21-bbc7-43701274129b",
+      "Code": "10005",
+      "Cost": 1250,
+      "Name": "BIFE CON HUESO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10005",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "8a2f1728-ece4-4b18-aae1-f6d11c527e2f",
+      "Code": "10006",
+      "Cost": 1250,
+      "Name": "BOLA DE LOMO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10006",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "0ee93327-f964-4ae6-a4ba-bcdf6cc41a75",
+      "Code": "10007",
+      "Cost": 1250,
+      "Name": "COLITA DE CUADRIL",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10007",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "bbdec0e6-6f4d-4011-bafb-e97445f62bc5",
+      "Code": "10008",
+      "Cost": 1250,
+      "Name": "CUADRADA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10008",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "d2a68ba1-b523-4811-9017-e614b688b755",
+      "Code": "10009",
+      "Cost": 1250,
+      "Name": "CUADRADA PORCIONADA CARNI",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10009",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "80d509a1-b5e3-49e5-8829-4e1230f9b32d",
+      "Code": "10010",
+      "Cost": 1250,
+      "Name": "CUADRADA FET.",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10010",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "c6c0d0b3-947b-4025-9003-b6e51725fe7c",
+      "Code": "10011",
+      "Cost": 1250,
+      "Name": "CUADRIL",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10011",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "e1767fee-554a-4995-af33-b41dddb487ae",
+      "Code": "10012",
+      "Cost": 1250,
+      "Name": "CUADRIL PORCIONADO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10012",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "010e7795-bb95-4bd6-8fdc-dcd51bf2ebba",
+      "Code": "10013",
+      "Cost": 1250,
+      "Name": "LOMO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10013",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "8b1f6814-b262-4ccb-9ea1-299feed28534",
+      "Code": "10014",
+      "Cost": 1250,
+      "Name": "MATAMBRE",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10014",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "c9878f64-c935-4010-99b7-6e729eb15307",
+      "Code": "10015",
+      "Cost": 1250,
+      "Name": "NALGA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10015",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "8437e334-e0be-4d0c-94e5-e37c985c5cbe",
+      "Code": "10016",
+      "Cost": 1250,
+      "Name": "NALGA PORCIONADA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10016",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "80697e6d-8a93-4d0d-8e5a-a21c894a03b6",
+      "Code": "10017",
+      "Cost": 1250,
+      "Name": "NALGA FETEADA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10017",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "3ac1cfbb-2e9b-4774-80e2-e27e8691d5fe",
+      "Code": "10018",
+      "Cost": 1250,
+      "Name": "OSOBUCO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10018",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "767a417b-4a56-4afa-90c0-e19ff68a456f",
+      "Code": "10019",
+      "Cost": 1250,
+      "Name": "PALETA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10019",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "5c20ef48-f719-42c8-90fb-988b0585114c",
+      "Code": "10020",
+      "Cost": 1250,
+      "Name": "PALETA PORC.",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10020",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "423e1363-b321-4e9b-9352-1cfad633f3ff",
+      "Code": "10021",
+      "Cost": 1250,
+      "Name": "PALOMITA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10021",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "6208658c-328f-4578-85e0-a15412b04157",
+      "Code": "10022",
+      "Cost": 1250,
+      "Name": "PECETO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10022",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "11256c4d-1f67-4f13-8c01-280261943d05",
+      "Code": "10023",
+      "Cost": 1250,
+      "Name": "PECETO PORC.",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10023",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "da99b938-655b-4087-a1c0-233c8bb47f19",
+      "Code": "10024",
+      "Cost": 1250,
+      "Name": "PECETO FET.",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10024",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "bbce2abe-6f10-43a0-8ebb-55f9d5ce31eb",
+      "Code": "10025",
+      "Cost": 1250,
+      "Name": "TAPA DE BIFE",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10025",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "b9ddc18e-92c5-48ff-b5b5-8ff5d8ff1124",
+      "Code": "10026",
+      "Cost": 1250,
+      "Name": "PICAÑA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10026",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "272e061d-86f3-49e1-9a76-b9bd4641dca0",
+      "Code": "10027",
+      "Cost": 1250,
+      "Name": "TAPA DE NALGA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10027",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "adfc298c-a168-45ee-9179-47e656dcfca4",
+      "Code": "10028",
+      "Cost": 1250,
+      "Name": "TORTUGUITA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10028",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "2f6313e0-25d9-4027-af0c-3106d87722b8",
+      "Code": "10029",
+      "Cost": 1250,
+      "Name": "VACIO",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10029",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "ceb5802e-7371-4d22-b17c-e7358303f7bd",
+      "Code": "10030",
+      "Cost": 1250,
+      "Name": "MARUCHA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10030",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "3cf2b014-d27e-4cef-b113-d5d8d8c91ba3",
+      "Code": "10031",
+      "Cost": 1250,
+      "Name": "ARAÑITA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10031",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "3c0e4463-407b-41de-afb2-02dd995d80cb",
+      "Code": "10032",
+      "Cost": 1250,
+      "Name": "ENTRAÑA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10032",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "fbbc9782-8683-482f-ab72-79074bb1b075",
+      "Code": "10033",
+      "Cost": 1250,
+      "Name": "COSTELETA",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "10033",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "29f30be6-47a0-4d65-af52-93e18eeb1c87",
+      "Code": "10034",
+      "Cost": 1,
+      "Name": "Carbon 5k",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "10034",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "413a7d78-62c1-4357-a515-48c5b902d189",
+      "Code": "10036",
+      "Cost": 10,
+      "Name": "Malbec A",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "10036",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": true
+    },
+    {
+      "Id": "8e2be625-8819-7e73-a41d-06bc2c4aefa1",
+      "Code": "50000",
+      "Cost": null,
+      "Name": "Asado Del Centro  Novillito",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50000",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "7b802763-ee38-e7e3-8902-78cabb088922",
+      "Code": "50001",
+      "Cost": null,
+      "Name": "Picada Especial",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50001",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "3876ad7b-d9ed-b2b8-84c9-6f79b78966c7",
+      "Code": "50002",
+      "Cost": null,
+      "Name": "Picada Comun Novillito",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50002",
+      "CategoryId": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "5a8fd5ad-56b7-906d-69b6-9e5a8c894a48",
+      "Code": "50003",
+      "Cost": null,
+      "Name": "Vacio De Cerdo",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50003",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "e56f8621-e43c-ccd1-10e2-03106471488f",
+      "Code": "50004",
+      "Cost": null,
+      "Name": "Solomillo De Cerdo Fresco",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50004",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "49d47d9b-d657-2c8e-a758-5a95a36803b1",
+      "Code": "50005",
+      "Cost": null,
+      "Name": "Pechito De Cerdo Fresco",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50005",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "94f22027-3815-6658-fe74-9001a68b60c0",
+      "Code": "50006",
+      "Cost": null,
+      "Name": "Milanesa De Cerdo Rebozada",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50006",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "b1f20f3a-a5cc-b6ab-56f3-7b138b317a95",
+      "Code": "50007",
+      "Cost": null,
+      "Name": "Bondiola de Cerdo Fresca",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50007",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "e8ae8824-1d96-80ca-a315-aa41d3d5518b",
+      "Code": "50008",
+      "Cost": null,
+      "Name": "Matambrito de Cerdo Fresco",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50008",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "89a4541b-7222-84c9-27b8-64f0b42ed39c",
+      "Code": "50009",
+      "Cost": null,
+      "Name": "Churrasquito De Cerdo Fresco",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50009",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "aacddf9f-3938-7c2f-a244-a57af55d3ce4",
+      "Code": "50010",
+      "Cost": null,
+      "Name": "Carne Picada de Cerdo 500 Grs",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50010",
+      "CategoryId": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "4f5377af-c1c2-1f75-d757-306f2c2b702b",
+      "Code": "50011",
+      "Cost": null,
+      "Name": "Milanesas de Pollo",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50011",
+      "CategoryId": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "79eff48b-ab1a-fd99-761f-b49937eb52bb",
+      "Code": "50012",
+      "Cost": null,
+      "Name": "Pollo Parrillero",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50012",
+      "CategoryId": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "0f9fa2b3-b2c1-c4ff-da23-25c81b140ea9",
+      "Code": "50013",
+      "Cost": null,
+      "Name": "Medallon De Pollo",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50013",
+      "CategoryId": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "0c63c36e-f4b6-3dfa-1cd9-464931b6615f",
+      "Code": "50014",
+      "Cost": null,
+      "Name": "Muslo De Pollo Cristal",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50014",
+      "CategoryId": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "e9aa8619-8202-43c4-70b7-c32445444bac",
+      "Code": "50015",
+      "Cost": null,
+      "Name": "Suprema De Pollo Granel Fresca",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50015",
+      "CategoryId": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "f4f3d6bd-bdff-b8c3-fa35-6908d640c96f",
+      "Code": "50016",
+      "Cost": null,
+      "Name": "Mc Cain - Papas Fritas Corte Tradicional X 400 Gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50016",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "8ffb84b3-dab3-7f44-1934-2b6c3977f9e1",
+      "Code": "50017",
+      "Cost": null,
+      "Name": "Filet Merluza Rebozada X 1 Kg Grangys",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50017",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "396e9ae0-3357-0571-9a32-bed1de4f4ce1",
+      "Code": "50018",
+      "Cost": null,
+      "Name": "Arvejas Congeladas 350 Grs Green Life",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50018",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "c579c874-f48e-3878-fb6e-fc29ec9b6ed6",
+      "Code": "50019",
+      "Cost": null,
+      "Name": "Espinaca Supercongelada 400 Grs Lucchetti",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50019",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "8ca43b07-7d32-eabd-a440-a0ecd11709f9",
+      "Code": "50020",
+      "Cost": null,
+      "Name": "Hamburguesas Paty De Carne 4 U - 480 Gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50020",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "f416b501-11f4-6643-d491-512969962d6a",
+      "Code": "50021",
+      "Cost": null,
+      "Name": "Nuggets de Pollo 720 Grs Sadia",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50021",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "0513ab0a-7ec3-02d4-7b5c-a17ade8c60cf",
+      "Code": "50022",
+      "Cost": null,
+      "Name": "Nuggets de Pollo 400 Grs Swift",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50022",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "1be63a39-aee8-d574-4bfb-c896ab3d0e89",
+      "Code": "50023",
+      "Cost": null,
+      "Name": "Supremas de Pollo Rebozadas 480 Grs Sadia",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50023",
+      "CategoryId": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "ec4188ad-2832-233b-02ec-34dc5217cf91",
+      "Code": "50024",
+      "Cost": null,
+      "Name": "Arroz Ala Grano Largo Fino - 1 Kg",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50024",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "18259c7a-c189-35d4-7ffe-980677c28249",
+      "Code": "50025",
+      "Cost": null,
+      "Name": "Arroz Ala Doble 500 Gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50025",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "720b7a0a-a3e5-b482-6c02-90ea23697c99",
+      "Code": "50026",
+      "Cost": null,
+      "Name": "Fideos Lucchetti Foratini X500g",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50026",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "7736c7b8-2a4f-63dd-f88c-b2ea7f6e119e",
+      "Code": "50027",
+      "Cost": null,
+      "Name": "Fideos Guiser Lucchetti Tirabuzon 500gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50027",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "01827570-e54c-1a6e-888c-c48fe172c799",
+      "Code": "50028",
+      "Cost": null,
+      "Name": "Fideos Guiser Lucchetti Spaghetti 500gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50028",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "24b94ff1-1f4f-4ab0-da39-1e519030f638",
+      "Code": "50029",
+      "Cost": null,
+      "Name": "Aceite De Girasol 900 Ml Cocinero",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50029",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "f9ec0e9c-14ef-3e02-418e-c27880a73eaa",
+      "Code": "50030",
+      "Cost": null,
+      "Name": "Aceite De Girasol Cocinero 1.5 L",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50030",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "0708865b-5b51-e447-0d40-91d96b5747d8",
+      "Code": "50031",
+      "Cost": null,
+      "Name": "Yerba Mate Suave Playadito 500 Gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50031",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "eecd582f-23ea-86e8-e062-27c39f4c3c99",
+      "Code": "50032",
+      "Cost": null,
+      "Name": "Yerba Mate Suave 1 Kg Playadito",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50032",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "8a293cec-dfec-9793-e9fb-1ee57071dd2a",
+      "Code": "50033",
+      "Cost": null,
+      "Name": "Azúcar Molida 1 Kg Ledesma",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50033",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "06e39c07-6ab5-652b-13e2-49a7ebd55578",
+      "Code": "50034",
+      "Cost": null,
+      "Name": "Harina 0000 Morixe 1 Kg",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50034",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "7961d7f6-cd37-4923-b5b8-ad2a3f91c9cf",
+      "Code": "50035",
+      "Cost": null,
+      "Name": "Harina Leudante Morixe 1 Kg",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50035",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "fa170850-91a1-53b7-3073-ea1a805945b3",
+      "Code": "50036",
+      "Cost": null,
+      "Name": "Leche La Serenisima Entera Bot 1l",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50036",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "bd98639c-2c4e-808c-189a-e1f287a09f99",
+      "Code": "50037",
+      "Cost": null,
+      "Name": "Leche La Serenisima Liviana Bot 1l",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50037",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "cdfc4f55-7872-8e4c-03fe-17f0e634f49b",
+      "Code": "50038",
+      "Cost": null,
+      "Name": "Crema La Serenisima Batir 330ml",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50038",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "bb71dcee-501e-2a5d-64c3-d91e4ad1da4b",
+      "Code": "50039",
+      "Cost": null,
+      "Name": "Dulce De Leche La Serenisima Clasico 400g",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50039",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "c47bfede-2c38-9700-f95d-e7c26532f538",
+      "Code": "50040",
+      "Cost": null,
+      "Name": "Jamon Cocido Fetas Finas 200 Grs Paladini",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50040",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "33a7b18d-298f-5eab-58e6-03a134599e11",
+      "Code": "50041",
+      "Cost": null,
+      "Name": "Jamón Cocido Premium Feteado 150 Grs Paladini",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50041",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "f6e8b31c-f214-27e6-f697-d84b5ccb5f4b",
+      "Code": "50042",
+      "Cost": null,
+      "Name": "Carbón Premium Las Brasas X 4kgs",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50042",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "51efabd9-f20d-9548-7c33-d4b84e9f46fe",
+      "Code": "50043",
+      "Cost": null,
+      "Name": "Sal Dos Anclas Gruesa 500gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50043",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "97ae95ad-58e8-3c29-4f55-80d6213e1eac",
+      "Code": "50044",
+      "Cost": null,
+      "Name": "Sal Fina Dos Anclas 500 Gr",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50044",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "92558157-7a97-d3f0-9b34-5069504ef187",
+      "Code": "50045",
+      "Cost": null,
+      "Name": "Queso Cremon Cremoso La Serenisima Fraccionado Aprox 1 Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50045",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "52d5f335-27bd-2609-10b9-356adf3e4a90",
+      "Code": "50046",
+      "Cost": null,
+      "Name": "Gaseosa Coca-cola Sabor Original 2.25 L",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50046",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "94da2068-3ce4-567f-9738-061a98ab3ca9",
+      "Code": "50047",
+      "Cost": null,
+      "Name": "Gaseosa Sprite Lima-limón 2,25 Lt",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50047",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "962ed790-a586-a657-b936-178ff3f185ef",
+      "Code": "50048",
+      "Cost": null,
+      "Name": "Gaseosa Cola Sin Azúcar 1.75 Lts Coca Cola",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50048",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "bae2b800-3256-0116-a4bd-25eccf5bfc38",
+      "Code": "50049",
+      "Cost": null,
+      "Name": "Gaseosa Schweppes Tónica 1.5 L",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50049",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "6cb7aa1e-c3f3-9ef1-6cb4-981d60aa6ca1",
+      "Code": "50050",
+      "Cost": null,
+      "Name": "Agua Sin Gas Villavicencio 2 L",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50050",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "aab23b87-8884-a350-726a-4a50ea45f0da",
+      "Code": "50051",
+      "Cost": null,
+      "Name": "Agua Villavicencio Con Gas 1.5lt",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50051",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "32187d1a-8e64-9fc8-ea22-eb74cdc24497",
+      "Code": "50052",
+      "Cost": null,
+      "Name": "Agua Mineral Sin Gas 500 Ml Villavicencio",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50052",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "25130ff3-5ca1-4e34-1966-9731c75ae011",
+      "Code": "50053",
+      "Cost": null,
+      "Name": "Agua Villavicencio Pet Sin Gas 750 Ml",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50053",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "4be9f49b-ddff-6c83-d6a7-9aba2bb584e6",
+      "Code": "50054",
+      "Cost": null,
+      "Name": "Cerveza Quilmes Clasica 710cc",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50054",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "e1bad078-453b-c2b9-eaa6-d02495592cd0",
+      "Code": "50055",
+      "Cost": null,
+      "Name": "Vino Tinto Clásico 750 Cc Toro",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50055",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "c87d2a09-e887-068a-447a-e7ae5020f957",
+      "Code": "50056",
+      "Cost": null,
+      "Name": "Vino Blanco 1 Lts Toro",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50056",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "75605ac7-bbe3-1b83-2d64-cb151443992a",
+      "Code": "50057",
+      "Cost": null,
+      "Name": "Saborizada Aquarius Manzana 2.25lt",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50057",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "a154e806-9065-de4c-5f81-0877929895e8",
+      "Code": "50058",
+      "Cost": null,
+      "Name": "Papa Cepillada Granel Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50058",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "df335842-9c59-ab8b-f1cd-13c1e0d13cab",
+      "Code": "50059",
+      "Cost": null,
+      "Name": "Tomate Perita Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50059",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "d4fcead2-2ec4-9961-2c1f-e8953fb78ac2",
+      "Code": "50060",
+      "Cost": null,
+      "Name": "Cebolla Superior Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50060",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "36fd813a-e1ad-4ae6-7dfd-bc5789584fb3",
+      "Code": "50061",
+      "Cost": null,
+      "Name": "Zanahoria Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50061",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "ef8c8b3b-ce46-4d20-aee6-159cd4d06ac2",
+      "Code": "50062",
+      "Cost": null,
+      "Name": "Manzana Roja Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50062",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "827e318a-b6dd-49d3-729f-15932c784b79",
+      "Code": "50063",
+      "Cost": null,
+      "Name": "Banana Ecuador X Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50063",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "5e1e1155-be26-c612-8fce-f940efa259c1",
+      "Code": "50064",
+      "Cost": null,
+      "Name": "Lechuga Capuchina Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50064",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "072e055a-ba29-cd9d-87ef-c525d77b680d",
+      "Code": "50065",
+      "Cost": null,
+      "Name": "Zapallo Inglés Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50065",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "40854fbb-ead1-0a3e-ef7e-67353a31d2a4",
+      "Code": "50066",
+      "Cost": null,
+      "Name": "Cebolla De Verdeo Por U",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50066",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "e61d2d4e-1320-eb3f-5152-bf58a273e110",
+      "Code": "50067",
+      "Cost": null,
+      "Name": "Huevos Blancos 12 Un",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50067",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "dca44088-ea4d-a45b-6d8f-f069afd7c2fb",
+      "Code": "50068",
+      "Cost": null,
+      "Name": "Huevos Blancos 6 Un",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50068",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "772718af-4267-a480-bc69-4ef5371c17e0",
+      "Code": "50069",
+      "Cost": null,
+      "Name": "Huevos Blancos 30 Un Maxima",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50069",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "34d49baf-c681-a759-eeac-6e97edf562aa",
+      "Code": "50070",
+      "Cost": null,
+      "Name": "Queso Gruyere Horma x 1 Kg La Quesera",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50070",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "8ffe0eda-f91d-eca1-ae06-100f1b6675fd",
+      "Code": "50071",
+      "Cost": null,
+      "Name": "Vino Alma Mora Malbec 750cc",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50071",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "a754556c-1f77-d1d1-0618-2b63ebfd797c",
+      "Code": "50072",
+      "Cost": null,
+      "Name": "Vino Malbec 750 Cc Killka",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50072",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "d1272892-e8f2-5cdd-af07-bde791bd096e",
+      "Code": "50073",
+      "Cost": null,
+      "Name": "Vino Cabernet Sauvignon 750 Ml Benjamin",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50073",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "4e0c2395-6d24-464d-a897-7a624a5477da",
+      "Code": "50074",
+      "Cost": null,
+      "Name": "Vino Chardonnay 750 Cc Santa Julia",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50074",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "2e59887f-c9c9-01e2-70c0-519ec26cfa71",
+      "Code": "50075",
+      "Cost": null,
+      "Name": "Vino Sauvignon Blanc X 750 Cc Alambrado",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50075",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "2fdb3505-fb4a-af57-813c-dabc7b796578",
+      "Code": "50076",
+      "Cost": null,
+      "Name": "Vino Rosado Malbec 750 Cc La Linda",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50076",
+      "CategoryId": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "618ec3d5-e543-be78-7abf-df77a8794228",
+      "Code": "50077",
+      "Cost": null,
+      "Name": "Naranja Ombligo Elegida Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50077",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "a35215eb-daa4-7517-9cf4-d35814297036",
+      "Code": "50078",
+      "Cost": null,
+      "Name": "Mandarina Murcot Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50078",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "5562a0d9-cb92-7e38-1436-d13ba2ec9341",
+      "Code": "50079",
+      "Cost": null,
+      "Name": "Limón X Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50079",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "8f5f8574-99df-a48a-9184-33724090f516",
+      "Code": "50080",
+      "Cost": null,
+      "Name": "Pera Packhan Elegida Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50080",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "bf992283-cbda-0b70-0c0b-acb0860da8e5",
+      "Code": "50081",
+      "Cost": null,
+      "Name": "Zapallo Coreano Dulce Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50081",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "ed09c188-166f-06ae-e10b-1d10631c6e83",
+      "Code": "50082",
+      "Cost": null,
+      "Name": "Repollo Blanco Por Kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50082",
+      "CategoryId": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "493393f0-c8e8-834b-85de-e7219c60a4d5",
+      "Code": "50083",
+      "Cost": null,
+      "Name": "Pan común fresco por kg",
+      "Unit": "kg",
+      "SaleMode": 0,
+      "ScalePlu": "50083",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    },
+    {
+      "Id": "a53e773a-9ad0-dbf0-6b91-05fc0358c648",
+      "Code": "50084",
+      "Cost": null,
+      "Name": "Pan blanco Bimbo 400 g",
+      "Unit": "unidad",
+      "SaleMode": 1,
+      "ScalePlu": "50084",
+      "CategoryId": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "AnatomicalGroup": null,
+      "CountPolicyOverride": null,
+      "AllowSaleWithoutStock": false
+    }
+  ],
+  "Categories": [
+    {
+      "Id": "221d3489-741a-4eee-80a9-36369f0c4afd",
+      "Name": "Almacén",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "72b911ef-9b7d-7fb1-e290-00e1d3e7c117",
+      "Name": "Bebidas",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "df29dcd7-34c1-4cd2-8fd3-89b1aa857c90",
+      "Name": "Cerdo",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "6b4515e1-0a56-79de-a45a-bc98872ae819",
+      "Name": "Congelados",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "eb4385f2-0edb-4229-0bb6-0b4bb66091b3",
+      "Name": "Pollos y aves",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "379465ec-80d9-4419-b5a6-3e835978fec2",
+      "Name": "Vacuna",
+      "CountPolicy": 0
+    },
+    {
+      "Id": "5e1aef77-d838-c7be-aabb-88927c56cd55",
+      "Name": "Verdulería",
+      "CountPolicy": 0
+    }
+  ]
+}

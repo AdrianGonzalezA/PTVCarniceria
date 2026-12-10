@@ -3,6 +3,8 @@ using Carnicerias.Bootstrap;
 return args.FirstOrDefault() switch
 {
     "create-terminal" or "list-branches" => await TerminalProvisionCommand.RunAsync(args),
+    "export-cloud-integrations" or "import-cloud-integrations" => await CloudIntegrationTransferCommand.RunAsync(args),
+    "seed-cloud-lab" => await CloudLabSeedCommand.RunAsync(args),
     "seed-pos-visual" => await VisualPosSeedCommand.RunAsync(args),
     "reset-visual-passwords" => await VisualPasswordResetCommand.RunAsync(args),
     "create-superadmin" => await ManufacturerBootstrapCommand.RunAsync(args),

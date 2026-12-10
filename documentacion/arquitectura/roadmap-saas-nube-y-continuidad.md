@@ -6,6 +6,8 @@
 
 **Continuidad elegida:** cajas independientes durante el corte, sincronización posterior y eventos de conciliación.
 
+**Identidad confirmada por el PO el 10/12/2026:** un tenant corresponde a una empresa con un único CUIT y varias sucursales.
+
 **Demo:** viernes 11/12/2026 desde main; esta iniciativa no modifica su código, servicios ni base durante la preparación.
 
 ## 1. Conclusión de viabilidad
@@ -22,7 +24,7 @@ La viabilidad comercial depende de escala, presupuesto y nivel de servicio. La s
 
 | ID | Tema | Decisión / estado | Consecuencia |
 | --- | --- | --- | --- |
-| D01 | Grupo y razones sociales/CUIT | Consultado al PO; pendiente | Separar tenant/grupo, emisor legal y sucursal. No cerrar migraciones de identidad hasta responder. |
+| D01 | Empresa y CUIT | Confirmado por el PO el 10/12: un único CUIT con varias sucursales | Tenant y empresa/emisor tienen relación 1:1. Una base por tenant contiene sus sucursales y cajas. Varios CUIT dentro de un tenant quedan fuera de V1. |
 | D02 | Varias cajas sin nube | Confirmado: independientes; sincronizan y concilian eventos | Sin coordinador local ni base compartida por LAN. Datos comerciales provisionales durante el corte. |
 | D03 | Duración del corte | Configurable; minimizarla | Política versionada por tenant/sucursal/caja, con avisos, límites y escalamiento. Sin cantidad de horas universal. |
 | D04 | Continuidad del servicio | Verificar después y continuar atendiendo | Registrar operaciones/pagos pendientes bajo política de riesgo; separar venta, autorización fiscal y acreditación. |
@@ -39,7 +41,7 @@ Base revisada: feature 8b8806a y main 6693dfd. La feature incluye la carga docum
 | --- | --- | --- |
 | API .NET y dominio | Catálogo, precios, IVA, clientes, caja, stock, ventas, devoluciones y cálculos | Extraer servicios reutilizables; resolver tenant/ámbito por petición, sin sucursal fija global. |
 | Confirmación | Transacciones serializables, snapshots y reintento por hash | Ingestión de hechos offline; los endpoints actuales necesitan estado central disponible. |
-| Empresa/sucursal/caja | IDs, permisos y dispositivos | Directorio SaaS; aclarar grupo–CUIT sin reinterpretar CompanyId. |
+| Empresa/sucursal/caja | IDs, permisos y dispositivos | Directorio SaaS con relación 1:1 tenant–empresa/CUIT; conservar CompanyId y validar sucursal/caja dentro de su empresa. |
 | Electron | Interfaz empaquetada, periféricos, PDF y credencial protegida | Motor local, journal, sincronizador, activación y actualizaciones firmadas. |
 | Portal central | Identidades separadas y consulta de sucursales | Administración de plataforma. Hoy no es un control SaaS ni una réplica comercial. |
 | Integraciones | ARCA, padrón independiente, Mercado Pago y configuración Clover | Workers, webhooks, secretos aislados y validación productiva. |
@@ -94,11 +96,13 @@ Las cajas no dependen unas de otras ni comparten archivos de base de datos. Los 
 
 ### Tenant, emisor y sucursal
 
-Propuesta conceptual: tenant = grupo cliente del SaaS; dentro de él, uno o más emisores legales, sujeto a D01. Una sucursal pertenece a un emisor; una caja, a una sucursal.
+Definición confirmada por el PO: **tenant = empresa cliente del SaaS = un único CUIT**. La empresa puede tener varias sucursales/carnicerías y cada sucursal varias cajas. En este plan, “grupo” es el conjunto de sucursales de esa misma empresa, no un agrupamiento de razones sociales distintas.
 
-Con un CUIT por tenant habrá relación 1:1. Con varios CUIT por grupo habrá permisos, puntos de venta, certificados y numeraciones por emisor. Alternativa: tenant/base por CUIT con agrupación superior; simplifica algunos límites, pero vuelve multibase el reporte del grupo. Cerrar D01 antes del esquema definitivo.
+Jerarquía: operador SaaS → tenant/empresa con un CUIT → sucursales → cajas. La base del tenant reúne los datos de todas sus sucursales; no se crea una base por sucursal. Las listas, permisos, configuración y datos operativos mantienen los ámbitos que correspondan a empresa/sucursal/caja.
 
-Mantener CompanyId como identidad de empresa/emisor durante la migración. No convertirlo en grupo ni sumar acceso entre CUIT por coincidencia de nombre.
+Mantener CompanyId como identidad de la empresa/emisor durante la migración. El directorio vincula TenantId y CompanyId en relación 1:1; no asumir que los UUID deben ser iguales ni renumerar históricos. La caja debe acreditar una sucursal perteneciente a esa empresa. Los puntos de venta y la numeración fiscal seguirán sus reglas propias dentro del mismo emisor.
+
+No se implementará soporte de varios CUIT en un tenant en V1. Si se incorpora otra empresa/CUIT, tendrá su propio tenant y base. Una futura agrupación entre razones sociales requerirá otra decisión de alcance y permisos; no se habilitará automáticamente por nombre comercial.
 
 ### Bases separadas frente a tablas compartidas
 
@@ -143,8 +147,8 @@ PITR administrado puede restaurar la instancia completa. Recuperar un tenant pod
 
 ## 7. Aprovisionamiento sencillo
 
-1. El operador SaaS da de alta grupo/tenant y administrador.
-2. Crea emisor, sucursales y cajas con permisos, listas, IVA, marca, integraciones y política offline.
+1. El operador SaaS da de alta la empresa/tenant con su único CUIT y su administrador.
+2. Configura ese emisor y crea sus sucursales y cajas con permisos, listas, IVA, marca, integraciones y política offline.
 3. Genera invitación de activación de un solo uso, con vencimiento y destino fijo de tenant/sucursal/caja.
 4. Entrega un instalador Windows firmado con Electron, interfaz, motor local y diagnóstico.
 5. El usuario ingresa el código; el servicio confiable vincula la PC y emite identidad propia del dispositivo.
@@ -319,7 +323,7 @@ Diseñar juntas las interfaces de journal/fiscalidad antes del circuito completo
 
 | Fase | Entrega vertical | Criterio de salida | Riesgo/esfuerzo relativo |
 | --- | --- | --- | --- |
-| P0 — decisiones | Este plan, respuesta D01 y contratos de riesgo/fiscalidad/escala | PO acepta alcance offline y pendientes; entorno de pruebas separado de la demo definido | Medio; bloquea modelo definitivo/compromisos comerciales |
+| P0 — decisiones | Este plan con D01 resuelta y contratos de riesgo/fiscalidad/escala | Relación empresa/CUIT incorporada; completar parámetros de riesgo, D05 y entorno separado de la demo | Medio; identidad resuelta, compromisos comerciales aún pendientes |
 | P1 — viabilidad | API/PDF en Linux y caja con journal que sobrevive reinicio; receptor simulado deduplica | Corte durante escritura, disco lleno y respuesta perdida reproducidos; motor/cifrado local elegidos con evidencia | Alto; comprobar temprano |
 | P2 — SaaS online | Operador crea tenant/sucursal/caja; instalador activa; venta online y configuración | Otro tenant no accede a sus datos, archivos o jobs; alta reintentable y restauración verificadas | Alto |
 | P3 — continuidad | Dos cajas independientes venden y sincronizan en laboratorio con efectivo, medios declarados y dobles de integraciones | Reinicio, stock discrepante y pago declarado conservados; conciliación sin borrar hechos. No habilita aún pagos/fiscalidad reales offline | Muy alto |
@@ -332,7 +336,7 @@ P2 permite ensayar SaaS online, pero no completa la necesidad: continuidad requi
 
 ### Primeras tareas para implementar después de aprobar el diseño
 
-1. **Contrato de identidad/política — S/M.** Especificación de tenant y política, y pruebas de contrato futuras. Aceptación: resolver D01 o modelar alternativas explícitas; definir operaciones por estado. Verificar con un grupo, dos sucursales y dos cajas.
+1. **Contrato de identidad/política — S/M.** Especificación de tenant y política, y pruebas de contrato futuras. Aceptación: formalizar D01 como relación 1:1 tenant–empresa/CUIT y definir operaciones por estado. Verificar una empresa con dos sucursales y dos cajas, más otro tenant sin acceso cruzado.
 2. **Prueba del journal — M.** Módulo mínimo y suite, sin modificar la confirmación actual. Aceptación: operación durable tras reinicio y resultado único al repetir. Verificación: fallos antes/después de commit y acuse.
 3. **Prueba Linux — M.** Dockerfile, despliegue y configuración de prueba por crear. Aceptación: API/web, PDF/QR, claves persistentes y ausencia de secretos en imagen. Verificar al recrear el contenedor.
 4. **Primera alta SaaS — M por sesión.** Separar directorio, tenant y activación en cortes de aproximadamente 3–5 archivos con pruebas. Aceptación: repetir no duplica recursos y otro tenant no puede utilizarlos.
@@ -342,7 +346,7 @@ Son tareas propuestas, no iniciadas. Descomponer fases grandes por módulo en se
 
 ### Estimación y costo
 
-Con D01/D05 pendientes no existe base suficiente para fecha comercial ni presupuesto cerrado. Usar P1 para medir esfuerzo/desconocidos; después estimar P2–P5. Diferenciar estimaciones futuras de horas efectivamente imputadas.
+Con D01 resuelta pero D05 y los parámetros de riesgo/contingencia pendientes, todavía no existe base suficiente para fecha comercial ni presupuesto cerrado. Usar P1 para medir esfuerzo/desconocidos; después estimar P2–P5. Diferenciar estimaciones futuras de horas efectivamente imputadas.
 
 Costo recurrente: app/worker, PostgreSQL y almacenamiento por tenant, copias/restauraciones, archivo durable independiente de operaciones, tráfico, observabilidad, secretos, firma/actualizaciones, correo, soporte remoto, consumo IA y soporte humano/guardias. Considerar condiciones de adquirentes. No dimensionar sólo por el precio del contenedor.
 
@@ -403,13 +407,13 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 | Medio externo sin soporte offline | No existe captura diferida legítima disponible | Terminal independiente, otro medio o registro pendiente aceptado; validar proveedor/contrato |
 | Contingencia fiscal incompleta | Continuidad comercial sin emisión válida | P0/P4 obligatorias antes de producción; no suplirla con ticket no fiscal |
 | Claves efímeras o archivo local perdido | Credenciales/documentos ilegibles u operaciones perdidas | Gestión de claves, recuperación y protección del journal comprobadas |
-| Grupo/CUIT indefinido | Modelo de datos y permisos equivocado | Cerrar D01 con el PO antes del esquema definitivo |
+| Vinculación incorrecta empresa/sucursal/caja | Acceso o imputación fuera del tenant | Aplicar D01: un CUIT por tenant, relación 1:1 con empresa y pruebas de pertenencia/aislamiento |
 | Escala/costo no definido | Capacidad o precio de servicio inviable | Medir P1 y dimensionar/cotizar con D05 |
 | Soporte con privilegios excesivos | Incidente transversal entre clientes | Ámbito, herramientas acotadas, auditoría y aprobación según política |
 | Migrar durante preparación de demo | Interrupción del entorno de presentación | Sólo documentación ahora; experimentos después y fuera de la base de demo |
 
 ## 18. Próximo punto de decisión
 
-D02, D03, D04 y D06 orientan este plan. Faltan la respuesta del PO sobre grupo/CUIT, escala/presupuesto y los parámetros de riesgo/contingencia fiscal para el piloto.
+D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. Permanecen pendientes escala/presupuesto y los parámetros de riesgo/contingencia fiscal para el piloto.
 
 Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. El resultado de este trabajo es un documento de planificación; no se implementó ni desplegó la arquitectura ni se cambiaron los servicios de la demo.

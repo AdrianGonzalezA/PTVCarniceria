@@ -131,6 +131,32 @@ config_changed = False
 flag_path = config / "CloudTenant__IntegrationsEnabled"
 integrations = os.environ.get("CARNICERIAS_LAB_INTEGRATIONS", flag_path.read_text() if flag_path.exists() else "false").strip()
 require(integrations in ("true", "false"), "Integraciones debe ser true o false")
+# Resource metadata contains references/paths only; preserve other operator-managed entries.
+resources_file = private / "tenant_resources"
+require(not resources_file.is_symlink(), "Allowlist no confiable")
+resources = json.loads(resources_file.read_text()) if resources_file.exists() else []
+require(isinstance(resources, list), "Allowlist invalida")
+resource_reference = "torito-runtime-connection"
+matching = [r for r in resources if r.get("connectionSecretReference") == resource_reference]
+require(len(matching) <= 1, "Referencia ambigua")
+expected_resource = {"connectionSecretReference": resource_reference,
+    "connectionStringFile": "/run/secrets/runtime_connection",
+    "dataProtectionKeyReference": "torito-data-protection", "dataProtectionKeysPath": "/keys",
+    "integrationsEnabled": integrations == "true"}
+if matching:
+    require(all(matching[0].get(k) == v for k,v in expected_resource.items() if k != "integrationsEnabled"),
+        "No sustituir recursos existentes")
+    matching[0]["integrationsEnabled"] = expected_resource["integrationsEnabled"]
+else:
+    resources.append(expected_resource)
+resources_text = json.dumps(resources, indent=2)
+resources_changed = not resources_file.exists() or resources_file.read_text() != resources_text
+if resources_changed:
+    temporary = private / (".tenant-resources-" + secrets.token_hex(8))
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+    with os.fdopen(fd, "w") as f: f.write(resources_text)
+    os.replace(temporary, resources_file)
+config_changed = config_changed or resources_changed
 values = {
     "CloudTenant__TenantId": installation["tenantId"],
     "CloudTenant__CompanyId": installation["companyId"],
@@ -140,6 +166,8 @@ values = {
     "ARCA_WSAA_CACHE_DIRECTORY": "/keys/wsaa-tickets",
     "CloudTenant__IntegrationsEnabled": integrations,
     "CloudTenant__DirectoryEnabled": "true",
+    "CloudTenant__RoutingEnabled": "true",
+    "CloudTenant__ResourcesFile": "/run/secrets/tenant_resources",
     "Kestrel__Certificates__Default__Path": "/run/secrets/tls.pfx",
     "Kestrel__Certificates__Default__Password": secret("tls_password")
 }
@@ -162,6 +190,8 @@ restart = ["--force-recreate"] if renew_tls or config_changed else []
 try:
     run(compose + ["config", "--quiet"])
     print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150"] + restart + ["api"], timeout=180))
+    print(run(["docker", "exec", "carnicerias-saas-dev-api", "curl", "--fail", "--silent",
+        "--cacert", "/run/secrets/tls.crt", "https://localhost:8443/tenants/TORITO/api/health/ready"], timeout=30))
 except (SystemExit, subprocess.TimeoutExpired):
     if previous_application is not None:
         (ROOT / "application.env").write_text(previous_application)

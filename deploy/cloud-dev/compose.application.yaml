@@ -11,7 +11,7 @@ services:
       ASPNETCORE_URLS: https://+:8443
       CloudTenant__Enabled: "true"
     user: "1000:1000"
-    secrets: [runtime_connection]
+    secrets: [runtime_connection, tenant_resources]
     volumes:
       - ./.secrets/aspnet:/run/secrets/aspnet:ro
       - ./.secrets/data-protection:/keys
@@ -43,3 +43,5 @@ services:
 secrets:
   runtime_connection:
     file: ./.secrets/runtime_connection
+  tenant_resources:
+    file: ./.secrets/tenant_resources

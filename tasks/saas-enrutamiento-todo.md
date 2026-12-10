@@ -16,11 +16,23 @@
 
 ## Ejecución
 
-- [ ] R1.1 Contrato de rutas y contexto: pruebas RED/GREEN.
-- [ ] R1.2 Registro de recursos autorizado, resolución y recursos por request.
-- [ ] R1.3 Integración API, cookies y comprobaciones fiscales.
-- [ ] R1.4 Tests, publicación Linux, regresión Torito, documentación y horas.
+- [x] R1.1 Contrato de rutas y contexto: pruebas RED/GREEN.
+- [x] R1.2 Registro de recursos autorizado, resolución y recursos por request.
+- [x] R1.3 Integración API, cookies y comprobaciones fiscales.
+- [x] R1.4 Tests, publicación Linux, regresión Torito, documentación y horas.
 
 ## Abusos que deben rechazarse
 
 Ruta desconocida, codificación no canónica, recurso no autorizado, referencias/identidad distintas, reutilización de contexto, cookie de otra ruta, credencial de otra empresa, conexión duplicada entre recursos, inyección de conexión por header; indisponibilidad sin fallback. No se declara prueba con dos bases hasta ejecutarla con autorización específica.
+
+## Resultado verificado
+
+255 pruebas C# aprobadas; publicación Linux correcta. 40 solicitudes concurrentes con dos configuraciones de DbContext sin abrir SQL, rechazo sin fallback, contexto inmutable, cookies protegidas y separación del discriminador incluso usando el mismo material de claves en prueba. La comprobación de dos bases independientes con credenciales reales corresponde a R2.
+
+Release05 desplegada: API 6a64df4f2a81. HTTP real Torito verificó acceso raíz y explícito, login, cookies Path/HttpOnly/Secure/Strict, lectura fiscal y catálogo, cierre de sesión en ambas rutas, dos cajas limitadas a sus sucursales, código empresa distinto rechazado, cookie raíz reenviada al prefijo y cookie cifrada reenviada a raíz rechazadas, manipulación/terminal inválidos y 12 health concurrentes. Sin llamadas externas, ventas ni emisiones para validar. 17 contenedores anteriores sin cambios.
+
+Se probó arranque real legado Development con validación de dependencias en un puerto efímero independiente y conexión ficticia nunca abierta; proceso terminado. La revisión corrigió captura de scoped desde singleton legado y comparación central/local de CUIT/esquema/referencias. El despliegue exige además health de Torito para activar recuperación, no sólo disponibilidad de control. Sin inyectar caídas a la caja en uso.
+
+La allowlist se carga por despliegue. Fallos de un secreto no se reutilizan como conexión de otro tenant; destinos físicos duplicados quedan no disponibles. La caché DP se reutiliza por tenant; los proveedores ARCA del modo enrutado son scoped y reutilizan tickets cifrados y bloqueo de archivo persistentes. Se pierde la caché en memoria entre requests, sin renovar tickets por ese motivo; optimización posterior si las mediciones lo requieren.
+
+Limitaciones: único tenant/base real autorizado; control comparte físicamente esa base (punto único de disponibilidad), sin pruebas de dos bases ni réplicas. No hay selector multiempresa en portal ni instalador. Callbacks Clover bloqueados; MP requiere URL canónica y cuenta/vinculación correcta por tenant, no escaneo global de bases. No habilitar otra empresa con cuentas MP compartidas sin resolver entrega de notificaciones. El aislamiento por ruta no habilita contenido activo arbitrario de tenants en el mismo origen.

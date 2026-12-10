@@ -40,7 +40,7 @@ Durante el laboratorio, los metadatos de control residen en saas_control dentro 
   - Verificar metadata, reintento, rechazo de escritura con rol runtime y consulta admin/cajero.
   - Compilar y desplegar sólo Linux; mantener interfaz/sesiones de Torito y demo main.
   - Actualizar documentación y registro de horas; publicar en feature.
-- [ ] R1 — Enrutamiento autenticado de la API compartida.
+- [x] R1 — Enrutamiento autenticado de la API compartida.
   - Contrato de selección previo al login y prueba de ruta ligada a la sesión/credencial de terminal.
   - Contexto de conexión y Data Protection por tenant; no usar headers como autorización.
   - Compatibilidad de los perfiles de Torito y fallos aislados por tenant.
@@ -63,4 +63,6 @@ Pruebas HTTP/SQL sólo sobre Torito y datos de control propios. Sin ventas, cobr
 
 223 pruebas C# aprobadas y publicaciones Linux correctas. Torito registrado en revisión 1; reintento estable, identidad en conflicto rechazada y DML de control denegado al runtime. HTTPS confirma DTO propio, 403 al cajero y 409 al cambiar CUIT, sin modificar el emisor guardado. Se compara esquema registrado, aplicado y compilado, CUIT, empresa activa y vínculo persistente. El guard cubre API y OAuth Clover; el endpoint administrativo permite diagnosticar disponibilidad efectiva. Sin llamadas a proveedores ni operaciones comerciales de validación. Los 17 contenedores anteriores siguen sin cambios.
 
-El primer intento detectó FormatException por llaves de regex al ejecutar el DDL con formateo de EF; se corrigió con DbCommand literal antes de reemplazar la API. Release válida: 5f634ef818b3. La recuperación de imagen ante fallo/timeout se revisó estáticamente; no se provocó una caída del servicio para comprobarla. Detalle y verificación repetible en el runbook del laboratorio. R1/R2 siguen abiertos.
+El primer intento detectó FormatException por llaves de regex al ejecutar el DDL con formateo de EF; se corrigió con DbCommand literal antes de reemplazar la API. Release válida: 5f634ef818b3. La recuperación de imagen ante fallo/timeout se revisó estáticamente; no se provocó una caída del servicio para comprobarla. Detalle y verificación repetible en el runbook del laboratorio. R1 se completó después en el [incremento de enrutamiento](saas-enrutamiento-todo.md); R2 sigue abierto.
+
+Actualización R1: API con rutas de tenant, conexión/claves por request y cookies ligadas a tenant desplegada el 10/12. Ver checklist específico. Pruebas reales con un segundo tenant/base y réplicas siguen pendientes; no se crean bases adicionales implícitamente.

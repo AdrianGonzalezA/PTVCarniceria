@@ -1,6 +1,6 @@
 # Laboratorio SaaS — Carnicerías Torito
 
-Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Primer despliegue online operativo; no es todavía el SaaS multiempresa completo ni una versión productiva.
+Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito online y enrutamiento de API por empresa operativos; un solo tenant/base real autorizado. No es una versión productiva.
 
 ## Estado disponible para probar
 
@@ -116,7 +116,7 @@ Procedimiento: cerrar ambas cajas de Torito, renovar con el despliegue controlad
 
 Los avisos de dependencias se evaluaron en [el registro de revisión](../../documentacion/desarrollo/revision-dependencias-saas-2026-12-10.md). No se actualizaron instalaciones compartidas con la demo.
 
-Pendiente: enrutamiento multiempresa de API compartida, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
+Pendiente: alta y validación real de un segundo tenant/base, selector multiempresa del portal, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
 
 ## Historial
 
@@ -139,7 +139,7 @@ El despliegue ejecuta `register-cloud-tenant /private/installation.json` con el 
 
 La API compara estado, referencias esperadas, empresa activa, vínculo, CUIT y migración registrada/aplicada/compilada antes de atender rutas de datos, incluidas las rutas OAuth Clover. Inconsistencia devuelve 503 y readiness falla. Administración puede consultar sólo su registro mediante `GET /api/admin/cloud-tenant`, con permiso OrganizationManage; muestra identidad pública y disponibilidad efectiva, sin CUIT, referencias ni secretos. El cajero recibe 403. No existe listado global ni provisión HTTP.
 
-**Todavía es una API dedicada a Torito.** Este directorio prepara R1, pero no selecciona conexiones/claves por sesión ni permite un segundo tenant. Sigue pendiente el enrutamiento autenticado compartido; no basta con enviar un header de empresa.
+**Estado histórico al cerrar D1–D4:** la API seguía dedicada a Torito. La actualización R1 siguiente incorpora selección por ruta y autenticación por tenant; no basta con enviar un header de empresa.
 
 Evidencia: 223 pruebas C#, publicación API/Bootstrap Linux, registro/reintento y rechazo de conflicto, lectura runtime de esquema/directorio y denegación de INSERT/UPDATE/DELETE, admin/cajeros, rechazo de cambio CUIT, catálogo de 122 productos/siete categorías y aislamiento entre sucursales. Sin llamadas externas ni ventas/emisiones/reintegros de validación. Los 17 contenedores anteriores mantienen identidad, estado, inicio y reinicios. La caja abierta no se cerró ni se relanzó.
 
@@ -155,3 +155,25 @@ python3 verify-directory-http.py
 Estos scripts usan archivos privados existentes sin imprimir credenciales; prueban metadatos de control y sesiones de comprobación, sin emitir/cobrar. La prueba SQL de conflicto usa un manifiesto temporal inválido, verifica rechazo y lo elimina; no crea otro tenant ni base.
 
 La primera ejecución falló antes de sustituir la API: EF interpretaba llaves de regex del DDL como formato compuesto. La herramienta ahora envía ese recurso estático mediante DbCommand literal; los valores variables siguen parametrizados. Se repitió el despliegue con éxito. La recuperación restaura la imagen anterior si la validación o arranque falla o agota su tiempo; se revisó el código, sin inyectar caídas en la instancia usada por el usuario. Ver [checklist del incremento](../../tasks/saas-directorio-tenants-todo.md).
+
+## Enrutamiento de API R1 — 10/12/2026
+
+Ruta canónica: `/tenants/TORITO/api/...`. La API valida código, busca el registro central con conexión de control independiente y resuelve sólo recursos de la allowlist privada `.secrets/tenant_resources`, montada como secreto. `CloudTenant__RoutingEnabled=true` y `CloudTenant__ResourcesFile=/run/secrets/tenant_resources` activan el modo. La allowlist contiene referencias y ubicaciones del servidor, sin contraseñas. Los secretos se leen al construir el router; cambios requieren despliegue/reinicio controlado. Un recurso inválido o compartido con otra empresa no recurre a otra conexión.
+
+El DbContext es de la petición y se crea después de fijar su tenant; el contexto no admite reemplazo. Se comparan registro central, registro local, empresa, CUIT, referencias y esquema. Las sesiones y credenciales de caja se consultan en ese destino y se restringen por CompanyId. Las cookies explícitas se cifran con el proveedor del tenant y usan Path `/tenants/TORITO/api`, HttpOnly, Secure y SameSite Strict. Cerrar sesión elimina exactamente ese Path. Cambiar código en el login o enviar headers de empresa no cambia el destino.
+
+`/api` permanece como alias fijo de Torito para el portal y cajas ya abiertas. Conserva sus cookies y perfiles. Las rutas explícitas no sirven el portal HTML: el selector multiempresa del portal y el aprovisionamiento de clientes con ruta propia siguen pendientes. La ruta no reemplaza autorización y no se usa para alojar contenido activo arbitrario de clientes en el mismo origen.
+
+Las claves DP se reutilizan por tenant con discriminador `Carnicerias.Cloud.<TenantId>`. Los servicios ARCA enrutados pertenecen a la petición y guardan tickets/bloqueos persistentes en el keyring de su tenant; no comparten tickets entre empresas ni renuevan por perder caché en memoria. La fábrica HTTP comprueba el interruptor de integraciones del request actual, también con handlers reutilizados. No hay llamadas de fondo sin tenant autorizado.
+
+Clover mantiene un callback global fijo en la implementación anterior y no estaba configurado: se bloquean sus rutas en modo enrutado hasta adaptar su retorno. Para Mercado Pago, cada instalación debe usar su URL de webhook con ruta canónica y su cuenta/vinculación correspondiente. No se buscan órdenes recorriendo todas las bases. Compartir una cuenta externa entre empresas requiere resolver primero la entrega de notificaciones (R2); el receptor actual confirma órdenes desconocidas sin modificar datos.
+
+Health global `/api/health/ready` comprueba control; el campo tenant identifica el alias configurado y no garantiza salud comercial. Health específico `/tenants/TORITO/api/health/ready` comprueba identidad, esquema, empresa y acceso a integraciones. El despliegue exige ambos y ejecuta la recuperación de imagen si falla el específico. `Start-ToritoCloudLab --check` usa ahora health específico.
+
+Evidencia: 255 tests C#, 40 requests concurrentes con dos configuraciones sin conexión SQL, pruebas de discriminador/cookies y handler HTTP, arranque legado Development con validación de dependencias y conexión ficticia sin abrir. HTTP Linux: login/catálogo/fiscal en raíz y ruta explícita; cookies y logout, rechazo de manipulación/reenvío entre rutas, empresa distinta/terminal inválido y scopes Centro/Norte; 12 health concurrentes. Los otros 17 contenedores siguen iguales. Sin inspección de UI, ventas, emisiones ni llamadas de proveedores.
+
+Release activa: `carnicerias/saas-api:6a64df4f2a81`, artefacto `release-20261210-05.tar.gz`, SHA-256 `6a64df4f2a81d468c84b5362ac54fb957c508840a1ab2bce72ef92d8b49d52ef`. Respaldo previo `backups/torito-20261210T161313Z.dump` y claves privadas, índice verificado; restauración real/automatización pendientes. Evidencia `routing-http-verification.json`. Repetir en Linux: `python3 verify-routing-http.py`. Ver [contrato, pruebas y límites R1](../../tasks/saas-enrutamiento-todo.md).
+
+**R2 pendiente:** prueba real con dos bases, separación física del control plane, provisión de nuevos tenants/secretos, selector del portal, instalador, métricas, balanceador y coordinación distribuida. No se creó otra empresa/base. Control y Torito comparten físicamente la única base autorizada; su caída afecta al directorio. El enrutamiento implementado permite resolver recursos distintos, pero no demuestra aislamiento real entre dos bases aún.
+
+Referencias del diseño: [EF Core multitenancy y duración del contexto](https://learn.microsoft.com/en-us/ef/core/miscellaneous/multitenancy), [Data Protection y aislamiento de aplicaciones](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0). No se agregaron paquetes ni se recompilaron binarios nativos/portal compartidos con la demo.

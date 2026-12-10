@@ -21,7 +21,7 @@ const access = JSON.parse(fs.readFileSync(path.join(base, '.secrets', 'torito-ac
 const native = path.join(base, 'native');
 if (JSON.parse(fs.readFileSync(path.join(native, '.cloud-lab'), 'utf8')).tenantId !== access.installation.tenantId)
   throw Error('El perfil pertenece a otro tenant.');
-const request = https.get(config.apiOrigin + '/api/health/ready', { ca: certificatePem, timeout: 10000 }, response => {
+const request = https.get(config.apiOrigin + '/tenants/TORITO/api/health/ready', { ca: certificatePem, timeout: 10000 }, response => {
   let content = '';
   response.setEncoding('utf8');
   response.on('data', chunk => { content += chunk; });

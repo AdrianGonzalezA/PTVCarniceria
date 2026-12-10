@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="CloudLabInstallation.sql" />
+    <EmbeddedResource Include="CloudTenantDirectory.sql" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\src\Carnicerias.Infrastructure\Carnicerias.Infrastructure.csproj" />
   </ItemGroup>

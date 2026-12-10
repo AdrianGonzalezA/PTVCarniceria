@@ -85,8 +85,28 @@ public sealed class TenantDirectoryEntry
     public DateTimeOffset UpdatedAtUtc { get; }
 }
 
+public sealed record TenantDirectorySnapshot(TenantDirectoryEntry Entry, string? AppliedSchemaVersion,
+    string? CurrentIssuerCuit, bool CompanyIsActive, bool InstallationMatches)
+{
+    public override string ToString() => nameof(TenantDirectorySnapshot);
+}
+
 public static class TenantDirectoryBinding
 {
+    public static bool MatchesInstallation(TenantDirectorySnapshot? snapshot, Guid tenantId, Guid companyId,
+        string code, string connectionReference, string keyReference, string? compiledSchema) =>
+        snapshot is not null &&
+        Matches(snapshot.Entry, tenantId, companyId, code, connectionReference, keyReference) &&
+        snapshot.CompanyIsActive && snapshot.InstallationMatches &&
+        snapshot.Entry.Registration.SchemaVersion == compiledSchema &&
+        snapshot.AppliedSchemaVersion == compiledSchema &&
+        snapshot.CurrentIssuerCuit == snapshot.Entry.Registration.IssuerCuit;
+
+    public static bool AllowsFiscalIdentity(TenantDirectoryEntry? entry, Guid companyId, string? issuerCuit) =>
+        entry is { Status: TenantDirectoryStatus.Ready } &&
+        entry.Registration.CompanyId == companyId && entry.Registration.IssuerCuit == issuerCuit;
+
+
     public static bool Matches(TenantDirectoryEntry? entry, Guid tenantId, Guid companyId, string code,
         string connectionReference, string keyReference) =>
         entry is { Status: TenantDirectoryStatus.Ready } &&

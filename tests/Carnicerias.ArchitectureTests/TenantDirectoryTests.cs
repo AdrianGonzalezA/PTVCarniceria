@@ -111,4 +111,31 @@ public sealed class TenantDirectoryTests
         Assert.Throws<InvalidOperationException>(() => entry.UpdateVerifiedMetadata(Registration(connection: "other-db"), now));
         Assert.Throws<InvalidOperationException>(() => entry.UpdateVerifiedMetadata(Registration(keys: "other-keys"), now));
     }
+
+    [Fact]
+    public void AppliedSchemaAndFiscalIdentityMustMatchVerifiedRegistration()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var entry = new TenantDirectoryEntry(Registration(), TenantDirectoryStatus.Ready, 1, now, now);
+        var snapshot = new TenantDirectorySnapshot(entry, entry.Registration.SchemaVersion,
+            entry.Registration.IssuerCuit, true, true);
+        bool Allowed(TenantDirectorySnapshot value) => TenantDirectoryBinding.MatchesInstallation(value,
+            Tenant, CompanyId, "TORITO", "torito-runtime-connection", "torito-data-protection",
+            entry.Registration.SchemaVersion);
+        Assert.True(Allowed(snapshot));
+        Assert.False(Allowed(snapshot with { AppliedSchemaVersion = "20200101000000_Older" }));
+        Assert.False(Allowed(snapshot with { CurrentIssuerCuit = "20123456786" }));
+        Assert.False(Allowed(snapshot with { CompanyIsActive = false }));
+        Assert.False(Allowed(snapshot with { InstallationMatches = false }));
+    }
+
+    [Fact]
+    public void FiscalEditCannotChangeTenantCuit()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var entry = new TenantDirectoryEntry(Registration(), TenantDirectoryStatus.Ready, 1, now, now);
+        Assert.True(TenantDirectoryBinding.AllowsFiscalIdentity(entry, CompanyId, "30710106513"));
+        Assert.False(TenantDirectoryBinding.AllowsFiscalIdentity(entry, CompanyId, "20123456786"));
+        Assert.False(TenantDirectoryBinding.AllowsFiscalIdentity(entry, Guid.NewGuid(), "30710106513"));
+    }
 }

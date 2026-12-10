@@ -4,6 +4,7 @@ return args.FirstOrDefault() switch
 {
     "create-terminal" or "list-branches" => await TerminalProvisionCommand.RunAsync(args),
     "export-cloud-integrations" or "import-cloud-integrations" => await CloudIntegrationTransferCommand.RunAsync(args),
+    "register-cloud-tenant" or "show-cloud-tenant" => await CloudTenantDirectoryCommand.RunAsync(args),
     "seed-cloud-lab" => await CloudLabSeedCommand.RunAsync(args),
     "seed-pos-visual" => await VisualPosSeedCommand.RunAsync(args),
     "reset-visual-passwords" => await VisualPasswordResetCommand.RunAsync(args),

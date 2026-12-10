@@ -24,8 +24,8 @@ Revisión: **09/12/2026** · demo prevista: **viernes 11/12/2026** · proyecto: 
 | Revisar código visible, PLU y compatibilidad de balanza | [Codificación de La Rústica](producto/codificacion-productos-balanzas.md) |
 | Usar balanza virtual, PLU y Leer QR | [Integración de laboratorio](desarrollo/integracion-balanzas-kretz-laboratorio.md) |
 | Consultar arquitectura y fronteras | [Arquitectura](arquitectura/arquitectura-solucion-estado-actual.md) y [anexo técnico](arquitectura/anexo-tecnico-metodologia-conectividad-seguridad.md) |
-| Planificar SaaS en nube, operación offline y soporte remoto | [Roadmap de arquitectura SaaS](arquitectura/roadmap-saas-nube-y-continuidad.md) — plan del 10/12; base cloud inicial desplegada, SaaS pendiente |
-| Acceder a la base cloud aislada y revisar su evidencia | [Laboratorio Linux](../deploy/cloud-dev/README.md) |
+| Planificar SaaS en nube, operación offline y soporte remoto | [Roadmap de arquitectura SaaS](arquitectura/roadmap-saas-nube-y-continuidad.md) — plan del 10/12; Torito online en Linux, multiempresa/offline pendientes |
+| Probar Torito SaaS y revisar acceso, despliegue y evidencia | [Laboratorio Linux](../deploy/cloud-dev/README.md) |
 | Registrar trabajo por petición | [Registro de tiempo](desarrollo/registro-tiempo.md) |
 | Saber qué se revisó en diciembre | [Revisión documental](desarrollo/revision-documental-2026-12-07.md) |
 

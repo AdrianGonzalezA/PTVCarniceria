@@ -1,70 +1,126 @@
-# Base SaaS de desarrollo — 10/12/2026
+# Laboratorio SaaS — Carnicerías Torito
 
-Estado: desplegada y verificada en `feature/ArquitecturaNubeSASS`. Es el primer paso de infraestructura de P1; la API cloud, el aprovisionamiento de tenants y la operación offline siguen pendientes.
+Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Primer despliegue online operativo; no es todavía el SaaS multiempresa completo ni una versión productiva.
 
-## Decisión y aislamiento
+## Estado disponible para probar
 
-El usuario autorizó expresamente una base nueva en Docker del Linux, conservando la base actual de la demo. Se eligió una instancia independiente porque el servidor aloja otros proyectos y no corresponde compartir sus usuarios, bases ni volúmenes.
+| Componente | Estado |
+| --- | --- |
+| API y portal Linux | [https://10.10.0.7:18444](https://10.10.0.7:18444), HTTPS, contenedor saludable |
+| Empresa | Carnicerías Torito, código de acceso `TORITO` |
+| Sucursales y cajas | Sucursal Centro / Caja 1; Sucursal Norte / Caja 1 |
+| Catálogo | 122 productos activos, siete categorías, 210 códigos alternativos, 122 precios y 122 reglas de IVA; dos tasas |
+| Origen autorizado | Catálogos actuales de La Rústica, leídos en transacción de sólo lectura; IDs nuevos en destino |
+| Stock inicial | 100 kg/unidades ficticios por producto y sucursal; 244 movimientos de apertura propios, sin copiar existencias |
+| Integraciones | Certificado ARCA homologación, padrón de producción y Mercado Pago reprotegidos con claves del tenant |
+| Vinculación Mercado Pago | La única caja externa configurada en origen se asignó explícitamente a Centro. Norte requiere otra vinculación válida o reasignación controlada; no se inventó ni duplicó un identificador físico |
+| Roles | Administrador de empresa; `caja-centro` y `caja-norte` limitados a su sucursal, sin permisos administrativos adicionales |
+| Perfil fiscal | Conserva CUIT/emisor/punto 99 de La Rústica para reutilizar su homologación; Torito es la identidad comercial del laboratorio |
+| Historial | Sin ventas, clientes, deudas, comprobantes ni reintegros copiados |
+
+El usuario confirmó que se opera **Torito o La Rústica, un entorno a la vez**. Comparten integraciones; el traslado no convierte ARCA en productivo ni crea nuevas cuentas de Mercado Pago. Clover no estaba configurado en origen y no se inventó una conexión.
+
+## Probar desde esta computadora
+
+Los usuarios y contraseñas están en el archivo privado local:
+
+`C:\Proyectos\Carnicerias\.local-backups\clouddev\.secrets\acceso-torito.txt`
+
+Esa carpeta tiene herencia de permisos deshabilitada y acceso para el usuario Windows y SYSTEM. Los secretos no se publican en Git ni en los logs. Las credenciales de terminal se entregan al proceso de caja mediante entorno y luego se conservan con safeStorage en perfiles nuevos.
+
+Desde `C:\Proyectos\Carnicerias`:
+
+```powershell
+node tools\Start-ToritoCloudLab.cjs --check
+node tools\Start-ToritoCloudLab.cjs centro
+node tools\Start-ToritoCloudLab.cjs norte
+```
+
+`--check` sólo comprueba disponibilidad, certificado y perfil. Los otros comandos abren la caja elegida. En esta implementación se prepararon los perfiles y se verificó la red de Electron sin abrir ventanas; la validación visual y de periféricos queda al usuario.
+
+La aplicación nativa está congelada en `.local-backups/clouddev/native`, con nombre `carnicerias-saas-lab` y perfiles `caja-torito-centro` / `caja-torito-norte`. No reutiliza los perfiles ni binarios de La Rústica. Para probar permisos administrativos o devoluciones, usar admin en la caja; los permisos adicionales del cajero se habilitan desde administración.
+
+El portal de Chrome usa un certificado propio de laboratorio. Puede requerir aceptar su aviso de confianza para esa dirección. La caja usa una huella SHA-256 explícita por perfil, comprueba SAN y vigencia, y no instala una raíz global en Windows.
+
+## Recursos aislados del Linux
 
 | Recurso | Valor |
 | --- | --- |
-| Host / SSH | RI-VM, `usuario@10.10.0.7:22` |
-| Directorio privado | `/home/usuario/carnicerias-saas-dev` |
-| Proyecto / contenedor | `carnicerias-saas-dev` / `carnicerias-saas-dev-db` |
-| Base vacía | `carnicerias_saas_dev` |
-| Usuario propietario / migraciones | `carnicerias_saas_owner`; sin superusuario, creación de bases ni roles |
-| Volumen / red propios | `carnicerias-saas-dev-pgdata` / `carnicerias-saas-dev-net` |
-| Acceso SQL | Sólo `127.0.0.1:55434` del Linux; no publicado en la LAN |
-| Motor | PostgreSQL 18.7 bookworm, imagen fijada por digest en Compose |
-| Límites | 512 MiB, sin swap adicional, 0,5 CPU, 128 procesos, 30 conexiones |
-| Secretos | Generados en el Linux, `.secrets/postgres_password` y `.secrets/owner_password`; fuera de Git |
-| Evidencia remota | `before-containers.json` y `verification.json` en el directorio privado |
+| Host / acceso | RI-VM, `usuario@10.10.0.7:22`, llave local existente |
+| Directorio privado | `/home/usuario/carnicerias-saas-dev`, modo 0700 |
+| Proyecto Docker | `carnicerias-saas-dev` |
+| Contenedores | `carnicerias-saas-dev-db`, `carnicerias-saas-dev-api` |
+| Base / volumen | `carnicerias_saas_dev` / `carnicerias-saas-dev-pgdata` |
+| Red | `carnicerias-saas-dev-net`, bridge propio |
+| SQL | Sólo loopback Linux `127.0.0.1:55434`; por túnel SSH desde otro equipo |
+| PostgreSQL | 18.7 bookworm, digest fijado en Compose; montaje v18 en `/var/lib/postgresql` |
+| Roles SQL | Owner para migraciones y `carnicerias_saas_app` para ejecución, sin superusuario, crear bases ni roles; runtime sin DDL y sólo lectura sobre el vínculo tenant/empresa |
+| Recursos | DB 512 MiB/0,5 CPU; API 512 MiB/0,5 CPU; sin swap adicional |
+| API | Usuario 1000, filesystem de sólo lectura, sin capabilities, no-new-privileges, temporales limitados |
+| Claves | `.secrets/data-protection`, persistentes por tenant; tickets ARCA cifrados en `/keys/wsaa-tickets` |
+| Credenciales SQL/TLS | Archivos privados del servidor; no variables de entorno con contraseñas ni valores en Compose |
+| Artefacto desplegado | `9ff7d365cfe27c0c1fe67620a0b44ca61a0f1b3c9b2a630f923fe735b8174ee3` |
+| Imagen API | `carnicerias/saas-api:9ff7d365cfe2` |
 
-La base de la demo sigue siendo `carnicerias_test_visual`, puerto **55433 del Windows**. Ningún perfil o cadena de conexión local se cambió. No se copiaron datos de La Rústica ni se ejecutaron migraciones de negocio.
+El servidor compartido tiene 2 CPU y aproximadamente 5,8 GiB de RAM. Los límites sirven para el laboratorio; no son capacidad comercial. No ejecutar compilaciones pesadas allí durante la preparación de la demo. .NET y Angular se publicaron desde Windows en carpetas de salida independientes.
 
-El host es compartido: 2 CPU y aproximadamente 5,8 GiB de RAM. El límite elegido acota este laboratorio; no es dimensionamiento para producción. No ejecutar builds pesados ni ampliar recursos durante la preparación de la demo.
+## Despliegue y reintentos
 
-## Operación
+1. `compose.yaml`, `init/10-owner.sh` y `bootstrap.py` inicializan exclusivamente la instancia PostgreSQL autorizada. No borran ni reinician otras bases.
+2. Publicar API y herramienta Bootstrap para `linux-x64`, framework-dependent, con SDK del repositorio y salidas independientes. Publicar Angular en modo producción y copiar su carpeta browser a `api/wwwroot`.
+3. Preparar un archivo tar.gz con `Dockerfile`, carpetas `api/`, `bootstrap/`, `catalog.json` y el sobre inmutable `integrations.sealed.json`. Excluir appsettings.Development y secretos en claro. El Dockerfile sólo agrega runtime/fuentes y copia artefactos; no compila en el host compartido.
+4. Transferir el paquete por SSH al directorio privado y verificar su SHA-256.
+5. Allí ejecutar `python3 deploy-application.py <archivo> <sha256> <UUID-caja-MP-origen>`. Los parámetros usados están también en `.local-backups/clouddev/deployment-args.json`, fuera de Git.
+6. `node tools/Prepare-ToritoCloudLab.cjs` prepara/actualiza los perfiles Windows desde la feature, después de compilar su salida nativa independiente y tener el bundle web publicado.
 
-Los archivos de esta carpeta se despliegan en el directorio indicado mediante SSH. `bootstrap.py` debe ejecutarse allí con Python 3 y el usuario `usuario` con acceso a Docker:
+El script valida host/IP, rutas, tipos de entradas del paquete, huella y marcador de release. Genera secretos sólo si faltan en la primera instalación; no regenera contraseñas de una base existente.
+
+`seed-cloud-lab` ejecuta migraciones **sólo en la base Linux autorizada**, crea Torito y remapea los catálogos. La identidad tenant/empresa se persiste en `saas_control.tenant_installations`. Un reintento comprueba empresa, sucursales, cajas y hashes de las credenciales antes de devolver éxito. El manifiesto se crea 0600 dentro de un directorio 0700. Ante un fallo entre archivo y SQL, se conserva evidencia y se exige recuperación explícita; no hay atomicidad entre ambos almacenes.
+
+La exportación de integraciones abre el origen en sólo lectura y cifra en memoria con RSA-OAEP SHA-256 + AES-256-GCM para una clave exclusiva del Linux. Allí se vuelven a proteger los valores con Data Protection del tenant. No se copian claves de Data Protection de Windows ni PFX en claro al repositorio. Se valida la correspondencia de la caja de Mercado Pago y el descifrado antes del commit.
+
+Las releases siguientes reutilizan el **mismo sobre cifrado inicial**. Un export nuevo de los mismos valores tiene otra huella y se rechaza: la rotación de credenciales es una operación separada todavía pendiente, no una actualización implícita del despliegue.
+
+## Operación y demo
+
+Para arrancar/reconciliar sólo esta instancia de base: `python3 bootstrap.py`. Para detener sólo la aplicación cloud:
 
 ```sh
 cd /home/usuario/carnicerias-saas-dev
-python3 bootstrap.py
-docker compose ps
+docker compose --env-file application.env -f compose.yaml -f compose.application.yaml stop api
 ```
 
-El script verifica host/IP, propiedad del directorio y etiquetas de recursos. En la primera ejecución genera contraseñas distintas; en las siguientes las conserva y no recrea una base existente. Si falta un secreto de un volumen existente, se detiene: recuperarlo, no regenerarlo. La marca `.project` pertenece al laboratorio; no usarla para adoptar recursos ajenos.
+No detener Docker globalmente, no ejecutar prune y no eliminar volúmenes. La base de la demo sigue siendo `carnicerias_test_visual`, puerto Windows 55433. Se inició su contenedor existente con autorización del usuario para leer el catálogo; no se escribieron datos de negocio ni se alteraron sus perfiles/configuración. Main permanece en 6693dfd.
 
-`init/10-owner.sh` sólo se ejecuta con un volumen vacío. No sirve como migración. Ante una inicialización fallida, revisar sólo este proyecto y recuperar el estado; no borrar volúmenes para reintentar automáticamente.
+El despliegue conserva el interruptor `CloudTenant__IntegrationsEnabled`; si no existe, comienza apagado. Un operador puede elegir `CARNICERIAS_LAB_INTEGRATIONS=true|false` al ejecutar el despliegue. Para esta primera prueba se habilitó expresamente true según el pedido del usuario. Al apagarlo, todos los clientes HTTP de fábrica rechazan llamadas salientes, además del filtro de rutas. Los endpoints de fabricante/federación quedan bloqueados en la instancia de tenant.
 
-Las contraseñas quedan en archivos 0444 dentro de un directorio 0700: el proceso PostgreSQL puede leer los montajes, y otros usuarios del host no pueden atravesar el directorio. Docker/root y el usuario propietario mantienen acceso privilegiado. No imprimir secretos en logs ni copiarlos a Git.
+Las sesiones/tickets ARCA tienen vigencia propia. Cerrar una caja no revoca el ticket del otro servidor. Si aparece autenticación ya vigente al alternar entornos, conservar el diagnóstico y coordinar reutilización segura o vencimiento; no solicitar repetidamente tickets ni emitir para comprobar una conexión.
 
-Para acceso desde Windows, abrir un túnel explícito; no está abierto permanentemente:
+## Certificado de laboratorio
 
-```powershell
-ssh -i "$env:USERPROFILE\.ssh\vera_ri_vm" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -N -L 127.0.0.1:55434:127.0.0.1:55434 usuario@10.10.0.7
-```
+El certificado vence a los 30 días; health verifica su cadena local, nombre y vigencia. Cuando le queda menos de un día, un despliegue exige coordinación explícita mediante `CARNICERIAS_LAB_ROTATE_TLS=true`; no rota silenciosamente la huella de las cajas.
 
-Usar luego host local 127.0.0.1, puerto 55434, base y rol de la tabla, con la contraseña de propietario conservada en el servidor. El puerto local debe estar libre. Cerrar el túnel al terminar. No reutilizar el perfil ni los secretos de la demo. La futura API necesitará un rol de ejecución con permisos de negocio limitados, distinto del propietario de migraciones.
+Procedimiento: cerrar ambas cajas de Torito, renovar con el despliegue controlado, ejecutar Prepare-ToritoCloudLab, volver a abrir ambas y comprobar HTTPS antes de operar. La actualización del perfil no cambia la huella en una caja ya abierta. Para producción se necesita DNS/TLS confiable y distribución/rotación de certificados del instalador; este procedimiento es de laboratorio.
 
-Para detener sólo el laboratorio, desde su directorio: `docker compose stop db`. Para retomarlo: `python3 bootstrap.py`. No detener Docker globalmente, no usar prune ni eliminar volúmenes. No incorporar migraciones o servicios de otros proyectos a este Compose.
+## Evidencia y límites del 10/12
 
-## Evidencia del 10/12/2026
+- 194 pruebas C# aprobadas; 149 nativas, incluidas siete de certificado. Mutación del destino SQL detectada y código restaurado.
+- Compilaciones API/Bootstrap Linux y portal correctas. Angular conserva avisos previos de tamaño de dos estilos y dependencias CommonJS; no se cambiaron presupuestos ni paquetes.
+- Base/rol persistieron al recrear sólo el contenedor nuevo. Bootstrap y despliegue completos repetidos sin duplicar empresa, catálogo ni credenciales.
+- HTTPS con CA de laboratorio, portal, login admin, dos sucursales, catálogo y restricciones de cada terminal comprobados por HTTP.
+- Credenciales PFX accesibles y vigentes al cargarlas en Linux; Mercado Pago reprotegido y legible. No se emitieron comprobantes, cobros, consultas de padrón a ARCA ni reintegros para validar.
+- Prueba de Chromium net.fetch con huella/SAN/vigencia correcta, sin ventanas ni uso de periféricos. No se declara aceptación visual.
+- Los 17 contenedores que ya existían en el Linux mantuvieron ID, estado, inicio y contador de reinicios.
+- Evidencia privada del host: `before-containers.json`, `verification.json`, `application-verification.json`.
+- Respaldo inicial: `backups/torito-20261210T142645Z.dump` y paquete privado de claves correspondiente. Se verificó el índice del dump; **restauración real y respaldos automáticos pendientes**. Ambos están en el mismo host, sin redundancia externa.
 
-- Compose validado; contenedor saludable con PostgreSQL 18.7.
-- Autenticación TCP correcta con el propietario; privilegios elevados desactivados.
-- Base con cero tablas de usuario, sin seed ni esquema comercial.
-- Base y rol persistieron al recrear exclusivamente el contenedor nuevo conservando su volumen.
-- Segunda ejecución de bootstrap sin reinicio del contenedor.
-- Puerto comprobado por protocolo PostgreSQL y publicado exclusivamente en loopback.
-- Los 17 contenedores preexistentes conservaron ID, estado, fecha de inicio y contador de reinicios.
-- Se corrigió durante la instalación una red `internal` que impedía publicar el puerto en esta versión de Docker. Se conserva una red propia de tipo bridge y la restricción de loopback.
+Los avisos de dependencias se evaluaron en [el registro de revisión](../../documentacion/desarrollo/revision-dependencias-saas-2026-12-10.md). No se actualizaron instalaciones compartidas con la demo.
 
-No hay todavía respaldos automáticos, PITR, TLS para acceso SQL directo, migraciones cloud ni aplicación desplegada. Antes de guardar datos que deban conservarse, configurar y probar backup/restauración. El acceso remoto actual queda cifrado por el túnel SSH.
+Pendiente: directorio/enrutamiento multiempresa de API compartida, réplicas/balanceador con coordinación distribuida, alta de tenants por operador, instalador de caja, journal offline/sincronización, contingencia fiscal, observabilidad y soporte remoto. Esta instancia dedicada de Torito es un puente para verificar Linux y la operación online. Ver [roadmap](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md).
 
-## Próximo paso
+## Historial
 
-Preparar API y configuración cloud independientes con un rol de ejecución propio, migraciones controladas y datos ficticios nuevos. Después incorporar directorio de tenants y enrutamiento según el [roadmap SaaS](../../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md), sin apuntar jamás los prototipos a la base de la demo.
+- 10/12, infraestructura inicial: b2c2b9b creó una base vacía aislada con credenciales/recursos propios.
+- 10/12, primer despliegue online: se aprovisionó Torito, copiaron catálogos autorizados y trasladaron integraciones cifradas; se prepararon perfiles separados y verificaciones sin ventanas. Se actualiza este documento para que no confunda el estado inicial vacío con el actual.
 
-Referencias: [imagen oficial PostgreSQL y montaje de datos desde v18](https://hub.docker.com/_/postgres), [secretos de Docker Compose](https://docs.docker.com/compose/how-tos/use-secrets/).
+Referencias: [PostgreSQL oficial](https://hub.docker.com/_/postgres), [secretos Compose](https://docs.docker.com/compose/how-tos/use-secrets/), [Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0), [verificación de certificados Electron](https://www.electronjs.org/docs/latest/api/session#sessetcertificateverifyprocproc).

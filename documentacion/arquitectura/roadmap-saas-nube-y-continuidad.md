@@ -2,13 +2,13 @@
 
 **Fecha:** 10/12/2026. **Rama:** feature/ArquitecturaNubeSASS.
 
-**Estado:** propuesta de arquitectura y plan de evolución con las respuestas del usuario. No es implementación ni certificación productiva.
+**Estado:** plan de evolución con primer laboratorio online Torito desplegado el 10/12. API compartida multiempresa, instalador y continuidad offline pendientes; sin certificación productiva.
 
 **Continuidad elegida:** cajas independientes durante el corte, sincronización posterior y eventos de conciliación.
 
 **Identidad confirmada por el PO el 10/12/2026:** un tenant corresponde a una empresa con un único CUIT y varias sucursales.
 
-**Demo:** viernes 11/12/2026 desde main; esta iniciativa no modifica su código, servicios ni base durante la preparación.
+**Demo:** viernes 11/12/2026 desde main; main y sus datos/configuración de presentación se conservan. El contenedor de la base local sólo se inició con autorización para leer catálogos; los despliegues nuevos están aislados en Linux.
 
 ## 1. Conclusión de viabilidad
 
@@ -439,8 +439,20 @@ Las pruebas nuevas de multi-base, journal, Docker y contingencia deberán agrega
 
 D01 quedó confirmada por el PO: una empresa/tenant con un único CUIT y varias sucursales. Junto con D02, D03, D04 y D06 orienta este plan. D07 fija 10.10.0.7 como nube de desarrollo y D08 protege la demo. Inventario/aislamiento inicial verificados en D09. Permanecen pendientes escala/presupuesto productivos y parámetros de riesgo/contingencia fiscal.
 
-Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. La base vacía de laboratorio está desplegada y verificada; la arquitectura SaaS, API cloud y journal siguen pendientes. No se cambiaron los servicios de la demo.
+Recomiendo empezar por P0/P1: comprobar persistencia/conciliación y Linux y resolver el camino fiscal antes de comprometer una entrega comercial. Torito ya tiene base, API/portal Linux y dos cajas aprovisionadas. La API compartida multiempresa, el instalador y el journal siguen pendientes. No se cambiaron los servicios de la demo.
 
 ## Actualización del 10/12/2026 — infraestructura inicial
 
 D09 registra la autorización posterior al análisis inicial. Se versionan Compose, inicialización y bootstrap, y se despliega únicamente la base vacía. P1 queda iniciada; sus criterios de API/PDF, journal, corte y conciliación aún no están cumplidos. El usuario autoriza continuar el desarrollo aislado durante el día y probar cuando haya una versión disponible.
+
+## Avance del 10/12/2026 — Torito online
+
+El usuario autorizó desarrollar durante el día y definió Carnicerías Torito con dos sucursales y una caja por sucursal, usando nombres/datos de prueba. Autorizó copiar catálogos y reutilizar las integraciones de La Rústica, operando un solo entorno a la vez. Confirmó que el objetivo es API compartida para empresas/sucursales/cajas y réplicas según volumen.
+
+Se desplegaron API y portal HTTPS con base propia, 122 productos, siete categorías y precios/IVA remapeados. Se cifró el traslado de ARCA/padrón/MP y se reprotegió por tenant. Se valida la identidad persistida del tenant/empresa; cajeros limitados a sucursal; manifiesto privado, reintentos y apagado de llamadas externas. Perfiles Electron de Torito separados, con certificado limitado al backend.
+
+Evidencia: 194 pruebas C#, 149 nativas, builds Linux/web y pruebas HTTP de catálogo/login/aislamiento; carga de PFX en Linux y conexión Chromium sin ventanas. Detalle, límites y accesos en el [laboratorio Torito](../../deploy/cloud-dev/README.md). No se emitieron ventas/comprobantes ni pagos de prueba para validar; no hubo inspección visual. La base Windows sólo se inició para lectura autorizada de catálogos. Main sigue protegido.
+
+**P1 sigue parcial:** este primer tenant usa una instancia dedicada para comprobar operación online en Linux. Todavía no hay directorio/enrutamiento multiempresa ni API compartida entre varias bases, balanceador/réplicas, journal offline o instalador. Es un paso transitorio, no un cambio de la recomendación de aplicación compartida. Próxima capacidad: directorio de tenants e identidad/enrutamiento autenticado antes de aprovisionar un segundo tenant; después persistencia local y sincronización. Pruebas con otro tenant/base requieren el alcance específico autorizado.
+
+Los avisos de dependencias existentes se registraron con exposición y revisión posterior a la demo. La aceptación visual, periféricos y operación fiscal/pagos externos quedan al usuario; la aprobación productiva requiere los controles del roadmap.

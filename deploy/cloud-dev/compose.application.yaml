@@ -1,0 +1,45 @@
+services:
+  api:
+    image: ${CARNICERIAS_API_IMAGE:?Definir la imagen versionada del laboratorio}
+    container_name: carnicerias-saas-dev-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: https://+:8443
+      CloudTenant__Enabled: "true"
+    user: "1000:1000"
+    secrets: [runtime_connection]
+    volumes:
+      - ./.secrets/aspnet:/run/secrets/aspnet:ro
+      - ./.secrets/data-protection:/keys
+      - ./.secrets/tls.pfx:/run/secrets/tls.pfx:ro
+      - ./.secrets/tls.crt:/run/secrets/tls.crt:ro
+    networks: [db]
+    ports:
+      - "10.10.0.7:18444:8443"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --cacert, /run/secrets/tls.crt, https://localhost:8443/api/health/ready]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+secrets:
+  runtime_connection:
+    file: ./.secrets/runtime_connection

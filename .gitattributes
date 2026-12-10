@@ -1,0 +1,6 @@
+
+# Scripts enviados desde Windows al laboratorio Linux.
+deploy/cloud-dev/init/*.sh text eol=lf
+deploy/cloud-dev/*.py text eol=lf
+deploy/cloud-dev/*.yaml text eol=lf
+deploy/cloud-dev/Dockerfile text eol=lf

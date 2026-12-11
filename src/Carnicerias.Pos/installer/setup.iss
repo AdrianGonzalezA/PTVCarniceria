@@ -6,11 +6,11 @@
 #endif
 [Setup]
 AppId={{98DA1901-F1D1-4F09-B18F-0FB8B44AE882}
-AppName=Carnicerías POS SaaS
+AppName=RI POS SaaS
 AppVersion=0.2.0
-AppPublisher=Carnicerías POS
+AppPublisher=RI POS
 DefaultDirName={localappdata}\Programs\CarniceriasPOSSaaS
-DefaultGroupName=Carnicerías POS SaaS
+DefaultGroupName=RI POS SaaS
 PrivilegesRequired=lowest
 MinVersion=10.0
 ArchitecturesAllowed=x64compatible
@@ -32,7 +32,7 @@ Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"; Flags
 [Files]
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{group}\Carnicerías POS SaaS"; Filename: "{app}\CarniceriasPOS.exe"
-Name: "{autodesktop}\Carnicerías POS SaaS"; Filename: "{app}\CarniceriasPOS.exe"; Tasks: desktopicon
+Name: "{group}\RI POS SaaS"; Filename: "{app}\CarniceriasPOS.exe"
+Name: "{autodesktop}\RI POS SaaS"; Filename: "{app}\CarniceriasPOS.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\CarniceriasPOS.exe"; Description: "Configurar y abrir Carnicerías POS"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\CarniceriasPOS.exe"; Description: "Configurar y abrir RI POS"; Flags: nowait postinstall skipifsilent

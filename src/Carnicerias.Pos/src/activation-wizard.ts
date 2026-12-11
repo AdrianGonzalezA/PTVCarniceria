@@ -8,7 +8,7 @@ export async function configureInstallation(userData:string):Promise<ActivatedIn
  let defaults:unknown={server:'',fingerprint:''};
  try{defaults=JSON.parse(await readFile(path.join(__dirname,'..','bootstrap-server.json'),'utf8')) as unknown;}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
  const pending=await store.resume();defaults={...(defaults as object),hasPending:!!pending,...(pending?{server:pending.input.server,fingerprint:pending.input.fingerprint??''}:{})};
- const win=new BrowserWindow({title:'Configurar Carnicerías POS SaaS',width:680,height:650,minWidth:440,minHeight:540,autoHideMenuBar:true,show:false,
+ const win=new BrowserWindow({title:'Configurar RI POS SaaS',width:680,height:650,minWidth:440,minHeight:540,autoHideMenuBar:true,show:false,
  webPreferences:{preload:path.join(__dirname,'activation-preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}});
  win.webContents.on('will-navigate',event=>event.preventDefault());win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  win.once('ready-to-show',()=>win.show());let busy=false;

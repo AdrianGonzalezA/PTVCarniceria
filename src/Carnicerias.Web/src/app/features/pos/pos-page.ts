@@ -686,13 +686,6 @@ export class PosPage implements OnInit {
       this.purchaseOrderNumber().length > 80
     )
       return 'Localidad, provincia o referencia comercial demasiado extensa.';
-    if (
-      this.fiscalCustomerId() &&
-      this.creditCustomerId() &&
-      this.fiscalCustomerId() !== this.creditCustomerId() &&
-      this.accountChargeAmount() + this.creditAppliedAmount() > 0
-    )
-      return 'El cliente fiscal debe coincidir con la cuenta corriente usada en esta venta.';
     return null;
   });
   protected readonly confirmedSale = signal<ConfirmedSale | null>(null);

@@ -166,8 +166,7 @@ public static class SaleConfirmationEndpoints
             CustomerAccount? fiscalCustomer = null;
             if (request.FiscalCustomerId is Guid fiscalCustomerId)
             {
-                if (documentChoice.Type == SaleDocumentType.NonFiscalTicket ||
-                    request.CustomerId is Guid accountCustomerId && accountCustomerId != fiscalCustomerId)
+                if (documentChoice.Type == SaleDocumentType.NonFiscalTicket)
                     return Error(StatusCodes.Status400BadRequest, "FISCAL_CUSTOMER_MISMATCH");
                 fiscalCustomer = await db.CustomerAccounts.AsNoTracking().SingleOrDefaultAsync(customer =>
                     customer.CompanyId == context.CompanyId && customer.Id == fiscalCustomerId &&

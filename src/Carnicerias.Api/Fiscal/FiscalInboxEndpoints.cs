@@ -30,6 +30,9 @@ public static class FiscalInboxEndpoints
         sale.CompanyId == company && sale.BranchId == branch && sale.CashierId == cashier &&
         sale.PosTerminalId == terminal);
 
+    public static IQueryable<ConfirmedSale> ForNotifications(IQueryable<ConfirmedSale> sales, Guid[] hiddenSaleIds)
+        => sales.Where(sale => !hiddenSaleIds.Contains(sale.Id));
+
     private static IQueryable<ConfirmedSale> VisibleSales(PlatformAccessDbContext db, OperationalContextAccessor accessor)
     {
         var context = accessor.Context;
@@ -38,14 +41,15 @@ public static class FiscalInboxEndpoints
     }
 
     private static async Task<IResult> ListAsync(PlatformAccessDbContext db,
-        OperationalContextAccessor accessor, HttpContext http, CancellationToken ct,
+        OperationalContextAccessor accessor, HttpContext http, IConfiguration configuration, CancellationToken ct,
         bool resolved = false, int page = 1)
     {
         http.Response.Headers.CacheControl = "no-store";
         if (page is < 1 or > 100000) return Results.BadRequest();
         var company = accessor.Context.CompanyId;
         var documents = db.FiscalDocuments.AsNoTracking().Where(d => d.CompanyId == company && d.SaleReturnId == null);
-        var sales = VisibleSales(db, accessor).Where(s => s.DocumentType != SaleDocumentType.NonFiscalTicket);
+        var hidden = configuration.GetSection("FiscalInbox:HiddenSaleIds").Get<Guid[]>() ?? [];
+        var sales = ForNotifications(VisibleSales(db, accessor), hidden);
         var pending = sales.Where(s => !documents.Any(d => d.SaleId == s.Id && d.Status == FiscalDocumentStatus.Authorized));
         var pendingCount = await pending.CountAsync(ct);
         var query = resolved ? sales.Where(s => documents.Any(d => d.SaleId == s.Id && d.Status == FiscalDocumentStatus.Authorized)) : pending;

@@ -12,10 +12,12 @@ public sealed class FiscalSaleNotReadyException(string code) : Exception(code)
 public static class FiscalRequestBuilder
 {
     public static ArcaCaeRequest Build(ConfirmedSale sale, int pointOfSale,
-        long number, DateOnly issueDate)
+        long number, DateOnly issueDate, string? issuerCuit = null)
     {
         if (sale.DocumentType == SaleDocumentType.NonFiscalTicket)
             throw new FiscalSaleNotReadyException("NOT_FISCAL_SALE");
+        if (issuerCuit is not null && sale.RecipientDocumentNumber == issuerCuit)
+            throw new FiscalSaleNotReadyException("FISCAL_RECEIVER_IS_ISSUER");
         if (sale.Lines.Count == 0 || sale.Lines.Any(line => line.TaxRuleId is null ||
                 line.TaxTreatment is null || line.NetAfterDiscount is null ||
                 line.TaxableBase is null || line.TaxAmount is null) ||

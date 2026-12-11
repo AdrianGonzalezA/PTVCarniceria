@@ -83,9 +83,11 @@ export class FiscalInbox {
           this.load(true);
         }
       },
-      error:() => {
+      error:(error) => {
         this.busyId.set(null);
-        this.actionError.set('ARCA todavía no pudo confirmar el comprobante. Queda pendiente; podés seguir vendiendo.');
+        this.actionError.set(error?.error?.error?.code === 'FISCAL_RECEIVER_IS_ISSUER'
+          ? 'El CUIT del receptor coincide con el emisor. ARCA no permite emitir ese comprobante. La venta sigue registrada; revisá el receptor fiscal.'
+          : 'ARCA todavía no pudo confirmar el comprobante. Queda pendiente; podés seguir vendiendo.');
         this.load(true);
       },
     });

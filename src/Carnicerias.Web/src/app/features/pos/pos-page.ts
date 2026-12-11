@@ -4434,7 +4434,9 @@ export class PosPage implements OnInit {
         this.fiscalBusy.set(false);
         const code = error.error?.error?.code;
         this.fiscalError.set(
-          code === 'FISCAL_RECONCILIATION_PENDING'
+          code === 'FISCAL_RECEIVER_IS_ISSUER'
+            ? 'El CUIT del receptor coincide con el emisor. ARCA no permite emitir ese comprobante. La venta sigue registrada; revisá el receptor fiscal.'
+            : code === 'FISCAL_RECONCILIATION_PENDING'
             ? 'No se pudo confirmar si ARCA autorizó el número. Usá «Consultar ARCA» antes de volver a emitir.'
             : code === 'INCOMPLETE_TAX_SNAPSHOT'
               ? 'La venta quedó registrada, pero faltan reglas de IVA en el catálogo; no se solicitó CAE.'

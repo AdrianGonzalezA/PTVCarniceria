@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Notifications.Local.json", optional: true, reloadOnChange: true);
 if (builder.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 {
     // The tunnel is a separate process; Windows EventLog is not writable by the dev account.

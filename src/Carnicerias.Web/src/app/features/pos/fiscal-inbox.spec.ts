@@ -52,6 +52,14 @@ describe('FiscalInbox', () => {
     pending.next({sale:{id:'sale-a'},fiscal:{status:'Authorized'}});pending.complete();await fixture.whenStable();
     expect(previewStored).not.toHaveBeenCalled();
   });
+  it('explains when the recipient CUIT is the issuer instead of suggesting another blind retry', () => {
+    const {fixture,issue}=setup();
+    issue.mockReturnValue(throwError(()=>({status:409,error:{error:{code:'FISCAL_RECEIVER_IS_ISSUER'}}})));
+    fixture.nativeElement.querySelector('.notification-bell').click();fixture.detectChanges();
+    fixture.nativeElement.querySelector('.validate-fiscal-task').click();fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('CUIT del receptor coincide con el emisor');
+    expect(issue).toHaveBeenCalledOnce();
+  });
   it('opens the stored original only after authorization', async () => {
     const {fixture,list,issue,document,previewStored}=setup();
     issue.mockReturnValue(of({status:'Authorized'}));

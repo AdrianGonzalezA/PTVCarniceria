@@ -24,7 +24,7 @@ export class BrowserReceiptClient {
     );
     if (!response.body) throw new Error('No se pudo descargar la copia PDF.');
     const number=detail.fiscal?String(detail.fiscal.pointOfSale).padStart(5,'0')+'-'+String(detail.fiscal.number).padStart(8,'0'):'';
-    const filename=(detail.creditNote?'nota-credito':'comprobante')+(number?'-'+number:'')+'-copia.pdf';
+    const filename=(detail.internalNote?'nota-credito-no-fiscal-'+detail.internalNote.number:detail.creditNote?'nota-credito':'comprobante')+(number?'-'+number:'')+'-copia.pdf';
     const url = URL.createObjectURL(response.body);
     const anchor = this.document.createElement('a');
     anchor.href = url;
@@ -36,15 +36,30 @@ export class BrowserReceiptClient {
     return filename;
   }
   private path(detail: StoredReceiptDocument, type: 'html' | 'pdf'): string {
+    if (detail.copyScope === 'posReturn' && detail.internalNote) return '/api/pos/returns/' + encodeURIComponent(detail.internalNote.returnId) + '/internal-note-copy.' + type;
     if (detail.copyScope === 'fiscalInbox') return '/api/sales/' + encodeURIComponent(detail.sale.id) + '/fiscal-inbox-copy.' + type;
     return (
       '/api/admin/receipts/' +
-      (detail.creditNote
-        ? 'returns/' + encodeURIComponent(detail.creditNote.returnId)
+      (detail.creditNote || detail.internalNote
+        ? 'returns/' + encodeURIComponent((detail.creditNote ?? detail.internalNote)!.returnId)
         : 'sales/' + encodeURIComponent(detail.sale.id)) +
       '/copy.' +
       type
     );
+  }
+  private frameHtml(html: string): string {
+    const nonce=this.document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce;
+    if(!nonce)return html;
+    const parsed=new DOMParser().parseFromString(html,'text/html');
+    parsed.querySelectorAll('style').forEach(style=>style.setAttribute('nonce',nonce));
+    const rules:string[]=[];
+    parsed.querySelectorAll<HTMLElement>('[style]').forEach((element,index)=>{
+      const name='ri-receipt-inline-'+index;
+      rules.push('.'+name+'{'+element.getAttribute('style')+'}');
+      element.classList.add(name);element.removeAttribute('style');
+    });
+    if(rules.length){const style=parsed.createElement('style');style.setAttribute('nonce',nonce);style.textContent=rules.join('\n');parsed.head.append(style);}
+    return '<!doctype html>'+parsed.documentElement.outerHTML;
   }
   private async open(detail: StoredReceiptDocument, print: boolean, canOpen: () => boolean = () => true): Promise<void> {
     const html = await firstValueFrom(
@@ -138,7 +153,7 @@ export class BrowserReceiptClient {
         },
         { once: true },
       );
-      frame.srcdoc = html;
+      frame.srcdoc = this.frameHtml(html);
       dialog.showModal();
     });
     if (print && dialog.isConnected && canOpen()) printFrame();

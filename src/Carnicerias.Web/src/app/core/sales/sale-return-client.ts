@@ -1,3 +1,4 @@
+import type { StoredReceiptDocument } from './receipt-pdf-client';
 import type { CreditNoteReceipt } from './receipt-pdf-client';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -143,6 +144,9 @@ export class SaleReturnClient {
     return this.http.get<SaleReturnRecord>(this.url + '/' + encodeURIComponent(id), {
       withCredentials: true,
     });
+  }
+  internalNoteReceipt(id: string) {
+    return this.http.get<StoredReceiptDocument>(this.url + '/' + encodeURIComponent(id) + '/internal-note-receipt', {withCredentials:true});
   }
   creditNoteReceipt(id: string) {
     return this.http.get<CreditNoteReceipt>(

@@ -21,6 +21,7 @@ public static partial class StoredReceiptCopy
     }
     public static string FileName(JsonElement root)
     {
+        if(Get(root,"internalNote").ValueKind==JsonValueKind.Object)return $"nota-credito-no-fiscal-{N(Get(root,"internalNote"),"number"):000000}-copia.pdf";
         var fiscal=Get(root,"fiscal");var note=Get(root,"creditNote").ValueKind==JsonValueKind.Object;
         return fiscal.ValueKind==JsonValueKind.Object?$"{(note?"nota-credito":"comprobante")}-{N(fiscal,"pointOfSale"):00000}-{N(fiscal,"number"):00000000}-copia.pdf":"ticket-copia.pdf";
     }
@@ -137,6 +138,9 @@ public static partial class StoredReceiptCopy
             <p class="meta">Punto de venta {N(fiscal,"pointOfSale"):00000} · N.º {N(fiscal,"number"):00000000} · {Date(S(fiscal,"issueDate"))}</p>
             <p class="meta">Receptor: {E(S(fiscal,"receiverName","Consumidor final"))} · Documento {N(fiscal,"receiverDocumentType")}: {N(fiscal,"receiverDocumentNumber")}</p>
             """:"""<div class="warning">DOCUMENTO DE PRUEBA<br>NO FISCAL</div>""";
+        var internalNote=Get(root,"internalNote");var isInternal=internalNote.ValueKind==JsonValueKind.Object;
+        if(isInternal)
+            header="<div class=\"warning\">NOTA DE CRÉDITO NO FISCAL</div><p class=\"meta\">Devolución "+N(internalNote,"number").ToString("0",CultureInfo.InvariantCulture)+"</p><p>Motivo: "+E(S(internalNote,"reason"))+"</p>";
         if(hasFiscal&&!string.IsNullOrWhiteSpace(S(fiscal,"receiverAddress")))header+="<p class=\"meta\">Domicilio: "+E(S(fiscal,"receiverAddress"))+"</p>";
         var taxes=new StringBuilder();
         if(hasFiscal)
@@ -155,11 +159,12 @@ public static partial class StoredReceiptCopy
             ["BRANDING"]=company.ToString(),["FISCAL_HEADER"]=header,["BRANCH"]=E(S(root,"branch")),["TERMINAL"]=E(S(root,"terminal")),["CASHIER"]=E(S(root,"cashier")),
             ["DATE"]=Instant(S(sale,"confirmedAtUtc")),["CUSTOMER"]=customer.Length>0&&code.Length>0?"<p class=\"meta\">Cliente: "+E(customer)+" ("+E(code)+")</p>":"",
             ["ROWS"]=rows.ToString(),["DISCOUNT"]=N(sale,"discountAmount")>0?"<tr><td>Descuento global<small>"+E(S(sale,"discountReason"))+"</small></td><td>− $ "+Money(N(sale,"discountAmount"))+"</td></tr>":"",
-            ["FISCAL_TAXES"]=taxes.ToString(),["PAYMENTS"]=payments.ToString(),["ACCOUNT_CHARGE"]=OptionalRow("Cuenta corriente",N(sale,"accountChargeAmount")),
+            ["FISCAL_TAXES"]=taxes.ToString(),["PAYMENTS"]=payments.ToString(),["ACCOUNT_CHARGE"]=OptionalRow(isInternal?"Reintegro a cuenta corriente":"Cuenta corriente",N(sale,"accountChargeAmount")),
             ["CREDIT_APPLIED"]=OptionalRow("Saldo a favor aplicado",N(sale,"creditAppliedAmount")),["TOTAL"]=Money(N(sale,"total")),["CHANGE"]=OptionalRow("Vuelto",N(sale,"changeAmount")),
-            ["FOOTER"]=hasFiscal?"CAE "+E(S(fiscal,"cae"))+" · Vencimiento "+Date(S(fiscal,"caeExpiry"))+"<br>Homologación: no usar como comprobante válido. El QR corresponde solo a factura electrónica.":"Simulación de impresión. No es factura ni comprobante fiscal válido."
+            ["FOOTER"]=isInternal?"Nota interna de devolución. No es un comprobante fiscal. Los importes conservan los descuentos originales. Esta copia no registra nuevos reintegros.":hasFiscal?"CAE "+E(S(fiscal,"cae"))+" · Vencimiento "+Date(S(fiscal,"caeExpiry"))+"<br>Homologación: no usar como comprobante válido. El QR corresponde solo a factura electrónica.":"Simulación de impresión. No es factura ni comprobante fiscal válido."
         };
-        var html=TicketTokens().Replace(SaleTicketTemplate.Value,match=>sections[match.Groups[1].Value]);
+        var template=isInternal?SaleTicketTemplate.Value.Replace("Pagos y saldo a cuenta","Reintegros y ajuste a cuenta",StringComparison.Ordinal):SaleTicketTemplate.Value;
+        var html=TicketTokens().Replace(template,match=>sections[match.Groups[1].Value]);
         return html.Replace("</head>","<style>@media screen{html{background:#ececec}body{box-sizing:border-box;width:80mm;max-width:100%;margin:12px auto;padding:3mm;background:white;box-shadow:0 1px 12px #0002}} .copy{text-align:center;border:1px solid #555;padding:2mm;margin:0 0 4mm;font-weight:bold}</style></head>",StringComparison.Ordinal)
             .Replace("<body>","<body><div class=\"copy\">REIMPRESIÓN · COPIA</div>",StringComparison.Ordinal);
     }

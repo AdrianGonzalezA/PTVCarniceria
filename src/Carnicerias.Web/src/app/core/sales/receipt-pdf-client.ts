@@ -14,7 +14,8 @@ export interface CreditNoteDetails {
   readonly originalIssueDate: string;
 }
 export interface StoredReceiptDocument {
-  readonly copyScope?: 'fiscalInbox';
+  readonly copyScope?: 'fiscalInbox' | 'posReturn';
+  readonly internalNote?: { readonly returnId: string; readonly number: number; readonly reason: string };
   readonly sale: ConfirmedSale;
   readonly fiscal: AuthorizedFiscalDocument | null;
   readonly creditNote?: CreditNoteDetails;
@@ -92,18 +93,19 @@ export class ReceiptPdfClient {
   previewCreditNote(detail: CreditNoteReceipt): Promise<void> {
     return this.previewStored(detail, false);
   }
-  previewStored(detail: StoredReceiptDocument, copy = true, canOpen: () => boolean = () => true): Promise<void> {
-    if (!canOpen()) return Promise.resolve();
+  previewStored(detail: StoredReceiptDocument, copy = true, canOpen?: () => boolean): Promise<void> {
+    if (canOpen && !canOpen()) return Promise.resolve();
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    return bridge?.previewReceipt ? bridge.previewReceipt(this.storedPayload(detail,copy)) : this.browser.preview(detail, canOpen);
+    if(bridge?.previewReceipt && !detail.internalNote)return bridge.previewReceipt(this.storedPayload(detail,copy));
+    return canOpen ? this.browser.preview(detail,canOpen) : this.browser.preview(detail);
   }
   printStored(detail: StoredReceiptDocument): Promise<{readonly status:'submitted'|'canceled'|'dialogOpened'}> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    return bridge?.printReceiptCopy ? bridge.printReceiptCopy(this.storedPayload(detail,true)) : this.browser.print(detail).then(()=>({status:'dialogOpened'}));
+    return bridge?.printReceiptCopy && !detail.internalNote ? bridge.printReceiptCopy(this.storedPayload(detail,true)) : this.browser.print(detail).then(()=>({status:'dialogOpened'}));
   }
   saveStored(detail: StoredReceiptDocument): Promise<string> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    return bridge?.saveReceiptPdf ? bridge.saveReceiptPdf(this.storedPayload(detail,true)).then(result=>result.path) : this.browser.save(detail);
+    return bridge?.saveReceiptPdf && !detail.internalNote ? bridge.saveReceiptPdf(this.storedPayload(detail,true)).then(result=>result.path) : this.browser.save(detail);
   }
   private storedPayload(detail: StoredReceiptDocument, copy: boolean): ReceiptPayload {
     return {

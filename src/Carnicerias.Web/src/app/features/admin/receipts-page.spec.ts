@@ -87,6 +87,16 @@ describe('ReceiptsPage', () => {
     expect(page.textContent).not.toContain('781969a9');
     http.expectNone((r) => r.method !== 'GET');
   });
+  it('identifies non-fiscal credit notes and opens their saved return document', async () => {
+    const note={...invoice,id:'return53',sourceId:'return53',kind:'creditNote',status:'internalNote',pointOfSale:null,number:null,voucherType:null,returnNumber:53};
+    const {fixture,http,page}=open([note]);
+    expect(page.textContent).toContain('Nota de crédito no fiscal');
+    page.querySelector<HTMLButtonElement>('.receipt-preview')!.click();
+    const request=http.expectOne('/api/admin/receipts/returns/return53/document');
+    request.flush({sale:{id:'sale1'},fiscal:null,internalNote:{returnId:'return53',number:53,reason:'Devolución'},branch:'Alta Córdoba',terminal:'Caja 1',cashier:'demo'});
+    await vi.waitFor(()=>expect(preview).toHaveBeenCalledOnce());fixture.detectChanges();
+    http.expectNone(r=>r.method!=='GET');
+  });
   it('uses read-only document queries for preview, printing and PDF copies', async () => {
     const { fixture, http, page } = open();
     const detail = {

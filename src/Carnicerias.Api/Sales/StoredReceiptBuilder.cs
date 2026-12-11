@@ -5,6 +5,36 @@ namespace Carnicerias.Api.Sales;
 
 public static class StoredReceiptBuilder
 {
+    public static bool CanPrintInternalNote(SaleReturn returned, ConfirmedSale sale) =>
+        !returned.FiscalRequired && sale.DocumentType == SaleDocumentType.NonFiscalTicket &&
+        returned.CompanyId == sale.CompanyId && returned.BranchId == sale.BranchId &&
+        returned.SaleId == sale.Id && returned.CompletedAtUtc is not null && returned.CanceledAtUtc is null;
+
+    public static async Task<IResult> InternalNoteAsync(Guid companyId, Guid? branchId, Guid id,
+        PlatformAccessDbContext db, CancellationToken ct)
+    {
+        var returned=await db.SaleReturns.AsNoTracking().AsSplitQuery().Include(r=>r.Lines).Include(r=>r.Refunds)
+            .SingleOrDefaultAsync(r=>r.Id==id&&r.CompanyId==companyId&&(!branchId.HasValue||r.BranchId==branchId),ct);
+        if(returned is null)return Error(404,"RETURN_NOT_FOUND");
+        var sale=await db.ConfirmedSales.AsNoTracking().Include(s=>s.Lines)
+            .SingleOrDefaultAsync(s=>s.Id==returned.SaleId&&s.CompanyId==companyId&&s.BranchId==returned.BranchId,ct);
+        if(sale is null)return Error(404,"RETURN_SALE_NOT_FOUND");
+        if(!CanPrintInternalNote(returned,sale))return Error(409,"RETURN_INTERNAL_NOTE_NOT_READY");
+        var branch=await db.Branches.Where(b=>b.CompanyId==companyId&&b.Id==returned.BranchId).Select(b=>b.Name).SingleAsync(ct);
+        var terminal=await db.PosTerminals.Where(t=>t.CompanyId==companyId&&t.Id==returned.PosTerminalId).Select(t=>t.Name).SingleAsync(ct);
+        var actor=returned.CompletedByUserId??returned.CashierId;
+        var cashier=await db.Users.Where(u=>u.Id==actor).Select(u=>u.Username).SingleAsync(ct);
+        return Results.Ok(new{branch,terminal,cashier,fiscal=(object?)null,
+            internalNote=new{returnId=returned.Id,returned.Number,returned.Reason},
+            sale=new{ id=sale.Id,returned.Total,confirmedAtUtc=returned.CompletedAtUtc,documentType="nonFiscalTicket",
+                changeAmount=0m,accountChargeAmount=returned.AccountAmount,creditAppliedAmount=0m,discountAmount=0m,
+                customerCode=sale.CustomerCode,customerName=sale.RecipientName??sale.CustomerName,
+                lines=returned.Lines.Select(line=>{var source=sale.Lines.Single(l=>l.Id==line.SaleLineId);return new{
+                    code=source.ProductCode,name=source.ProductName,source.Unit,line.Quantity,
+                    unitPrice=line.Total/line.Quantity,lineTotal=line.Total,source.PieceIdentifier,pieceCount=line.Quantity==source.Quantity?source.PieceCount:null};}),
+                payments=returned.Refunds.GroupBy(p=>p.Method).Select(g=>new{method=MethodCode(g.Key),tenderedAmount=g.Sum(p=>p.Amount),appliedAmount=g.Sum(p=>p.Amount)})
+            }});
+    }
     public static async Task<IResult> CreditNoteAsync(Guid companyId,Guid? branchId,Guid id,PlatformAccessDbContext db,CancellationToken ct)
     {
         var returned=await db.SaleReturns.AsNoTracking().AsSplitQuery().Include(r=>r.Lines).Include(r=>r.Refunds).SingleOrDefaultAsync(r=>r.Id==id&&r.CompanyId==companyId&&(!branchId.HasValue||r.BranchId==branchId),ct);if(returned is null)return Error(404,"RETURN_NOT_FOUND");

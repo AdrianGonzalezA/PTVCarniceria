@@ -31,6 +31,9 @@ public static partial class SaleReturnEndpoints
         group.MapGet("/sales",SearchSalesAsync);group.MapGet("/sales/{saleId:guid}",SaleAsync);
         group.MapGet("",ListAsync);group.MapGet("/{id:guid}",GetAsync);
         group.MapGet("/{id:guid}/credit-note-receipt",CreditNoteReceiptAsync);
+        group.MapGet("/{id:guid}/internal-note-receipt",InternalNoteReceiptAsync);
+        group.MapGet("/{id:guid}/internal-note-copy.html",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>InternalNoteCopyAsync(id,false,db,accessor,ct));
+        group.MapGet("/{id:guid}/internal-note-copy.pdf",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>InternalNoteCopyAsync(id,true,db,accessor,ct));
         group.MapPost("/preview",PreviewAsync);group.MapPost("",CreateAsync);
         group.MapPost("/{id:guid}/credit-note",IssueCreditNoteAsync);group.MapPost("/{id:guid}/refunds/{refundId:guid}",RefundAsync);
         group.MapPost("/{id:guid}/complete",CompleteAsync);group.MapPost("/{id:guid}/cancel",CancelAsync);

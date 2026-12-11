@@ -19,17 +19,23 @@ public static class AdminReceiptEndpoints
         group.AddEndpointFilter(async(context,next)=>{context.HttpContext.Response.Headers.CacheControl="no-store";return await next(context);});
         group.MapGet("",ListAsync);
         group.MapGet("/sales/{id:guid}/document",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>StoredReceiptBuilder.SaleAsync(accessor.Context.CompanyId,id,db,ct));
-        group.MapGet("/returns/{id:guid}/document",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>StoredReceiptBuilder.CreditNoteAsync(accessor.Context.CompanyId,null,id,db,ct));
+        group.MapGet("/returns/{id:guid}/document",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>ReturnDocumentAsync(accessor.Context.CompanyId,id,db,ct));
         group.MapGet("/sales/{id:guid}/copy.html",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,false,false,db,accessor,ct));
         group.MapGet("/sales/{id:guid}/copy.pdf",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,false,true,db,accessor,ct));
         group.MapGet("/returns/{id:guid}/copy.html",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,true,false,db,accessor,ct));
         group.MapGet("/returns/{id:guid}/copy.pdf",(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)=>CopyAsync(id,true,true,db,accessor,ct));
         return endpoints;
     }
+    private static async Task<IResult> ReturnDocumentAsync(Guid company,Guid id,PlatformAccessDbContext db,CancellationToken ct)
+    {
+        var fiscal=await db.SaleReturns.AsNoTracking().Where(r=>r.CompanyId==company&&r.Id==id).Select(r=>(bool?)r.FiscalRequired).SingleOrDefaultAsync(ct);
+        if(fiscal is null)return Error(404,"RETURN_NOT_FOUND");
+        return fiscal.Value?await StoredReceiptBuilder.CreditNoteAsync(company,null,id,db,ct):await StoredReceiptBuilder.InternalNoteAsync(company,null,id,db,ct);
+    }
     private static async Task<IResult> CopyAsync(Guid id,bool note,bool pdf,PlatformAccessDbContext db,OperationalContextAccessor accessor,CancellationToken ct)
     {
         var company=accessor.Context.CompanyId;
-        var result=note?await StoredReceiptBuilder.CreditNoteAsync(company,null,id,db,ct):await StoredReceiptBuilder.SaleAsync(company,id,db,ct);
+        var result=note?await ReturnDocumentAsync(company,id,db,ct):await StoredReceiptBuilder.SaleAsync(company,id,db,ct);
         if(result is not IValueHttpResult {Value:{} value}||result is not IStatusCodeHttpResult {StatusCode:200})return result;
         var root=JsonSerializer.SerializeToElement(value,CopyJsonOptions);
         var html=StoredReceiptCopy.Html(root,await CompanyProfileEndpoints.BrandAsync(db,company,ct));
@@ -66,7 +72,18 @@ public static class AdminReceiptEndpoints
                 Customer=sale.RecipientName??sale.CustomerName??"Consumidor final",Document=sale.RecipientDocumentNumber??"",Total=document.Total,PointOfSale=document.PointOfSale,Number=document.Number,VoucherType=document.VoucherType,ReturnNumber=returned.Number,
                 CanReprint=document.Snapshot!=null&&document.Snapshot.Total==document.Total&&document.Total==returned.Total&&document.Cae!=null&&document.CaeExpiry!=null&&document.IssuerName!=null&&document.IssuerAddress!=null&&(document.VoucherType==3||document.VoucherType==8),Status=document.Snapshot!=null&&document.IssuerName!=null&&document.IssuerAddress!=null&&(document.VoucherType==3||document.VoucherType==8)?"authorized":"incomplete"
             };
-        IQueryable<Row> query=sales.Concat(notes);
+        var internalNotes=from returned in db.SaleReturns.AsNoTracking()
+            join sale in db.ConfirmedSales.AsNoTracking() on returned.SaleId equals sale.Id
+            where returned.CompanyId==company&&sale.CompanyId==company&&sale.BranchId==returned.BranchId&&
+                !returned.FiscalRequired&&sale.DocumentType==SaleDocumentType.NonFiscalTicket&&returned.CompletedAtUtc!=null&&returned.CanceledAtUtc==null
+            select new Row
+            {
+                Id=returned.Id,SourceId=returned.Id,SaleId=sale.Id,Kind="creditNote",Date=returned.CompletedAtUtc!.Value,BranchId=returned.BranchId,
+                BranchName=db.Branches.Where(b=>b.CompanyId==company&&b.Id==returned.BranchId).Select(b=>b.Name).FirstOrDefault()??"Sucursal",
+                Customer=sale.RecipientName??sale.CustomerName??"Consumidor final",Document=sale.RecipientDocumentNumber??"",Total=returned.Total,
+                PointOfSale=null,Number=null,VoucherType=null,ReturnNumber=returned.Number,CanReprint=true,Status="internalNote"
+            };
+        IQueryable<Row> query=sales.Concat(notes).Concat(internalNotes);
         if(branchId.HasValue)query=query.Where(r=>r.BranchId==branchId);
         if(!string.IsNullOrEmpty(kind))query=query.Where(r=>r.Kind==kind);
         if(from is {} start){var utc=new DateTimeOffset(start.ToDateTime(TimeOnly.MinValue),TimeSpan.FromHours(-3)).ToUniversalTime();query=query.Where(r=>r.Date>=utc);}

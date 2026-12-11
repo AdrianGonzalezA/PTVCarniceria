@@ -327,8 +327,7 @@ public static class SaleCheckoutEndpoints
         }
         if (terms.FiscalCustomerId is Guid fiscalId)
         {
-            if (document.Type == SaleDocumentType.NonFiscalTicket ||
-                terms.CustomerId is Guid customerId && customerId != fiscalId)
+            if (document.Type == SaleDocumentType.NonFiscalTicket)
                 return Error(400, "FISCAL_CUSTOMER_MISMATCH");
             var fiscal = await db.CustomerAccounts.AsNoTracking().SingleOrDefaultAsync(item =>
                 item.CompanyId == accessor.Context.CompanyId && item.Id == fiscalId &&

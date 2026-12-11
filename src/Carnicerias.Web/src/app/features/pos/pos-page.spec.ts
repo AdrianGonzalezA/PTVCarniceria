@@ -1032,6 +1032,26 @@ describe('PosPage', () => {
     expect(new Set(operations.map((item) => item.id)).size).toBe(2);
   });
 
+  it('allows invoicing Juan while charging a different customer account', async () => {
+    const fixture = await checkoutWithGateways(null, false, [], 2500, undefined, false, true, true);
+    const instance = fixture.componentInstance as unknown as {
+      documentType: { set(value:string):void };
+      chooseFiscalCustomer(customer:unknown):void;
+      documentProblem():string|null;
+    };
+    instance.documentType.set('electronicInvoice');
+    instance.chooseFiscalCustomer({id:'juan-fiscal',code:'JUAN',name:'Juan',fiscalTaxStatus:'finalConsumer',fiscalDocumentNumber:null,fiscalAddress:null,fiscalLocality:null,fiscalProvince:null});
+    const page=fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLInputElement>('.payment-option[data-payment-method="account"] input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+    const customer=page.querySelector<HTMLSelectElement>('#credit-customer')!;customer.value='customer-id';customer.dispatchEvent(new Event('change',{bubbles:true}));fixture.detectChanges();
+    expect(instance.documentProblem()).toBeNull();
+    const button=page.querySelector<HTMLButtonElement>('.checkout-dialog .finish-button')!;expect(button.disabled).toBe(false);
+    vi.spyOn(window,'confirm').mockReturnValue(true);button.click();
+    const checkout=TestBed.inject(SaleCheckoutClient);await vi.waitFor(()=>expect(vi.mocked(checkout.prepare)).toHaveBeenCalledOnce());
+    expect(vi.mocked(checkout.prepare).mock.calls[0][2]).toMatchObject({customerId:'customer-id',fiscalCustomerId:'juan-fiscal',recipientName:'Juan',accountChargeAmount:2500});
+  });
+
   it('sends account charge through the existing customer terms, without a cash instrument', async () => {
     const fixture = await checkoutWithGateways(null, false, [], 2500, undefined, false, true, true);
     const page = fixture.nativeElement as HTMLElement;
@@ -2768,7 +2788,8 @@ describe('PosPage', () => {
     expect(confirmationAttempts).toBe(1);
     const receipt = fixture.nativeElement.querySelector('.sale-receipt') as HTMLElement;
     expect(receipt.textContent).toContain('Venta confirmada');
-    expect(receipt.textContent).toContain('sale-id');
+    expect(receipt.textContent).not.toContain('sale-id');
+    expect(receipt.textContent).toContain('Ticket interno no fiscal.');
     expect(receipt.textContent).toContain('2.400,00');
     expect(receipt.textContent).toContain('Efectivo');
     await fixture.whenStable();

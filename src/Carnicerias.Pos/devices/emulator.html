@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Balanza virtual · Carnicerías</title>
+  <title>RI POS · Simulador</title>
   <link rel="stylesheet" href="emulator.css" />
   <script src="../dist/ui/emulator-ui.js" defer></script>
 </head>
@@ -12,6 +12,16 @@
   <header><span class="eyebrow">ENTORNO DE DESARROLLO</span><h1>Balanza virtual</h1>
     <p>Genera tickets QR y lecturas de peso de prueba automáticamente para las cajas del laboratorio.</p></header>
   <main>
+    <section aria-labelledby="arca-title">
+      <span class="device-label">FACTURACIÓN ELECTRÓNICA · DEMOSTRACIÓN</span>
+      <h2 id="arca-title">Desconexión de ARCA</h2>
+      <button id="arca-toggle" class="arca-toggle" type="button" role="switch" aria-checked="false" aria-describedby="arca-help" disabled>
+        <span class="switch-track" aria-hidden="true"><span></span></span>
+        <span id="arca-switch-label">Desconexión: APAGADA</span>
+      </button>
+      <p id="arca-status" role="status">Consultando el estado del interruptor…</p>
+      <p id="arca-help">Prendido simula una caída de facturación ARCA: podés seguir vendiendo y el comprobante queda en la campanita. Apagalo para restablecer ARCA y después elegí «Validar y obtener comprobante».</p>
+    </section>
     <section aria-labelledby="kretz-title">
       <span class="device-label">KRETZ REPORT NX · PERFIL DE LABORATORIO</span>
       <h2 id="kretz-title">QR consolidado de cortes</h2>

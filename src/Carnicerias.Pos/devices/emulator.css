@@ -31,3 +31,5 @@ button:disabled { cursor: default; opacity: .5; }
 #kretz-image[hidden], #kretz-payload[hidden] { display: none; }
 #kretz-payload { height: 8rem; resize: vertical; }
 @media (max-width: 600px) { .kretz-fields { grid-template-columns: 1fr; } }
+
+.arca-toggle{display:inline-flex;align-items:center;gap:14px;min-height:48px;font-weight:700}.switch-track{display:inline-flex;align-items:center;width:48px;height:28px;background:#307869;border-radius:18px;padding:3px;box-sizing:border-box}.switch-track span{display:block;width:22px;height:22px;border-radius:50%;background:white;transition:transform .15s}.arca-toggle[aria-checked=true] .switch-track{background:#bb2334}.arca-toggle[aria-checked=true] .switch-track span{transform:translateX(20px)}.arca-toggle:disabled{opacity:.6}.arca-toggle:focus-visible{outline:3px solid #008b8b;outline-offset:4px}#arca-status{font-weight:600}

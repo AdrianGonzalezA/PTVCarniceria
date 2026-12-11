@@ -60,6 +60,13 @@ describe('FiscalInbox', () => {
     expect(fixture.nativeElement.textContent).toContain('CUIT del receptor coincide con el emisor');
     expect(issue).toHaveBeenCalledOnce();
   });
+  it('keeps the task pending during simulated ARCA disconnection', () => {
+    const {fixture,issue}=setup();issue.mockReturnValue(throwError(()=>({status:503,error:{error:{code:'ARCA_SIMULATED_DISCONNECTION'}}})));
+    fixture.nativeElement.querySelector('.notification-bell').click();fixture.detectChanges();
+    fixture.nativeElement.querySelector('.validate-fiscal-task').click();fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Apagá la desconexión en el simulador');
+    expect(fixture.nativeElement.querySelector('.validate-fiscal-task')).not.toBeNull();
+  });
   it('opens the stored original only after authorization', async () => {
     const {fixture,list,issue,document,previewStored}=setup();
     issue.mockReturnValue(of({status:'Authorized'}));

@@ -10,11 +10,13 @@ namespace Carnicerias.Api.Sales;
 
 public static partial class SaleReturnEndpoints
 {
-    private static async Task<IResult> IssueCreditNoteAsync(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,SaleReturnCreditNoteIssuer issuer,CancellationToken ct)
+    private static async Task<IResult> IssueCreditNoteAsync(Guid id,PlatformAccessDbContext db,OperationalContextAccessor accessor,SaleReturnCreditNoteIssuer issuer,ArcaSimulationState simulation,CancellationToken ct)
     {
         await using var held=await ReturnLockAsync(db,accessor,id,ct);if(held is null)return Error(409,"RETURN_IN_PROGRESS");
         if(await OpenShiftAsync(db,accessor,ct) is null)return Error(409,"RETURN_OPEN_CASH_REQUIRED");
         var returned=await FindReturnAsync(db,accessor,id,ct);if(returned is null)return Error(404,"RETURN_NOT_FOUND");
+        try{if(returned.FiscalRequired&&returned.CreditNoteId is null&&simulation.IsDisconnected(returned.CompanyId))return Error(503,"RETURN_ARCA_SIMULATED_DISCONNECTION");}
+        catch(ArcaSimulationConfigurationException){return Error(503,"RETURN_ARCA_SIMULATION_UNAVAILABLE");}
         try{await issuer.IssueAsync(returned,ct);}
         catch(FiscalSaleNotReadyException e){return Error(409,e.Code);}
         catch(Exception e)when(e is HttpRequestException or ArcaWsaaFaultException or ArcaWsfeErrorException or System.Security.Cryptography.CryptographicException){return Error(503,"RETURN_FISCAL_UNAVAILABLE");}

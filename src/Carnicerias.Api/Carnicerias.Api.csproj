@@ -21,4 +21,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\Carnicerias.Pos\src\sale-ticket-template.json" LogicalName="Carnicerias.Api.SaleTicketTemplate" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Update="appsettings.Simulation.Local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 </Project>

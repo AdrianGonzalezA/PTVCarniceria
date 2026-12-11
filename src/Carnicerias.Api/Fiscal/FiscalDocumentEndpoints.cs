@@ -46,7 +46,7 @@ public static class FiscalDocumentEndpoints
 
     private static async Task<IResult> IssueAsync(Guid saleId, PlatformAccessDbContext db,
         OperationalContextAccessor accessor, ArcaHomologationTicketProvider provider,
-        ArcaSettingsResolver settingsResolver, ArcaWsfeClient wsfe,
+        ArcaSettingsResolver settingsResolver, ArcaWsfeClient wsfe, ArcaSimulationState simulation,
         TimeProvider timeProvider, ILoggerFactory loggerFactory, HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -65,6 +65,8 @@ public static class FiscalDocumentEndpoints
                 cancellationToken, includeCertificate: false);
             return Results.Ok(ToResponse(sale, current, publicSettings));
         }
+        try { if (simulation.IsDisconnected(sale.CompanyId)) return Error(503, "ARCA_SIMULATED_DISCONNECTION"); }
+        catch (ArcaSimulationConfigurationException) { return Error(503, "ARCA_SIMULATION_UNAVAILABLE"); }
         ArcaRuntimeSettings settings;
         try { settings = await settingsResolver.ResolveAsync(sale.CompanyId, cancellationToken); }
         catch (System.Security.Cryptography.CryptographicException)

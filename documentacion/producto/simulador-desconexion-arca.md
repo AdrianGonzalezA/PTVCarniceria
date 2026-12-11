@@ -1,0 +1,13 @@
+# Simulación de caída de facturación ARCA
+
+11/12/2026. Demo en main. El simulador tiene un interruptor de dos estados: **PRENDIDO** activa la desconexión simulada; **APAGADO** restablece la facturación ARCA.
+
+Con la desconexión prendida, la venta, cobro y stock siguen registrándose mediante el circuito normal. La solicitud fiscal se detiene antes de WSAA/WSFE y no se inventa un CAE. La venta fiscal sin autorización aparece en la campanita. Los comprobantes ya autorizados siguen disponibles para ver/imprimir. La simulación también impide solicitar una NC fiscal; las devoluciones internas no fiscales siguen su circuito normal.
+
+Para demostrarlo: prender el interruptor, vender con un receptor fiscal válido diferente del emisor, continuar a otra venta si se desea, apagar el interruptor y abrir la campanita. «Validar y obtener comprobante» vuelve al circuito normal de ARCA homologación. El restablecimiento no repite la venta ni solicita comprobantes automáticamente.
+
+El alcance es facturación electrónica de la empresa explícitamente configurada del laboratorio. No altera la red de Windows, balanza, QR, base de datos, pagos ni consulta de padrón de CUIT. No existe un endpoint público de control. El proceso nativo del simulador modifica de forma atómica el archivo local appsettings.Simulation.Local.json con Enabled/CompanyId/Disconnected; la API lo consulta antes de cualquier operación fiscal de red. El archivo está ignorado por Git y debe quedar fuera de paquetes e imágenes de producción. La API requiere además CARNICERIAS_ARCA_SIMULATION_COMPANY_ID en el arranque; otras empresas se descartan antes de leer el archivo y no se afectan aunque esté corrupto. Sin esa habilitación la API opera normalmente. Para la empresa de laboratorio habilitada, archivo ausente/corrupto da un error explícito503 sin emitir; sin ruta de control configurada el botón del simulador queda deshabilitado.
+
+Pruebas de estados, empresa distinta, persistencia de prender/apagar, rechazo de configuración ajena y mensajes de pendientes. No se emiten facturas ni reintegros reales para comprobar el simulador. La validación de ventanas y del recorrido de demo corresponde al usuario. En SaaS remoto el control local no queda habilitado automáticamente: su extensión remota controlada se evaluará posteriormente.
+
+El lanzador de esta demo fija CARNICERIAS_EMULATOR_COMPANY_ID y CARNICERIAS_EMULATOR_ARCA_CONTROL_FILE para el simulador, y CARNICERIAS_ARCA_SIMULATION_COMPANY_ID en la API. La ruta de control apunta al archivo del mismo ContentRoot de la API. El proyecto excluye el archivo de simulación de publish/output.

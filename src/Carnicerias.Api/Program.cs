@@ -98,6 +98,7 @@ builder.Services.AddHttpClient<CloverMerchantProbeClient>(client => client.Timeo
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient<CloverDeviceInventoryClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<ArcaSimulationState>();
 if (tenantRouting is null)
 {
     builder.Services.AddSingleton(services => new ArcaWsaaTicketCache(

@@ -85,7 +85,11 @@ export class FiscalInbox {
       },
       error:(error) => {
         this.busyId.set(null);
-        this.actionError.set(error?.error?.error?.code === 'FISCAL_RECEIVER_IS_ISSUER'
+        this.actionError.set(error?.error?.error?.code === 'ARCA_SIMULATED_DISCONNECTION'
+          ? 'ARCA sin conexión (simulación). Apagá la desconexión en el simulador y volvé a validar. La venta sigue guardada.'
+          : error?.error?.error?.code === 'ARCA_SIMULATION_UNAVAILABLE'
+            ? 'No se pudo confirmar el estado del simulador de ARCA. Revisá el interruptor antes de reintentar. La venta sigue guardada.'
+            : error?.error?.error?.code === 'FISCAL_RECEIVER_IS_ISSUER'
           ? 'El CUIT del receptor coincide con el emisor. ARCA no permite emitir ese comprobante. La venta sigue registrada; revisá el receptor fiscal.'
           : 'ARCA todavía no pudo confirmar el comprobante. Queda pendiente; podés seguir vendiendo.');
         this.load(true);

@@ -4434,7 +4434,11 @@ export class PosPage implements OnInit {
         this.fiscalBusy.set(false);
         const code = error.error?.error?.code;
         this.fiscalError.set(
-          code === 'FISCAL_RECEIVER_IS_ISSUER'
+          code === 'ARCA_SIMULATED_DISCONNECTION'
+            ? 'ARCA sin conexión (simulación). La venta está guardada. Podés seguir vendiendo y validar el comprobante desde la campanita cuando restablezcas ARCA.'
+            : code === 'ARCA_SIMULATION_UNAVAILABLE'
+              ? 'No se pudo confirmar el estado del simulador de ARCA. Revisá el interruptor antes de reintentar. La venta sigue guardada.'
+              : code === 'FISCAL_RECEIVER_IS_ISSUER'
             ? 'El CUIT del receptor coincide con el emisor. ARCA no permite emitir ese comprobante. La venta sigue registrada; revisá el receptor fiscal.'
             : code === 'FISCAL_RECONCILIATION_PENDING'
             ? 'No se pudo confirmar si ARCA autorizó el número. Usá «Consultar ARCA» antes de volver a emitir.'

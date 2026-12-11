@@ -6,7 +6,10 @@ interface QrPreview {
   readonly items: readonly { plu: string; weightKg: number; productName: string }[];
 }
 
+interface ArcaSwitchState {readonly configured:boolean;readonly disconnected:boolean;}
 interface EmulatorUiBridge {
+  getArcaState():Promise<ArcaSwitchState>;
+  setArcaDisconnected(disconnected:boolean):Promise<ArcaSwitchState>;
   getState(): Promise<{ weightKg: number; stable: boolean }>;
   setWeight(weightKg: number, stable: boolean): Promise<{ weightKg: number; stable: boolean }>;
   makeRandomKretzQr(ticketNumber: number, scaleNumber: number): Promise<QrPreview>;
@@ -112,3 +115,25 @@ setInterval(() => { void simulateWeight().catch(() => {
 setInterval(() => { void refresh().catch(() => {
   statusElement.textContent = 'Emulador sin conexión';
 }); }, 1000);
+
+const arcaToggle=document.querySelector<HTMLButtonElement>('#arca-toggle')!;
+const arcaSwitchLabel=document.querySelector<HTMLElement>('#arca-switch-label')!;
+const arcaStatus=document.querySelector<HTMLElement>('#arca-status')!;
+let arcaDisconnected=false;
+let arcaBusy=false;
+function renderArca(state:ArcaSwitchState):void{
+  arcaDisconnected=state.disconnected;
+  arcaToggle.disabled=!state.configured;
+  arcaToggle.setAttribute('aria-checked',String(state.disconnected));
+  arcaSwitchLabel.textContent='Desconexión: '+(state.disconnected?'PRENDIDA':'APAGADA');
+  arcaStatus.textContent=!state.configured?'Control ARCA no configurado para este laboratorio.':state.disconnected
+    ?'Caída simulada activa. Las ventas se guardan y los comprobantes quedan pendientes.'
+    :'Facturación ARCA restablecida. Podés validar los pendientes desde la campanita.';
+}
+arcaToggle.addEventListener('click',()=>{void(async()=>{
+  if(arcaBusy)return;arcaBusy=true;arcaToggle.disabled=true;
+  try{renderArca(await bridge.setArcaDisconnected(!arcaDisconnected));}
+  catch{try{renderArca(await bridge.getArcaState());}catch{arcaToggle.disabled=true;}arcaStatus.textContent='No se pudo cambiar el interruptor. Revisá la configuración del simulador.';}
+  finally{arcaBusy=false;}
+})();});
+void bridge.getArcaState().then(renderArca).catch(()=>{arcaStatus.textContent='No se pudo consultar la simulación de ARCA.';});

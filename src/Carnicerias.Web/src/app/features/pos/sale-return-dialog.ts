@@ -442,6 +442,8 @@ export class SaleReturnDialog implements OnInit {
         'La caja no tiene efectivo disponible suficiente para este reintegro.',
       RETURN_FISCAL_RECONCILIATION_PENDING:
         'La autorización de la NC quedó pendiente de conciliación. No emitas otra ni devuelvas dinero nuevamente.',
+      RETURN_ARCA_SIMULATION_UNAVAILABLE: 'No se pudo confirmar el estado del simulador de ARCA. Revisá el interruptor antes de reintentar.',
+      RETURN_ARCA_SIMULATED_DISCONNECTION: 'ARCA sin conexión (simulación). Apagá la desconexión en el simulador y reintentá la nota de crédito.',
       RETURN_FISCAL_UNAVAILABLE:
         'No se pudo consultar ARCA. La devolución sigue guardada para reintentar.',
       RETURN_PROVIDER_RECONCILIATION_REQUIRED:

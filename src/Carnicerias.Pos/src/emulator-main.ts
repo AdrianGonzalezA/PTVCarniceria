@@ -1,3 +1,4 @@
+import { ArcaSimulationControl } from './arca-simulation-control';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, clipboard, ipcMain, type IpcMainInvokeEvent } from 'electron';
@@ -13,6 +14,7 @@ app.setPath('userData', path.join(app.getPath('userData'), 'device-emulator'));
 let reading: ScaleReading = { weightKg: 0, stable: false, observedAtUtc: new Date().toISOString() };
 let currentQr: { readonly qrPayload: string; readonly companyId: string } | null = null;
 let consoleWindow: BrowserWindow;
+const arcaControl=new ArcaSimulationControl(process.env.CARNICERIAS_EMULATOR_ARCA_CONTROL_FILE,process.env.CARNICERIAS_EMULATOR_COMPANY_ID);
 
 function verifyConsoleSender(event: IpcMainInvokeEvent): void {
   if (!consoleWindow || event.sender !== consoleWindow.webContents ||
@@ -44,6 +46,8 @@ app.whenReady().then(async () => {
   });
   consoleWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   consoleWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  ipcMain.handle(EmulatorChannel.ArcaState, async (event) => {verifyConsoleSender(event);return arcaControl.getState();});
+  ipcMain.handle(EmulatorChannel.SetArcaDisconnected, async (event,disconnected:unknown) => {verifyConsoleSender(event);if(typeof disconnected!=='boolean')throw new Error('INVALID_ARCA_SWITCH');return arcaControl.setDisconnected(disconnected);});
   ipcMain.handle(EmulatorChannel.State, (event): EmulatorState => {
     verifyConsoleSender(event);
     return { weightKg: reading.weightKg, stable: reading.stable };

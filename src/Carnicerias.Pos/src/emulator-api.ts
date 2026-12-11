@@ -12,6 +12,8 @@ export interface KretzQrPreview {
 }
 
 export const enum EmulatorChannel {
+  ArcaState = 'carnicerias-emulator:arca-state',
+  SetArcaDisconnected = 'carnicerias-emulator:set-arca-disconnected',
   State = 'carnicerias-emulator:state',
   SetWeight = 'carnicerias-emulator:set-weight',
   RandomKretzQr = 'carnicerias-emulator:random-kretz-qr',

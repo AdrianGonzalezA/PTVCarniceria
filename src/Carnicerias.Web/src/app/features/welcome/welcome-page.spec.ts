@@ -28,7 +28,7 @@ describe('WelcomePage', () => {
     fixture.detectChanges();
 
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toContain('Carnicerías');
+    expect(page.querySelector('h1')?.textContent).toContain('RI POS');
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Sistema disponible');
     expect(page.querySelector('form h2')?.textContent).toContain('Iniciar sesión');
     expect(page.querySelector('label[for="credential"]')?.textContent).toContain('Usuario o correo');

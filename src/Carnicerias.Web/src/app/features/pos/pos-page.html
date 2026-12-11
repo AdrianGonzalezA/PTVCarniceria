@@ -1790,15 +1790,19 @@
             </li>
           }
         </ul>
+        @if (sale.documentType === 'fiscalTicket' || sale.documentType === 'electronicInvoice') {
+          <p class="checkout-context">Receptor del comprobante: {{ sale.recipientName || 'Consumidor final' }}</p>
+        }
+        @if (sale.accountChargeAmount > 0 || sale.creditAppliedAmount > 0) {
+          <p class="checkout-context">Titular de cuenta corriente: {{ sale.customerName }} ({{ sale.customerCode }})</p>
+        }
         @if (sale.accountChargeAmount > 0) {
-          <p class="checkout-context">Cliente: {{ sale.customerName }} ({{ sale.customerCode }})</p>
           <p class="payment-balance">
             <span>A cuenta corriente</span
             ><strong>{{ formatMoney(sale.accountChargeAmount) }}</strong>
           </p>
         }
         @if (sale.creditAppliedAmount > 0) {
-          <p class="checkout-context">Cliente: {{ sale.customerName }} ({{ sale.customerCode }})</p>
           <p class="payment-balance">
             <span>Saldo a favor aplicado</span
             ><strong>{{ formatMoney(sale.creditAppliedAmount) }}</strong>

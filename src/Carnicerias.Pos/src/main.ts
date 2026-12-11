@@ -469,6 +469,7 @@ function registerApplicationProtocol(
 
 function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
+    title: "RI POS",
     height: 800,
     show: false,
     webPreferences: createSecureWebPreferences(
@@ -546,7 +547,7 @@ app
     const message =
       error instanceof Error ? error.message : "POS startup failed";
     console.error(message);
-    dialog.showErrorBox("No se pudo iniciar Carnicerías POS", message);
+    dialog.showErrorBox("No se pudo iniciar RI POS", message);
     app.quit();
   });
 

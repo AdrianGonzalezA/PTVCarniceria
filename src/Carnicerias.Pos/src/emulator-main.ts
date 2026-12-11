@@ -36,7 +36,7 @@ app.whenReady().then(async () => {
 
   consoleWindow = new BrowserWindow({
     width: 780, height: 850, minWidth: 560, minHeight: 600,
-    title: 'Balanza virtual · Carnicerías',
+    title: 'Balanza virtual · RI POS',
     webPreferences: {
       preload: path.join(__dirname, 'emulator-preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true,

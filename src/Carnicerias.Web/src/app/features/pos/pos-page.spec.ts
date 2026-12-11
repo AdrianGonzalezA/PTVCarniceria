@@ -5754,7 +5754,7 @@ describe('PosPage', () => {
       for (const theme of ['original', 'nocturno']) {
         document.documentElement.setAttribute('data-visual-theme', theme);
         expect(page.querySelectorAll('app-company-brand')).toHaveLength(1);
-        expect(page.querySelector('app-company-brand')?.textContent).toContain('Carnicerías');
+        expect(page.querySelector('app-company-brand')?.textContent).toContain('RI POS');
       }
     } finally {
       if (previousTheme === null) document.documentElement.removeAttribute('data-visual-theme');

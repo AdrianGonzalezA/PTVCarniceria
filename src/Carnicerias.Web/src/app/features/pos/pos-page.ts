@@ -1,3 +1,4 @@
+import { FiscalInbox } from './fiscal-inbox';
 import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
 import { SaleReturnDialog } from './sale-return-dialog';
@@ -282,6 +283,7 @@ const catalogRefreshIntervalMs = 15_000;
     AutocompleteDirective,
     SearchGridDirective,
     CompanyBrand,
+    FiscalInbox,
     RouterLink,
     SaleReturnDialog,
     AccountCollectionDialog,
@@ -4405,13 +4407,18 @@ export class PosPage implements OnInit {
     else this.printSerialReceipt(sale);
   }
 
+  protected continueSelling(): void {
+    this.confirmedSale.set(null);
+    this.fiscalBusy.set(false);
+  }
+
   protected issueFiscalDocument(sale: ConfirmedSale): void {
     if (this.fiscalBusy()) return;
     this.fiscalBusy.set(true);
     this.fiscalError.set(null);
     this.fiscalDocumentClient.issue(sale.id).subscribe({
       next: (document) => {
-        if (this.confirmedSale()?.id !== sale.id) return;
+        if (this.destroyRef.destroyed || this.confirmedSale()?.id !== sale.id) return;
         this.fiscalDocument.set(document);
         this.fiscalBusy.set(false);
         if (document.status === 'Authorized') {
@@ -4423,7 +4430,7 @@ export class PosPage implements OnInit {
         }
       },
       error: (error: HttpErrorResponse) => {
-        if (this.confirmedSale()?.id !== sale.id) return;
+        if (this.destroyRef.destroyed || this.confirmedSale()?.id !== sale.id) return;
         this.fiscalBusy.set(false);
         const code = error.error?.error?.code;
         this.fiscalError.set(
@@ -4504,6 +4511,7 @@ export class PosPage implements OnInit {
     const cashier = this.session()?.username ?? 'Cajero';
     void this.refreshDevices()
       .then((devices) => {
+        if (this.destroyRef.destroyed || this.confirmedSale()?.id !== sale.id) return;
         if (
           !devices.printer ||
           (sale.documentType === 'electronicInvoice' && devices.printer.kind === 'hasar')

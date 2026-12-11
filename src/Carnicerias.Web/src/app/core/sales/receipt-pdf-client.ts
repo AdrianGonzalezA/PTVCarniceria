@@ -14,6 +14,7 @@ export interface CreditNoteDetails {
   readonly originalIssueDate: string;
 }
 export interface StoredReceiptDocument {
+  readonly copyScope?: 'fiscalInbox';
   readonly sale: ConfirmedSale;
   readonly fiscal: AuthorizedFiscalDocument | null;
   readonly creditNote?: CreditNoteDetails;
@@ -91,9 +92,10 @@ export class ReceiptPdfClient {
   previewCreditNote(detail: CreditNoteReceipt): Promise<void> {
     return this.previewStored(detail, false);
   }
-  previewStored(detail: StoredReceiptDocument, copy = true): Promise<void> {
+  previewStored(detail: StoredReceiptDocument, copy = true, canOpen: () => boolean = () => true): Promise<void> {
+    if (!canOpen()) return Promise.resolve();
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;
-    return bridge?.previewReceipt ? bridge.previewReceipt(this.storedPayload(detail,copy)) : this.browser.preview(detail);
+    return bridge?.previewReceipt ? bridge.previewReceipt(this.storedPayload(detail,copy)) : this.browser.preview(detail, canOpen);
   }
   printStored(detail: StoredReceiptDocument): Promise<{readonly status:'submitted'|'canceled'|'dialogOpened'}> {
     const bridge = (window as Window & { carnicerias?: ReceiptBridge }).carnicerias;

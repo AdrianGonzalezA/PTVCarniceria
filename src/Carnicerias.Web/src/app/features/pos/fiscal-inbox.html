@@ -1,0 +1,44 @@
+<button #bell class="notification-bell" type="button"
+  [attr.aria-label]="'Notificaciones, '+(data() ? data()!.pendingCount+' pendientes' : 'pendientes por consultar')"
+  [attr.aria-expanded]="opened()" aria-controls="fiscal-notifications" (click)="toggle()">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+  @if ((data()?.pendingCount ?? 0) > 0) { <span class="notification-count" aria-hidden="true">{{ data()!.pendingCount }}</span> }
+  @if (listError()) { <span class="notification-warning" aria-hidden="true">!</span> }
+</button>
+@if (opened()) {
+  <section id="fiscal-notifications" class="notification-panel" aria-labelledby="notification-title">
+    <header><div><p>Tareas de esta caja y cajero</p><h2 id="notification-title">Notificaciones</h2></div>
+      <button class="close-notifications" type="button" (click)="close()" aria-label="Cerrar notificaciones">✕</button></header>
+    <p>Las ventas ya están registradas. Podés cerrar este buzón y seguir atendiendo.</p>
+    <div class="notification-tabs" aria-label="Estado de las tareas">
+      <button type="button" [attr.aria-pressed]="!resolved()" (click)="switchView(false)">Pendientes ({{ data()?.pendingCount ?? '…' }})</button>
+      <button type="button" [attr.aria-pressed]="resolved()" (click)="switchView(true)">Resueltos</button>
+      <button type="button" [disabled]="loading()" (click)="load()">Actualizar</button>
+    </div>
+    @if (loading()) { <p role="status">Actualizando notificaciones…</p> }
+    @if (listError(); as error) { <p role="alert" class="notification-error">{{ error }}</p> }
+    @if (actionError(); as error) { <p role="alert" class="notification-error">{{ error }}</p> }
+    @if (message(); as text) { <p role="status">{{ text }}</p> }
+    <ul class="notification-tasks">
+      @for (task of data()?.items ?? []; track task.saleId) {
+        <li><div class="task-heading"><strong>{{ task.recipient }}</strong><strong>{{ money(task.total) }}</strong></div>
+          <p>{{ date(task.date) }} @if (task.document) { · {{ task.document }} }</p>
+          <p class="task-state">{{ state(task) }}</p>
+          @if (task.status === 'Authorized') {
+            <button class="view-fiscal-task" type="button" [disabled]="!!busyId()" (click)="preview(task)">Ver comprobante</button>
+          } @else {
+            <button class="validate-fiscal-task" type="button" [disabled]="!!busyId()" (click)="validate(task)">{{ busyId() === task.saleId ? 'Consultando ARCA…' : 'Validar y obtener comprobante' }}</button>
+          }
+        </li>
+      } @empty {
+        @if (!loading() && !listError()) { <li>{{ resolved() ? 'No hay comprobantes resueltos.' : 'No hay comprobantes pendientes.' }}</li> }
+      }
+    </ul>
+    @if (data(); as result) {
+      @if (result.totalItems > result.pageSize) {
+        <footer><button type="button" [disabled]="page() === 1 || loading()" (click)="changePage(-1)">Anterior</button>
+          <span>Página {{ page() }}</span><button type="button" [disabled]="page()*result.pageSize >= result.totalItems || loading()" (click)="changePage(1)">Siguiente</button></footer>
+      }
+    }
+  </section>
+}

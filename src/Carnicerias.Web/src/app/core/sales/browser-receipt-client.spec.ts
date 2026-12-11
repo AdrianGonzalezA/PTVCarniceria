@@ -65,6 +65,28 @@ describe('Browser receipt viewer', () => {
     document.querySelector<HTMLDialogElement>('.browser-receipt-dialog')!.close();
     expect(document.querySelector('.browser-receipt-dialog')).toBeNull();
   });
+  it('does not open HTML arriving after the requesting screen is closed', async () => {
+    let allowed=true;
+    const client=TestBed.inject(BrowserReceiptClient);
+    const preview=client.preview.bind(client) as (detail:StoredReceiptDocument,canOpen:()=>boolean)=>Promise<void>;
+    const promise=preview(detail,()=>allowed);
+    const request=TestBed.inject(HttpTestingController).expectOne('/api/admin/receipts/sales/sale1/copy.html');
+    allowed=false;request.flush('<!doctype html><h1>Copia tardía</h1>');
+    await Promise.resolve();await Promise.resolve();
+    const dialog=document.querySelector<HTMLDialogElement>('.browser-receipt-dialog');
+    if(dialog) {dialog.querySelector('iframe')!.dispatchEvent(new Event('load'));}
+    await promise;
+    expect(document.querySelector('.browser-receipt-dialog')).toBeNull();
+  });
+  it('uses the cashier-scoped copy route for fiscal inbox documents', async () => {
+    const create = vi.fn().mockReturnValue('blob:copy');
+    vi.stubGlobal('URL', class extends URL { static override createObjectURL=create; static override revokeObjectURL=vi.fn(); });
+    vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>undefined);
+    const promise=TestBed.inject(BrowserReceiptClient).save({...detail,copyScope:'fiscalInbox'} as StoredReceiptDocument);
+    const request=TestBed.inject(HttpTestingController).expectOne('/api/sales/sale1/fiscal-inbox-copy.pdf');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush(new Blob(['%PDF-1.7'],{type:'application/pdf'}));await promise;
+  });
   it('downloads the protected PDF without a native bridge', async () => {
     const create = vi.fn().mockReturnValue('blob:copy');
     const revoke = vi.fn();

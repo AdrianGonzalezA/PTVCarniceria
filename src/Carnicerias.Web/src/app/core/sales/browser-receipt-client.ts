@@ -8,8 +8,8 @@ export class BrowserReceiptClient {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
   private current: HTMLDialogElement | null = null;
-  preview(detail: StoredReceiptDocument): Promise<void> {
-    return this.open(detail, false);
+  preview(detail: StoredReceiptDocument, canOpen: () => boolean = () => true): Promise<void> {
+    return this.open(detail, false, canOpen);
   }
   print(detail: StoredReceiptDocument): Promise<void> {
     return this.open(detail, true);
@@ -36,6 +36,7 @@ export class BrowserReceiptClient {
     return filename;
   }
   private path(detail: StoredReceiptDocument, type: 'html' | 'pdf'): string {
+    if (detail.copyScope === 'fiscalInbox') return '/api/sales/' + encodeURIComponent(detail.sale.id) + '/fiscal-inbox-copy.' + type;
     return (
       '/api/admin/receipts/' +
       (detail.creditNote
@@ -45,10 +46,11 @@ export class BrowserReceiptClient {
       type
     );
   }
-  private async open(detail: StoredReceiptDocument, print: boolean): Promise<void> {
+  private async open(detail: StoredReceiptDocument, print: boolean, canOpen: () => boolean = () => true): Promise<void> {
     const html = await firstValueFrom(
       this.http.get(this.path(detail, 'html'), { withCredentials: true, responseType: 'text' }),
     );
+    if (!canOpen()) return;
     this.current?.close();
     const dialog = this.document.createElement('dialog');
     this.current = dialog;
@@ -69,6 +71,7 @@ export class BrowserReceiptClient {
     printButton.textContent = 'Imprimir';
     printButton.disabled = true;
     const printFrame = () => {
+      if (!canOpen()) { dialog.close(); return; }
       const content = frame.contentWindow;
       if (!content) throw new Error('No se pudo abrir la impresión del comprobante.');
       content.focus();
@@ -85,6 +88,7 @@ export class BrowserReceiptClient {
     pdfButton.type = 'button';
     pdfButton.textContent = 'PDF';
     pdfButton.addEventListener('click', () => {
+      if (!canOpen()) { dialog.close(); return; }
       pdfButton.disabled = true;
       void this.save(detail)
         .then(() => (status.textContent = 'Copia PDF descargada.'))
@@ -137,6 +141,6 @@ export class BrowserReceiptClient {
       frame.srcdoc = html;
       dialog.showModal();
     });
-    if (print && dialog.isConnected) printFrame();
+    if (print && dialog.isConnected && canOpen()) printFrame();
   }
 }

@@ -145,6 +145,7 @@ builder.Services.AddRateLimiter(options =>
             new ErrorResponse(new ApiError("RATE_LIMITED", "No se pudo completar la solicitud", [])),
             cancellationToken);
     };
+    options.AddPolicy("terminal-activation", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit=20, Window=TimeSpan.FromMinutes(5), QueueLimit=0, AutoReplenishment=true }));
     options.AddFixedWindowLimiter("clover-public", limiter =>
     {
         limiter.PermitLimit = 30;
@@ -260,7 +261,7 @@ if (cloudTenant is not null)
             var db = context.RequestServices.GetRequiredService<PlatformAccessDbContext>();
             var protection = context.RequestServices.GetRequiredService<IDataProtectionProvider>();
             var directory = context.RequestServices.GetRequiredService<CloudTenantDirectoryAccess>();
-            return await CloudTenantValidation.MatchesAsync(db, selected, ct) &&
+            return (tenantRouting is null || await TerminalActivationSchema.ReadyAsync(db,ct)) && await CloudTenantValidation.MatchesAsync(db, selected, ct) &&
                 await CloudTenantValidation.CanReadIntegrationsAsync(db, selected, protection, ct) &&
                 (!selected.DirectoryEnabled || await directory.FindReadyAsync(selected, ct) is not null)
                 ? Results.Ok(new { status = "ready", tenant = selected.Code })
@@ -277,7 +278,7 @@ if (saasOperator is not null)
     app.MapSaasOperatorEndpoints();
     app.MapFallback("/superadmin/api/{**path}", () => Results.NotFound());
 }
-if (tenantRouting is not null) app.MapSaasCompanySetupEndpoints();
+if (tenantRouting is not null) { app.MapSaasCompanySetupEndpoints(); app.MapTerminalActivationEndpoints(); }
 app.MapSessionEndpoints();
 app.MapManufacturerEndpoints();
 app.MapUserEndpoints();

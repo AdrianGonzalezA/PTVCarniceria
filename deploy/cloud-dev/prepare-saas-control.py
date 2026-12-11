@@ -66,4 +66,21 @@ GRANT INSERT,UPDATE ON saas_control.tenant_directory TO carnicerias_saas_provisi
 ''')
 require(sql("SELECT has_table_privilege('carnicerias_saas_app','saas_operator.operator_users','SELECT') OR has_table_privilege('carnicerias_saas_app','saas_operator.operator_sessions','SELECT') OR has_table_privilege('carnicerias_saas_app','saas_operator.tenant_provisioning_jobs','SELECT')")=='f','Se expusieron tablas de control al rol comercial')
 require(sql("SELECT has_table_privilege('carnicerias_saas_control_api','platform_access.users','SELECT') OR has_table_privilege('carnicerias_saas_provisioner','platform_access.users','SELECT')")=='f','Control o worker heredaron acceso comercial')
+# Additive terminal activation tables for every registered, verified SaaS database before API rollout.
+import re,uuid
+activation_sql=(ROOT/'terminal-activation.sql').read_text()
+entries=json.loads(sql("""SELECT COALESCE(jsonb_agg(jsonb_build_object('tenantId',"TenantId",'companyId',"CompanyId",'code',"Code")),'[]'::jsonb) FROM saas_control.tenant_directory"""))
+for entry in entries:
+ identity=uuid.UUID(entry['tenantId']);company=uuid.UUID(entry['companyId']);code=entry['code']
+ require(re.fullmatch('[A-Z0-9][A-Z0-9-]{0,38}[A-Z0-9]',code),'Código registrado inválido')
+ database='carnicerias_saas_dev' if code=='TORITO' else 'carnicerias_t_'+identity.hex
+ owner='carnicerias_saas_owner' if code=='TORITO' else 'ct_'+identity.hex+'_owner'
+ runtime='carnicerias_saas_app' if code=='TORITO' else 'ct_'+identity.hex+'_app'
+ def tenant_sql(text):return run(['docker','exec','-i','carnicerias-saas-dev-db','psql','-U','postgres','-d',database,'-qAt','-v','ON_ERROR_STOP=1'],input=text)
+ require(tenant_sql("SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='"+database+"'")==owner,'Owner de tenant inesperado')
+ require(tenant_sql(f"""SELECT count(*) FROM saas_control.tenant_installations WHERE "TenantId"='{identity}' AND "CompanyId"='{company}' AND "Code"='{code}'""")=='1','Vínculo local inesperado')
+ tenant_sql('BEGIN;SET LOCAL ROLE "'+owner+'";'+activation_sql+';GRANT SELECT,INSERT,UPDATE,DELETE ON platform_access.terminal_activations TO "'+runtime+'";COMMIT;')
+ require(tenant_sql("SELECT count(*) FROM information_schema.columns WHERE table_schema='platform_access' AND table_name='terminal_activations'")=='14','Esquema de activación incompleto')
+print('Esquema de activación SaaS preparado; bases Windows excluidas.')
+
 print('Control SaaS preparado con roles separados; credenciales privadas conservadas.')

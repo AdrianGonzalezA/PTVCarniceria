@@ -15,7 +15,7 @@ internal static class SaasTenantSeed
             throw new InvalidOperationException("TENANT_SEED_TARGET_MISMATCH");
         await using var db=new PlatformAccessDbContext(new DbContextOptionsBuilder<PlatformAccessDbContext>().UseNpgsql(connectionString).Options);
         db.Database.SetCommandTimeout(120);await db.Database.MigrateAsync(ct);
-        await ResourceAsync(db,"CloudLabInstallation.sql",ct);await ResourceAsync(db,"CloudTenantDirectory.sql",ct);
+        await ResourceAsync(db,"TerminalActivation.sql",ct);await ResourceAsync(db,"CloudLabInstallation.sql",ct);await ResourceAsync(db,"CloudTenantDirectory.sql",ct);
         var existing=await db.Companies.AsNoTracking().ToArrayAsync(ct);
         if(existing.Length==0)
         {

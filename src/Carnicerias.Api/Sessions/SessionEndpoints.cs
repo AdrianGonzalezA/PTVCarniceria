@@ -56,6 +56,14 @@ public static class SessionEndpoints
         if (terminal is null && string.IsNullOrWhiteSpace(request.CompanyCode))
             return Error(StatusCodes.Status400BadRequest, "VALIDATION_ERROR");
 
+        await using var terminalLifecycle = terminal is null ? null : await db.Database.BeginTransactionAsync(cancellationToken);
+        if(terminal is not null)
+        {
+            await PosTerminalLifecycle.LockAsync(db,terminal.Id,cancellationToken);
+            var currentTerminal=await terminals.FindActiveAsync(httpContext.Request.Headers[Pos.PosTerminalEndpoints.CredentialHeader].ToString(),cancellationToken);
+            if(currentTerminal?.Id!=terminal.Id)return Error(401,"POS_TERMINAL_REQUIRED");
+            terminal=currentTerminal;
+        }
         var normalizedCompanyCode = request.CompanyCode?.Trim().ToUpperInvariant();
         var companyId = terminal?.CompanyId ?? await db.Companies
             .Where(company => company.Code == normalizedCompanyCode && company.IsActive)
@@ -75,6 +83,7 @@ public static class SessionEndpoints
             return Error(StatusCodes.Status401Unauthorized, "AUTHENTICATION_FAILED");
         }
 
+        if(terminalLifecycle is not null)await terminalLifecycle.CommitAsync(cancellationToken);
         httpContext.Response.Cookies.Append(CookieName, CloudTenantSessionCookies.Protect(httpContext, created.Credential), new CookieOptions
         {
             HttpOnly = true,

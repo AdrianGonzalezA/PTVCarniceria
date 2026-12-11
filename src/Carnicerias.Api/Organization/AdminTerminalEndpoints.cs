@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace Carnicerias.Api.Organization;
 
-public static class AdminTerminalEndpoints
+public static partial class AdminTerminalEndpoints
 {
     public static IEndpointRouteBuilder MapAdminTerminalEndpoints(this IEndpointRouteBuilder endpoints)
     {
@@ -94,6 +94,8 @@ public static class AdminTerminalEndpoints
         if (!await IsAuthorizedBranchAsync(db, contextAccessor.Context.UserId, companyId, branchId,
                 cancellationToken))
             return Error(StatusCodes.Status404NotFound, "BRANCH_NOT_FOUND");
+        await using var lifecycle = await db.Database.BeginTransactionAsync(cancellationToken);
+        await PosTerminalLifecycle.LockAsync(db, terminalId, cancellationToken);
         var terminal = await db.PosTerminals.SingleOrDefaultAsync(item => item.Id == terminalId &&
             item.CompanyId == companyId && item.BranchId == branchId, cancellationToken);
         if (terminal is null) return Error(StatusCodes.Status404NotFound, "TERMINAL_NOT_FOUND");
@@ -127,6 +129,7 @@ public static class AdminTerminalEndpoints
         {
             return Error(StatusCodes.Status409Conflict, "TERMINAL_NAME_ALREADY_EXISTS");
         }
+        await lifecycle.CommitAsync(cancellationToken);
         httpContext.Response.Headers.CacheControl = "no-store";
         return Results.Ok(new TerminalUpdateResponse(terminal.Id, terminal.Name, terminal.IsActive,
             terminal.IsHistorical, terminal.CredentialHash != null, terminal.DeviceAssignments(),
@@ -146,6 +149,8 @@ public static class AdminTerminalEndpoints
         if (!await IsAuthorizedBranchAsync(db, contextAccessor.Context.UserId, companyId, branchId,
                 cancellationToken))
             return Error(StatusCodes.Status404NotFound, "BRANCH_NOT_FOUND");
+        await using var lifecycle = await db.Database.BeginTransactionAsync(cancellationToken);
+        await PosTerminalLifecycle.LockAsync(db, terminalId, cancellationToken);
         var terminal = await db.PosTerminals.SingleOrDefaultAsync(item => item.Id == terminalId &&
             item.CompanyId == companyId && item.BranchId == branchId, cancellationToken);
         if (terminal is null) return Error(StatusCodes.Status404NotFound, "TERMINAL_NOT_FOUND");
@@ -164,6 +169,7 @@ public static class AdminTerminalEndpoints
         catch (ArgumentException) { return Error(StatusCodes.Status400BadRequest, "DEVICE_CONFIG_INVALID"); }
         await db.SaveChangesAsync(cancellationToken);
         httpContext.Response.Headers.CacheControl = "no-store";
+        await lifecycle.CommitAsync(cancellationToken);
         return Results.Ok(new TerminalResponse(terminal.Id, terminal.Name, terminal.IsActive,
             terminal.IsHistorical, terminal.CredentialHash != null, terminal.DeviceAssignments(),
             terminal.ScaleDeviceId, terminal.PrinterDeviceId));
@@ -181,6 +187,8 @@ public static class AdminTerminalEndpoints
         if (!await IsAuthorizedBranchAsync(db, contextAccessor.Context.UserId, companyId, branchId,
                 cancellationToken))
             return Error(StatusCodes.Status404NotFound, "BRANCH_NOT_FOUND");
+        await using var lifecycle = await db.Database.BeginTransactionAsync(cancellationToken);
+        await PosTerminalLifecycle.LockAsync(db, terminalId, cancellationToken);
         var terminal = await db.PosTerminals.SingleOrDefaultAsync(item => item.Id == terminalId &&
             item.CompanyId == companyId && item.BranchId == branchId, cancellationToken);
         if (terminal is null) return Error(StatusCodes.Status404NotFound, "TERMINAL_NOT_FOUND");
@@ -194,6 +202,7 @@ public static class AdminTerminalEndpoints
         await RevokeSessionsAsync(db, terminalId, timeProvider.GetUtcNow(), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         httpContext.Response.Headers.CacheControl = "no-store";
+        await lifecycle.CommitAsync(cancellationToken);
         return Results.Ok(new ProvisionedTerminalResponse(terminal.Id, terminal.Name, credential.Token));
     }
 

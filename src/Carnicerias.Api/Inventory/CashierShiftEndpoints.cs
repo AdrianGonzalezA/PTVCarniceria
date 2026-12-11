@@ -70,6 +70,7 @@ public static class CashierShiftEndpoints
         PlatformAccessDbContext db,
         OperationalContextAccessor accessor,
         TimeProvider timeProvider,
+        HttpContext httpContext,
         CancellationToken cancellationToken)
     {
         if (request is null || request.OpeningCash < 0 || request.OpeningCash > 9_999_999_999.99m ||
@@ -77,6 +78,13 @@ public static class CashierShiftEndpoints
             return Error(StatusCodes.Status400BadRequest, "VALIDATION_ERROR");
 
         var context = accessor.Context;
+        await using var lifecycle = await db.Database.BeginTransactionAsync(cancellationToken);
+        if(accessor.TerminalId is { } terminalId)
+        {
+            await PosTerminalLifecycle.LockAsync(db,terminalId,cancellationToken);
+            var current=await new PosTerminalAuthenticationService(db,context.CompanyId).FindActiveAsync(httpContext.Request.Headers[Carnicerias.Api.Pos.PosTerminalEndpoints.CredentialHeader],cancellationToken);
+            if(current?.Id!=terminalId)return Error(401,"TERMINAL_CREDENTIAL_CHANGED");
+        }
         var shift = new CashierShift(context.CompanyId, context.BranchId, context.UserId,
             request.OpeningCash, timeProvider.GetUtcNow(), accessor.TerminalId);
         db.CashierShifts.Add(shift);
@@ -94,6 +102,7 @@ public static class CashierShiftEndpoints
             return Error(StatusCodes.Status409Conflict, "CASHIER_SHIFT_ALREADY_OPEN");
         }
 
+        await lifecycle.CommitAsync(cancellationToken);
         return Results.Created("/api/cashier-shifts/current", await ToResponseAsync(db, shift, cancellationToken));
     }
 

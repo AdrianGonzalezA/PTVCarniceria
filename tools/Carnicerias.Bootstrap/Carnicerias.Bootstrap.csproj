@@ -9,6 +9,7 @@
     <EmbeddedResource Include="CloudLabInstallation.sql" />
     <EmbeddedResource Include="CloudTenantDirectory.sql" />
     <EmbeddedResource Include="SaasOperatorSchema.sql" />
+    <EmbeddedResource Include="../../deploy/cloud-dev/init/terminal-activation.sql" LogicalName="Carnicerias.Bootstrap.TerminalActivation.sql" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\..\src\Carnicerias.Infrastructure\Carnicerias.Infrastructure.csproj" />
   </ItemGroup>

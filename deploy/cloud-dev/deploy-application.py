@@ -225,6 +225,8 @@ try:
         worker_update_started = True
         print(run(compose + ["up", "-d", "--no-deps", "--wait", "--wait-timeout", "150", "provisioner"], timeout=180))
         run(["docker", "exec", "carnicerias-saas-dev-provisioner", "dotnet", "/app/Carnicerias.Bootstrap.dll", "probe-saas-provisioner"], timeout=30)
+        # Catch tenants published by the previous worker during the first schema sweep.
+        print(run(["python3", str(ROOT / "prepare-saas-control.py"), seed_image], timeout=180))
     else:
         stopped = worker_state()
         require(not stopped or not stopped["State"]["Running"], "Worker activo durante prueba exclusiva")

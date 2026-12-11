@@ -141,6 +141,7 @@ export class ReceiptsPage implements OnInit {
     this.load();
   }
   protected title(item: AdminReceiptItem): string {
+    if(item.kind==='creditNote'&&item.voucherType==null&&item.status==='internalNote')return 'Nota de crédito no fiscal';
     if(item.kind!=='nonFiscalTicket'&&item.status==='notAuthorized')return 'Venta sin autorización fiscal';
     const letter = item.voucherType === 1 || item.voucherType === 3 ? 'A' : 'B';
     return item.kind === 'creditNote'

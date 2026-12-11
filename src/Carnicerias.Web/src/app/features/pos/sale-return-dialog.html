@@ -120,7 +120,12 @@
       <section class="return-stage">
         <h3>1. Comprobante</h3>
         @if (!r.fiscalRequired) {
-          <p>Devolución interna de un ticket no fiscal. No genera una nota de crédito fiscal.</p>
+          <p>Nota de crédito no fiscal de un ticket interno. No solicita CAE a ARCA.</p>
+          @if (r.completedAtUtc && !r.canceledAtUtc) {
+            <button class="return-preview-internal-note-button" type="button" [disabled]="busy()" (click)="previewInternalNote()">Ver nota de crédito no fiscal</button>
+          } @else if (!r.canceledAtUtc) {
+            <p>La nota interna estará disponible al finalizar la devolución y sus reintegros.</p>
+          }
         } @else if (r.fiscalStatus === 'Authorized') {
           <p class="return-success">
             Nota de crédito

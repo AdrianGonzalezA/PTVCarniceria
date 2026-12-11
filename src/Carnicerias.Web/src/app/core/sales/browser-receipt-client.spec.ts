@@ -78,6 +78,16 @@ describe('Browser receipt viewer', () => {
     await promise;
     expect(document.querySelector('.browser-receipt-dialog')).toBeNull();
   });
+  it('keeps ticket styles allowed under the Electron parent nonce', async () => {
+    const script=document.createElement('script');script.nonce='ri-pos-test-nonce';document.head.append(script);
+    const promise=TestBed.inject(BrowserReceiptClient).preview(detail);
+    TestBed.inject(HttpTestingController).expectOne('/api/admin/receipts/sales/sale1/copy.html').flush('<!doctype html><style>body{color:red}</style><h1>Nota interna</h1>');
+    await vi.waitFor(()=>expect(document.querySelector('.browser-receipt-dialog iframe')).not.toBeNull());
+    const frame=document.querySelector<HTMLIFrameElement>('.browser-receipt-dialog iframe')!;
+    const parsed=new DOMParser().parseFromString(frame.srcdoc,'text/html');
+    frame.dispatchEvent(new Event('load'));await promise;script.remove();
+    expect(parsed.querySelector('style')?.getAttribute('nonce')).toBe('ri-pos-test-nonce');
+  });
   it('uses the cashier-scoped copy route for fiscal inbox documents', async () => {
     const create = vi.fn().mockReturnValue('blob:copy');
     vi.stubGlobal('URL', class extends URL { static override createObjectURL=create; static override revokeObjectURL=vi.fn(); });
@@ -86,6 +96,14 @@ describe('Browser receipt viewer', () => {
     const request=TestBed.inject(HttpTestingController).expectOne('/api/sales/sale1/fiscal-inbox-copy.pdf');
     expect(request.request.withCredentials).toBe(true);
     request.flush(new Blob(['%PDF-1.7'],{type:'application/pdf'}));await promise;
+  });
+  it('downloads an internal credit note through the return scope', async () => {
+    const create=vi.fn().mockReturnValue('blob:note');vi.stubGlobal('URL',class extends URL {static override createObjectURL=create;static override revokeObjectURL=vi.fn();});
+    vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>undefined);
+    const promise=TestBed.inject(BrowserReceiptClient).save({...detail,copyScope:'posReturn',internalNote:{returnId:'return1',number:53,reason:'Devolución'}});
+    const request=TestBed.inject(HttpTestingController).expectOne('/api/pos/returns/return1/internal-note-copy.pdf');
+    expect(request.request.method).toBe('GET');request.flush(new Blob(['%PDF-1.7'],{type:'application/pdf'}));
+    expect(await promise).toBe('nota-credito-no-fiscal-53-copia.pdf');
   });
   it('downloads the protected PDF without a native bridge', async () => {
     const create = vi.fn().mockReturnValue('blob:copy');

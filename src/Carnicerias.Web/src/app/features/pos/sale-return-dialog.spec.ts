@@ -186,6 +186,24 @@ describe('SaleReturnDialog', () => {
     expect(page.querySelector<HTMLButtonElement>('.return-create-button')!.disabled).toBe(true);
     http.expectNone((r) => r.method === 'POST' && r.url === '/api/pos/returns');
   });
+  it('opens a completed non-fiscal credit note without contacting ARCA or repeating refunds', async () => {
+    const preview=vi.fn().mockResolvedValue(undefined);
+    TestBed.overrideProvider(ReceiptPdfClient,{useValue:{previewStored:preview}});
+    const record={id:'return-internal',number:53,saleId:'sale1',total:25,reason:'Devolución de prueba',
+      createdAtUtc:'2026-12-11T13:36:00Z',completedAtUtc:'2026-12-11T13:37:00Z',canceledAtUtc:null,
+      accountAmount:0,customer:'Ana DEMO',fiscalRequired:false,fiscalStatus:'NotRequired',fiscal:null,
+      lines:[],refunds:[]};
+    const {fixture,http,page}=open([record]);
+    page.querySelector<HTMLButtonElement>('.return-recent-option')!.click();
+    http.expectOne('/api/pos/returns/return-internal').flush(record);fixture.detectChanges();
+    const button=page.querySelector<HTMLButtonElement>('.return-preview-internal-note-button');
+    expect(button).not.toBeNull();button!.click();
+    const request=http.expectOne('/api/pos/returns/return-internal/internal-note-receipt');
+    expect(request.request.method).toBe('GET');
+    const detail={sale:{id:'sale1',total:25},fiscal:null,internalNote:{returnId:'return-internal',number:53,reason:record.reason},branch:'Alta Córdoba',terminal:'Caja 1',cashier:'demo',copyScope:'posReturn'};
+    request.flush(detail);await vi.waitFor(()=>expect(preview).toHaveBeenCalled());
+    http.expectNone(r=>r.method==='POST');
+  });
   it('opens an authorized NC without issuing it again or repeating any refund', async () => {
     const preview = vi.fn().mockResolvedValue(undefined);
     TestBed.overrideProvider(ReceiptPdfClient, { useValue: { previewCreditNote: preview } });

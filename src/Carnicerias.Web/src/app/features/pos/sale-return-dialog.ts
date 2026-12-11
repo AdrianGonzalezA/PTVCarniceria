@@ -314,6 +314,21 @@ export class SaleReturnDialog implements OnInit {
       this.loadRecent();
     });
   }
+  protected previewInternalNote(): void {
+    const returned=this.returned();
+    if(!returned || returned.fiscalRequired || !returned.completedAtUtc || returned.canceledAtUtc || this.busy())return;
+    this.busy.set(true);this.error.set(null);
+    this.client.internalNoteReceipt(returned.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next:detail=>{
+        const canOpen=()=>!this.destroy.destroyed&&this.returned()?.id===returned.id;
+        if(!canOpen())return;
+        void this.receipts.previewStored({...detail,copyScope:'posReturn'},true,canOpen)
+          .catch(()=>this.error.set('No se pudo abrir la nota de crédito no fiscal. La devolución sigue guardada; podés reintentar.'))
+          .finally(()=>this.busy.set(false));
+      },
+      error:e=>{this.busy.set(false);this.error.set(this.message(e));},
+    });
+  }
   protected previewCreditNote(): void {
     const returned = this.returned();
     if (!returned || returned.fiscalStatus !== 'Authorized' || this.busy()) return;

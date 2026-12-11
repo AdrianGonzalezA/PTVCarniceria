@@ -1,3 +1,4 @@
+import {configureInstallation} from './activation-wizard';
 import { toAsciiUserAgent } from "./http-user-agent";
 import { verifyPinnedApiCertificate } from "./api-certificate-policy";
 import { sendReceiptCopy } from "./receipt-copy-print";
@@ -81,7 +82,7 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-const profile = resolvePosProfile(process.argv, app.getPath("userData"));
+const profile = resolvePosProfile(app.isPackaged && !process.argv.some(arg=>arg.startsWith('--pos-profile=')) ? [...process.argv,'--pos-profile=saas-caja'] : process.argv, app.getPath("userData"));
 const initialTerminalCredential = process.env.CARNICERIAS_POS_TERMINAL_TOKEN;
 delete process.env.CARNICERIAS_POS_TERMINAL_TOKEN;
 if (initialTerminalCredential && !profile.name) {
@@ -93,6 +94,8 @@ if (profile.name) {
   app.setPath("sessionData", profile.userDataPath);
 }
 
+if(app.isPackaged&&!app.requestSingleInstanceLock())app.exit(0);
+let starting = true;
 app.commandLine.appendSwitch("lang", "es-AR");
 
 function validateIpcSender(event: IpcMainInvokeEvent): void {
@@ -423,16 +426,18 @@ function registerNativeApi(
 function registerApplicationProtocol(
   apiOrigin: string,
   terminalCredential?: string,
+  companyCode?: string,
 ): void {
   const webRoot = path.join(__dirname, "..", "web");
 
   protocol.handle("app", async (request) => {
-    const backendUrl = toBackendUrl(request.url, apiOrigin);
+    const backendUrl = toBackendUrl(request.url, apiOrigin, companyCode);
     if (backendUrl) {
       return net.fetch(
         toBackendRequest(request, {
           terminalCredential,
           backendOrigin: apiOrigin,
+          companyCode,
         }),
       );
     }
@@ -498,7 +503,9 @@ app
     app.userAgentFallback = userAgent;
     session.defaultSession.setUserAgent(userAgent);
     const configPath = resolveConfigPath(process.argv);
-    const deploymentConfig = parseDeploymentConfig(
+    const installation=app.isPackaged && !configPath ? await configureInstallation(app.getPath("userData")) : undefined;
+    if(app.isPackaged&&!configPath&&!installation){app.quit();return;}
+    const deploymentConfig = installation?.config ?? parseDeploymentConfig(
       configPath
         ? (JSON.parse(readFileSync(configPath, "utf8")) as unknown)
         : undefined,
@@ -510,7 +517,7 @@ app
         callback(verifyPinnedApiCertificate(deploymentConfig.apiOrigin, pin, request.hostname, request.certificate.data));
       });
     }
-    const terminalCredential = await loadTerminalCredential(
+    const terminalCredential = installation?.identity.credential ?? await loadTerminalCredential(
       app.getPath("userData"),
       initialTerminalCredential,
       safeStorage,
@@ -519,7 +526,7 @@ app
     session.defaultSession.setPermissionRequestHandler(
       (_webContents, _permission, callback) => callback(false),
     );
-    registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential);
+    registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential, deploymentConfig.companyCode);
     const devices = new TerminalDevices();
     let synchronization: Promise<AssignedDevices> | undefined;
     function synchronizeDevices(): Promise<AssignedDevices> {
@@ -530,6 +537,7 @@ app
               deploymentConfig.apiOrigin,
               terminalCredential,
               (request) => net.fetch(request),
+              deploymentConfig.companyCode,
             );
             await devices.apply(assigned);
             return assigned;
@@ -548,6 +556,7 @@ app
       void devices.stop();
     });
     createWindow();
+    starting=false;
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -562,5 +571,5 @@ app
   });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") app.quit();
+  if (!starting && process.platform !== "darwin") app.quit();
 });

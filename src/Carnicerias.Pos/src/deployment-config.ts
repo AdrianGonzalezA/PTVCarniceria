@@ -12,6 +12,7 @@ export interface ScaleDeviceConfig extends SerialDeviceConfig {
 
 export interface DeploymentConfig {
   readonly apiOrigin: string;
+  readonly companyCode?: string;
   readonly trustedCertificateSha256?: string;
 }
 
@@ -52,11 +53,13 @@ export function parseDeploymentConfig(value: unknown, packaged: boolean): Deploy
   }
   const input = record(value);
   const origin = apiOrigin(input.apiOrigin, input.allowInsecureLan);
+  const companyCode=input.companyCode;
+  if(companyCode!==undefined&&(typeof companyCode!=='string'||!/^([A-Z0-9][A-Z0-9-]{0,38}[A-Z0-9])$/.test(companyCode)))throw new Error('POS_COMPANY_CODE_INVALID');
   const pin = input.trustedCertificateSha256;
   if (pin !== undefined && (typeof pin !== 'string' || !/^[0-9a-f]{64}$/i.test(pin) ||
       new URL(origin).protocol !== 'https:'))
     throw new Error('POS_API_CERTIFICATE_PIN_INVALID');
-  return { apiOrigin: origin, ...(typeof pin === 'string' ? { trustedCertificateSha256: pin.toLowerCase() } : {}) };
+  return { apiOrigin: origin, ...(typeof companyCode === 'string' ? {companyCode} : {}), ...(typeof pin === 'string' ? { trustedCertificateSha256: pin.toLowerCase() } : {}) };
 }
 
 export function resolveConfigPath(args: readonly string[]): string | undefined {

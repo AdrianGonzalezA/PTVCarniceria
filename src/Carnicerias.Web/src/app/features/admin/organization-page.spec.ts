@@ -1,3 +1,4 @@
+import {CompanySiteContext} from '../../core/saas/company-site-context';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -29,6 +30,31 @@ describe('OrganizationPage', () => {
     fixture.detectChanges();
     return { fixture, http, page: fixture.nativeElement as HTMLElement };
   }
+
+
+  it('genera un código de activación SaaS con confirmación y lo oculta al cerrar',()=>{
+    TestBed.overrideProvider(CompanySiteContext,{useValue:{code:'PILOTO'}});
+    const {fixture,http,page}=load();
+    page.querySelector<HTMLButtonElement>('.company-row button')!.click();http.expectOne('/api/admin/companies/company-1/branches').flush([branch]);fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.branch-row .terminals-button')!.click();
+    http.expectOne('/api/admin/companies/company-1/branches/branch-1/terminals').flush([{id:'terminal-1',name:'Caja 1',isActive:true,isHistorical:false,hasCredential:true,devices:{scale:null,printer:null}}]);fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.activation-button')!.click();fixture.detectChanges();
+    expect(page.textContent).toContain('Generar código de activación');
+    page.querySelector<HTMLButtonElement>('.confirm-organization-action')!.click();
+    const request=http.expectOne('/api/admin/companies/company-1/branches/branch-1/terminals/terminal-1/activation');expect(request.request.method).toBe('POST');
+    request.flush({code:'PILOTO.one-time-code',expiresAtUtc:'2026-12-11T15:00:00Z'});fixture.detectChanges();
+    expect(page.querySelector('.activation-notice')?.textContent).toContain('PILOTO.one-time-code');
+    page.querySelector<HTMLButtonElement>('.activation-notice button')!.click();fixture.detectChanges();expect(page.querySelector('.activation-notice')).toBeNull();
+  });
+
+  it('crea una caja SaaS sin pedir guardar la credencial técnica',()=>{
+    TestBed.overrideProvider(CompanySiteContext,{useValue:{code:'PILOTO'}});
+    const {fixture,http,page}=load();page.querySelector<HTMLButtonElement>('.company-row button')!.click();http.expectOne('/api/admin/companies/company-1/branches').flush([branch]);fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.branch-row .terminals-button')!.click();http.expectOne('/api/admin/companies/company-1/branches/branch-1/terminals').flush([]);fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.create-terminal-button')!.click();fixture.detectChanges();const input=page.querySelector<HTMLInputElement>('#terminal-name')!;input.value='Caja 2';input.dispatchEvent(new Event('input'));fixture.detectChanges();page.querySelector('form.terminal-form')!.dispatchEvent(new Event('submit'));
+    http.expectOne('/api/admin/companies/company-1/branches/branch-1/terminals').flush({id:'terminal-2',name:'Caja 2',credential:'private-technical-value'});fixture.detectChanges();
+    expect(page.textContent).not.toContain('private-technical-value');expect(page.querySelector('.activation-button')).not.toBeNull();expect(page.textContent).toContain('Generá su código de activación');
+  });
 
   it('themes organization selection and branch details without changing entities', () => {
     const root = document.documentElement;

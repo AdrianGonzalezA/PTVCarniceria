@@ -1,3 +1,4 @@
+import {CompanySiteContext} from '../../core/saas/company-site-context';
 import { CompanyBrand } from '../../core/company/company-brand';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
@@ -13,7 +14,7 @@ import { AdminDetailDialog } from './admin-detail-dialog';
 
 type OrganizationAction =
   | { kind: 'branch'; branch: AdminBranch }
-  | { kind: 'terminal' | 'rotate'; terminal: AdminTerminal };
+  | { kind: 'terminal' | 'rotate' | 'activation'; terminal: AdminTerminal };
 
 @Component({
   selector: 'app-organization-page',
@@ -22,6 +23,15 @@ type OrganizationAction =
   styleUrls: ['./admin-page.scss', './categories-page.scss', './organization-page.scss'],
 })
 export class OrganizationPage implements OnInit {
+  protected readonly canActivateSaas=!!inject(CompanySiteContext).code;
+  protected readonly shownActivation=signal<{code:string;expiresAtUtc:string}|null>(null);
+  protected activationExpiry(value:string):string{return new Date(value).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'});}
+  protected activateTerminal(terminal:AdminTerminal):void{if(!this.terminalActionId()&&!this.shownCredential()&&!this.shownActivation())this.pendingAction.set({kind:'activation',terminal});}
+  private executeActivation(terminal:AdminTerminal):void {
+    const company=this.selectedCompany();const branch=this.selectedTerminalBranch();if(!company||!branch||this.terminalActionId())return;
+    this.terminalActionId.set(terminal.id);this.actionError.set(null);
+    this.terminalsClient.activation(company.id,branch.id,terminal.id).subscribe({next:code=>{this.shownActivation.set(code);this.terminalActionId.set(null);this.pendingAction.set(null);},error:(error:HttpErrorResponse)=>{this.terminalActionId.set(null);this.pendingAction.set(null);this.actionError.set(error.error?.error?.code==='TERMINAL_HAS_OPEN_OPERATIONS'?'Cerrá los tickets y la caja antes de generar el código.':'No se pudo generar el código de activación.');}});
+  }
   private readonly client = inject(AdminOrganizationClient);
   private readonly terminalsClient = inject(AdminTerminalClient);
   private readonly branchDevicesClient = inject(AdminBranchDeviceClient);
@@ -199,7 +209,7 @@ export class OrganizationPage implements OnInit {
   }
 
   protected closeTerminals(): void {
-    if (this.terminalSaving() || this.terminalActionId() || this.shownCredential() ||
+    if (this.terminalSaving() || this.terminalActionId() || this.shownCredential() || this.shownActivation() ||
         this.deviceEditorTerminal()) return;
     this.selectedTerminalBranch.set(null);
     this.catalogOpen.set(false);
@@ -210,6 +220,7 @@ export class OrganizationPage implements OnInit {
 
   protected clearCredential(): void {
     this.shownCredential.set(null);
+    this.shownActivation.set(null);
   }
 
   protected startCreateTerminal(): void {
@@ -385,14 +396,14 @@ export class OrganizationPage implements OnInit {
           this.terminals.set([...this.terminals(), { id: result.id, name: result.name,
             isActive: true, isHistorical: false, hasCredential: true,
             devices: { scale: null, printer: null } }]);
-          this.shownCredential.set(result.credential);
+          if(!this.canActivateSaas)this.shownCredential.set(result.credential);
           this.updateBranchTerminalCount(branch.id, 1);
         } else {
           this.replaceTerminal(result);
         }
         this.terminalSaving.set(false);
         this.terminalEditorOpen.set(false);
-        this.actionMessage.set(editing ? 'Caja actualizada.' :
+        this.actionMessage.set(editing ? 'Caja actualizada.' : this.canActivateSaas ? 'Caja creada. Generá su código de activación para instalarla en otra PC.' :
           'Caja creada. Guardá la credencial ahora: no volverá a mostrarse.');
       },
       error: (error: HttpErrorResponse) => {
@@ -421,7 +432,7 @@ export class OrganizationPage implements OnInit {
       next: (updated) => {
         this.replaceTerminal(updated);
         this.updateBranchTerminalCount(branch.id, updated.isActive ? 1 : -1);
-        if (updated.newCredential) this.shownCredential.set(updated.newCredential);
+        if (updated.newCredential && !this.canActivateSaas) this.shownCredential.set(updated.newCredential);
         this.terminalActionId.set(null);
         this.pendingAction.set(null);
         this.actionMessage.set(updated.isActive
@@ -474,6 +485,7 @@ export class OrganizationPage implements OnInit {
       case 'branch': this.executeBranchToggle(action.branch); break;
       case 'terminal': this.executeTerminalToggle(action.terminal); break;
       case 'rotate': this.executeTerminalRotation(action.terminal); break;
+      case 'activation': this.executeActivation(action.terminal); break;
     }
   }
 
@@ -483,6 +495,7 @@ export class OrganizationPage implements OnInit {
   }
 
   protected actionTitle(action: OrganizationAction): string {
+    if (action.kind === 'activation') return 'Generar código de activación';
     if (action.kind === 'rotate') return 'Rotar credencial de caja';
     const active = action.kind === 'branch' ? action.branch.isActive : action.terminal.isActive;
     return `${active ? 'Inactivar' : 'Activar'} ${action.kind === 'branch' ? 'sucursal' : 'caja'}`;
@@ -497,6 +510,7 @@ export class OrganizationPage implements OnInit {
       case 'branch': return action.branch.isActive ? 'No debe tener aperturas de caja ni tickets abiertos.' : '';
       case 'terminal': return action.terminal.isActive ? 'Su credencial y sesiones dejarán de funcionar.' :
         'Se emitirá una credencial nueva que deberás guardar.';
+      case 'activation': return 'El código vence en 30 minutos y reemplaza los códigos pendientes. Al activarlo en la otra PC, la credencial y las sesiones anteriores dejarán de funcionar. La caja debe estar cerrada y sin tickets abiertos.';
       case 'rotate': return 'La credencial anterior y las sesiones de esta caja dejarán de funcionar.';
     }
   }

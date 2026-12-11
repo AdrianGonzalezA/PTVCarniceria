@@ -57,6 +57,10 @@ export class AdminTerminalClient {
       `${this.endpoint(companyId, branchId)}/${terminalId}/rotate`, {}, { withCredentials: true });
   }
 
+  activation(companyId:string,branchId:string,terminalId:string) {
+    return this.http.post<{code:string;expiresAtUtc:string}>(`${this.endpoint(companyId,branchId)}/${terminalId}/activation`,{},{withCredentials:true});
+  }
+
   configureDevices(companyId: string, branchId: string, terminalId: string,
     devices: { readonly scaleDeviceId: string | null; readonly printerDeviceId: string | null }) {
     return this.http.put<AdminTerminal>(

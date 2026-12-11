@@ -132,21 +132,28 @@
     @if (selectedTerminalBranch(); as terminalBranch) {
       @if (!terminalEditorOpen() && !deviceEditorTerminal() && !catalogEditorOpen() && !pendingAction()) {
       <app-admin-detail-dialog labelledBy="terminals-title"
-        [canClose]="!terminalSaving() && !terminalActionId() && !shownCredential()" (closed)="closeTerminals()">
+        [canClose]="!terminalSaving() && !terminalActionId() && !shownCredential() && !shownActivation()" (closed)="closeTerminals()">
       <section class="category-panel terminals-panel" aria-labelledby="terminals-title" [attr.aria-busy]="terminalsLoading()">
         <header class="panel-heading">
           <div>
             <p class="panel-eyebrow">{{ selectedCompany()?.name }} · {{ terminalBranch.name }}</p>
             <h2 id="terminals-title">Cajas / terminales</h2>
-            <p>La credencial sólo se muestra al crear o rotar. Guardala para aprovisionar Electron.</p>
+            @if(canActivateSaas) {<p>Creá la caja y generá su código de activación para instalar el POS en otra computadora.</p>} @else {<p>La credencial sólo se muestra al crear o rotar. Guardala para aprovisionar Electron.</p>}
           </div>
           <div class="header-actions">
             <button type="button" class="create-terminal-button" [disabled]="!terminalBranch.isActive || !selectedCompany()?.isActive" (click)="startCreateTerminal()">Nueva caja</button>
             <button type="button" class="secondary-button catalog-button" (click)="catalogOpen() ? closeCatalog() : openCatalog()">{{ catalogOpen() ? 'Ocultar dispositivos' : 'Catálogo de dispositivos' }}</button>
-            <button type="button" class="secondary-button" [disabled]="terminalSaving() || !!terminalActionId() || !!shownCredential()" (click)="closeTerminals()">Cerrar</button>
+            <button type="button" class="secondary-button" [disabled]="terminalSaving() || !!terminalActionId() || (!!shownCredential() || !!shownActivation())" (click)="closeTerminals()">Cerrar</button>
           </div>
         </header>
 
+        @if(shownActivation(); as activation) {
+          <div class="credential-notice activation-notice" role="status">
+            <strong>Código para instalar esta caja en otra PC</strong><code>{{activation.code}}</code>
+            <span>Vence: {{activationExpiry(activation.expiresAtUtc)}}. Ingresalo en el asistente del POS junto con la dirección del servidor.</span>
+            <button type="button" class="secondary-button" (click)="clearCredential()">Ya guardé el código</button>
+          </div>
+        }
         @if (shownCredential(); as credential) {
           <div class="credential-notice" role="status">
             <strong>Credencial nueva: guardala ahora. No se volverá a mostrar.</strong>
@@ -167,12 +174,13 @@
               @for (terminal of terminals(); track terminal.id) {
                 <tr class="terminal-row">
                   <td><strong>{{ terminal.name }}</strong></td>
-                  <td>{{ terminal.hasCredential ? 'Aprovisionada' : 'Sin credencial' }}</td>
+                  <td>{{ terminal.hasCredential ? 'Con credencial' : 'Sin credencial' }}</td>
                   <td>{{ scaleDescription(terminal) }} · {{ printerDescription(terminal) }}</td>
                   <td><span class="status" [class.status-active]="terminal.isActive">{{ terminal.isHistorical ? 'Histórica' : terminal.isActive ? 'Activa' : 'Inactiva' }}</span></td>
                   <td class="row-actions">
                     <button type="button" class="secondary-button" [disabled]="terminal.isHistorical || !!shownCredential()" (click)="startEditTerminal(terminal)">Editar</button>
-                    <button type="button" class="secondary-button" [disabled]="terminalActionId() !== null || !terminal.isActive || !!shownCredential()" (click)="rotateTerminal(terminal)">Rotar credencial</button>
+                    @if(!canActivateSaas) {<button type="button" class="secondary-button" [disabled]="terminalActionId() !== null || !terminal.isActive || !!shownCredential()" (click)="rotateTerminal(terminal)">Rotar credencial</button>}
+                    @if(canActivateSaas) {<button type="button" class="secondary-button activation-button" [disabled]="!!terminalActionId() || !terminal.isActive || terminal.isHistorical || !!shownCredential() || !!shownActivation()" (click)="activateTerminal(terminal)">Código de activación</button>}
                     <button type="button" class="secondary-button devices-button" [disabled]="terminal.isHistorical || !!shownCredential()" (click)="startDeviceEditor(terminal)">Dispositivos</button>
                     <button type="button" class="secondary-button" [disabled]="terminalActionId() !== null || !!shownCredential() || terminal.isHistorical || (!terminal.isActive && (!terminalBranch.isActive || !selectedCompany()?.isActive))" (click)="toggleTerminal(terminal)">{{ terminal.isActive ? 'Inactivar' : 'Reactivar' }}</button>
                   </td>

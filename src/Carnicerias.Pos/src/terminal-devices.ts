@@ -1,3 +1,4 @@
+import { toBackendUrl } from './app-protocol';
 import type { ScaleDeviceConfig, SerialDeviceConfig } from './deployment-config';
 import { SerialScale, type ScaleReading } from './serial-scale';
 import { requestVirtualDevice, virtualDevicePipe, type VirtualDeviceResponse } from './virtual-device-protocol';
@@ -57,9 +58,9 @@ export function parseAssignedDevices(value: unknown): AssignedDevices {
 }
 
 export async function fetchAssignedDevices(apiOrigin: string, credential: string | undefined,
-  send: (request: Request) => Promise<Response>): Promise<AssignedDevices> {
+  send: (request: Request) => Promise<Response>, companyCode?:string): Promise<AssignedDevices> {
   if (!credential) return noDevices;
-  const request = new Request(new URL('/api/pos-terminals/current', apiOrigin), {
+  const request = new Request(toBackendUrl('app://bundle/api/pos-terminals/current', apiOrigin, companyCode)!, {
     headers: { 'X-Pos-Terminal-Credential': credential },
     cache: 'no-store', signal: AbortSignal.timeout(5000),
   });

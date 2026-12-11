@@ -34,20 +34,22 @@ export function resolveAppAsset(webRoot: string, candidate: string): string {
   return resolvedAsset;
 }
 
-export function toBackendUrl(candidate: string, backendOrigin: string): string | undefined {
+export function toBackendUrl(candidate: string, backendOrigin: string, companyCode?:string): string | undefined {
   const url = new URL(candidate);
   if (url.protocol !== 'app:' || url.hostname !== 'bundle' || !url.pathname.startsWith('/api/')) {
     return undefined;
   }
 
-  return new URL(`${url.pathname}${url.search}`, backendOrigin).toString();
+  if(companyCode!==undefined&&!/^[A-Z0-9][A-Z0-9-]{0,38}[A-Z0-9]$/.test(companyCode))throw Error('POS_COMPANY_CODE_INVALID');
+  const pathname=companyCode ? '/tenants/'+companyCode+(url.pathname==='/api/health'?'/api/health/ready':url.pathname) : url.pathname;
+  return new URL(pathname+url.search, backendOrigin).toString();
 }
 
 export function toBackendRequest(
   request: Request,
-  options: { readonly backendOrigin: string; readonly terminalCredential?: string },
+  options: { readonly backendOrigin: string; readonly terminalCredential?: string;readonly companyCode?:string },
 ): Request {
-  const backendUrl = toBackendUrl(request.url, options.backendOrigin);
+  const backendUrl = toBackendUrl(request.url, options.backendOrigin, options.companyCode);
   if (!backendUrl) throw new Error('Invalid backend request');
 
   const forwarded = new Request(backendUrl, request);

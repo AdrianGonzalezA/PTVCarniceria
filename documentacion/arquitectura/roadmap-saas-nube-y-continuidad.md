@@ -2,7 +2,7 @@
 
 **Fecha:** 10/12/2026. **Rama:** feature/ArquitecturaNubeSASS.
 
-**Estado:** plan de evolución con primer laboratorio online Torito desplegado el 10/12. API compartida, Superadmin, base por empresa y micrositios verificados con Torito/PILOTO. Instalador y continuidad offline pendientes; sin certificación productiva.
+**Estado:** plan de evolución con primer laboratorio online Torito desplegado el 10/12. API compartida, Superadmin, base por empresa y micrositios verificados con Torito/PILOTO. Instalador Windows y activación disponibles desde el 11/12; continuidad offline pendiente; sin certificación productiva.
 
 **Continuidad elegida:** cajas independientes durante el corte, sincronización posterior y eventos de conciliación.
 
@@ -479,3 +479,10 @@ El usuario autorizó bases independientes para nuevas empresas dentro del mismo 
 Desplegados API, portal y worker con roles y recursos separados. PILOTO es el segundo tenant real, con base propia; su administrador creó dos sucursales y una caja por sucursal. Probados aislamiento de sesiones/credenciales/CONNECT, alta concurrente, reintento tras interrupción, rechazo de adopción de objetos y conservación de contraseña/estructura. 276 tests C# y 366 web aprobados. Nueva empresa sin integraciones heredadas ni ventas de validación. Main se mantiene en 6693dfd.
 
 Este incremento completa alta de tenants, portal y prueba entre dos bases. P1 continúa parcial: control aún comparte físicamente la base de Torito; faltan separación de control, réplicas/coordinación, restauración ensayada, instalador y journal offline. No cambia la evaluación productiva ni los parámetros pendientes del PO. Detalle: [Superadmin y micrositios](superadmin-saas-y-micrositios.md).
+
+
+## Actualización 11/12/2026: cliente e instalador SaaS
+
+Cliente con empresa fija para todas las rutas, asistente posterior a instalación, código de activación de un uso/vencimiento y recuperación cifrada disponibles. Entregado EXE completo Windows x64 por usuario; incluye Electron/web/periféricos y no requiere runtime de desarrollo en la caja. Administrador de empresa emite el código para una caja cerrada; login y permisos siguen separados. Esquema aditivo exclusivo SaaS, sin migrar la base local de demo.
+
+Instalación/desinstalación y módulos nativos comprobados en la PC de desarrollo; activación real, DPAPI, respuesta perdida/reinicio y login/periféricos contra PILOTO verificados sin ventanas. 282 tests C#, 161 nativos, 368 web y revisión independiente. Prueba visual y otra PC física pendientes del usuario. Actualizaciones automáticas, firma comercial, offline, dominios propios, control físicamente separado, réplicas y soporte remoto siguen pendientes; P2 de instalador queda parcial, no se declara completado el roadmap. Ver [procedimiento y evidencia](../despliegue/pos-saas-instalador-activacion.md).

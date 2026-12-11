@@ -2,7 +2,7 @@
 
 Revisión: **09/12/2026** · demo prevista: **viernes 11/12/2026** · proyecto: `C:\Proyectos\Carnicerias` · rama revisada: `feature/ui-v2`, base `0a73a73` más cambios locales previos. Esta instalación es de laboratorio y contiene datos ficticios.
 
-**Actualización SaaS del 10/12/2026:** roadmap, Torito online, directorio y enrutamiento de API por tenant en feature/ArquitecturaNubeSASS. Superadmin, provisión con base independiente y micrositios por empresa implementados y verificados con Torito/PILOTO; offline e instalador pendientes. La arquitectura operativa y la demo de main mantienen su alcance actual.
+**Actualización SaaS del 10/12/2026:** roadmap, Torito online, directorio y enrutamiento de API por tenant en feature/ArquitecturaNubeSASS. Superadmin, provisión con base independiente y micrositios por empresa implementados y verificados con Torito/PILOTO; instalador Windows con activación disponible desde el 11/12; offline pendiente. La arquitectura operativa y la demo de main mantienen su alcance actual.
 
 ## Por dónde empezar
 
@@ -28,6 +28,7 @@ Revisión: **09/12/2026** · demo prevista: **viernes 11/12/2026** · proyecto: 
 | Probar Torito SaaS y revisar acceso, despliegue y evidencia | [Laboratorio Linux](../deploy/cloud-dev/README.md) |
 | Revisar el directorio y enrutamiento SaaS implementados | [Directorio](../tasks/saas-directorio-tenants-todo.md) y [rutas/aislamiento R1](../tasks/saas-enrutamiento-todo.md) |
 | Crear empresas SaaS y administrar su micrositio | [Superadmin y micrositios](arquitectura/superadmin-saas-y-micrositios.md) |
+| Instalar una caja nueva y conectarla al SaaS | [Instalador y activación](despliegue/pos-saas-instalador-activacion.md) |
 | Registrar trabajo por petición | [Registro de tiempo](desarrollo/registro-tiempo.md) |
 | Saber qué se revisó en diciembre | [Revisión documental](desarrollo/revision-documental-2026-12-07.md) |
 

@@ -1,6 +1,6 @@
 # Laboratorio SaaS — empresas y micrositios
 
-Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa y micrositios operativos. No es una versión productiva.
+Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa, micrositios e instalador Windows con activación operativos. No es una versión productiva.
 
 ## Estado disponible para probar
 
@@ -225,3 +225,14 @@ verify reconoce la validación inicial persistida y comprueba health; las prueba
 Respaldos finales: backups/torito-20261210T174535Z.dump, backups/piloto-20261210T174535Z.dump y backups/saas-keys-20261210T174535Z.tar.gz, archivos privados con TOC verificado. Restauración real, automatización, roles globales y copia externa requieren un procedimiento ensayado; no se afirma recuperabilidad productiva.
 
 Contrato detallado y límites: [Superadmin y micrositios](../../documentacion/arquitectura/superadmin-saas-y-micrositios.md). Main/origin/main se conservan en 6693dfd para la demo; estas capacidades pertenecen a la feature.
+
+
+## Cliente e instalador — actualización vigente 11/12/2026
+
+Instalador completo Windows x64 0.2.0 disponible. Inicia configuración del servidor y canje de código de activación por caja. Administrador emite desde Organización del micrositio; no pide guardar credenciales técnicas al crear una caja SaaS. Esquema aditivo terminal_activations en ambas bases y en altas nuevas, con barrido previo y posterior al reemplazo del worker. Main y sus servicios de demo se conservan.
+
+Release Linux actual: carnicerias/saas-api:5feb0532d416 y Bootstrap del mismo tag. Archivo release-20261211-04.tar.gz, SHA-256 5feb0532d4160f3af3c8393df237d038084c99bb648e1a9ceab522da7a892c3b. Esquema EF no cambió; no se migró Windows. 282 tests C#, 161 nativos y 368 web; ESLint/builds y revisión independiente sin bloqueantes. Instalación/desinstalación silenciosas, módulos del runtime, Electron/DPAPI con respuesta perdida y reinicio, sesiones/contexto/periféricos verificados. HTTP/SQL probó expiración, consumo único/reintento, rechazo entre empresas y concurrencia con rotación/apertura/login. Caja Instalador adicional en PILOTO, usuario de alcance sucursal de prueba inactivo; cero ventas/emisiones, apertura de prueba cerrada con saldo cero.
+
+Regresión Torito mantiene scopes/cookies/catálogo/fiscal; 17 contenedores ajenos sin cambios. Respaldos posteriores: torito-20261211T114813Z.dump, piloto-20261211T114813Z.dump y saas-keys-20261211T114813Z.tar.gz en backups, TOC verificado. Restauración/automatización/copia externa pendientes.
+
+El paquete Windows está en .local-backups/clouddev/installer-20261211-03/Carnicerias-POS-SaaS-0.2.0-Setup.exe, SHA-256 fb8658c396e6f9155eba3f3578c7dbb6622e9d3ee30ab269459f2c06fb32af00; no contiene credenciales. Paquete de laboratorio sin firma comercial, con huella pública precargada para este servidor. Guía, comandos y límites: [instalador y activación](../../documentacion/despliegue/pos-saas-instalador-activacion.md). Offline, actualizaciones automáticas y aceptación en otra PC física siguen pendientes.

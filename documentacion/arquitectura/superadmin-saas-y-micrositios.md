@@ -47,3 +47,8 @@ El worker tiene healthcheck con heartbeat y acceso real a la cola/permisos. Un l
 Ver [operación y accesos privados](../../deploy/cloud-dev/README.md), [checklist](../../tasks/saas-superadmin-todo.md) y [roadmap completo](roadmap-saas-nube-y-continuidad.md).
 
 Referencias técnicas: [PostgreSQL CREATE DATABASE](https://www.postgresql.org/docs/18/sql-createdatabase.html), [atributos de roles](https://www.postgresql.org/docs/18/role-attributes.html), [bloqueos](https://www.postgresql.org/docs/18/explicit-locking.html), [interceptores Angular](https://angular.dev/guide/http/interceptors).
+
+
+## Actualización 11/12: provisión del cliente
+
+Ya existe instalador Windows completo y activación desde Organización para cualquier empresa SaaS. Reemplaza el pendiente de instalador básico indicado en el corte anterior; actualización automática y offline permanecen pendientes. Ver [guía de instalación](../despliegue/pos-saas-instalador-activacion.md).

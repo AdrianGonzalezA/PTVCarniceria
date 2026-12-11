@@ -1,3 +1,4 @@
+import { FiscalInboxClient } from '../../core/sales/fiscal-inbox-client';
 import '@angular/compiler';
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClient } from '@angular/common/http';
@@ -61,6 +62,7 @@ describe('PosPage', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
+        { provide: FiscalInboxClient, useValue: { list: () => of({ pendingCount: 0, totalItems: 0, page: 1, pageSize: 30, items: [] }) } },
         {
           provide: CashWithdrawalClient,
           useValue: { current: () => of([]), request: () => NEVER },
@@ -1032,10 +1034,28 @@ describe('PosPage', () => {
     expect(new Set(operations.map((item) => item.id)).size).toBe(2);
   });
 
+  it('does not print an ARCA response arriving after leaving the POS', async () => {
+    const issued = new Subject<AuthorizedFiscalDocument>();
+    TestBed.configureTestingModule({providers:[{provide:FiscalDocumentClient,useValue:{issue:()=>issued}}]});
+    const fixture=await checkoutWithGateways(null);
+    const instance=fixture.componentInstance as unknown as {
+      confirmedSale:{set(value:unknown):void};
+      issueFiscalDocument(sale:unknown):void;
+      printSerialReceipt(sale:unknown):void;
+    };
+    const sale={id:'previous-sale',documentType:'electronicInvoice'};
+    instance.confirmedSale.set(sale);
+    const print=vi.spyOn(instance,'printSerialReceipt').mockImplementation(()=>undefined);
+    instance.issueFiscalDocument(sale);fixture.destroy();
+    issued.next({status:'Authorized'} as AuthorizedFiscalDocument);
+    expect(print).not.toHaveBeenCalled();
+  });
+
   it('shows invoice recipient separately from the account holder after confirmation', async () => {
     const fixture = await checkoutWithGateways(null);
     const instance = fixture.componentInstance as unknown as {
       confirmedSale: { set(value: unknown): void };
+      fiscalBusy: { set(value: boolean): void };
     };
     instance.confirmedSale.set({
       id: 'sale-id', total: 2500, changeAmount: 0,
@@ -1050,6 +1070,11 @@ describe('PosPage', () => {
     expect(receipt.textContent).toContain('Receptor del comprobante: Juan');
     expect(receipt.textContent).toContain('Titular de cuenta corriente: Pedro (P001)');
     expect(receipt.textContent).not.toContain('Cliente: Pedro');
+    instance.fiscalBusy.set(true);fixture.detectChanges();
+    const nextSale = receipt.querySelector('.finish-button') as HTMLButtonElement;
+    expect(nextSale.disabled).toBe(false);
+    nextSale.click();fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sale-receipt')).toBeNull();
   });
 
   it('allows invoicing Juan while charging a different customer account', async () => {

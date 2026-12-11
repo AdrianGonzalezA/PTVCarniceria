@@ -28,6 +28,7 @@ public static class FiscalDocumentEndpoints
             .RequireOperationalContext();
         endpoints.MapPost("/api/sales/{saleId:guid}/fiscal-document", IssueAsync)
             .RequireOperationalContext();
+        endpoints.MapFiscalInboxEndpoints();
         return endpoints;
     }
 

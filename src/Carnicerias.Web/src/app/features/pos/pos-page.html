@@ -18,6 +18,9 @@
           Retirar dinero
         </button>
       }
+      @if (session()?.context && terminal()) {
+        <app-fiscal-inbox [refreshToken]="(confirmedSale()?.id ?? '') + ':' + fiscalBusy()" />
+      }
       <button
         class="menu-trigger"
         type="button"
@@ -1824,7 +1827,7 @@
           } @else {
             <p class="checkout-context" role="status">
               Comprobante pendiente de emisión. {{ fiscalBusy() ? 'Consultando ARCA…' : '' }} La
-              venta y el cobro están registrados; todavía no hay CAE confirmado.
+              venta y el cobro están registrados; todavía no hay CAE confirmado. Podés seguir vendiendo y revisarlo después desde la campanita.
             </p>
           }
           @if (fiscalError(); as error) {
@@ -1927,9 +1930,9 @@
             class="finish-button"
             type="button"
             [disabled]="
-              receiptPreviewBusy() || receiptPdfBusy() || serialPrintBusy() || fiscalBusy()
+              receiptPreviewBusy() || receiptPdfBusy() || serialPrintBusy()
             "
-            (click)="confirmedSale.set(null)"
+            (click)="continueSelling()"
           >
             Nueva venta
           </button>

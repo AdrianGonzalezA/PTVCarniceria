@@ -1,38 +1,35 @@
-# Clientes demo de La Rústica
+# Clientes de demo de La Rústica
 
-Carga: 07/12/2026. Veinte fichas ficticias para practicar búsqueda y selección fiscal; no provienen del padrón ni acreditan situaciones fiscales reales. Los CUIT tienen dígito verificador para pasar la validación local; no se consultaron ni validaron en ARCA. Los consumidores finales usan DNI ficticio. Contactos y domicilios también son ficticios; correo en example.invalid y teléfono de prueba.
+Actualizado: 11/12/2026. Se reemplazaron las quince fichas con CUIT ficticio por razones sociales, CUIT, domicilio y condición fiscal consultados en el padrón A5 de ARCA producción. La facturación sigue en homologación. No se emitieron facturas para certificar CAE de cada receptor. La consulta al padrón de homologación no estuvo disponible: la validación en producción no garantiza por sí sola una autorización en homologación.
 
-Cinco clientes por condición: consumidor final, responsable inscripto, monotributista y exento. Todos activos, con cuenta corriente deshabilitada. No se cargan deudas, saldos ni movimientos.
+Buscar **DEMO**, **ARCOR**, **COTO** o **UNIVERSIDAD** en Comprobantes. No hace falta reiniciar la caja: realizar una nueva búsqueda. El sufijo DEMO distingue estas fichas. Los contactos example.invalid y teléfonos de prueba se conservan y no sirven para enviar comprobantes reales.
 
-## Buscar en la caja
+Quedan 20 fichas: cinco consumidores finales ficticios con DNI de prueba, diez responsables inscriptos y cinco exentos verificados. Las cinco fichas monotributistas ficticias se reconvirtieron a responsables inscriptos con códigos DEMO-RI-06 a DEMO-RI-10, conservando sus identificadores internos. No se asignaron condiciones monotributistas inventadas a CUIT reales. Para probar monotributo queda pendiente incorporar un receptor verificable. Los DNI CF no están validados en padrón; usar datos reales cuando la operación requiera identificación.
 
-En Comprobantes, buscar **DEMO** para ver el grupo, o **Ana**, **Algarrobo**, **Pablo**, **Horizonte** para probar nombres. También admiten código, documento, correo y teléfono. No hace falta reiniciar la caja; escribir una nueva búsqueda para consultar las fichas.
-
-| Código | Nombre de prueba | Condición fiscal | Documento |
+| Código | Receptor de prueba | Condición | CUIT |
 |---|---|---|---|
-| DEMO-CF-01 | Ana María Fernández (DEMO) | Consumidor final | DNI 90001001 |
-| DEMO-CF-02 | José Luis Pérez (DEMO) | Consumidor final | DNI 90001002 |
-| DEMO-CF-03 | Lucía Gómez (DEMO) | Consumidor final | DNI 90001003 |
-| DEMO-CF-04 | Martín López (DEMO) | Consumidor final | DNI 90001004 |
-| DEMO-CF-05 | Carolina Díaz (DEMO) | Consumidor final | DNI 90001005 |
-| DEMO-RI-01 | Distribuidora El Algarrobo S.R.L. (DEMO) | Responsable inscripto | CUIT 30999900069 |
-| DEMO-RI-02 | Restaurante Los Aromos S.A. (DEMO) | Responsable inscripto | CUIT 30999900077 |
-| DEMO-RI-03 | Comercial Sierra Clara S.R.L. (DEMO) | Responsable inscripto | CUIT 30999900085 |
-| DEMO-RI-04 | Servicios Río Verde S.A. (DEMO) | Responsable inscripto | CUIT 30999900093 |
-| DEMO-RI-05 | Alimentos La Cañada S.R.L. (DEMO) | Responsable inscripto | CUIT 30999900107 |
-| DEMO-MONO-01 | Mariana Suárez (DEMO) | Monotributista | CUIT 20999900119 |
-| DEMO-MONO-02 | Pablo Méndez (DEMO) | Monotributista | CUIT 20999900128 |
-| DEMO-MONO-03 | Valentina Rojas (DEMO) | Monotributista | CUIT 20999900136 |
-| DEMO-MONO-04 | Diego Acosta (DEMO) | Monotributista | CUIT 20999900144 |
-| DEMO-MONO-05 | Sofía Molina (DEMO) | Monotributista | CUIT 20999900152 |
-| DEMO-EXE-01 | Asociación Civil Manos Unidas (DEMO) | Exento | CUIT 30999900166 |
-| DEMO-EXE-02 | Fundación Puente del Sur (DEMO) | Exento | CUIT 30999900174 |
-| DEMO-EXE-03 | Biblioteca Popular Horizonte (DEMO) | Exento | CUIT 30999900182 |
-| DEMO-EXE-04 | Cooperadora Escolar Los Lapachos (DEMO) | Exento | CUIT 30999900190 |
-| DEMO-EXE-05 | Club Social El Encuentro (DEMO) | Exento | CUIT 30999900204 |
+| DEMO-RI-01 | ARCOR S A I C (DEMO) | Responsable inscripto | 30502793175 |
+| DEMO-RI-02 | MERCADOLIBRE S.R.L. (DEMO) | Responsable inscripto | 30703088534 |
+| DEMO-RI-03 | TELECOM ARGENTINA SOCIEDAD ANONIMA (DEMO) | Responsable inscripto | 30639453738 |
+| DEMO-RI-04 | INC S. A. (DEMO) | Responsable inscripto | 30687310434 |
+| DEMO-RI-05 | YPF S. A. (DEMO) | Responsable inscripto | 30546689979 |
+| DEMO-RI-06 | COTO CENTRO INTEGRAL DE COMERCIALIZACION SOCIEDAD ANONIMA (DEMO) | Responsable inscripto | 30548083156 |
+| DEMO-RI-07 | CENCOSUD S A (DEMO) | Responsable inscripto | 30590360763 |
+| DEMO-RI-08 | DIA ARGENTINA S A (DEMO) | Responsable inscripto | 30685849751 |
+| DEMO-RI-09 | BANCO BBVA ARGENTINA S. A. (DEMO) | Responsable inscripto | 30500003193 |
+| DEMO-RI-10 | BANCO DE LA NACION ARGENTINA (DEMO) | Responsable inscripto | 30500010912 |
+| DEMO-EXE-01 | UNIVERSIDAD NACIONAL DE CORDOBA (DEMO) | Exento | 30546670623 |
+| DEMO-EXE-02 | UNIVERSIDAD DE BUENOS AIRES (DEMO) | Exento | 30546666561 |
+| DEMO-EXE-03 | UNIVERSIDAD NACIONAL DE LA PLATA (DEMO) | Exento | 30546666707 |
+| DEMO-EXE-04 | UNIVERSIDAD TECNOLOGICA NACIONAL (DEMO) | Exento | 30546671166 |
+| DEMO-EXE-05 | FUNDACION DE LA UNIVERSIDAD NACIONAL DE ROSARIO (DEMO) | Exento | 30652190053 |
 
-## Carga y conservación
+## Aplicación y conservación
 
-Datos reproducibles en [manifiesto](../../tools/data/rustica-demo-customers-20261207.json) y [SQL](../../tools/sql/20261207_lab_rustica_demo_customers.sql). El script solo admite carnicerias_test_visual y la empresa de La Rústica; es transaccional y no sobrescribe códigos o documentos en conflicto. Al repetirlo usa los mismos identificadores y no duplica fichas. Verifica las fichas previas dentro de la transacción.
+[Manifiesto vigente](../../tools/data/rustica-demo-customers-verified-20261211.json) y [actualización SQL](../../tools/sql/20261211_lab_rustica_verified_demo_customers.sql). Sólo admite carnicerias_test_visual, los quince identificadores originales y la empresa de La Rústica. Valida identidad anterior o nueva y detecta conflictos. Aplicado y repetido: quince fichas coinciden con el manifiesto; segunda ejecución sin cambios. Se conservaron otras fichas, contactos, actividad y permisos de crédito. No se tocaron ventas, pagos ni saldos. Respaldo previo local: .local-backups/demo-20261211/customers-before-verified-cuits.json.
 
-Resultado aplicado: 20 altas, cinco por condición. Se conservaron las seis fichas previas de la base. Respaldo verificado de 1192532 bytes, SHA-256 `7bb26376dc9b52c6e7705abb8f4913ac1fe57ba9cad77da9c32eb471a2a3ceea`; evidencia local en .local-backups/demo-customers-verification-20261207.json. No se consultó ARCA, no se emitieron comprobantes ni se inspeccionaron ventanas.
+La carga del 07/12 ([manifiesto histórico](../../tools/data/rustica-demo-customers-20261207.json), [SQL histórico](../../tools/sql/20261207_lab_rustica_demo_customers.sql)) contiene CUIT inventados: queda como antecedente y no debe reaplicarse sobre esta actualización.
+
+Fuentes públicas de identificación: [COTO](https://www.coto.com.ar/institucional/index.asp), [DIA](https://diaonline.supermercadosdia.com.ar/terminos-y-condiciones), [Cencosud](https://www.jumbomas.com.ar/reglamento-general-de-programas-de-fidelidad-cencosud-sa), [UBA](https://portalpagos.uba.ar/sponsors), [UNLP](https://unlp.edu.ar/wp-content/uploads/2025/12/Ficha_de_convocatoria_TSI_182-2025.pdf). Condición fiscal y domicilio se tomaron de las consultas A5 autenticadas, no de suposiciones por nombre.
+
+El rechazo 10015 de Manos Unidas quedó excluido de la campanita mediante el identificador de esa venta en la configuración local de notificaciones. La venta y su rechazo permanecen en el historial; cambiar la ficha del cliente sólo afecta selecciones futuras.

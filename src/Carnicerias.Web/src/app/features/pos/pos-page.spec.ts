@@ -1032,6 +1032,26 @@ describe('PosPage', () => {
     expect(new Set(operations.map((item) => item.id)).size).toBe(2);
   });
 
+  it('shows invoice recipient separately from the account holder after confirmation', async () => {
+    const fixture = await checkoutWithGateways(null);
+    const instance = fixture.componentInstance as unknown as {
+      confirmedSale: { set(value: unknown): void };
+    };
+    instance.confirmedSale.set({
+      id: 'sale-id', total: 2500, changeAmount: 0,
+      confirmedAtUtc: '2026-12-11T13:29:16Z',
+      customerId: 'pedro', customerCode: 'P001', customerName: 'Pedro',
+      accountChargeAmount: 2500, creditAppliedAmount: 0,
+      documentType: 'electronicInvoice', recipientTaxStatus: 'registered',
+      recipientName: 'Juan', fiscalCustomerId: 'juan', lines: [], payments: [],
+    });
+    fixture.detectChanges();
+    const receipt = fixture.nativeElement.querySelector('.sale-receipt') as HTMLElement;
+    expect(receipt.textContent).toContain('Receptor del comprobante: Juan');
+    expect(receipt.textContent).toContain('Titular de cuenta corriente: Pedro (P001)');
+    expect(receipt.textContent).not.toContain('Cliente: Pedro');
+  });
+
   it('allows invoicing Juan while charging a different customer account', async () => {
     const fixture = await checkoutWithGateways(null, false, [], 2500, undefined, false, true, true);
     const instance = fixture.componentInstance as unknown as {

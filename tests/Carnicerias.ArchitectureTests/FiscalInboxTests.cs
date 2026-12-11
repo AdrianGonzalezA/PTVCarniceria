@@ -22,4 +22,15 @@ public sealed class FiscalInboxTests
             Sale(company,branch,cashier,Guid.NewGuid()) }.AsQueryable();
         Assert.Equal(own.Id, Assert.Single(FiscalInboxEndpoints.ForScope(rows, company, branch, cashier, terminal)).Id);
     }
+    [Fact]
+    public void HidesOnlyTheSelectedHistoricalSalesAndKeepsNewSalesVisible()
+    {
+        var company=Guid.NewGuid();var branch=Guid.NewGuid();var cashier=Guid.NewGuid();var terminal=Guid.NewGuid();
+        ConfirmedSale Sale()=>new(company,branch,cashier,Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),100m,new string('a',64),DateTimeOffset.UtcNow,posTerminalId:terminal);
+        var old=Sale();var fresh=Sale();var rows=new[]{old,fresh}.AsQueryable();
+        var visible=FiscalInboxEndpoints.ForNotifications(rows,[old.Id]);
+        Assert.Equal(fresh.Id,Assert.Single(visible).Id);
+        Assert.Equal(2,FiscalInboxEndpoints.ForNotifications(rows,[]).Count());
+    }
+
 }

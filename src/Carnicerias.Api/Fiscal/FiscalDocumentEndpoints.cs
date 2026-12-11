@@ -137,7 +137,7 @@ public static class FiscalDocumentEndpoints
             try
             {
                 request = FiscalRequestBuilder.Build(sale, settings.PointOfSale,
-                last + 1, ArgentinaToday(timeProvider));
+                last + 1, ArgentinaToday(timeProvider), settings.IssuerCuit);
             }
             catch (FiscalSaleNotReadyException exception)
             { return Error(409, exception.Code); }

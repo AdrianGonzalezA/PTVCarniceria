@@ -54,6 +54,7 @@ if (tenantRouting is null && cloudTenant is { IntegrationsEnabled: false })
     builder.Services.AddTransient<CloudDisabledIntegrationHandler>();
     builder.Services.ConfigureHttpClientDefaults(client => client.AddHttpMessageHandler<CloudDisabledIntegrationHandler>());
 }
+builder.Configuration.AddJsonFile("appsettings.Notifications.Local.json", optional: true, reloadOnChange: true);
 if (builder.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 {
     // The tunnel is a separate process; Windows EventLog is not writable by the dev account.

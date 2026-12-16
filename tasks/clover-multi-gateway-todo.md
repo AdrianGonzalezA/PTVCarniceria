@@ -106,3 +106,8 @@
 
 - [ ] Se cumplen los cinco criterios de `SPEC-multiple-payment-gateways.md`; migraciones y código conservados; solo `carnicerias_test_visual` usada. Documentar explícitamente integración PostgreSQL no ejecutada si la suite necesita otra base.
 - [ ] Con cuenta/app/Dev Kit disponibles, ejecutar cobro sandbox aprobado y rechazado; contrastar estado Clover–POS–venta. Sin Dev Kit, dejar esta prueba **pendiente**, nunca reemplazarla por una aprobación simulada presentada como real.
+
+
+## Reanudación con Flex4 físico — 16/12/2026
+
+Usuario confirma terminal de cobro de Windows, modo desarrollador y puesto sandbox; cree que es el comercio anterior. Muestra Ventas1.0-546; Cloud Pay Display instalado/iniciado todavía por confirmar. Sin dispositivo ADB detectado, sin necesidad de USB para Cloud. SaaS tiene bloqueo adicional de callback global: resolver aislamiento antes de habilitarlo. No hay pagos ni prueba física completada. [Puesta en marcha y aceptación](../documentacion/despliegue/clover-flex-4-sandbox.md).

@@ -1,5 +1,15 @@
 # Clover Flex 4 — puesta en marcha sandbox
 
+## Estado vigente — 16/12/2026, ingreso Linux y OAuth confirmados
+
+El host https://clover-sandbox.rinformaticos.com.ar está activo en el Nginx existente del Linux. Certificado válido hasta16/03/2027; emisión DNS-01 y renovación simulada con recarga verificadas. Servicio programado corregido para Certbot Snap retirando PrivateTmp/NoNewPrivileges exclusivamente de esta unidad: Result=success, ExecMainStatus=0; timer activo. No se modificaron sitios ni certificados ajenos. El operador ejecutó las acciones sudo; SSH usuario funciona, root con la llave existente fue rechazado por el servidor.
+
+Origen canónico SaaS cambiado al nuevo dominio y reiniciada sólo la API existente, conservando identidad del contenedor; TORITO/PILOTO ready. Sondeo externo TLS válido: status200, callback inválido400, APIs/tenant inexistente404. Linux no alcanza su propio ingreso WAN: comprobación local con SNI y --resolve, sin desactivar TLS. Primer intento con Compose no reconocido no sustituyó la API; se restauró origen y se aplicó después mediante reinicio controlado.
+
+Usuario completó OAuth y reportó Clover conectado; API confirmó vinculación e inventario de un dispositivo Clover_C406. No equivale todavía a aceptación de pagos. Cloud Pay Display iniciado; usuario recuperó Wi-Fi saliendo por las cuatro esquinas y autorizó continuar. Preparado diagnóstico SDK4.1.2 aislado, sin cambios en dependencias POS/main: sólo conexión, comprobación de comercio, mensaje y regreso a bienvenida, sin cobros. Cinco pruebas del núcleo aprobadas. La prueba física sigue pendiente de resultado; cobro durable/conciliación siguen en backlog. Alternate Launch Path esperado: /tenants/TORITO/clover/launch.
+
+Las secciones siguientes conservan la secuencia histórica: sus estados pendientes anteriores quedan sustituidos por este estado vigente. No versionar enlaces OAuth de un uso, tokens ni secretos.
+
 16/12/2026. Trabajo en feature/ArquitecturaNubeSASS. Usuario dispone del Flex4, modo desarrollador y asociación sandbox. Alcance confirmado: **terminal de cobro de una caja Windows**; ejecutar RI POS completo en Android queda para otra etapa.
 
 ## Estado comprobado
@@ -74,3 +84,18 @@ Bloqueo confirmado al retomar: Clover devuelve el error de redirect rechazado pa
 Próximo paso: revisar en la app Clover App Settings/Web Configuration el Site URL/redirect admitido y contrastar su host exacto con la URL canónica. Preparar el cambio concreto antes de aplicarlo; no quitar el aislamiento de empresa ni sustituirlo por un callback arbitrario. Después generar un enlace OAuth nuevo (el anterior venció), autorizar y consultar inventario/DeviceID. Quedan pendientes conexión/mensaje real al Flex y desarrollo/aceptación del cobro recuperable. No iniciar pagos al reanudar sin terminar esas verificaciones.
 
 Usuario informa acceso al dominio rinformaticos para crear un host nuevo si resulta necesario. Opción a evaluar al retomar: clover-sandbox.rinformaticos.com.ar. No se creó DNS, certificado ni túnel. El host actual ya respondía; primero contrastar Site URL de Clover, porque cambiar DNS por sí solo no resuelve la discrepancia de redirect. Mantener pausa hasta que el usuario retome.
+
+
+## Migración del ingreso al Nginx existente — 16/12/2026
+
+Usuario solicita abandonar el túnel de la PC, confirma sólo443 público y crea A clover-sandbox.rinformaticos.com.ar →186.123.165.118 (DNS observado). Nginx host1.18 activo con tres sitios existentes; nueva configuración separada para el mismo servicio. Localizado helper cPanel/SitiosHispanos protegido y patrón de adapter de otro proyecto, sin leer/copiar sus credenciales ni modificarlos. Configuración y scripts propios preparados, no activados por el agente porque sudo requiere contraseña. [Activación, pruebas y renovación](../../deploy/cloud-dev/nginx/README.md).
+
+Verificación real con Nginx temporal loopback: status/callback/rutas/métodos, TLS estricto y fallo al usar CA incorrecta;3unitarias scope DNS y sintaxis Bash/Python correctas. No equivale a certificado público emitido ni a activación/renovación probadas. API sigue usando origen anterior hasta validar el nuevo ingreso. Pendientes: ejecución sudo, Certbot DNS-01/dry-run, acceso externo, cambio de origen SaaS/Site URL de app, OAuth nuevo y luego DeviceID/conexión/cobro. Main se conserva.
+
+### Prueba física completada — 16/12/2026
+
+Diagnóstico ejecutado desde Linux con SDK oficial4.1.2: status=ready, connected=true, ready=true, messageSent=true, payments=false; POST y OPTIONS oficiales devolvieron200. Usuario confirmó se recibió. Se envió únicamente RI POS - Prueba de conexión sin cobro y se volvió a bienvenida; no venta, autorización, cancelación ni devolución financiera. Comercio de onDeviceReady contrastado antes del mensaje y conexión sin forceConnect. Contenedor temporal rootless/read-only eliminado al terminar. Token temporal privado eliminado del servidor y archivos auxiliares retirados del API; no exportado a Windows/Angular ni versionado. El API sigue con sus credenciales cifradas.
+
+La copia inicial al tmpfs del API con docker cp no fue admitida; se utilizó entrada estándar dentro del contenedor, conservando readonly/noexec y sin reiniciar ni modificar el servicio. Primer helper .NET ajustado para validación específica y ejecución sólo Linux antes de publicar.
+
+Pendiente: asignación persistida del dispositivo a caja, intención durable, envío/consulta/cancelación/verificación financiera y UI POS. La comunicación física aprobada no habilita todavía Clover como medio integrado.

@@ -115,3 +115,9 @@ Usuario confirma terminal de cobro de Windows, modo desarrollador y puesto sandb
 16/12, segundo avance: Cloud Pay Display iniciado según bienvenida reportada por usuario. Torito sin credenciales Clover según lectura SQL. Preparado retorno OAuth SaaS por empresa en fuente, cerrado por defecto hasta configurar origen público canónico;320C# correctas. No desplegado, sin cobros ni vinculación real nueva. MerchantID y Remote Application ID pendientes del usuario.
 
 16/12, retorno desplegado: API/Bootstrapf470414e9b58, relay público de laboratorio activo, App Secret cifrado en Torito y nueva autorización pendiente del usuario. Identificadores coinciden con La Rústica local; tokens locales no trasladados. 320C#,3relay y smoke público400/404/404 correctos. Corregidos límite rígido de dos cajas y registro faltante del callback SaaS. No hay cobro Clover habilitado, DeviceID aún por consultar tras OAuth. Ver guía de puesta en marcha para límites y evidencia.
+
+16/12, ingreso Linux: DNS clover-sandbox.rinformaticos.com.ar creado, sólo443. Preparados host para el Nginx existente, adaptador DNS-01 cPanel con scope único, activación y timer de renovación propios; pruebas Nginx real aislado y3unitarias correctas. Activación privilegiada y emisión aún pendientes del operador (sudo solicita contraseña), no declaración de OAuth/cobro listo. [Procedimiento](../deploy/cloud-dev/nginx/README.md).
+
+16/12, ingreso y OAuth confirmados: host Linux activo, emisión/renovación DNS-01 y servicio Snap correctos (Result=success/ExecMainStatus=0), origen SaaS actualizado y OAuth conectado con inventario. Núcleo de prueba sin cobro con5pruebas correctas; conexión/mensaje físico y flujo financiero aún pendientes. Main preservada.
+
+16/12, prueba física de comunicación APROBADA: ready y mensaje sin cobro desde Linux, confirmados por usuario. Sin forceConnect, comercio validado, token temporal eliminado. Quedan asignación por caja y aceptación financiera completa.

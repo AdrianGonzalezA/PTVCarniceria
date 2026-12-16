@@ -255,3 +255,10 @@ Estado vigente: API y Bootstrap00aa31bcc4a8, release-20261216-02.tar.gz, SHA-256
 Respaldos previos de ambas bases y claves sufijo20261216T132435Z; TOC comprobado, restauración pendiente. Verificación final: Torito/PILOTO ready, micrositios/iconos correctos, API/worker healthy y17contenedores ajenos iguales. Prueba aprobada creó dos ventas ficticias en una caja exclusiva de Torito; efectivo/stock una vez, apertura cerrada y cajero inactivo. Sin llamadas a proveedores. Evidencia: offline-before-20261216.json, offline-preflight-20261216.json, offline-sales-verification-20261216.json y offline-final-verification-20261216.json.
 
 298C#,178nativas,387web aprobadas. Prueba Electron/DPAPI sin ventanas con caída simulada por cliente, reinicio y acuse perdido. Límites, incidencia corregida del harness y pendientes en [continuidad](../../documentacion/producto/continuidad-offline-saas.md). Scripts mutables verify-offline-sales.py requieren autorización específica; no ejecutar prepare/finish contra datos reales ni repetir sobre la prueba ya finalizada. No mostrar ni versionar sus archivos privados de credenciales.
+
+
+## Clover físico — corte posterior 16/12/2026
+
+API y Bootstrap actuales f470414e9b58, release-20261216-05.tar.gz, SHA-256 f470414e9b584d5544e7e543fe9e9839813b53bb09798747016f97bf2c2f6fa5. Cliente Windows distribuido sigue0.3.0. Origen OAuth Clover configurado para callback canónico de Torito y relay temporal local por el túnel existente; no se publica la API de negocio. App Secret guardado cifrado, autorización nueva pendiente del usuario; no se reutilizaron tokens Windows ni se iniciaron pagos.
+
+Respaldo previo dos bases/claves195245Z con TOC; API/worker healthy y17contenedores ajenos iguales. 320C#,3pruebas relay y smoke HTTPS público correctos. Recuperados bloqueos por conteo rígido de cajas y handler SaaS faltante. No confundir esta puesta en marcha OAuth con cobro Clover finalizado. [Guía y evidencia](../../documentacion/despliegue/clover-flex-4-sandbox.md).

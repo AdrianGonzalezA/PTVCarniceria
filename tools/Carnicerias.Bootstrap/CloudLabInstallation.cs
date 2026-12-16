@@ -15,9 +15,11 @@ internal static class CloudLabInstallation
         var count = await db.Database.SqlQueryRaw<int>(
             "SELECT count(*)::integer AS \"Value\" FROM saas_control.tenant_installations WHERE \"TenantId\"=@tenant AND \"CompanyId\"=@company AND \"Code\"=@code",
             new NpgsqlParameter("tenant", tenantId), new NpgsqlParameter("company", companyId), new NpgsqlParameter("code", code)).SingleAsync();
+        // Additional branches/registers are legitimate administrator changes.
+        // The two provisioned identities and credentials are still checked below.
         if (count != 1 || code != "TORITO" || await db.Companies.CountAsync() != 1 ||
-            await db.Branches.CountAsync(b => b.CompanyId == companyId) != 2 ||
-            await db.PosTerminals.CountAsync(t => t.CompanyId == companyId && !t.IsHistorical) != 2)
+            await db.Branches.CountAsync(b => b.CompanyId == companyId) < 2 ||
+            await db.PosTerminals.CountAsync(t => t.CompanyId == companyId && !t.IsHistorical) < 2)
             throw new InvalidOperationException("La identidad de instalación requiere recuperación.");
         var terminals = installation["terminals"]!.AsArray();
         if (terminals.Count != 2 || terminals.Select(t => t!["terminalId"]!.GetValue<string>()).Distinct().Count() != 2)

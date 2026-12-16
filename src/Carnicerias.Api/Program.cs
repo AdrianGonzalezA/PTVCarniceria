@@ -245,6 +245,11 @@ if (app.Configuration.GetValue<bool>("Clover:TunnelOnly"))
 
     app.MapPublicCloverOAuthEndpoints();
 }
+else if (tenantRouting is not null)
+{
+    // The routing middleware requires an explicit tenant and configured public origin.
+    app.MapPublicCloverOAuthEndpoints();
+}
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "healthy" }));
 if (!app.Configuration.GetValue<bool>("Clover:TunnelOnly"))

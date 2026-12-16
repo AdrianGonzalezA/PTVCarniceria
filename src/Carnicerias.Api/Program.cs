@@ -148,6 +148,7 @@ builder.Services.AddRateLimiter(options =>
             cancellationToken);
     };
     options.AddPolicy("terminal-activation", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit=20, Window=TimeSpan.FromMinutes(5), QueueLimit=0, AutoReplenishment=true }));
+    options.AddPolicy("offline-upload", context => RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit=240, Window=TimeSpan.FromMinutes(1), QueueLimit=0, AutoReplenishment=true }));
     options.AddFixedWindowLimiter("clover-public", limiter =>
     {
         limiter.PermitLimit = 30;
@@ -317,6 +318,7 @@ app.MapSaleDraftEndpoints();
 app.MapScaleManualOverrideEndpoints();
 app.MapSaleCheckoutEndpoints();
 app.MapSaleConfirmationEndpoints();
+Carnicerias.Api.Offline.OfflineSaleEndpoints.MapOfflineSaleEndpoints(app);
 app.MapMercadoPagoPaymentEndpoints();
 app.MapIntegratedGatewayAvailabilityEndpoints();
 app.MapMercadoPagoWebhookEndpoints();

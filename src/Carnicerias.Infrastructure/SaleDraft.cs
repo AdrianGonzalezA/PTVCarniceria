@@ -47,6 +47,12 @@ public sealed class SaleDraft
         UpdatedAtUtc = CreatedAtUtc;
     }
 
+    public static SaleDraft ImportOffline(Guid operationId, Guid companyId, Guid branchId, Guid cashierId, Guid priceListId, Guid terminalId, Guid shiftId, DateTimeOffset occurredAtUtc)
+    {
+        if(operationId==Guid.Empty)throw new ArgumentException("Offline operation id required.",nameof(operationId));
+        return new SaleDraft(companyId,branchId,cashierId,priceListId,occurredAtUtc,terminalId,shiftId){Id=operationId};
+    }
+
     public Guid Id { get; private set; }
     public Guid CompanyId { get; private set; }
     public Guid BranchId { get; private set; }

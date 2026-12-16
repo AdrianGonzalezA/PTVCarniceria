@@ -7,7 +7,7 @@
 [Setup]
 AppId={{98DA1901-F1D1-4F09-B18F-0FB8B44AE882}
 AppName=RI POS SaaS
-AppVersion=0.2.1
+AppVersion=0.3.0
 AppPublisher=RI POS
 DefaultDirName={localappdata}\Programs\CarniceriasPOSSaaS
 DefaultGroupName=RI POS SaaS
@@ -16,7 +16,7 @@ MinVersion=10.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#InstallerOutput}
-OutputBaseFilename=RI-POS-SaaS-0.2.1-Setup
+OutputBaseFilename=RI-POS-SaaS-0.3.0-Setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern

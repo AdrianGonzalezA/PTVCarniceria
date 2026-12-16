@@ -1,3 +1,6 @@
+import {OfflineCoordinator} from "./offline-coordinator";
+import {OfflineJournal} from "./offline-journal";
+import {createHash} from "node:crypto";
 import {configureInstallation} from './activation-wizard';
 import { toAsciiUserAgent } from "./http-user-agent";
 import { verifyPinnedApiCertificate } from "./api-certificate-policy";
@@ -94,7 +97,7 @@ if (profile.name) {
   app.setPath("sessionData", profile.userDataPath);
 }
 
-if(app.isPackaged&&!app.requestSingleInstanceLock())app.exit(0);
+if(!app.requestSingleInstanceLock())app.exit(0);
 let starting = true;
 app.commandLine.appendSwitch("lang", "es-AR");
 
@@ -427,19 +430,23 @@ function registerApplicationProtocol(
   apiOrigin: string,
   terminalCredential?: string,
   companyCode?: string,
+  offline?:OfflineCoordinator,
 ): void {
   const webRoot = path.join(__dirname, "..", "web");
 
   protocol.handle("app", async (request) => {
     const backendUrl = toBackendUrl(request.url, apiOrigin, companyCode);
     if (backendUrl) {
-      return net.fetch(
+      if(offline&&request.method==="POST"&&new URL(request.url).pathname==="/api/cashier-shifts/current/close"){try{await offline.beforeClose();}catch(error){const code=error instanceof Error&&["OFFLINE_PENDING_SYNC","OFFLINE_DRAFT_PENDING"].includes(error.message)?error.message:"OFFLINE_STORAGE_ERROR";return Response.json({error:{code,message:"Revisá la continuidad antes de cerrar la caja",details:[]}},{status:409});}}
+      const response=await net.fetch(
         toBackendRequest(request, {
           terminalCredential,
           backendOrigin: apiOrigin,
           companyCode,
         }),
       );
+      if(offline)await offline.observe(request,response).catch(()=>{offline.storageFailure();console.warn("No se pudo actualizar la continuidad local; requiere revisión.");});
+      return response;
     }
 
     if (request.method !== "GET") {
@@ -474,7 +481,7 @@ function registerApplicationProtocol(
   });
 }
 
-function createWindow(): BrowserWindow {
+function createWindow(initialUrl=initialUrlForProfile(profile)): BrowserWindow {
   const window = new BrowserWindow({
     title: "RI POS",
     height: 800,
@@ -493,7 +500,7 @@ function createWindow(): BrowserWindow {
     window.maximize();
     window.show();
   });
-  void window.loadURL(initialUrlForProfile(profile));
+  void window.loadURL(initialUrl);
   return window;
 }
 
@@ -527,7 +534,14 @@ app
     session.defaultSession.setPermissionRequestHandler(
       (_webContents, _permission, callback) => callback(false),
     );
-    registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential, deploymentConfig.companyCode);
+    const offline=deploymentConfig.companyCode&&terminalCredential?new OfflineCoordinator(new OfflineJournal(path.join(app.getPath("userData"),"offline"),safeStorage,createHash("sha256").update(deploymentConfig.apiOrigin+"|"+deploymentConfig.companyCode+"|"+terminalCredential).digest("hex")),deploymentConfig.apiOrigin,deploymentConfig.companyCode,terminalCredential,(request)=>net.fetch(request),()=>devices.readScaleAsync()):undefined;
+    const unavailable={supported:false,connection:"checking",available:false,pending:0,entries:[]};
+    ipcMain.handle(NativeChannel.OfflineWeigh,async(event,productId)=>{validateIpcSender(event);if(!offline||typeof productId!=="string")throw Error("OFFLINE_NOT_CONFIGURED");await synchronizeDevices();return offline.weigh(productId);});
+    ipcMain.handle(NativeChannel.OfflineStatus,async(event)=>{validateIpcSender(event);return offline?offline.view():unavailable;});
+    ipcMain.handle(NativeChannel.OfflineSync,async(event)=>{validateIpcSender(event);if(offline)await offline.tick();return offline?offline.view():unavailable;});
+    ipcMain.handle(NativeChannel.OfflineSaveDraft,async(event,input)=>{validateIpcSender(event);if(!offline)throw Error("OFFLINE_NOT_CONFIGURED");await offline.journal.saveDraft(input);});
+    ipcMain.handle(NativeChannel.OfflineCommit,async(event,input)=>{validateIpcSender(event);if(!offline)throw Error("OFFLINE_NOT_CONFIGURED");return offline.commit(input);});
+    registerApplicationProtocol(deploymentConfig.apiOrigin, terminalCredential, deploymentConfig.companyCode,offline);
     const devices = new TerminalDevices();
     let synchronization: Promise<AssignedDevices> | undefined;
     function synchronizeDevices(): Promise<AssignedDevices> {
@@ -543,6 +557,9 @@ app
             await devices.apply(assigned);
             return assigned;
           } catch (error) {
+            const state=offline?await offline.journal.read().catch(()=>undefined):undefined;
+            const cached=state?.current?state.packets[state.current]:undefined;
+            if(cached&&state?.enabled&&Date.now()+state.offset<=Date.parse(cached.snapshot.expiresAtUtc)){await devices.apply(cached.devices);return cached.devices;}
             await devices.apply(noDevices);
             throw error;
           } finally {
@@ -556,7 +573,9 @@ app
     app.on("before-quit", () => {
       void devices.stop();
     });
-    createWindow();
+    if(offline){await offline.tick();const timer=setInterval(()=>{void offline.tick();},10000);timer.unref();app.once("before-quit",()=>clearInterval(timer));}
+    const offlineView=offline?await offline.view():undefined;
+    createWindow(offlineView?.available&&offlineView.connection==="offline"?"app://bundle/offline":initialUrlForProfile(profile));
     starting=false;
 
     app.on("activate", () => {

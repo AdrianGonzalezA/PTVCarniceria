@@ -1,3 +1,5 @@
+import type { OfflineView } from "./offline-coordinator";
+import type { OfflineInput, OfflineEntry } from "./offline-journal";
 import type {ReceiptCopyPrintResult} from './receipt-copy-print';
 import type { ReceiptRequest } from './receipt-pdf';
 import type { ScaleReading } from './serial-scale';
@@ -12,6 +14,11 @@ export interface NativeDiagnostic {
 }
 
 export interface CarniceriasNativeApi {
+  readonly offlineWeigh:(productId:string)=>Promise<{quantity:number;weighingToken:string}>;
+  readonly offlineStatus:()=>Promise<OfflineView>;
+  readonly offlineSync:()=>Promise<OfflineView>;
+  readonly offlineSaveDraft:(input:Omit<OfflineInput,"occurredAtUtc">)=>Promise<void>;
+  readonly offlineCommit:(input:Omit<OfflineInput,"occurredAtUtc">)=>Promise<OfflineEntry>;
   readonly getDiagnostic: () => Promise<NativeDiagnostic>;
   readonly printReceiptCopy: (request:ReceiptRequest)=>Promise<ReceiptCopyPrintResult>;
   readonly previewReceipt: (request: ReceiptRequest) => Promise<void>;
@@ -36,6 +43,11 @@ export interface CarniceriasNativeApi {
 }
 
 export const enum NativeChannel {
+  OfflineWeigh = 'carnicerias:offline-weigh',
+  OfflineSaveDraft = 'carnicerias:offline-save-draft',
+  OfflineStatus = 'carnicerias:offline-status',
+  OfflineSync = 'carnicerias:offline-sync',
+  OfflineCommit = 'carnicerias:offline-commit',
   Diagnostic = 'carnicerias:diagnostic',
   PreviewReceipt = 'carnicerias:preview-receipt',
   PrintReceiptCopy = 'carnicerias:print-receipt-copy',

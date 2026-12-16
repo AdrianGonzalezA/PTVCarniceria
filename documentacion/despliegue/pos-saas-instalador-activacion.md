@@ -1,10 +1,10 @@
 # Instalar una caja POS y conectarla al SaaS
 
-16/12/2026. Feature ArquitecturaNubeSASS. Instalador Windows x64 0.2.1 de laboratorio; no modifica main ni la instalación de La Rústica.
+16/12/2026. Feature ArquitecturaNubeSASS. Instalador Windows x64 0.3.0 de laboratorio; no modifica main ni la instalación de La Rústica.
 
 ## Paquete entregado
 
-Archivo completo: RI-POS-SaaS-0.2.1-Setup.exe, en C:/Proyectos/Carnicerias/.local-backups/clouddev/installer-20261216-01/. Tamaño 143.595.417 bytes (aprox. 137 MiB). SHA-256 2fe341a5dc90813ee200088177603f7fe07498751705276544d5d97b4aa9b468. manifest.json acompaña al ejecutable. Se puede copiar ese único EXE a la otra computadora; no necesita el repositorio.
+Archivo completo: RI-POS-SaaS-0.3.0-Setup.exe, en C:/Proyectos/Carnicerias/.local-backups/clouddev/installer-20261216-02/. Tamaño 143.615.095 bytes (aprox. 137 MiB). SHA-256 4f2743e8fbd0dffb948c8ca8264564c72531756cb1850272cdbb49e53a8f21d8. manifest.json acompaña al ejecutable. Se puede copiar ese único EXE a la otra computadora; no necesita el repositorio.
 
 Requiere Windows 10/11 x64 y conexión HTTPS al servidor. Incluye Electron 44.5.0, web, QR y módulos de comunicación serial; no requiere Node, .NET, PostgreSQL ni Docker en la caja. Los controladores USB/COM propios del hardware deben estar instalados en Windows cuando correspondan.
 
@@ -70,7 +70,7 @@ El tag debe ser nuevo para construir. La preparación descarga el compilador ofi
 
 Las pruebas de activación Linux están versionadas en deploy/cloud-dev/verify-terminal-activation.py y verify-terminal-login-race.py. Son verificaciones mutables del laboratorio autorizado; no ejecutarlas sobre datos productivos. Evidencia privada del host: activation-verification.json y activation-login-race-verification.json. El smoke Electron versionado en src/Carnicerias.Pos/tests/activation-electron-smoke.cjs utiliza una entrada privada preparada para PILOTO; no colocar códigos/passwords en argumentos ni en Git.
 
-Pendientes: journal offline/sincronización, instalador con actualizaciones automáticas, dominios propios y soporte remoto integral. Operar necesita llegar al servidor. El instalador no certifica una salida productiva.
+Continuidad offline V1 disponible: [uso y límites](../producto/continuidad-offline-saas.md). Preparar la caja con conexión antes de un corte. Pendientes: conciliación multicaja, actualizaciones automáticas, dominios propios y soporte remoto integral. El instalador no certifica una salida productiva.
 
 Referencias: [safeStorage Electron](https://www.electronjs.org/docs/latest/api/safe-storage/), [verificación del compilador](https://jrsoftware.org/inno-setup/downloads/verify), [parámetros de instalación](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm), [Windows mínimo](https://jrsoftware.org/inno-setup/documentation/topic_setup_minversion.htm).
 

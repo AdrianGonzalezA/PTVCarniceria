@@ -3162,7 +3162,13 @@ export class PosPage implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.shiftBusy.set(false);
         this.shiftError.set(
-          error.error?.error?.code === 'CASHIER_SHIFT_HAS_DRAFT'
+          error.error?.error?.code === 'OFFLINE_PENDING_SYNC'
+            ? 'Hay ventas locales pendientes de sincronizar. Reconectá y revisá Continuidad antes de cerrar la caja.'
+            : error.error?.error?.code === 'OFFLINE_DRAFT_PENDING'
+              ? 'Hay un ticket preparado en Continuidad. Confirmalo o quitá sus artículos antes de cerrar la caja.'
+              : error.error?.error?.code === 'OFFLINE_STORAGE_ERROR'
+                ? 'No se pudo comprobar el registro local. Revisá el almacenamiento antes de cerrar la caja.'
+                : error.error?.error?.code === 'CASHIER_SHIFT_HAS_DRAFT'
             ? 'Hay un ticket guardado pendiente. Confirmalo o cancelalo antes de cerrar la caja.'
             : error.error?.error?.code === 'CASHIER_SHIFT_HAS_PENDING_RETURN'
               ? 'Hay un reintegro pendiente de confirmación. Revisalo en Devoluciones / Notas de crédito antes de cerrar la caja.'

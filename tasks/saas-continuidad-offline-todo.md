@@ -1,20 +1,14 @@
-# Continuidad offline SaaS — próximos incrementos
+# Continuidad offline SaaS — estado de implementación
 
-16/12/2026. Estado: pendiente de implementación. Rama feature/ArquitecturaNubeSASS. Se retoma después de actualizar servidor e instalador con las mejoras de la demo. Este checklist ejecuta el roadmap existente; no habilita ventas desconectadas por sí mismo.
+16/12/2026. Feature ArquitecturaNubeSASS. V1 implementada, desplegada y empaquetada0.3.0; main intacta.
 
-## Orden de trabajo
+- [x] O1 Estado de conectividad visible: red, sesión, credencial, almacenamiento y errores TLS diferenciados; ARCA no se interpreta como caída del SaaS.
+- [x] O2 Catálogo/precios/IVA/códigos y asignaciones locales cifrados, permiso ligado a identidad/apertura, límites y fallo seguro ante corrupción. Borrador recuperable.
+- [x] O3 Journal durable con UUID, secuencia, escritura atómica/fsync, reintento y acuse durable. Pruebas de concurrencia, disco lleno, corrupción y reinicio.
+- [x] O4 Recepción transaccional/idempotente en cloud. Reenvío real tras respuesta perdida sin duplicar efectivo/stock; aislamiento entre empresas comprobado. Cobertura unitaria de contenido distinto.
+- [x] O5 Política explícita V1: efectivo/CF, permiso temporal, tope por venta, precios protegidos, copia local no fiscal y emisión ARCA posterior pendiente. Stock provisional genérico; no medios externos ni piezas protegidas.
+- [ ] O6 Ampliar conciliación entre dos cajas desconectadas, resolución administrativa, bandeja específica, recuperación desde respaldo y prueba simultánea real. Ya se verificaron dos ventas en una caja, reinicio y recuperación automática; no equivale al escenario completo multicaja.
 
-- [ ] O1 Estado de conectividad visible: distinguir servidor inaccesible, sesión vencida, credencial revocada y proveedor externo caído. La caída de ARCA no debe marcar caída del SaaS. Pruebas con transporte falso, sin cortar servicios compartidos.
-- [ ] O2 Snapshot local coherente y cifrado del catálogo/precios/impuestos por empresa/sucursal/caja. Identidad y versión verificadas, escritura atómica, límite de tamaño, rechazo de datos truncados/corruptos o de otra empresa. Primer corte sólo consulta y recuperación de borrador; no confirma cobros offline.
-- [ ] O3 Journal durable local: secuencia por instalación/época, ID estable y hash de contenido; fsync antes de confirmar guardado. Probar cierre forzado, disco lleno, dos solicitudes concurrentes y reinicio. Nunca reutilizar un ID para otra operación.
-- [ ] O4 Recepción cloud idempotente: misma identidad y contenido devuelve el acuse original; ID repetido con contenido distinto genera conflicto. No duplicar venta, stock ni deuda. Prueba de acuse perdido y reenvío, dos empresas/cajas y orden alterado.
-- [ ] O5 Habilitar operación desconectada bajo política explícita: límites configurables, vigencia de autorización local, efectivo inicialmente, stock provisional y conciliación visible. No declarar autorización ARCA ni cobro MP/tarjeta sin confirmación real. Aplicar las decisiones del PO y el camino fiscal antes de habilitar la emisión comercial.
-- [ ] O6 Retorno a nube y conciliación entre dos cajas: diferencias auditables, bandeja de tareas, sin frenar nuevas ventas por validaciones externas pendientes. Pruebas de reinicio con cola y recuperación desde respaldo.
+La prueba mutable autorizada dejó dos ventas ficticias en Torito y la caja de prueba cerrada/cajero inactivo. No se creó base Windows ni se afectó La Rústica. No descartar perfiles con pendientes. V1 no incorpora tickets online de resultado incierto al carrito offline.
 
-## Criterios transversales
-
-La aceptación incluye reiniciar la caja durante un corte y demostrar que una operación reconocida como guardada no desaparece ni se ejecuta dos veces. En caso de corrupción se bloquea la cola afectada y se muestra recuperación; no se descarta silenciosamente. La eliminación/reinstalación de perfiles con pendientes requiere un procedimiento explícito. Ningún incremento crea bases nuevas ni modifica La Rústica; pruebas con archivos temporales y dobles, y luego Torito/PILOTO ya autorizados.
-
-El prototipo no sustituye contingencia fiscal legal ni permite simular autorizaciones de proveedores. Antes de un piloto productivo: cerrar hallazgos de dependencias, restauración ensayada, firma/TLS, objetivos de recuperación y controles de soporte.
-
-[Roadmap y decisiones](../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md). [Instalador actual](../documentacion/despliegue/pos-saas-instalador-activacion.md).
+[Uso, límites y evidencia](../documentacion/producto/continuidad-offline-saas.md). [Roadmap](../documentacion/arquitectura/roadmap-saas-nube-y-continuidad.md). [Instalador](../documentacion/despliegue/pos-saas-instalador-activacion.md).

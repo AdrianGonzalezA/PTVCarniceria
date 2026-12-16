@@ -490,3 +490,10 @@ Instalación/desinstalación y módulos nativos comprobados en la PC de desarrol
 ## Retoma 16/12/2026 después de la demo
 
 SaaS reactivado y actualizado en Linux, con instalador RI POS SaaS 0.2.1 que incorpora las mejoras de main. Ambos entornos permanecen separados. Pruebas:291C#,164nativas,383web e instalación/desinstalación del paquete. No se avanzó todavía en aceptación de ventas desconectadas. El próximo bloque se divide en [O1–O6 de continuidad offline](../../tasks/saas-continuidad-offline-todo.md). Conserva decisiones y riesgos de este roadmap; no declara P1/P2 completos ni habilita producción.
+
+
+## Incremento entregado — 16/12/2026
+
+Continuidad V1 implementada en feature: permiso temporal por tenant/caja/cajero/apertura, catálogo y journal cifrados con DPAPI, ventas nuevas efectivo/CF, borrador durable y sincronización idempotente. Corte8horas/tope ARS1.000.000 configurables. Fiscal pendiente conserva el circuito ARCA; no hay CAE local. Instalador0.3.0 y servidor00aa31bcc4a8. Dos operaciones reales de laboratorio verificaron reinicio/acuse perdido sin repetir stock ni caja. Main no cambia.
+
+O6 permanece parcial: falta prueba simultánea de dos cajas y conciliación administrable, restauración y aceptación con periféricos/otra PC. La V1 no transforma tickets online inciertos en ventas offline. [Contrato, operación y evidencia](../producto/continuidad-offline-saas.md).

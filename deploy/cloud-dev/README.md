@@ -246,3 +246,12 @@ Instalador vigente: RI-POS-SaaS-0.2.1-Setup.exe, .local-backups/clouddev/install
 Respaldo previo de ambas bases y claves: sufijo 20261216T120137Z en backups; índices verificados, sin restaurar ni crear bases. Evidencia del host: resume-preflight-20261216.json y resume-routing-verification-20261216.json. Regresión HTTP: catálogo122, dos cajas/sucursales, cookies, tenant desconocido/manipulado rechazado; 17 contenedores ajenos conservados. No se realizaron ventas, emisiones ni llamadas a proveedores. API/worker deben estar healthy al cerrar.
 
 El instalador pasó instalación/desinstalación y módulos nativos. 291C#,164nativas,383web correctas, compilaciones Linux/web/nativa correctas. Se reutilizaron dependencias de main sólo para lectura mediante junctions del worktree; salidas de build separadas. Sigue pendiente actualizar dependencias aisladas, firma comercial, aceptación en otra PC y continuidad offline.
+
+
+## Continuidad offline V1 — corte posterior del 16/12/2026
+
+Estado vigente: API y Bootstrap00aa31bcc4a8, release-20261216-02.tar.gz, SHA-25600aa31bcc4a8dc9e9183e1edb41a82cba22f2021358adefbcff519cf3f8bdaeb. Sin migración nueva. OfflineSales habilitado en SaaS,8horas y tope ARS1.000.000. Paquete Windows0.3.0 en installer-20261216-02; los cortes anteriores son históricos.
+
+Respaldos previos de ambas bases y claves sufijo20261216T132435Z; TOC comprobado, restauración pendiente. Verificación final: Torito/PILOTO ready, micrositios/iconos correctos, API/worker healthy y17contenedores ajenos iguales. Prueba aprobada creó dos ventas ficticias en una caja exclusiva de Torito; efectivo/stock una vez, apertura cerrada y cajero inactivo. Sin llamadas a proveedores. Evidencia: offline-before-20261216.json, offline-preflight-20261216.json, offline-sales-verification-20261216.json y offline-final-verification-20261216.json.
+
+298C#,178nativas,387web aprobadas. Prueba Electron/DPAPI sin ventanas con caída simulada por cliente, reinicio y acuse perdido. Límites, incidencia corregida del harness y pendientes en [continuidad](../../documentacion/producto/continuidad-offline-saas.md). Scripts mutables verify-offline-sales.py requieren autorización específica; no ejecutar prepare/finish contra datos reales ni repetir sobre la prueba ya finalizada. No mostrar ni versionar sus archivos privados de credenciales.

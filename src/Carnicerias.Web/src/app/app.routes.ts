@@ -13,6 +13,7 @@ import { posCanDeactivateGuard, posGuard } from './core/pos/pos.guard';
 import { productionGuard } from './core/production/production.guard';
 
 export const routes: Routes = [
+  {path:"offline",loadComponent:()=>import("./features/offline/offline-page").then(m=>m.OfflinePage)},
   { path: '', component: WelcomePage },
   { path: 'superadmin', canMatch: [saasPortalGuard], loadComponent: () => import('./features/saas/saas-admin-page').then(page => page.SaasAdminPage) },
   {

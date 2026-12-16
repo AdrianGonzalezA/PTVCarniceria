@@ -1,0 +1,8 @@
+import type {OfflinePacket} from '../src/offline-journal';
+import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
+const key=randomBytes(32);const protector={isEncryptionAvailable:()=>true,encryptStringAsync:async(s:string)=>{const nonce=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,nonce);return Buffer.concat([nonce,cipher.update(s),cipher.final(),cipher.getAuthTag()]);},decryptStringAsync:async(b:Buffer)=>{const c=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));c.setAuthTag(b.subarray(-16));return {result:Buffer.concat([c.update(b.subarray(12,-16)),c.final()]).toString(),shouldReEncrypt:false};}};
+const now=()=>new Date('2026-12-16T12:01:00Z');
+function packet():OfflinePacket{return {permit:'SECRET-PERMIT',snapshot:{id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',companyId:'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',branchId:'cccccccc-cccc-cccc-cccc-cccccccccccc',terminalId:'dddddddd-dddd-dddd-dddd-dddddddddddd',cashierId:'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',shiftId:'ffffffff-ffff-ffff-ffff-ffffffffffff',priceListId:'11111111-1111-1111-1111-111111111111',companyName:'Torito',branchName:'Centro',terminalName:'Caja',cashierName:'Juan',issuedAtUtc:'2026-12-16T12:00:00Z',expiresAtUtc:'2026-12-16T20:00:00Z',maximumSale:1000000,products:[{id:'22222222-2222-2222-2222-222222222222',code:'10001',name:'Asado',unit:'kg',saleMode:0,price:10000,taxRuleId:'33333333-3333-3333-3333-333333333333',taxTreatment:0,taxRate:10.5}]},devices:{scale:null,printer:null}};}
+const input=()=>({operationId:'44444444-4444-4444-4444-444444444444',occurredAtUtc:now().toISOString(),cash:15000,documentType:'electronicInvoice' as const,lines:[{productId:'22222222-2222-2222-2222-222222222222',quantity:1.25}]});
+
+export {protector,now,packet,input};

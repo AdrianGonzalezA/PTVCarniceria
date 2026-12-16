@@ -13,7 +13,7 @@ function run(file,args,cwd=root){cp.execFileSync(file,args,{cwd,windowsHide:true
  run(process.execPath,[path.join(root,'src','Carnicerias.Web','node_modules','@angular','cli','bin','ng.js'),'build','--configuration=production','--output-path='+path.join(output,'web-build')],path.join(root,'src','Carnicerias.Web'));
  await fs.cp(path.join(output,'web-build','browser'),path.join(app,'web'),{recursive:true});await fs.cp(path.join(pos,'activation'),path.join(app,'activation'),{recursive:true});
  const original=JSON.parse(await fs.readFile(path.join(pos,'package.json'),'utf8'));const lock=JSON.parse(await fs.readFile(path.join(pos,'package-lock.json'),'utf8'));
- await fs.writeFile(path.join(app,'package.json'),JSON.stringify({name:'carnicerias-pos-saas',productName:'RI POS SaaS',version:'0.2.1',main:'dist/main.js',dependencies:original.dependencies}));
+ await fs.writeFile(path.join(app,'package.json'),JSON.stringify({name:'carnicerias-pos-saas',productName:'RI POS SaaS',version:'0.3.0',main:'dist/main.js',dependencies:original.dependencies}));
  // The exact installed production dependency graph is pinned by the existing lockfile. No install/prune in shared node_modules.
  for(const [relative,entry] of Object.entries(lock.packages))if(relative.startsWith('node_modules/')&&!entry.dev){
   const source=path.join(pos,relative),target=path.join(app,relative);await fs.mkdir(path.dirname(target),{recursive:true});
@@ -29,7 +29,7 @@ function run(file,args,cwd=root){cp.execFileSync(file,args,{cwd,windowsHide:true
  if(paths.some(p=>p.includes('/.secrets/')||p.includes('/tests/')||p.includes('/node_modules/vitest/')))throw Error('Contenido no distribuible en paquete.');
  const compiler=path.join(base,'installer-toolchain','compiler','ISCC.exe');await fs.access(compiler);
  run(compiler,['/Qp','/DAppSource='+native,'/DInstallerOutput='+output,path.join(pos,'installer','setup.iss')]);
- const filename='RI-POS-SaaS-0.2.1-Setup.exe';const bytes=await fs.readFile(path.join(output,filename));
- const manifest={filename,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,version:'0.2.1',electron:original.devDependencies.electron,architecture:'win32-x64',signed:false,serverDefault:bootstrap.server,includesCredentials:false};
+ const filename='RI-POS-SaaS-0.3.0-Setup.exe';const bytes=await fs.readFile(path.join(output,filename));
+ const manifest={filename,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,version:'0.3.0',electron:original.devDependencies.electron,architecture:'win32-x64',signed:false,serverDefault:bootstrap.server,includesCredentials:false};
  await fs.writeFile(path.join(output,'manifest.json'),JSON.stringify(manifest,null,2));console.log(JSON.stringify({output,...manifest}));
 })().catch(error=>{console.error(error.message);process.exitCode=1;});

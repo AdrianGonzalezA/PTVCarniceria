@@ -24,3 +24,6 @@ documentacion/info.txt
 documentacion/qrmp.pdf
 INFORME_ROTACION_COLABORADORES_2026.md
 diferencia_desposte_ultimas_20_producciones.csv
+
+**/__pycache__/
+*.pyc

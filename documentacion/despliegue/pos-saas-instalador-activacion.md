@@ -1,14 +1,14 @@
 # Instalar una caja POS y conectarla al SaaS
 
-11/12/2026. Feature ArquitecturaNubeSASS. Instalador Windows x64 0.2.0 de laboratorio; no modifica main ni la instalación de La Rústica.
+16/12/2026. Feature ArquitecturaNubeSASS. Instalador Windows x64 0.2.1 de laboratorio; no modifica main ni la instalación de La Rústica.
 
 ## Paquete entregado
 
-Archivo completo: Carnicerias-POS-SaaS-0.2.0-Setup.exe, en C:/Proyectos/Carnicerias/.local-backups/clouddev/installer-20261211-03/. Tamaño 143.598.051 bytes (aprox. 137 MiB). SHA-256 fb8658c396e6f9155eba3f3578c7dbb6622e9d3ee30ab269459f2c06fb32af00. manifest.json acompaña al ejecutable. Se puede copiar ese único EXE a la otra computadora; no necesita el repositorio.
+Archivo completo: RI-POS-SaaS-0.2.1-Setup.exe, en C:/Proyectos/Carnicerias/.local-backups/clouddev/installer-20261216-01/. Tamaño 143.595.417 bytes (aprox. 137 MiB). SHA-256 2fe341a5dc90813ee200088177603f7fe07498751705276544d5d97b4aa9b468. manifest.json acompaña al ejecutable. Se puede copiar ese único EXE a la otra computadora; no necesita el repositorio.
 
 Requiere Windows 10/11 x64 y conexión HTTPS al servidor. Incluye Electron 44.5.0, web, QR y módulos de comunicación serial; no requiere Node, .NET, PostgreSQL ni Docker en la caja. Los controladores USB/COM propios del hardware deben estar instalados en Windows cuando correspondan.
 
-Instala para el usuario actual en su carpeta de programas, ofrece acceso directo y desinstalación. Al finalizar, la opción Configurar y abrir Carnicerías POS abre el asistente. El instalador del laboratorio no tiene firma digital comercial; Windows puede mostrar su aviso de editor desconocido. La compilación utilizó Inno Setup 7.1.1 portable, firma Pyrsys verificada y huella fijada, sin cambiar herramientas compartidas. Antes de una distribución productiva corresponde resolver firma y licenciamiento comercial del compilador.
+Instala para el usuario actual en su carpeta de programas, ofrece acceso directo y desinstalación. Al finalizar, la opción Configurar y abrir RI POS abre el asistente. El instalador del laboratorio no tiene firma digital comercial; Windows puede mostrar su aviso de editor desconocido. La compilación utilizó Inno Setup 7.1.1 portable, firma Pyrsys verificada y huella fijada, sin cambiar herramientas compartidas. Antes de una distribución productiva corresponde resolver firma y licenciamiento comercial del compilador.
 
 ## 1. Preparar la empresa y la caja
 
@@ -48,7 +48,7 @@ Se permite una instancia por perfil empaquetado para evitar dos asistentes sobre
 - Preparación idempotente antes y después del reemplazo del worker cubre empresas dadas de alta durante el despliegue. Altas nuevas incluyen la tabla antes de publicar la empresa. Readiness específico y endpoints comprueban el esquema. Runtime sigue sin DDL.
 - La nueva empresa no hereda certificados ARCA, cuentas de pagos, catálogo o ventas. Su administrador configura las integraciones necesarias. La activación no habilita facturación productiva.
 
-## Verificación realizada
+## Verificación inicial del 11/12
 
 282 pruebas C#, 161 nativas y 368 web aprobadas; ESLint de archivos web cambiados, builds Angular/nativo y publicaciones Linux. Una pasada web coincidió con compresión/compilación paralela y agotó el timeout en seis pruebas; se repitió con dos workers y los mismos límites/aseveraciones, sin omitir pruebas ni ampliar timeouts, y pasó completa. Mutación que desviaba todas las peticiones a Torito detectada y restaurada.
 
@@ -73,3 +73,13 @@ Las pruebas de activación Linux están versionadas en deploy/cloud-dev/verify-t
 Pendientes: journal offline/sincronización, instalador con actualizaciones automáticas, dominios propios y soporte remoto integral. Operar necesita llegar al servidor. El instalador no certifica una salida productiva.
 
 Referencias: [safeStorage Electron](https://www.electronjs.org/docs/latest/api/safe-storage/), [verificación del compilador](https://jrsoftware.org/inno-setup/downloads/verify), [parámetros de instalación](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm), [Windows mínimo](https://jrsoftware.org/inno-setup/documentation/topic_setup_minversion.htm).
+
+## Retoma después de la demo — 16/12/2026
+
+RI POS SaaS 0.2.1 incorpora los cambios de main: marca RI POS, comprobantes/reimpresión, devolución no fiscal, cuenta corriente separada del receptor fiscal y buzón ARCA. El instalador, aplicación empaquetada y accesos directos muestran RI POS. Conserva el identificador de aplicación y carpeta de instalación de V1 para mantener el vínculo del usuario.
+
+Compilaron API/Bootstrap Linux y Angular/Electron. Pasaron 291 pruebas C#, 164 nativas y 383 web. Instalación/desinstalación silenciosas, hash ASAR y carga QR/SerialPort comprobados sin abrir ventanas. Paquete de entrega en la ruta indicada arriba; los artefactos de construcción permanecen en el worktree de la feature.
+
+Linux actualizado a carnicerias/saas-api:416c31b9872b y Bootstrap del mismo tag; certificado y credenciales conservados. Se respaldaron las dos bases existentes y claves antes del cambio y se verificó TOC. HTTP comprobó login, catálogo, cookies, terminales/sucursales, rutas y rechazo de manipulación; no se emitieron ventas ni llamadas a proveedores. La restauración real sigue pendiente.
+
+No se incorporó funcionamiento offline en esta entrega. El siguiente bloque se ordena en [continuidad offline](../../tasks/saas-continuidad-offline-todo.md). La auditoría de dependencias del 16/12 conserva hallazgos conocidos: POS13 (1 crítico,6 altos,6 moderados), Web25 (1 crítico,7 altos,17 moderados); no se modificaron lockfiles/dependencias compartidas ni se afirma aptitud productiva.

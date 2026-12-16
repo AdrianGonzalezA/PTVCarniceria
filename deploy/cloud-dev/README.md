@@ -1,6 +1,6 @@
 # Laboratorio SaaS — empresas y micrositios
 
-Actualizado: **10/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa, micrositios e instalador Windows con activación operativos. No es una versión productiva.
+Actualizado: **16/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa, micrositios e instalador Windows con activación operativos. No es una versión productiva.
 
 ## Estado disponible para probar
 
@@ -236,3 +236,13 @@ Release Linux actual: carnicerias/saas-api:5feb0532d416 y Bootstrap del mismo ta
 Regresión Torito mantiene scopes/cookies/catálogo/fiscal; 17 contenedores ajenos sin cambios. Respaldos posteriores: torito-20261211T114813Z.dump, piloto-20261211T114813Z.dump y saas-keys-20261211T114813Z.tar.gz en backups, TOC verificado. Restauración/automatización/copia externa pendientes.
 
 El paquete Windows está en .local-backups/clouddev/installer-20261211-03/Carnicerias-POS-SaaS-0.2.0-Setup.exe, SHA-256 fb8658c396e6f9155eba3f3578c7dbb6622e9d3ee30ab269459f2c06fb32af00; no contiene credenciales. Paquete de laboratorio sin firma comercial, con huella pública precargada para este servidor. Guía, comandos y límites: [instalador y activación](../../documentacion/despliegue/pos-saas-instalador-activacion.md). Offline, actualizaciones automáticas y aceptación en otra PC física siguen pendientes.
+
+## Estado vigente tras la demo — 16/12/2026
+
+API y worker reactivados y luego actualizados a 416c31b9872b; DB existente conservada. Release release-20261216-01.tar.gz, SHA-256 416c31b9872b27acff8315bb7e1afd7eb85d64fdefa5c55d20dade018717ab16. Superadmin, Torito y PILOTO siguen en las direcciones anteriores. Las referencias de imágenes y paquetes de los cortes anteriores son históricas. No se tocaron los servicios/base/perfiles main de Windows.
+
+Instalador vigente: RI-POS-SaaS-0.2.1-Setup.exe, .local-backups/clouddev/installer-20261216-01 en la raíz Windows, SHA-256 2fe341a5dc90813ee200088177603f7fe07498751705276544d5d97b4aa9b468. Incluye las mejoras de demo ya copiadas a feature. [Guía actual](../../documentacion/despliegue/pos-saas-instalador-activacion.md).
+
+Respaldo previo de ambas bases y claves: sufijo 20261216T120137Z en backups; índices verificados, sin restaurar ni crear bases. Evidencia del host: resume-preflight-20261216.json y resume-routing-verification-20261216.json. Regresión HTTP: catálogo122, dos cajas/sucursales, cookies, tenant desconocido/manipulado rechazado; 17 contenedores ajenos conservados. No se realizaron ventas, emisiones ni llamadas a proveedores. API/worker deben estar healthy al cerrar.
+
+El instalador pasó instalación/desinstalación y módulos nativos. 291C#,164nativas,383web correctas, compilaciones Linux/web/nativa correctas. Se reutilizaron dependencias de main sólo para lectura mediante junctions del worktree; salidas de build separadas. Sigue pendiente actualizar dependencias aisladas, firma comercial, aceptación en otra PC y continuidad offline.

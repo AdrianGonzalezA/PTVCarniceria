@@ -112,6 +112,18 @@
             {{ cloverDevicesLoading() ? 'Consultando…' : 'Consultar dispositivos Clover' }}
           </button>
         </div>
+        <button type="button" (click)="loadCloverRegisters()" [disabled]="cloverBindingBusy()">Configurar cajas Clover</button>
+        @if (cloverRegisters(); as registers) {
+          <ul class="gateway-hint">
+            @for (register of registers; track register.id) {
+              <li>{{ register.branchName }} · {{ register.name }} · {{ register.deviceId ? (register.identityMatches ? 'Asignado' : 'Revisar comercio y aplicación') : 'Sin dispositivo' }}
+                <button type="button" (click)="editCloverRegister(register)"
+                  [disabled]="!register.isActive || !cloverSettings()?.isConnected || cloverForm.dirty || cloverBindingBusy()">Configurar dispositivo</button>
+              </li>
+            }
+          </ul>
+        }
+        @if (!cloverEditing() && cloverBindingError(); as problem) { <p class="arca-error" role="alert">{{ problem }}</p> }
         @if (cloverProbeResult(); as result) { <p class="gateway-hint" role="status">{{ result }}</p> }
         @if (cloverDevices(); as devices) {
           @if (devices.length === 0) {
@@ -135,7 +147,7 @@
         }
         @if (cloverNotice(); as message) { <p class="arca-notice" role="status">{{ message }}</p> }
         @if (cloverError(); as problem) { <p class="arca-error" role="alert">{{ problem }}</p> }
-        <p class="gateway-hint">Conectar el comercio aún no habilita cobros Clover en el POS; la terminal se configurará en el siguiente paso.</p>
+        <p class="gateway-hint">Conectar el comercio aún no habilita cobros Clover en el POS; la asignación de terminal se guarda aquí y la integración de cobros sigue en desarrollo.</p>
       }
     </section>
   </div>
@@ -160,6 +172,38 @@
         <div class="gateway-actions">
           <button type="button" (click)="closeRegister()" [disabled]="registerSaving()">Cancelar</button>
           <button type="submit" [disabled]="registerSaving()">{{ registerSaving() ? 'Guardando…' : 'Guardar caja' }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (cloverEditing(); as register) {
+  <div class="gateway-backdrop">
+    <section class="gateway-dialog" role="dialog" aria-modal="true" aria-labelledby="clover-register-title">
+      <h2 id="clover-register-title">Clover · {{ register.branchName }} · {{ register.name }}</h2>
+      <p>Asigná un dispositivo del comercio conectado. Un dispositivo corresponde a una caja.</p>
+      <form [formGroup]="cloverBindingForm" (ngSubmit)="saveCloverRegister()">
+        <label>Remote App ID (RAID)
+          <input formControlName="remoteApplicationId" maxlength="27" autocomplete="off" />
+        </label>
+        <label>Dispositivo Clover
+          <select formControlName="deviceId">
+            <option value="">Seleccioná dispositivo</option>
+            @for (device of cloverDevices() ?? []; track device.id) {
+              <option [value]="device.id">{{ device.name || device.model || 'Clover' }}</option>
+            }
+          </select>
+        </label>
+        @if (cloverDevicesLoading()) { <p role="status">Consultando dispositivos…</p> }
+        @if (cloverDeviceError(); as problem) { <p class="field-error" role="alert">{{ problem }}</p> }
+        @if (cloverBindingForm.touched && cloverBindingForm.invalid) { <p class="field-error" role="alert">Ingresá el RAID completo y seleccioná un dispositivo.</p> }
+        @if (cloverBindingError(); as problem) { <p class="field-error" role="alert">{{ problem }}</p> }
+        <p>Guardar la asignación todavía no habilita cobros.</p>
+        <div class="gateway-actions">
+          <button type="button" (click)="cloverEditing.set(null)" [disabled]="cloverBindingBusy()">Cancelar</button>
+          @if (register.deviceId) { <button type="button" (click)="saveCloverRegister(true)" [disabled]="cloverBindingBusy()">Quitar asignación</button> }
+          <button type="submit" [disabled]="cloverBindingBusy() || cloverDevicesLoading() || !!cloverDeviceError()">Guardar dispositivo</button>
         </div>
       </form>
     </section>

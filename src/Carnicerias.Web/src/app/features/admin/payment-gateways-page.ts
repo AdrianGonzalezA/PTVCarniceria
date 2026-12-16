@@ -4,7 +4,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminPaymentGatewayClient, MercadoPagoRegister, MercadoPagoSettings } from '../../core/admin/admin-payment-gateway-client';
-import { AdminCloverClient, CloverAuthorization, CloverDevice, CloverSettings } from '../../core/admin/admin-clover-client';
+import { AdminCloverClient, CloverAuthorization, CloverDevice, CloverRegister, CloverSettings } from '../../core/admin/admin-clover-client';
 import { CurrentSession, SessionClient } from '../../core/session/session-client';
 import { AdminAreaTabs } from './admin-area-tabs';
 
@@ -56,6 +56,57 @@ export class PaymentGatewaysPage implements OnInit {
     merchantId: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9_-]{1,100}$/)]],
     clientSecret: ['', Validators.maxLength(4096)],
   });
+
+  protected readonly cloverRegisters = signal<readonly CloverRegister[] | null>(null);
+  protected readonly cloverEditing = signal<CloverRegister | null>(null);
+  protected readonly cloverBindingBusy = signal(false);
+  protected readonly cloverBindingError = signal<string | null>(null);
+  protected readonly cloverBindingForm = this.formBuilder.nonNullable.group({
+    remoteApplicationId: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{13}\.[A-Z0-9]{13}$/)]],
+    deviceId: ['', Validators.required],
+  });
+
+  protected loadCloverRegisters(): void {
+    if (this.cloverBindingBusy()) return;
+    this.cloverBindingBusy.set(true);
+    this.cloverBindingError.set(null);
+    this.cloverClient.registers().subscribe({
+      next: ({ registers }) => { this.cloverRegisters.set(registers); this.cloverBindingBusy.set(false); },
+      error: () => { this.cloverBindingBusy.set(false); this.cloverBindingError.set('No se pudieron cargar las cajas Clover.'); },
+    });
+  }
+
+  protected editCloverRegister(register: CloverRegister): void {
+    this.cloverEditing.set(register);
+    this.cloverBindingError.set(null);
+    this.cloverBindingForm.reset({ remoteApplicationId: register.remoteApplicationId ?? '', deviceId: register.deviceId ?? '' });
+    this.listCloverDevices();
+  }
+
+  protected saveCloverRegister(remove = false): void {
+    const register = this.cloverEditing();
+    if (!register || this.cloverBindingBusy() || (!remove && this.cloverBindingForm.invalid)) {
+      this.cloverBindingForm.markAllAsTouched();
+      return;
+    }
+    this.cloverBindingBusy.set(true);
+    this.cloverBindingError.set(null);
+    const value = this.cloverBindingForm.getRawValue();
+    const operation = remove ? this.cloverClient.removeRegister(register.id)
+      : this.cloverClient.saveRegister(register.id, value.remoteApplicationId, value.deviceId);
+    operation.subscribe({
+      next: () => { this.cloverBindingBusy.set(false); this.cloverEditing.set(null); this.loadCloverRegisters(); },
+      error: (response: HttpErrorResponse) => {
+        this.cloverBindingBusy.set(false);
+        const code = response.error?.error?.code;
+        this.cloverBindingError.set(code === 'DEVICE_ALREADY_ASSIGNED'
+          ? 'Ese dispositivo ya está asignado a otra caja.'
+          : code === 'DEVICE_NOT_IN_MERCHANT'
+            ? 'El dispositivo ya no pertenece al comercio conectado. Actualizá la lista.'
+            : 'No se pudo guardar la asignación. Revisá el RAID, la conexión y la configuración del comercio.');
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.sessions.current().subscribe({

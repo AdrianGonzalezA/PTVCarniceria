@@ -35,6 +35,8 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
     public DbSet<ArcaCompanySettings> ArcaCompanySettings => Set<ArcaCompanySettings>();
     public DbSet<MercadoPagoGatewaySettings> MercadoPagoGatewaySettings => Set<MercadoPagoGatewaySettings>();
     public DbSet<MercadoPagoRegisterSettings> MercadoPagoRegisterSettings => Set<MercadoPagoRegisterSettings>();
+    public DbSet<CloverRegisterSettings> CloverRegisterSettings => Set<CloverRegisterSettings>();
+
     public DbSet<CloverGatewaySettings> CloverGatewaySettings => Set<CloverGatewaySettings>();
     public DbSet<CloverOAuthAttempt> CloverOAuthAttempts => Set<CloverOAuthAttempt>();
 
@@ -416,6 +418,26 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 .IsUnique().HasFilter("\"QrExternalPosId\" IS NOT NULL");
             entity.HasIndex(settings => new { settings.CompanyId, settings.PointTerminalId })
                 .IsUnique().HasFilter("\"PointTerminalId\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<CloverRegisterSettings>(entity =>
+        {
+            entity.ToTable("clover_register_settings", "payments_cash");
+            entity.HasKey(x => new { x.CompanyId, x.PosTerminalId });
+            entity.Property(x => x.ClientId).HasMaxLength(13).IsRequired();
+            entity.Property(x => x.MerchantId).HasMaxLength(13).IsRequired();
+            entity.Property(x => x.RemoteApplicationId).HasMaxLength(27).IsRequired();
+            entity.Property(x => x.DeviceId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.UpdatedAtUtc).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.MerchantId, x.DeviceId }).IsUnique();
+            entity.HasOne<PosTerminal>().WithOne()
+                .HasForeignKey<CloverRegisterSettings>(x => new { x.CompanyId, x.BranchId, x.PosTerminalId })
+                .HasPrincipalKey<PosTerminal>(x => new { x.CompanyId, x.BranchId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<CloverGatewaySettings>().WithMany().HasForeignKey(x => x.CompanyId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<UserIdentity>().WithMany().HasForeignKey(x => x.UpdatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<CloverGatewaySettings>(entity =>

@@ -307,6 +307,7 @@ app.MapAdminArcaSettingsEndpoints();
 app.MapAdminArcaRegistryEndpoints();
 app.MapAdminMercadoPagoSettingsEndpoints();
 app.MapAdminCloverOAuthEndpoints();
+app.MapAdminCloverRegisterEndpoints();
 app.MapAdminTerminalEndpoints();
 app.MapAdminBranchDeviceEndpoints();
 app.MapAdminHistoryEndpoints();

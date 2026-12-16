@@ -134,4 +134,29 @@ describe('PaymentGatewaysPage Clover sandbox', () => {
     expect(page.textContent).toContain('Mini prueba');
     expect(page.textContent).toContain('no confirma Cloud Pay Display');
   });
+  it('saves a Clover binding to the selected register without sending OAuth credentials', () => {
+    const { fixture, http, page } = load(true);
+    Array.from(page.querySelectorAll('button')).find(b => b.textContent?.includes('Configurar cajas Clover'))!.click();
+    http.expectOne('/api/admin/payment-gateways/clover/registers').flush({ paymentsEnabled: false, registers: [
+      { id: 'register-1', name: 'Caja A', branchName: 'Centro', isActive: true, deviceId: null, remoteApplicationId: null, identityMatches: false },
+    ] });
+    fixture.detectChanges();
+    Array.from(page.querySelectorAll('button')).find(b => b.textContent?.includes('Configurar dispositivo'))!.click();
+    http.expectOne('/api/admin/payment-gateways/clover/devices').flush({ devices: [{ id: 'device-1', name: 'Flex de prueba', model: 'C406' }] });
+    http.expectOne('/api/admin/payment-gateways/clover').flush({ isConnected: true });
+    fixture.detectChanges();
+    const raid = page.querySelector<HTMLInputElement>('input[formcontrolname="remoteApplicationId"]')!;
+    raid.value = 'HWCMN9R9PCEJG.M4M8RHAJWQ3H2'; raid.dispatchEvent(new Event('input'));
+    const device = page.querySelector<HTMLSelectElement>('select[formcontrolname="deviceId"]')!;
+    device.value = 'device-1'; device.dispatchEvent(new Event('change'));
+    page.querySelector<HTMLFormElement>('.gateway-dialog form')!.dispatchEvent(new Event('submit'));
+    const save = http.expectOne('/api/admin/payment-gateways/clover/registers/register-1');
+    expect(save.request.method).toBe('PUT');
+    expect(save.request.body).toEqual({ remoteApplicationId: raid.value, deviceId: 'device-1' });
+    save.flush({ error: { code: 'DEVICE_ALREADY_ASSIGNED' } }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Ese dispositivo ya está asignado a otra caja.');
+    expect(page.querySelector('.gateway-dialog')).toBeTruthy();
+  });
+
 });

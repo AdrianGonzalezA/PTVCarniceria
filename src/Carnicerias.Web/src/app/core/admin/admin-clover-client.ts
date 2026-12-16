@@ -24,6 +24,16 @@ export interface CloverDevice {
   readonly model: string;
 }
 
+export interface CloverRegister {
+  readonly id: string;
+  readonly name: string;
+  readonly branchName: string;
+  readonly isActive: boolean;
+  readonly deviceId: string | null;
+  readonly remoteApplicationId: string | null;
+  readonly identityMatches: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminCloverClient {
   private readonly http = inject(HttpClient);
@@ -47,6 +57,20 @@ export class AdminCloverClient {
   checkConnection() {
     return this.http.post<{ readonly status: 'verified'; readonly environment: 'sandbox' }>(
       `${this.endpoint}/connection`, null, { withCredentials: true });
+  }
+
+  registers() {
+    return this.http.get<{ readonly registers: readonly CloverRegister[]; readonly paymentsEnabled: false }>(
+      this.endpoint + '/registers', { withCredentials: true });
+  }
+
+  saveRegister(id: string, remoteApplicationId: string, deviceId: string) {
+    return this.http.put(this.endpoint + '/registers/' + id, { remoteApplicationId, deviceId },
+      { withCredentials: true });
+  }
+
+  removeRegister(id: string) {
+    return this.http.delete(this.endpoint + '/registers/' + id, { withCredentials: true });
   }
 
   listDevices() {

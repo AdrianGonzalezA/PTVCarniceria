@@ -39,8 +39,8 @@
 .gateway-dialog h2 { margin-top: 0; color: var(--admin-gateway-heading); }
 .gateway-dialog form, .gateway-dialog label { display: grid; gap: .6rem; }
 .gateway-dialog form { gap: 1rem; }
-.gateway-dialog input { box-sizing: border-box; min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; color: var(--admin-gateway-ink); background: var(--admin-gateway-control); border: 1px solid var(--admin-gateway-control-border); border-radius: .25rem; font: inherit; }
-.gateway-dialog input:focus-visible, .gateway-oauth-link input:focus-visible, .gateway-oauth-link a:focus-visible { outline: 3px solid var(--admin-gateway-focus); outline-offset: 2px; }
+.gateway-dialog input, .gateway-dialog select { box-sizing: border-box; min-width: 0; min-height: 2.75rem; padding: .5rem .7rem; color: var(--admin-gateway-ink); background: var(--admin-gateway-control); border: 1px solid var(--admin-gateway-control-border); border-radius: .25rem; font: inherit; }
+.gateway-dialog input:focus-visible, .gateway-dialog select:focus-visible, .gateway-oauth-link input:focus-visible, .gateway-oauth-link a:focus-visible { outline: 3px solid var(--admin-gateway-focus); outline-offset: 2px; }
 .gateway-actions { display: flex; justify-content: flex-end; gap: .6rem; }
 .gateway-clover-actions { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0 1.25rem 1.25rem; }
 .gateway-oauth-link { display: grid; gap: .6rem; margin: 0 1.25rem 1.25rem; padding: 1rem; color: var(--admin-gateway-ink); border: 1px solid var(--admin-gateway-border); border-radius: .4rem; background: var(--admin-gateway-card); }

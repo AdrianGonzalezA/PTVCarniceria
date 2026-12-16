@@ -725,6 +725,57 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.ToTable("clover_oauth_attempts", "payments_cash");
                 });
 
+            modelBuilder.Entity("Carnicerias.Infrastructure.CloverRegisterSettings", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PosTerminalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MerchantId")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<string>("RemoteApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(27)
+                        .HasColumnType("character varying(27)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "PosTerminalId");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.HasIndex("MerchantId", "DeviceId")
+                        .IsUnique();
+
+                    b.HasIndex("CompanyId", "BranchId", "PosTerminalId")
+                        .IsUnique();
+
+                    b.ToTable("clover_register_settings", "payments_cash");
+                });
+
             modelBuilder.Entity("Carnicerias.Infrastructure.CompanyPresentation", b =>
                 {
                     b.Property<Guid>("CompanyId")
@@ -5113,6 +5164,28 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.CloverRegisterSettings", b =>
+                {
+                    b.HasOne("Carnicerias.Infrastructure.CloverGatewaySettings", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.PosTerminal", null)
+                        .WithOne()
+                        .HasForeignKey("Carnicerias.Infrastructure.CloverRegisterSettings", "CompanyId", "BranchId", "PosTerminalId")
+                        .HasPrincipalKey("Carnicerias.Infrastructure.PosTerminal", "CompanyId", "BranchId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

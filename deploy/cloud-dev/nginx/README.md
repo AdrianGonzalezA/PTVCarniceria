@@ -6,13 +6,13 @@ El host https://clover-sandbox.rinformaticos.com.ar está activo en el Nginx exi
 
 Origen canónico SaaS cambiado al nuevo dominio y reiniciada sólo la API existente, conservando identidad del contenedor; TORITO/PILOTO ready. Sondeo externo TLS válido: status200, callback inválido400, APIs/tenant inexistente404. Linux no alcanza su propio ingreso WAN: comprobación local con SNI y --resolve, sin desactivar TLS. Primer intento con Compose no reconocido no sustituyó la API; se restauró origen y se aplicó después mediante reinicio controlado.
 
-Usuario completó OAuth y reportó Clover conectado; API confirmó vinculación e inventario de un dispositivo Clover_C406. No equivale todavía a aceptación de pagos. Cloud Pay Display iniciado; usuario recuperó Wi-Fi saliendo por las cuatro esquinas y autorizó continuar. Preparado diagnóstico SDK4.1.2 aislado, sin cambios en dependencias POS/main: sólo conexión, comprobación de comercio, mensaje y regreso a bienvenida, sin cobros. Cinco pruebas del núcleo aprobadas. La prueba física sigue pendiente de resultado; cobro durable/conciliación siguen en backlog. Alternate Launch Path esperado: /tenants/TORITO/clover/launch.
+Usuario completó OAuth y reportó Clover conectado; API confirmó vinculación e inventario de un dispositivo Clover_C406. No equivale todavía a aceptación de pagos. Cloud Pay Display iniciado; usuario recuperó Wi-Fi saliendo por las cuatro esquinas y autorizó continuar. Preparado diagnóstico SDK4.1.2 aislado, sin cambios en dependencias POS/main: sólo conexión, comprobación de comercio, mensaje y regreso a bienvenida, sin cobros. Cinco pruebas del núcleo aprobadas. Prueba física de mensaje confirmada por usuario; cobro durable/conciliación siguen en backlog. Alternate Launch Path esperado: /tenants/TORITO/clover/launch.
 
 Las secciones siguientes conservan la secuencia histórica: sus estados pendientes anteriores quedan sustituidos por este estado vigente. No versionar enlaces OAuth de un uso, tokens ni secretos.
 
 Host: clover-sandbox.rinformaticos.com.ar. Sólo443 público; validación HTTPS por DNS-01 mediante el helper cPanel/SitiosHispanos ya instalado. DNS A observado186.123.165.118. No se necesita el túnel de Windows para este ingreso una vez activado.
 
-## Estado
+## Preparación histórica
 
 Preparación y pruebas sin privilegios completadas el16/12/2026. No se activó el Nginx real desde el agente: sudo exige contraseña en la sesión del operador. Archivos preparados en /home/usuario/carnicerias-saas-dev/nginx-candidate. API/Bootstrap mantienen f470414e9b58; esta preparación no aplica migraciones, no modifica bases ni habilita pagos Clover.
 
@@ -33,8 +33,10 @@ La renovación reutiliza el helper protegido /usr/local/sbin/ri-cpanel-dns, sus 
 ## Comprobar antes de cambiar Clover
 
 ~~~bash
-python3 /home/usuario/carnicerias-saas-dev/nginx-candidate/verify-public-ingress.py
+python deploy/cloud-dev/nginx/verify-public-ingress.py
 ~~~
+
+Ejecutar el sondeo público desde Windows u otro equipo externo: el Linux no tiene retorno a su propia IP WAN. Para comprobación local usar curl --resolve clover-sandbox.rinformaticos.com.ar:443:127.0.0.1, manteniendo TLS verificado.
 
 Comprobar también el timer y ensayar renovación real de staging con privilegios:
 
@@ -63,4 +65,4 @@ Diagnóstico ejecutado desde Linux con SDK oficial4.1.2: status=ready, connected
 
 La copia inicial al tmpfs del API con docker cp no fue admitida; se utilizó entrada estándar dentro del contenedor, conservando readonly/noexec y sin reiniciar ni modificar el servicio. Primer helper .NET ajustado para validación específica y ejecución sólo Linux antes de publicar.
 
-Pendiente: asignación persistida del dispositivo a caja, intención durable, envío/consulta/cancelación/verificación financiera y UI POS. La comunicación física aprobada no habilita todavía Clover como medio integrado.
+Asignación por caja desplegada en SaaS. Pendiente: intención durable, envío/consulta/cancelación/verificación financiera y UI POS. La comunicación física aprobada no habilita todavía Clover como medio integrado.

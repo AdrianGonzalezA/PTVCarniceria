@@ -32,7 +32,7 @@
 
 ### 3. Persistencia de configuración Clover
 
-- [ ] Modelo por empresa y vínculo caja–dispositivo con restricciones de unicidad; credenciales OAuth cifradas, fecha de vencimiento/estado, migración **aditiva** revisada para la única base de desarrollo.
+- [x] Modelo por empresa y vínculo caja–dispositivo con restricciones de unicidad; credenciales OAuth cifradas, fecha de vencimiento/estado, migración **aditiva** revisada para la única base de desarrollo.
 - **Dependencias:** 1. **Archivos probables (5):** `src/Carnicerias.Infrastructure/CloverGatewaySettings.cs`, `PlatformAccessDbContext.cs`, `Migrations/<fecha>_AddCloverSettings.cs`, su `Designer.cs`/snapshot de EF, `tests/Carnicerias.ArchitectureTests/CloverSettingsTests.cs`.
 - **Verificación:** pruebas puras de validación/cifrado y `dotnet build Carnicerias.sln --configuration Debug --no-restore`; revisar SQL antes de aplicar solo en `carnicerias_test_visual`.
 
@@ -44,7 +44,7 @@
 
 ### 5. Configuración Clover en Administración
 
-- [ ] Administrador ve estado OAuth/vencimiento y vincula Dev Kit por caja; no aparecen tokens ni secretos en Angular. Mercado Pago sigue editable en la misma sección.
+- [x] Administrador ve estado OAuth/vencimiento y vincula Dev Kit por caja; no aparecen tokens ni secretos en Angular. Mercado Pago sigue editable en la misma sección.
 - **Dependencias:** 4. **Archivos probables (4):** `src/Carnicerias.Web/src/app/core/admin/admin-payment-gateway-client.ts`, `src/Carnicerias.Web/src/app/features/admin/payment-gateways-page.ts`, `payment-gateways-page.html`, `payment-gateways-page.spec.ts`.
 - **Verificación:** pruebas frontend de guardar, error, permiso y ausencia de secretos; recorrido de administración y disponibilidad del POS en Electron.
 
@@ -121,3 +121,7 @@ Usuario confirma terminal de cobro de Windows, modo desarrollador y puesto sandb
 16/12, ingreso y OAuth confirmados: host Linux activo, emisión/renovación DNS-01 y servicio Snap correctos (Result=success/ExecMainStatus=0), origen SaaS actualizado y OAuth conectado con inventario. Núcleo de prueba sin cobro con5pruebas correctas; conexión/mensaje físico y flujo financiero aún pendientes. Main preservada.
 
 16/12, prueba física de comunicación APROBADA: ready y mensaje sin cobro desde Linux, confirmados por usuario. Sin forceConnect, comercio validado, token temporal eliminado. Quedan asignación por caja y aceptación financiera completa.
+
+16/12, asignación por caja desplegada: empresa de sesión, inventario real validado, RAID/AppID coincidentes, FK empresa/sucursal/caja y exclusividad comercio/dispositivo. Centro Caja1 asignada; Norte sin asignación y duplicado409 comprobado.326C#/388Angular, lint/build y5recuperación correctos. Ambas bases autorizadas migradas con respaldo; main/base Windows intactas. No activa cobros. Antes de habilitar pagos implementar guard de asignación con intención activa e impedir que una respuesta incierta permita cambiar terminal. Servicio persistente para SDK Cloud sustituirá al diagnóstico temporal; no tratar el SDK como un POST REST de pago.
+
+Corte4 administrativo: OAuth/estado/inventario/asignación están implementados; la acción explícita de desconectar/revocar del comercio queda pendiente y por ello no se marca completo todo el punto4.

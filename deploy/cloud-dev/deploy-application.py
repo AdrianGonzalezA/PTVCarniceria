@@ -53,9 +53,15 @@ if not start_provisioner:
     require(not stopped or not stopped["State"]["Running"], "El worker normal debe estar detenido en modo de prueba")
 seed_image = "carnicerias/saas-bootstrap:" + digest[:12]
 api_image = "carnicerias/saas-api:" + digest[:12]
+build_cli = ["docker", "build"]
+if subprocess.run(["docker", "buildx", "version"], capture_output=True).returncode:
+    build_binary = pathlib.Path("/usr/libexec/docker/cli-plugins/docker-buildx")
+    require(build_binary.is_file() and build_binary.stat().st_uid == 0 and not (build_binary.stat().st_mode & 0o022), "Buildx instalado no confiable")
+    require(subprocess.run([str(build_binary), "version"], capture_output=True).returncode == 0, "Buildx no disponible")
+    build_cli = [str(build_binary), "build", "--load"]
 for target, image in (("bootstrap", seed_image), ("api", api_image)):
     print("Preparando imagen " + target, flush=True)
-    run(["docker", "build", "--target", target, "-t", image, str(release)], timeout=300)
+    run(build_cli + ["--target", target, "-t", image, str(release)], timeout=300)
 private = ROOT / ".secrets"
 require(not private.is_symlink(), "Secretos no confiables")
 os.chmod(private, 0o700)
@@ -212,7 +218,13 @@ for name, value in values.items():
     config_changed = True
 previous_application = (ROOT / "application.env").read_text() if (ROOT / "application.env").exists() else None
 (ROOT / "application.env").write_text("CARNICERIAS_API_IMAGE=" + api_image + "\nCARNICERIAS_BOOTSTRAP_IMAGE=" + seed_image + "\n")
-compose = ["docker", "compose", "--project-directory", str(ROOT), "--env-file", str(ROOT / "application.env"),
+compose_cli = ["docker", "compose"]
+if subprocess.run(compose_cli + ["version"], capture_output=True).returncode:
+    compose_binary = pathlib.Path("/usr/libexec/docker/cli-plugins/docker-compose")
+    require(compose_binary.is_file() and compose_binary.stat().st_uid == 0 and not (compose_binary.stat().st_mode & 0o022), "Compose instalado no confiable")
+    compose_cli = [str(compose_binary)]
+    require(subprocess.run(compose_cli + ["version"], capture_output=True).returncode == 0, "Compose no disponible")
+compose = compose_cli + ["--project-directory", str(ROOT), "--env-file", str(ROOT / "application.env"),
     "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.application.yaml")]
 print("Iniciando API HTTPS", flush=True)
 restart = ["--force-recreate"] if renew_tls or config_changed else []

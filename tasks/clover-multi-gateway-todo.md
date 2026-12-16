@@ -111,3 +111,5 @@
 ## Reanudación con Flex4 físico — 16/12/2026
 
 Usuario confirma terminal de cobro de Windows, modo desarrollador y puesto sandbox; cree que es el comercio anterior. Muestra Ventas1.0-546; Cloud Pay Display instalado/iniciado todavía por confirmar. Sin dispositivo ADB detectado, sin necesidad de USB para Cloud. SaaS tiene bloqueo adicional de callback global: resolver aislamiento antes de habilitarlo. No hay pagos ni prueba física completada. [Puesta en marcha y aceptación](../documentacion/despliegue/clover-flex-4-sandbox.md).
+
+16/12, segundo avance: Cloud Pay Display iniciado según bienvenida reportada por usuario. Torito sin credenciales Clover según lectura SQL. Preparado retorno OAuth SaaS por empresa en fuente, cerrado por defecto hasta configurar origen público canónico;320C# correctas. No desplegado, sin cobros ni vinculación real nueva. MerchantID y Remote Application ID pendientes del usuario.

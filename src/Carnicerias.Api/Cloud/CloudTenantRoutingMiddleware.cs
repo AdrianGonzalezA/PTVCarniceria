@@ -1,3 +1,4 @@
+using Carnicerias.Api.Payments;
 using System.Data.Common;
 using Carnicerias.Api.Contracts;
 
@@ -34,8 +35,10 @@ public static class CloudTenantRoutingMiddleware
                 { await Reject(context, 503, "TENANT_UNAVAILABLE"); return; }
                 if (tenant is null) { await Reject(context, 404, "TENANT_NOT_FOUND"); return; }
                 context.RequestServices.GetRequiredService<CloudTenantRequestContext>().Bind(tenant);
-                // Clover's current fixed global callback cannot safely identify several tenants.
-                if (context.Request.Path.Value?.Contains("clover", StringComparison.OrdinalIgnoreCase) == true)
+                // Keep the global alias closed: callbacks must identify a tenant in a canonical path.
+                if (context.Request.Path.Value?.Contains("clover", StringComparison.OrdinalIgnoreCase) == true &&
+                    !CloverTenantCallback.AllowsSaasRequest(route.IsExplicit,
+                        context.RequestServices.GetRequiredService<IConfiguration>()["Clover:TenantPublicOrigin"]))
                 { await Reject(context, 403, "TENANT_CALLBACK_NOT_CONFIGURED"); return; }
                 await next(context);
             }

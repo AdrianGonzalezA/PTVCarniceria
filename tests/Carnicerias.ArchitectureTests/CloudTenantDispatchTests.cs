@@ -1,3 +1,5 @@
+using Carnicerias.Api.Payments;
+using Microsoft.Extensions.Configuration;
 using System.Collections.Concurrent;
 using Carnicerias.Api.Cloud;
 using Carnicerias.Infrastructure;
@@ -81,12 +83,44 @@ public sealed class CloudTenantDispatchTests
         Assert.Equal(200, context.Response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(null, "/tenants/TORITO/clover/callback", 403)]
+    [InlineData("https://clover-lab.example.com", "/clover/callback", 403)]
+    [InlineData("http://clover-lab.example.com", "/tenants/TORITO/clover/callback", 403)]
+    [InlineData("https://clover-lab.example.com", "/tenants/TORITO/clover/callback", 200)]
+    [InlineData("https://clover-lab.example.com", "/tenants/PILOTO/api/admin/payment-gateways/clover", 200)]
+    public async Task CloverRequiresExplicitTenantAndConfiguredOrigin(string? origin, string path, int status)
+    {
+        var a = Tenant("TORITO", "carnicerias_saas_a");
+        var b = Tenant("PILOTO", "carnicerias_saas_b");
+        using var services = Services(new Resolver(a,b), origin);
+        var reached = false;
+        var pipeline = Pipeline(services, a, context =>
+        {
+            reached = true;
+            var expected = path.Contains("PILOTO") ? "PILOTO" : "TORITO";
+            Assert.Equal("https://clover-lab.example.com/tenants/" + expected + "/clover/callback", CloverTenantCallback.ForRequest(context));
+            return Task.CompletedTask;
+        });
+        await using var scope = services.CreateAsyncScope();
+        var context = Context(scope.ServiceProvider, path);
+        context.Request.Host = new HostString("attacker.example.com");
+        context.Request.Headers["X-Forwarded-Host"] = "attacker.example.com";
+        context.Request.Headers["X-Tenant-Code"] = "PILOTO";
+        await pipeline(context);
+        Assert.Equal(status, context.Response.StatusCode);
+        Assert.Equal(status == 200, reached);
+        Assert.Equal(path, context.Request.Path);
+    }
+
     private static CloudTenantSettings Tenant(string code, string database) =>
         CloudTenantResourceTests.Resource(code.ToLowerInvariant(), database).Bind(CloudTenantResourceTests.Registration(code),
             _ => "Host=db;Database=" + database + ";Username=carnicerias_saas_app;Password=fake");
-    private static ServiceProvider Services(Resolver resolver)
+    private static ServiceProvider Services(Resolver resolver, string? cloverOrigin = null)
     {
-        var services = new ServiceCollection().AddScoped<CloudTenantRequestContext>()
+        var services = new ServiceCollection().AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Clover:TenantPublicOrigin"] = cloverOrigin }).Build())
+            .AddScoped<CloudTenantRequestContext>()
             .AddSingleton<ICloudTenantResolver>(resolver);
         services.AddDbContext<PlatformAccessDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<CloudTenantRequestContext>().Tenant.ConnectionString));

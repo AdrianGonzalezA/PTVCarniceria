@@ -39,3 +39,12 @@ Usar ARS; acordar parámetros regionales de cuotas y pantalla de factura. No inv
 npm informa remote-pay-cloud4.1.2 y remote-pay-cloud-api4.0.5. Sólo se consultó metadata; no se añadieron dependencias ni se modificaron lockfiles compartidos. No se enviaron mensajes al Flex, pagos, cancelaciones ni consultas autenticadas a Clover en este diagnóstico. No hay integración física declarada como aprobada.
 
 [Backlog de pagos existente](../../tasks/clover-multi-gateway-todo.md). [Especificación](../../SPEC-multiple-payment-gateways.md).
+
+
+## Avance de preparación OAuth SaaS — 16/12/2026
+
+Usuario instaló Cloud Pay Display y reportó bienvenida a La Rústica. Es consistente con la app iniciada; todavía no verifica conexión RI POS–Flex. Consulta SQL READ ONLY en Torito: sin filas Clover; no se extrajeron ni copiaron tokens.
+
+Implementada en fuente la dirección OAuth específica de empresa: Clover:TenantPublicOrigin (origen HTTPS público configurado por operador, puerto443, sin ruta/query/credenciales) más /tenants/CODIGO/clover/callback. El origen nunca se deriva de Host/X-Forwarded-Host. Sin origen válido, Clover SaaS sigue bloqueado; el alias global permanece cerrado incluso con origen configurado. Empresas distintas usan rutas/contextos/base/claves existentes separados. Authorize y Launch usan la dirección correspondiente; el callback conserva state hash de un uso, vencimiento y chequeo de permisos/configuración. SaaS sin contexto ligado no vuelve al callback local. Acceso local conserva la URL anterior.
+
+320 pruebas C# aprobadas, incluidas rutas reales del middleware con resolver falso y sin SQL, cabeceras host/tenant falsas, orígenes inválidos, falta de contexto y legado. Sin migración ni despliegue de esta modificación; Linux conserva00aa31bcc4a8 y el instalador0.3.0 anterior. No se afirma OAuth externo/físico probado. Antes de desplegar y habilitar: publicar HTTPS y registrar en la app Clover el redirect exacto de la empresa; no apuntar el túnel anterior a otro servicio sin revisar su uso local. Falta contrastar MerchantID, RAID y DeviceID, completar cobro/conciliación y probar el Flex.

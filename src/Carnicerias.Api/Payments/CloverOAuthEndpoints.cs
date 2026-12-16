@@ -87,6 +87,8 @@ public static class CloverOAuthEndpoints
         CancellationToken cancellationToken)
     {
         if (!AllowedOrigin(context)) return Error(403, "CSRF_REJECTED");
+        var callback = CloverTenantCallback.ForRequest(context);
+        if (callback is null) return Error(409, "TENANT_CALLBACK_NOT_CONFIGURED");
         var settings = await db.CloverGatewaySettings.AsNoTracking().SingleOrDefaultAsync(
             item => item.CompanyId == accessor.Context.CompanyId, cancellationToken);
         if (settings is not { HasClientSecret: true }) return Error(409, "CLOVER_NOT_CONFIGURED");
@@ -97,7 +99,7 @@ public static class CloverOAuthEndpoints
             settings.CompanyId, accessor.Context.UserId, now, now.AddMinutes(10)));
         await db.SaveChangesAsync(cancellationToken);
         context.Response.Headers.CacheControl = "no-store";
-        return Results.Ok(new { authorizeUrl = CloverOAuthFlow.AuthorizeUrl(settings.ClientId, state),
+        return Results.Ok(new { authorizeUrl = CloverOAuthFlow.AuthorizeUrl(settings.ClientId, state, callback),
             expiresAtUtc = now.AddMinutes(10) });
     }
 
@@ -163,6 +165,8 @@ public static class CloverOAuthEndpoints
     private static async Task<IResult> LaunchAsync(HttpContext context,
         TimeProvider clock, CancellationToken cancellationToken)
     {
+        var callback = CloverTenantCallback.ForRequest(context);
+        if (callback is null) return PublicError(409);
         var merchantId = QueryValue(context, "merchant_id") ?? QueryValue(context, "merchantId");
         if (!CloverOAuthFlow.ValidMerchantId(merchantId)) return PublicError(400);
         var db = context.RequestServices.GetRequiredService<PlatformAccessDbContext>();
@@ -177,13 +181,14 @@ public static class CloverOAuthEndpoints
         db.CloverOAuthAttempts.Add(new CloverOAuthAttempt(CloverOAuthFlow.HashState(state),
             settings.CompanyId, settings.UpdatedByUserId, now, now.AddMinutes(10)));
         await db.SaveChangesAsync(cancellationToken);
-        return Results.Redirect(CloverOAuthFlow.AuthorizeUrl(settings.ClientId, state));
+        return Results.Redirect(CloverOAuthFlow.AuthorizeUrl(settings.ClientId, state, callback));
     }
 
     private static async Task<IResult> CallbackAsync(HttpContext context,
         CloverSettingsProtector protector,
         CloverOAuthClient client, TimeProvider clock, CancellationToken cancellationToken)
     {
+        if (CloverTenantCallback.ForRequest(context) is null) return PublicError(409);
         var state = QueryValue(context, "state");
         var code = QueryValue(context, "code");
         var merchantId = QueryValue(context, "merchant_id");

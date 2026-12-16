@@ -14,9 +14,9 @@ public static class CloverOAuthFlow
     public static string HashState(string state) => Convert.ToHexStringLower(
         SHA256.HashData(Encoding.ASCII.GetBytes(state)));
 
-    public static string AuthorizeUrl(string clientId, string state) =>
+    public static string AuthorizeUrl(string clientId, string state, string callbackUrl = CallbackUrl) =>
         $"{AuthorizeEndpoint}?client_id={Uri.EscapeDataString(clientId)}" +
-        $"&response_type=code&redirect_uri={Uri.EscapeDataString(CallbackUrl)}" +
+        $"&response_type=code&redirect_uri={Uri.EscapeDataString(callbackUrl)}" +
         $"&state={Uri.EscapeDataString(state)}";
 
     public static bool ValidCallback(string? state, string? code, string? merchantId) =>

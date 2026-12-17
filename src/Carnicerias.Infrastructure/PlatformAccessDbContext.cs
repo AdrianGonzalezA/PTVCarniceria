@@ -424,6 +424,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
         modelBuilder.Entity<CloverPaymentIntent>(entity =>
         {
             entity.ToTable("clover_payment_intents", "payments_cash");entity.HasKey(x=>x.Id);
+            entity.Property(x=>x.PaymentMode).HasMaxLength(8).HasDefaultValue("card");
             entity.Property(x=>x.Amount).HasPrecision(14,2);entity.Ignore(x=>x.AmountCents);
             entity.Property(x=>x.Status).HasConversion<int>();entity.Property(x=>x.UpdatedAtUtc).IsConcurrencyToken();
             entity.Property(x=>x.ClientId).HasMaxLength(13);entity.Property(x=>x.MerchantId).HasMaxLength(13);

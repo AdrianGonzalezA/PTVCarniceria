@@ -1233,15 +1233,19 @@
                 <label class="payment-toggle"
                   ><input
                     type="checkbox"
-                    [checked]="hasPayment(method.id)"
+                    [checked]="hasPayment(method.id) && (method.id!=='clover' || cloverMode()==='card')"
                     [disabled]="
-                      checkoutCommitted() ||
+                      (checkoutCommitted() && !hasRejectedPayment()) || checkoutBusy() ||
                       (method.id === 'mercadoPago' && mercadoPagoOrderActive())
                     "
-                    (change)="togglePayment(method.id, $event)"
+                    (change)="method.id==='clover' ? toggleCloverMode('card',$event) : togglePayment(method.id, $event)"
                   />
-                  {{ method.label }}</label
+                  {{ method.id==='clover' ? 'Clover · Tarjeta' : method.label }}</label
                 >
+                @if(method.id==='clover') {
+                  <label class="payment-toggle"><input type="checkbox" [checked]="hasPayment('clover') && cloverMode()==='qr'" [disabled]="!cloverQrAvailable() || checkoutBusy() || (checkoutCommitted() && !canResumeUnpaid())" (change)="toggleCloverMode('qr',$event)" /> QR Fiserv en Clover</label>
+                  @if(!cloverQrAvailable()) { <small>QR pendiente de habilitación de Pagos QR por Fiserv para este comercio.</small> }
+                }
                 @for (
                   payment of paymentsForMethod(method.id);
                   track payment.id;
@@ -1360,18 +1364,9 @@
               resolverlo.
             </p>
           }
-          @if (hasRejectedPayment() && checkout(); as process) {
+          @if (hasRejectedPayment() && !canResumeUnpaid() && checkout(); as process) {
             <div class="payment-operation">
-              <label for="replacement-method">Reemplazar pago rechazado</label>
-              <select
-                id="replacement-method"
-                [value]="replacementMethod()"
-                (change)="selectReplacementMethod($event)"
-              >
-                @for (method of visiblePaymentMethods(); track method.id) {
-                  <option [value]="method.id">{{ method.label }}</option>
-                }
-              </select>
+              <p>Seleccioná el medio de reemplazo en las opciones superiores.</p>
               <span>Saldo: {{ formatMoney(process.remainingAmount) }}</span>
               @if (instrumentFields(replacementMethod()).length > 0) {
                 <div class="payment-instrument-fields">
@@ -1423,6 +1418,7 @@
               </button>
             </div>
           }
+          @if (canResumeUnpaid()) { <button type="button" [disabled]="checkoutBusy()" (click)="resumeUnpaid(true)">Conservar borrador y volver a la venta</button> }
           @if (canDiscardUnpaid()) { <button type="button" [disabled]="checkoutBusy()" (click)="discardUnpaid()">Descartar venta sin pagos recibidos</button> }
           @if (gatewayLoadState() === 'loading') {
             <p class="checkout-context" role="status">Consultando pasarelas de esta caja…</p>
@@ -1435,7 +1431,7 @@
           }
           @for (payment of paymentsForMethod('clover'); track payment.id) {
             <app-clover-payment [draftId]="draftId()" [checkoutId]="checkout()?.id ?? null" [instrumentId]="payment.id"
-              [phase]="payment.status" [prepare]="prepareClover" (changed)="cloverChanged()" (busyChange)="cloverBusy.set($event)" />
+              [phase]="payment.status" [paymentMode]="cloverMode()" [prepare]="prepareClover" (changed)="cloverChanged()" (busyChange)="cloverBusy.set($event)" />
           }
           @if (hasPayment('mercadoPago')) {
             <section class="mercado-pago-panel" aria-labelledby="mercado-pago-title">

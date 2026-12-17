@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { MercadoPagoMode } from './mercado-pago-client';
 
 export type AvailableIntegratedGateway = { readonly provider: 'mercadoPago'; readonly modes: readonly MercadoPagoMode[] }
- | { readonly provider: 'clover'; readonly modes: readonly 'cloud'[] };
+ | { readonly provider: 'clover'; readonly modes: readonly ('cloud'|'qr')[] };
 
 export interface IntegratedGatewayAvailability {
   readonly gateways: readonly AvailableIntegratedGateway[];

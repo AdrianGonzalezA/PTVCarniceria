@@ -8,8 +8,10 @@ public sealed class CloverPaymentIntent
 {
     private CloverPaymentIntent() { }
     public CloverPaymentIntent(Guid companyId,Guid branchId,Guid draftId,Guid shiftId,Guid cashierId,Guid terminalId,
-        Guid checkoutId,Guid instrumentId,string clientId,string merchantId,string deviceId,string raid,decimal amount,DateTimeOffset now)
+        Guid checkoutId,Guid instrumentId,string clientId,string merchantId,string deviceId,string raid,decimal amount,DateTimeOffset now,string paymentMode="card")
     {
+        if(paymentMode is not ("card" or "qr"))throw new ArgumentException("Invalid Clover mode.");
+        PaymentMode=paymentMode;
         if(new[]{companyId,branchId,draftId,shiftId,cashierId,terminalId,checkoutId,instrumentId}.Any(x=>x==Guid.Empty)||
             !CloverRegisterSettings.ValidBinding(clientId,merchantId,raid,deviceId)||amount<=0||amount>999999999.99m||decimal.Round(amount,2)!=amount)
             throw new ArgumentException("Invalid Clover payment context.");
@@ -18,6 +20,7 @@ public sealed class CloverPaymentIntent
         DeviceId=deviceId;RemoteApplicationId=raid;Amount=amount;ExternalId=Id.ToString("N");ExternalReferenceId=ExternalId[..12];
         Status=CloverPaymentStatus.Submitted;CreatedAtUtc=now;UpdatedAtUtc=now;
     }
+    public string PaymentMode {get;private set;}="card";
     public Guid Id {get;private set;}
     public Guid CompanyId {get;private set;}
     public Guid BranchId {get;private set;}

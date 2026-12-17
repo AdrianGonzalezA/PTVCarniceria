@@ -109,6 +109,10 @@ export class SaleCheckoutClient {
       { withCredentials: true });
   }
 
+  reopenUnpaid(draftId: string, checkoutId: string) {
+    return this.http.post<SaleCheckout>(this.url(draftId)+'/'+checkoutId+'/reopen-unpaid',null,{withCredentials:true});
+  }
+
   cancelUnpaid(draftId: string, checkoutId: string) {
     return this.http.post<SaleCheckout>(this.url(draftId)+'/'+checkoutId+'/cancel-unpaid',null,{withCredentials:true});
   }

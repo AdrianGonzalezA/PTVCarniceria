@@ -17,6 +17,9 @@ public static class CloverPaymentEndpoints
         group.MapPost("",(Guid draftId,Guid checkoutId,Guid instrumentId,PlatformAccessDbContext db,OperationalContextAccessor owner,
             CloverAccessTokenResolver tokens,CloverBridgeClient bridge,CloudTenantRequestContext cloud,TimeProvider clock,HttpContext http,CancellationToken ct)=>
             RunAsync(draftId,checkoutId,instrumentId,"start",null,db,owner,tokens,bridge,cloud,clock,http,ct)).RequireOperationalContext();
+        group.MapPost("/qr",(Guid draftId,Guid checkoutId,Guid instrumentId,PlatformAccessDbContext db,OperationalContextAccessor owner,
+            CloverAccessTokenResolver tokens,CloverBridgeClient bridge,CloudTenantRequestContext cloud,TimeProvider clock,HttpContext http,CancellationToken ct)=>
+            RunAsync(draftId,checkoutId,instrumentId,"start-qr",null,db,owner,tokens,bridge,cloud,clock,http,ct)).RequireOperationalContext();
         foreach(var action in new[]{"check","cancel"})
         {
             var operation=action;
@@ -46,6 +49,7 @@ public static class CloverPaymentEndpoints
         http.Response.Headers.CacheControl="no-store";
         if(!string.IsNullOrEmpty(http.Request.Headers.Origin)&&!RequestOriginValidator.IsAllowed(http.Request.Headers.Origin.ToString(),http.Request))return Error(403,"CSRF_REJECTED");
         if(!cloud.IsBound||!cloud.Tenant.IntegrationsEnabled||!bridge.Enabled)return Error(409,"CLOVER_UNAVAILABLE");
+        if(action=="start-qr"&&!bridge.QrEnabled)return Error(409,"CLOVER_QR_NOT_ENABLED");
         if(owner.TerminalId is null||action=="decision"&&(decision is null||decision.ChallengeId==Guid.Empty))return Error(400,"VALIDATION_ERROR");
         // Verify ownership before any token refresh or provider call.
         if(!await db.SaleCheckouts.AnyAsync(x=>x.Id==checkoutId&&x.SaleDraftId==draftId&&x.CompanyId==owner.Context.CompanyId&&
@@ -66,7 +70,7 @@ public static class CloverPaymentEndpoints
             var existing=await Owned(db,owner,draftId,checkoutId,instrumentId).SingleOrDefaultAsync(ct);
             if(existing is null)
             {
-                if(action!="start"||checkout.Status is not(SaleCheckoutStatus.Committed or SaleCheckoutStatus.PendingBalance)||
+                if(action is not ("start" or "start-qr")||checkout.Status is not(SaleCheckoutStatus.Committed or SaleCheckoutStatus.PendingBalance)||
                     instrument.Status!=SaleCheckoutInstrumentStatus.Prepared)return Error(409,"PAYMENT_NOT_STARTABLE");
                 if(checkout.Instruments.Any(x=>x.Method==PaymentMethod.MercadoPago&&x.Status!=SaleCheckoutInstrumentStatus.Rejected)||
                     await db.PointPaymentIntents.AnyAsync(x=>x.CompanyId==owner.Context.CompanyId&&x.SaleDraftId==draftId&&
@@ -75,7 +79,7 @@ public static class CloverPaymentEndpoints
                 var mapping=await db.CloverRegisterSettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==owner.Context.CompanyId&&x.BranchId==owner.Context.BranchId&&x.PosTerminalId==owner.TerminalId,ct);
                 if(mapping is null||!mapping.Matches(settings)||settings?.IsConnected!=true||settings.MerchantId!=access.MerchantId)return Error(409,"CLOVER_CONFIGURATION_CHANGED");
                 intent=new CloverPaymentIntent(owner.Context.CompanyId,owner.Context.BranchId,draftId,shift.Id,owner.Context.UserId,owner.TerminalId.Value,
-                    checkoutId,instrumentId,mapping.ClientId,mapping.MerchantId,mapping.DeviceId,mapping.RemoteApplicationId,instrument.Amount,clock.GetUtcNow());
+                    checkoutId,instrumentId,mapping.ClientId,mapping.MerchantId,mapping.DeviceId,mapping.RemoteApplicationId,instrument.Amount,clock.GetUtcNow(),action=="start-qr"?"qr":"card");
                 db.CloverPaymentIntents.Add(intent);checkout.LinkClover(instrumentId,intent.Id,clock.GetUtcNow());send=true;
             }
             else intent=existing;
@@ -88,7 +92,7 @@ public static class CloverPaymentEndpoints
         CloverBridgeResult? result=null;
         using(var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(80)))
         {
-            try{result=await bridge.ExecuteAsync(intent,cloud.Tenant.TenantId,send?"start":action=="start"?"check":action,access.Token!,decision?.ChallengeId,decision?.Accept,timeout.Token);}
+            try{result=await bridge.ExecuteAsync(intent,cloud.Tenant.TenantId,send?"start":action is "start" or "start-qr"?"check":action,access.Token!,decision?.ChallengeId,decision?.Accept,timeout.Token);}
             catch(Exception ex)when(ex is HttpRequestException or TaskCanceledException or JsonException or IOException){ }
         }
         db.ChangeTracker.Clear();
@@ -106,7 +110,7 @@ public static class CloverPaymentEndpoints
         }
         return Results.Ok(View(intent,result?.Challenge));
     }
-    private static object View(CloverPaymentIntent intent,JsonElement? challenge)=>new {intent.Id,intent.Amount,status=intent.Status.ToString(),approved=intent.Status==CloverPaymentStatus.Approved,
+    private static object View(CloverPaymentIntent intent,JsonElement? challenge)=>new {intent.Id,intent.Amount,intent.PaymentMode,status=intent.Status.ToString(),approved=intent.Status==CloverPaymentStatus.Approved,
         intent.LastReason,intent.ProviderPaymentId,challenge};
     private static IResult Error(int status,string code)=>Results.Json(new{error=new{code,message="No se pudo completar el cobro Clover"}},statusCode:status);
     public sealed record DecisionRequest(Guid ChallengeId,bool Accept);

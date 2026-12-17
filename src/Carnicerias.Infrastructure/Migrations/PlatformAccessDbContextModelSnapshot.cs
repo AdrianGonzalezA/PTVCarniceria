@@ -786,6 +786,13 @@ namespace Carnicerias.Infrastructure.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("character varying(13)");
 
+                    b.Property<string>("PaymentMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasDefaultValue("card");
+
                     b.Property<Guid>("PosTerminalId")
                         .HasColumnType("uuid");
 

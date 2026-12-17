@@ -144,7 +144,7 @@ public sealed class SaleCheckout
         PaymentSettlement.CalculateWithAccountCharge(Total,
             payments.Select(item => new PaymentTender(item.Method, item.Amount)).ToArray(),
             terms.AccountChargeAmount, terms.CreditAppliedAmount);
-        Instruments.Clear();
+        Instruments.RemoveAll(item => item.Status == SaleCheckoutInstrumentStatus.Prepared);
         Instruments.AddRange(payments.Select(item => new SaleCheckoutInstrument(item)));
         TermsJson = JsonSerializer.Serialize(terms);
         PlanHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
@@ -167,6 +167,17 @@ public sealed class SaleCheckout
         UpdatedAtUtc = CommittedAtUtc.Value;
         Events.Add(new SaleCheckoutEvent("Prepared", Status.ToString(), null, CashierId,
             "Payment plan committed", UpdatedAtUtc));
+    }
+
+    public void ReopenUnpaid(DateTimeOffset now)
+    {
+        if (Status == SaleCheckoutStatus.Prepared) return;
+        if (Status is not (SaleCheckoutStatus.Committed or SaleCheckoutStatus.PendingBalance) ||
+            Instruments.Any(x => x.Status is not (SaleCheckoutInstrumentStatus.Prepared or SaleCheckoutInstrumentStatus.Rejected)))
+            throw new InvalidOperationException("An active or received payment must be reconciled first.");
+        foreach (var item in Instruments.Where(x => x.Status == SaleCheckoutInstrumentStatus.Prepared)) item.Reject(now);
+        Status = SaleCheckoutStatus.Prepared; CommitKey = null; CommittedAtUtc = null; UpdatedAtUtc = now;
+        Events.Add(new SaleCheckoutEvent("Committed", "Prepared", null, CashierId, "Unpaid checkout released; draft retained", now));
     }
 
     public void CancelUnpaid(DateTimeOffset now)

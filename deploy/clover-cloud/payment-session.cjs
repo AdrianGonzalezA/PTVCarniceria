@@ -2,12 +2,13 @@ const crypto=require('node:crypto');
 const get=(o,key)=>typeof o?.['get'+key]==='function'?o['get'+key]():undefined;
 function proof(payment,input){
  const card=get(payment,'CardTransaction');const device=get(payment,'Device');
- const currency=get(card,'Currency');const amount=get(payment,'Amount');const id=get(payment,'Id');
+ const currency=String(get(card,'Currency')??'').toUpperCase();const qr=input.paymentMode==='qr';
+ const qrValid=get(get(payment,'Tender'),'LabelKey')==='ar.com.fiserv.fiservqr.dev.api'&&get(get(payment,'TransactionInfo'),'EntryType')==='QR_CODE';const amount=get(payment,'Amount');const id=get(payment,'Id');
  if(typeof id!=='string'||!(/^[A-Za-z0-9_-]{1,100}$/).test(id)||get(payment,'ExternalPaymentId')!==input.externalId||
    amount!==input.amountCents||!['ARS','032','32'].includes(currency)||get(device,'Id')!==input.deviceId||
    get(payment,'Offline')!==false||get(payment,'VoidPaymentRef')||get(payment,'VoidReason')||
    (get(payment,'Refunds')?.length??0)>0|| (get(payment,'TipAmount')??0)!==0|| (get(payment,'CashbackAmount')??0)!==0||
-   get(card,'State')!=='CLOSED'||get(card,'Type')!=='SALE'||get(card,'Captured')===false)return null;
+   (!qr&&(get(card,'State')!=='CLOSED'||get(card,'Type')!=='SALE'||get(card,'Captured')===false))||(qr&&!qrValid))return null;
  return {paymentId:id,amountCents:amount,currency:'ARS',closed:true,offline:false,
    result:get(payment,'Result'),retrieved:true};
 }
@@ -23,7 +24,8 @@ function signatureView(signature){
  return {width:w,height:h,paths};
 }
 class PaymentSession {
- constructor(connector,make,baseListener={},timeoutMs=12000){
+ constructor(connector,make,baseListener={},timeoutMs=12000,qrStart=null){
+  this.qrStart=qrStart;
   this.connector=connector;this.make=make;this.timeoutMs=timeoutMs;this.ready=false;this.waiters=new Map();this.sent=new Set();this.current=null;this.challenge=null;this.finalFailure=null;
   const on=(key,value)=>{const waiter=this.waiters.get(key);if(waiter){this.waiters.delete(key);waiter.resolve(value);}};
   connector.addCloverConnectorListener(Object.assign({},baseListener,{
@@ -67,8 +69,8 @@ class PaymentSession {
    if(state==='IDLE'&&p.result==='FAIL')return {state,status:'Rejected',reason:'PAYMENT_DECLINED'};
   }
   if(query==='NOT_FOUND'&&state==='IDLE'&&this.finalFailure?.externalId===input.externalId&&this.finalFailure.success===false&&
-    (this.finalFailure.result==='CANCEL'||['DECLINED','USER_CANCELLED','USER_CANCELED'].includes(this.finalFailure.reason)))
-   return {state,query,status:'Rejected',reason:'PAYMENT_NOT_COMPLETED'};
+    (this.finalFailure.result==='CANCEL'||['DECLINED','USER_CANCELLED','USER_CANCELED','QR_APP_NOT_AVAILABLE','QR_NOT_SUPPORTED'].includes(this.finalFailure.reason)))
+   return {state,query,status:'Rejected',reason:this.finalFailure.result==='CANCEL'?'PAYMENT_CANCELED':this.finalFailure.reason};
   return {state,deviceExternalId:stateId,query,status:'Pending',reason:query==='NOT_FOUND'?'AWAITING_CONFIRMATION':'FINISH_ON_DEVICE'};
  }
  async command(action,input){
@@ -78,13 +80,19 @@ class PaymentSession {
    this.current=input;
    const found=await this.query(input);
    if(found.status==='Approved'||found.status==='Rejected'){
-    this.challenge=null;this.awaitingResponse=null;return this.result(input,found.status,found.reason??'VERIFIED',found.proof??{});
+    this.challenge=null;this.awaitingResponse=null;if(found.state==='IDLE'&&typeof this.connector.showWelcomeScreen==='function')this.connector.showWelcomeScreen();return this.result(input,found.status,found.reason??'VERIFIED',found.proof??{});
    }
-   if(action!=='start'&&found.query==='NOT_FOUND'&&found.state==='IDLE'&&Number.isFinite(Date.parse(input.sentAtUtc))&&Date.now()-Date.parse(input.sentAtUtc)>=90000)
+   if(input.paymentMode!=='qr'&&action!=='start'&&found.query==='NOT_FOUND'&&found.state==='IDLE'&&Number.isFinite(Date.parse(input.sentAtUtc))&&Date.now()-Date.parse(input.sentAtUtc)>=90000)
     return this.result(input,'Rejected','PAYMENT_ABSENT_CONFIRMED');
    if(action==='start'){
     if(this.sent.has(input.externalId)||found.state!=='IDLE'||found.query!=='NOT_FOUND')return this.result(input,found.status,found.reason);
     this.sent.add(input.externalId);this.finalFailure=null;
+    if(input.paymentMode==='qr'){
+     if(!this.qrStart)return this.result(input,'Rejected','QR_NOT_SUPPORTED');
+     this.awaitingResponse=input.externalId;
+     void this.qrStart(input,outcome=>{this.finalFailure={externalId:input.externalId,...outcome};}).catch(()=>{});
+     return this.result(input,'Pending','QR_REQUESTED');
+    }
     const sale=this.make('SaleRequest',{ExternalId:input.externalId,ExternalReferenceId:input.externalReferenceId,Amount:input.amountCents,
       AllowOfflinePayment:false,ForceOfflinePayment:false,ApproveOfflinePaymentWithoutPrompt:false,AutoAcceptPaymentConfirmations:false,
       AutoAcceptSignature:false,SignatureEntryLocation:'ON_SCREEN',DisableCashback:true,DisableDuplicateChecking:false,

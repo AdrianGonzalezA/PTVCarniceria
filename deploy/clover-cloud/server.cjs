@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto');
 for(const k of ['log','warn','error','info','debug','trace'])console[k]=()=>{};
-const {PaymentSession}=require('./payment-session.cjs');const {Xhr,destination}=require('./transport.cjs');
+const {PaymentSession}=require('./payment-session.cjs');const {startQr}=require('./qr-rest.cjs');const {Xhr,destination}=require('./transport.cjs');
 const key=fs.readFileSync('/run/secrets/clover_bridge_key','utf8').trim();if(!/^[a-f0-9]{64}$/.test(key))throw Error('BRIDGE_KEY_INVALID');
 const WS=require('ws');global.WebSocket=class extends WS{constructor(url,protocols){destination(url,'wss:');super(url,protocols,{followRedirects:false,handshakeTimeout:15000,maxPayload:1048576});}};
 const clover=require('remote-pay-cloud');const sessions=new Map();
@@ -9,6 +9,7 @@ function valid(x){return x&&['start','check','cancel','decision'].includes(x.act
  /^[A-Z0-9]{13}$/.test(x.clientId??'')&&/^[A-Z0-9]{13}$/.test(x.merchantId??'')&&/^[A-Z0-9]{13}[.][A-Z0-9]{13}$/.test(x.raid??'')&&x.raid.endsWith('.'+x.clientId)&&
  /^[A-Za-z0-9_-]{1,100}$/.test(x.deviceId??'')&&/^[a-f0-9]{32}$/.test(x.externalId??'')&&/^[a-f0-9]{12}$/.test(x.externalReferenceId??'')&&
  Number.isSafeInteger(x.amountCents)&&x.amountCents>0&&x.amountCents<=99999999999&&typeof x.accessToken==='string'&&x.accessToken.length<=4096&&!/\s/.test(x.accessToken)&&x.accessToken.length>0&&
+ (!x.paymentMode||['card','qr'].includes(x.paymentMode))&&
  (x.action!=='decision'||(uuid(x.challengeId)&&typeof x.accept==='boolean'));}
 function sessionFor(x){
  const id=x.merchantId+':'+x.deviceId,owner=x.tenantId+':'+x.companyId+':'+x.registerId;let cached=sessions.get(id);
@@ -22,7 +23,7 @@ function sessionFor(x){
   const options={};options[clover.CloverConnectorFactoryBuilder.FACTORY_VERSION]=clover.CloverConnectorFactoryBuilder.VERSION_12;
   const connector=clover.CloverConnectorFactoryBuilder.createICloverConnectorFactory(options).createICloverConnector(config);
   const make=(kind,fields)=>{const r=new clover.remotepay[kind]();for(const [name,value]of Object.entries(fields))r['set'+name](value);if(kind==='SaleRequest')r.setCardEntryMethods(clover.CardEntryMethods.ALL);return r;};
-  cached={owner,token:x.accessToken,session:new PaymentSession(connector,make,clover.remotepay.ICloverConnectorListener.prototype),used:Date.now()};sessions.set(id,cached);
+  cached={owner,token:x.accessToken,session:new PaymentSession(connector,make,clover.remotepay.ICloverConnectorListener.prototype,12000,startQr),used:Date.now()};sessions.set(id,cached);
  }
  cached.used=Date.now();return cached.session;
 }

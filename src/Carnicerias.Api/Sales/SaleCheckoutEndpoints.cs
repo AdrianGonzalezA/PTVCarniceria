@@ -18,6 +18,7 @@ public static class SaleCheckoutEndpoints
         group.MapGet("", GetAsync).RequireOperationalContext();
         group.MapPut("", PrepareAsync).RequireOperationalContext();
         group.MapPost("/{checkoutId:guid}/commit", CommitAsync).RequireOperationalContext();
+        group.MapPost("/{checkoutId:guid}/reopen-unpaid", ReopenUnpaidAsync).RequireOperationalContext();
         group.MapPost("/{checkoutId:guid}/cancel-unpaid", CancelUnpaidAsync).RequireOperationalContext();
         group.MapPost("/{checkoutId:guid}/instruments", AddReplacementAsync).RequireOperationalContext();
         group.MapPost("/{checkoutId:guid}/instruments/{instrumentId:guid}/approve", ApproveAsync)
@@ -32,6 +33,20 @@ public static class SaleCheckoutEndpoints
     {
         var checkout = await OwnedAsync(db, accessor, draftId, null, false, cancellationToken);
         return checkout is null ? Results.NoContent() : Results.Ok(ToResponse(checkout));
+    }
+
+    private static async Task<IResult> ReopenUnpaidAsync(Guid draftId,Guid checkoutId,PlatformAccessDbContext db,
+        OperationalContextAccessor owner,TimeProvider clock,HttpContext http,CancellationToken ct)
+    {
+        if(!string.IsNullOrEmpty(http.Request.Headers.Origin)&&!RequestOriginValidator.IsAllowed(http.Request.Headers.Origin.ToString(),http.Request))return Error(403,"CSRF_REJECTED");
+        await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        if(!await SaleDraftTransactionLock.AcquireAsync(db,owner.Context.CompanyId,owner.Context.BranchId,draftId,ct))return Error(404,"DRAFT_NOT_FOUND");
+        var checkout=await OwnedAsync(db,owner,draftId,checkoutId,true,ct);if(checkout is null)return Error(404,"CHECKOUT_NOT_FOUND");
+        if(await db.CloverPaymentIntents.AnyAsync(x=>x.CompanyId==owner.Context.CompanyId&&x.SaleDraftId==draftId&&x.ConfirmedSaleId==null&&x.Status!=CloverPaymentStatus.Rejected,ct)||
+            await db.PointPaymentIntents.AnyAsync(x=>x.CompanyId==owner.Context.CompanyId&&x.SaleDraftId==draftId&&
+                x.Status!=PointPaymentStatus.Rejected&&x.Status!=PointPaymentStatus.Expired&&x.Status!=PointPaymentStatus.Canceled&&x.Status!=PointPaymentStatus.Refunded,ct))return Error(409,"PAYMENT_STILL_ACTIVE");
+        try{checkout.ReopenUnpaid(clock.GetUtcNow());}catch(InvalidOperationException){return Error(409,"PAYMENT_STILL_ACTIVE");}
+        await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return Results.Ok(ToResponse(checkout));
     }
 
     private static async Task<IResult> CancelUnpaidAsync(Guid draftId,Guid checkoutId,PlatformAccessDbContext db,
@@ -102,7 +117,7 @@ public static class SaleCheckoutEndpoints
                 return Error(409, "CHECKOUT_CONFLICT");
             else if (checkout.Instruments.Count > 0)
             {
-                db.SaleCheckoutInstruments.RemoveRange(checkout.Instruments);
+                db.SaleCheckoutInstruments.RemoveRange(checkout.Instruments.Where(x => x.Status == SaleCheckoutInstrumentStatus.Prepared));
                 await db.SaveChangesAsync(cancellationToken);
             }
 

@@ -8,6 +8,7 @@ public sealed record CloverBridgeResult(string Status,string ExternalId,string M
     bool Closed=false,bool Offline=true,string? Result=null,JsonElement? Challenge=null);
 public sealed class CloverBridgeClient(HttpClient http,IConfiguration configuration)
 {
+    public bool QrEnabled=>configuration.GetValue<bool>("Clover:QrEnabled");
     public bool Enabled=>configuration.GetValue<bool>("Clover:PaymentsEnabled");
     public async Task<CloverBridgeResult> ExecuteAsync(CloverPaymentIntent intent,Guid tenantId,string action,string token,
         Guid? challengeId,bool? accept,CancellationToken ct)
@@ -19,7 +20,7 @@ public sealed class CloverBridgeClient(HttpClient http,IConfiguration configurat
         request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",key);
         request.Content=JsonContent.Create(new{action,tenantId,companyId=intent.CompanyId,registerId=intent.PosTerminalId,
             intent.ClientId,intent.MerchantId,intent.DeviceId,raid=intent.RemoteApplicationId,intent.ExternalId,intent.ExternalReferenceId,
-            intent.AmountCents,sentAtUtc=intent.CreatedAtUtc,accessToken=token,challengeId,accept});
+            intent.AmountCents,intent.PaymentMode,sentAtUtc=intent.CreatedAtUtc,accessToken=token,challengeId,accept});
         using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct);
         response.EnsureSuccessStatusCode();await response.Content.LoadIntoBufferAsync(160000,ct);
         var result=await response.Content.ReadFromJsonAsync<CloverBridgeResult>(ct)??throw new HttpRequestException("Empty Clover response.");

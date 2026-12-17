@@ -1,11 +1,11 @@
 <section class="mercado-pago-panel" aria-label="Cobro integrado Clover">
- <h3>Cobro integrado · Clover</h3>
+ <h3>Cobro integrado · Clover {{ (intent()?.paymentMode ?? paymentMode())==='qr' ? '· QR Fiserv' : '' }}</h3>
  <p>Completá el pago en el postnet. Si se corta la conexión, consultamos la misma operación sin enviar otro cargo.</p>
  @if (!intent() && (!phase() || phase()==='Prepared')) {
-  <button type="button" [disabled]="busy()" (click)="command('start')">Enviar importe al postnet</button>
+  <button type="button" [disabled]="busy()" (click)="command(paymentMode()==='qr'?'qr':'start')">{{ paymentMode()==='qr' ? 'Mostrar QR Fiserv en Clover' : 'Enviar importe al postnet' }}</button>
  }
  @if (intent(); as payment) {
-  <p role="status">{{ payment.approved ? 'Pago verificado en Clover' : payment.status==='Rejected' ? 'Pago no realizado' : 'Pendiente de confirmación' }}</p>
+  <p role="status">{{ payment.approved ? 'Pago verificado en Clover' : payment.status==='Rejected' ? (payment.lastReason==='PAYMENT_CANCELED' ? 'Pago cancelado en Clover' : 'Pago no realizado') : 'Pendiente de confirmación' }}</p>
   @if (payment.status!=='Rejected') {
    <button type="button" [disabled]="busy()" (click)="command('check')">Consultar / conciliar pago</button>
   }
@@ -26,6 +26,7 @@
    <button type="button" [disabled]="busy()" (click)="command('decision',false)">Rechazar confirmación</button>
   }
  }
+ @if (intent()?.lastReason==='QR_APP_NOT_AVAILABLE' || intent()?.lastReason==='QR_NOT_SUPPORTED') { <p role="status">Pagos QR no está habilitado para este comercio o dispositivo. No se realizó un cobro.</p> }
  @if (busy()) { <p role="status">Consultando Clover…</p> }
  @if (error(); as problem) { <p role="alert">{{ problem }}</p> <button type="button" [disabled]="busy()" (click)="command('check')">Recuperar cobro</button> }
 </section>

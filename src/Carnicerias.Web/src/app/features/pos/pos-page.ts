@@ -570,7 +570,7 @@ export class PosPage implements OnInit {
     this.selectedPayments().filter((payment) => payment.method === 'mercadoPago'),
   );
   protected readonly hasRejectedPayment = computed(
-    () => this.checkout()?.instruments.some((item) => item.status === 'Rejected') ?? false,
+    () => !!this.checkout() && ['Committed','PendingBalance'].includes(this.checkout()!.status) && this.checkout()!.remainingAmount > 0 && this.checkout()!.instruments.some(item => item.status==='Rejected') && !this.checkout()!.instruments.some(item => ['InProcess','Uncertain'].includes(item.status)),
   );
   protected readonly replacementMethod = signal<SalePaymentMethod>('cash');
   protected readonly replacementDetails = signal<PaymentInstrumentDetails>({});
@@ -765,6 +765,14 @@ export class PosPage implements OnInit {
     { id: 'clover', label: 'Clover' },
     { id: 'cheque', label: 'Cheque' },
   ];
+  protected readonly canResumeUnpaid = computed(() => ['Committed','PendingBalance'].includes(this.checkout()?.status ?? '') && !!this.checkout()?.instruments.length && this.checkout()!.instruments.every(x => ['Prepared','Rejected'].includes(x.status)));
+  protected async resumeUnpaid(close = false): Promise<boolean> {
+    const checkout=this.checkout(); if(!checkout || !this.canResumeUnpaid() || this.checkoutBusy())return false;
+    this.checkoutBusy.set(true);
+    try { const updated=await firstValueFrom(this.saleCheckoutClient.reopenUnpaid(this.draftId(),checkout.id));this.restoreCheckout(updated);this.cloverBusy.set(false);this.draftStatus.set('saved');this.checkoutError.set(null);this.errorMessage.set(null);if(close)this.closeCheckout();return true; }
+    catch {this.checkoutError.set('Hay un pago activo o sin conciliar. Consultá su estado antes de modificar el ticket.');return false;}
+    finally {this.checkoutBusy.set(false);}
+  }
   protected readonly canDiscardUnpaid = computed(() => !!this.checkout()?.instruments.length && this.checkout()!.instruments.every(x=>x.status==='Rejected'));
   protected async discardUnpaid(): Promise<void> {
     const checkout=this.checkout();if(!checkout || this.checkoutBusy() || !this.canDiscardUnpaid())return;
@@ -773,6 +781,13 @@ export class PosPage implements OnInit {
     try { const canceled=await firstValueFrom(this.saleCheckoutClient.cancelUnpaid(this.draftId(),checkout.id));this.restoreCheckout(canceled);this.checkoutNotice.set(false);this.checkoutBusy.set(false);this.cancelSale(true); }
     catch { this.checkoutError.set('Todavía hay pagos sin conciliar. Consultá su estado antes de descartar la venta.'); }
     finally {this.checkoutBusy.set(false);}
+  }
+  protected readonly cloverMode = signal<'card'|'qr'>('card');
+  protected readonly cloverQrAvailable = signal(false);
+  protected async toggleCloverMode(mode:'card'|'qr',event:Event): Promise<void> {
+    if(mode==='qr'&&!this.cloverQrAvailable())return;
+    if(this.checkoutCommitted()&&!this.canResumeUnpaid())return;
+    this.cloverMode.set(mode);await this.togglePayment('clover',event);
   }
   protected readonly cloverAvailable = signal(false);
   protected readonly cloverBusy = signal(false);
@@ -2420,7 +2435,8 @@ export class PosPage implements OnInit {
     this.persistCurrentDraft();
   }
 
-  protected cancelSale(skipConfirmation = false): void {
+  protected async cancelSale(skipConfirmation = false): Promise<void> {
+    if(this.canResumeUnpaid() && !await this.resumeUnpaid())return;
     if (!this.canOperate()) return;
     if(this.checkout()?.instruments.some(x=>x.method==='clover' && ['InProcess','Uncertain','Approved'].includes(x.status))) {
       this.errorMessage.set('Hay un cobro Clover activo o recibido. Consultá su estado antes de cancelar la venta.');return;
@@ -2699,7 +2715,7 @@ export class PosPage implements OnInit {
     this.mercadoPagoLoadState.set('loading');
     this.gatewayLoadState.set('loading');
     this.availableMercadoPagoModes.set([]);
-    this.cloverAvailable.set(false);
+    this.cloverAvailable.set(false);this.cloverQrAvailable.set(false);
     this.cloverBusy.set(false);
     const gatewayRequestId = ++this.gatewayRequestId;
     this.integratedGatewayClient.available().subscribe({
@@ -2707,7 +2723,7 @@ export class PosPage implements OnInit {
         if (!this.checkoutNotice() || gatewayRequestId !== this.gatewayRequestId) return;
         const modes = gateways.find((gateway) => gateway.provider === 'mercadoPago')?.modes ?? [];
         this.availableMercadoPagoModes.set(modes);
-        this.cloverAvailable.set(gateways.some(x=>x.provider==='clover'));
+        this.cloverAvailable.set(gateways.some(x=>x.provider==='clover'));this.cloverQrAvailable.set(gateways.some(x=>x.provider==='clover'&&x.modes.includes('qr')));
         if (
           !this.mercadoPagoIntent() &&
           !modes.includes(this.mercadoPagoMode()) &&
@@ -2770,7 +2786,7 @@ export class PosPage implements OnInit {
     this.checkoutCommitKey = checkout.commitKey;
     this.legacyPayment.set(false);
     this.selectedPayments.set(
-      checkout.instruments.map((item) => ({
+      checkout.instruments.filter(item => checkout.status !== 'Prepared' || item.status !== 'Rejected').map((item) => ({
         id: item.id,
         method: item.method,
         amount: item.amount,
@@ -3288,8 +3304,10 @@ export class PosPage implements OnInit {
     void this.router.navigateByUrl('/');
   }
 
-  protected togglePayment(method: SalePaymentMethod, event: Event): void {
+  protected async togglePayment(method: SalePaymentMethod, event: Event): Promise<void> {
+    if(this.canResumeUnpaid() && !await this.resumeUnpaid())return;
     const checked = (event.target as HTMLInputElement).checked;
+    if (this.checkoutCommitted() && this.hasRejectedPayment()) {this.replacementMethod.set(method);this.replacementDetails.set({});return;}
     if (this.checkoutCommitted()) {
       (event.target as HTMLInputElement).checked = this.hasPayment(method);
       return;
@@ -4834,7 +4852,8 @@ export class PosPage implements OnInit {
     this.persistCurrentDraft();
   }
 
-  private persistCurrentDraft(): void {
+  private async persistCurrentDraft(): Promise<void> {
+    if(this.canResumeUnpaid() && !await this.resumeUnpaid())return;
     if (!this.canOperate()) return;
     if (!this.selectedPriceListId() || this.isDemoPriceList()) {
       this.draftStatus.set('demo');

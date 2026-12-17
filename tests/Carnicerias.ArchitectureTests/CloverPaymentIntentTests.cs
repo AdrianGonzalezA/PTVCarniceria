@@ -53,4 +53,14 @@ public sealed class CloverPaymentIntentTests
         c.SyncClover(id,CloverPaymentStatus.Rejected,null,now);c.CancelUnpaid(now);Assert.Equal(SaleCheckoutStatus.Canceled,c.Status);
     }
 
+    [Fact] public void ReopeningUnpaidRetainsRejectedHistoryAndAllowsANewPlan()
+    {
+        var now=DateTimeOffset.UtcNow;var c=new SaleCheckout(Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),100,now,now);
+        var old=Guid.NewGuid();var terms=new SaleCheckoutTerms(null,0,0,false,"nonFiscalTicket","finalConsumer");
+        c.Prepare(0,terms,[new(old,PaymentMethod.Clover,100)],now);c.Commit(c.Revision,Guid.NewGuid(),now);c.LinkClover(old,Guid.NewGuid(),now);
+        Assert.Throws<InvalidOperationException>(()=>c.ReopenUnpaid(now));c.SyncClover(old,CloverPaymentStatus.Rejected,null,now);c.ReopenUnpaid(now);
+        Assert.Equal(SaleCheckoutStatus.Prepared,c.Status);Assert.Null(c.CommitKey);c.Prepare(c.Revision,terms,[new(Guid.NewGuid(),PaymentMethod.Cash,100)],now);
+        Assert.Equal(2,c.Instruments.Count);Assert.Equal(SaleCheckoutInstrumentStatus.Rejected,c.Instruments.Single(x=>x.Id==old).Status);
+    }
+
 }

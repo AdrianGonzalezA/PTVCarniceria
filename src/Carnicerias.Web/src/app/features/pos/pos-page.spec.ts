@@ -940,8 +940,8 @@ describe('PosPage', () => {
       total: 2500,
       planHash: 'hash',
       commitKey: 'commit-key',
-      approvedAmount: 0,
-      remainingAmount: 2500,
+      approvedAmount: 500,
+      remainingAmount: 2000,
       confirmedSaleId: null,
       terms: {
         customerId: null,
@@ -951,7 +951,7 @@ describe('PosPage', () => {
         documentType: 'nonFiscalTicket',
         recipientTaxStatus: 'finalConsumer',
       },
-      instruments: [
+      instruments: [{id:'cash-previous',method:'cash',amount:500,status:'Approved',reference:null,pointPaymentIntentId:null,approvedAtUtc:null},
         {
           id: 'operation-1',
           method: 'transfer',
@@ -966,9 +966,9 @@ describe('PosPage', () => {
     };
     const fixture = await checkoutWithGateways(null, false, [], 2500, recovered);
     const page = fixture.nativeElement as HTMLElement;
-    const method = page.querySelector<HTMLSelectElement>('#replacement-method')!;
-    method.value = 'debit';
-    method.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(page.querySelector('#replacement-method')).toBeNull();
+    const method = page.querySelector<HTMLInputElement>('[data-payment-method="debit"] input[type="checkbox"]')!;
+    method.checked = true; method.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
     const brand = page.querySelector<HTMLInputElement>(
       'input[data-replacement-field="cardBrand"]',

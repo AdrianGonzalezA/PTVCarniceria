@@ -60,7 +60,7 @@ public static class IntegratedGatewayAvailabilityEndpoints
             var gateway=await db.CloverGatewaySettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==context.CompanyId,cancellationToken);
             var mapping=await db.CloverRegisterSettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==context.CompanyId&&x.BranchId==context.BranchId&&x.PosTerminalId==terminalId,cancellationToken);
             if(mapping?.Matches(gateway)==true&&gateway?.IsConnected==true&&gateway.RefreshAttemptId is null&&gateway.RefreshTokenExpiresAtUtc>DateTimeOffset.UtcNow)
-                gateways.Add(new AvailableIntegratedGateway("clover",["cloud"]));
+                gateways.Add(new AvailableIntegratedGateway("clover",clover.QrEnabled?["cloud","qr"]:["cloud"]));
         }
         return Results.Ok(new { gateways });
     }

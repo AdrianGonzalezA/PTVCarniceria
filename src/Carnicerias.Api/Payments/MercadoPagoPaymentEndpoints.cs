@@ -151,6 +151,7 @@ public static class MercadoPagoPaymentEndpoints
                     accessor.Context.CompanyId, accessor.Context.BranchId,
                     saleDraftId, cancellationToken))
                 return Error(404, "DRAFT_NOT_FOUND");
+            if(await db.CloverPaymentIntents.AnyAsync(x=>x.CompanyId==accessor.Context.CompanyId&&x.SaleDraftId==saleDraftId&&x.ConfirmedSaleId==null&&x.Status!=CloverPaymentStatus.Rejected,cancellationToken))return Error(409,"CLOVER_PAYMENT_ACTIVE");
             draft = await OwnedDraftAsync(saleDraftId, db, accessor, cancellationToken);
             if (draft is null || draft.Lines.Count == 0 || draft.TotalAfterDiscount < request.Amount)
                 return Error(409, "DRAFT_NOT_CONFIRMABLE");

@@ -1,0 +1,31 @@
+<section class="mercado-pago-panel" aria-label="Cobro integrado Clover">
+ <h3>Cobro integrado · Clover</h3>
+ <p>Completá el pago en el postnet. Si se corta la conexión, consultamos la misma operación sin enviar otro cargo.</p>
+ @if (!intent() && (!phase() || phase()==='Prepared')) {
+  <button type="button" [disabled]="busy()" (click)="command('start')">Enviar importe al postnet</button>
+ }
+ @if (intent(); as payment) {
+  <p role="status">{{ payment.approved ? 'Pago verificado en Clover' : payment.status==='Rejected' ? 'Pago no realizado' : 'Pendiente de confirmación' }}</p>
+  @if (payment.status!=='Rejected') {
+   <button type="button" [disabled]="busy()" (click)="command('check')">Consultar / conciliar pago</button>
+  }
+  @if (!payment.approved && payment.status!=='Rejected') {
+   <button type="button" [disabled]="busy()" (click)="command('cancel')">Solicitar cancelación</button>
+  }
+  @if (payment.challenge; as challenge) {
+   @if (challenge.kind==='signature') {
+    <p>Verificá la firma del cliente antes de aceptar.</p>
+    @if (challenge.signature; as signature) {
+     <svg role="img" aria-label="Firma del cliente" width="320" height="180" [attr.viewBox]="'0 0 '+signature.width+' '+signature.height">
+      <rect width="100%" height="100%" fill="white" />
+      @for (path of signature.paths; track $index) { <polyline [attr.points]="path" fill="none" stroke="black" stroke-width="2" /> }
+     </svg>
+    }
+   } @else { <p>Clover pide confirmar un posible duplicado o pago sin conexión. Revisá el pago antes de responder.</p> }
+   <button type="button" [disabled]="busy() || challenge.types.includes('OFFLINE_CHALLENGE') || (challenge.kind==='signature' && !challenge.signature)" (click)="command('decision',true)">Confirmar revisión y aceptar</button>
+   <button type="button" [disabled]="busy()" (click)="command('decision',false)">Rechazar confirmación</button>
+  }
+ }
+ @if (busy()) { <p role="status">Consultando Clover…</p> }
+ @if (error(); as problem) { <p role="alert">{{ problem }}</p> <button type="button" [disabled]="busy()" (click)="command('check')">Recuperar cobro</button> }
+</section>

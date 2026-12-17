@@ -96,6 +96,8 @@ builder.Services.AddHttpClient<CloverOAuthClient>(client => client.Timeout = Tim
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient<CloverMerchantProbeClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient<CloverBridgeClient>(client => client.Timeout = TimeSpan.FromSeconds(75))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddHttpClient<CloverDeviceInventoryClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<ArcaSimulationState>();
@@ -308,6 +310,7 @@ app.MapAdminArcaRegistryEndpoints();
 app.MapAdminMercadoPagoSettingsEndpoints();
 app.MapAdminCloverOAuthEndpoints();
 app.MapAdminCloverRegisterEndpoints();
+app.MapCloverPaymentEndpoints();
 app.MapAdminTerminalEndpoints();
 app.MapAdminBranchDeviceEndpoints();
 app.MapAdminHistoryEndpoints();

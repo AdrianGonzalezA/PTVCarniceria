@@ -156,7 +156,7 @@ export async function createFiscalInvoiceHtml(
     debit: "Débito",
     credit: "Crédito",
     transfer: "Transferencia",
-    mercadoPago: "Mercado Pago",
+    mercadoPago: "Mercado Pago", clover: 'Clover',
     cheque: "Cheque",
   };
   const saleCondition = [

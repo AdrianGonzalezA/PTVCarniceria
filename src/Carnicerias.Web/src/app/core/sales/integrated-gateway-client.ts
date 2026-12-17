@@ -2,10 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { MercadoPagoMode } from './mercado-pago-client';
 
-export interface AvailableIntegratedGateway {
-  readonly provider: 'mercadoPago';
-  readonly modes: readonly MercadoPagoMode[];
-}
+export type AvailableIntegratedGateway = { readonly provider: 'mercadoPago'; readonly modes: readonly MercadoPagoMode[] }
+ | { readonly provider: 'clover'; readonly modes: readonly 'cloud'[] };
 
 export interface IntegratedGatewayAvailability {
   readonly gateways: readonly AvailableIntegratedGateway[];

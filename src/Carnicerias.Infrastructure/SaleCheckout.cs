@@ -140,6 +140,7 @@ public sealed class SaleCheckout
             throw new InvalidOperationException("Checkout preparation conflicts with its current revision.");
         Total = updatedTotal ?? Total;
         DraftUpdatedAtUtc = updatedDraftAtUtc?.ToUniversalTime() ?? DraftUpdatedAtUtc;
+        ValidateIntegratedMethods(payments.Select(x=>x.Method));
         PaymentSettlement.CalculateWithAccountCharge(Total,
             payments.Select(item => new PaymentTender(item.Method, item.Amount)).ToArray(),
             terms.AccountChargeAmount, terms.CreditAppliedAmount);
@@ -168,6 +169,15 @@ public sealed class SaleCheckout
             "Payment plan committed", UpdatedAtUtc));
     }
 
+    public void CancelUnpaid(DateTimeOffset now)
+    {
+        if(Status==SaleCheckoutStatus.Canceled)return;
+        if(Status is not(SaleCheckoutStatus.Committed or SaleCheckoutStatus.PendingBalance)||Instruments.Count==0||
+            Instruments.Any(x=>x.Status!=SaleCheckoutInstrumentStatus.Rejected))throw new InvalidOperationException("Only a fully rejected unpaid checkout can be discarded.");
+        Status=SaleCheckoutStatus.Canceled;UpdatedAtUtc=now;
+        Events.Add(new SaleCheckoutEvent("Committed","Canceled",null,CashierId,"All payments verified not taken",now));
+    }
+
     public void CancelPrepared(DateTimeOffset now)
     {
         if (Status != SaleCheckoutStatus.Prepared)
@@ -184,7 +194,7 @@ public sealed class SaleCheckout
         if (instrument.Status == SaleCheckoutInstrumentStatus.Approved &&
             instrument.Reference == (reference?.Trim() ?? instrument.Reference)) return;
         EnsureCommitted();
-        if (instrument.Method == PaymentMethod.MercadoPago)
+        if (instrument.Method is PaymentMethod.MercadoPago or PaymentMethod.Clover)
             throw new InvalidOperationException("An integrated payment needs provider approval.");
         instrument.Approve(reference, now);
         Events.Add(new SaleCheckoutEvent("Prepared", "Approved", instrumentId, CashierId,
@@ -196,7 +206,7 @@ public sealed class SaleCheckout
     {
         EnsureCommitted();
         var instrument = Find(instrumentId);
-        if (instrument.Method == PaymentMethod.MercadoPago || string.IsNullOrWhiteSpace(reason) ||
+        if (instrument.Method is PaymentMethod.MercadoPago or PaymentMethod.Clover || string.IsNullOrWhiteSpace(reason) ||
             reason.Length > 200)
             throw new InvalidOperationException("A manual payment needs a rejection reason.");
         instrument.Reject(now);
@@ -215,6 +225,7 @@ public sealed class SaleCheckout
             !Enum.IsDefined(payment.Method) || payment.Reference?.Length > 200 ||
             payment.Details is not null && !payment.Details.IsValidFor(payment.Method))
             throw new InvalidOperationException("Only a rejected payment can be replaced.");
+        ValidateIntegratedMethods(Instruments.Where(x=>x.Status != SaleCheckoutInstrumentStatus.Rejected).Select(x=>x.Method).Append(payment.Method));
         Instruments.Add(new SaleCheckoutInstrument(payment));
         Events.Add(new SaleCheckoutEvent("Rejected", "Prepared", payment.Id, CashierId,
             "Replacement payment", now));
@@ -247,6 +258,29 @@ public sealed class SaleCheckout
         if (before != instrument.Status)
             Events.Add(new SaleCheckoutEvent(before.ToString(), instrument.Status.ToString(),
                 instrumentId, null, instrument.Reference, now));
+        RefreshStatus(now);
+    }
+
+    private static void ValidateIntegratedMethods(IEnumerable<PaymentMethod> methods)
+    {
+        var integrated=methods.Where(x=>x is PaymentMethod.MercadoPago or PaymentMethod.Clover).ToArray();
+        if(integrated.Distinct().Count()>1||integrated.Count(x=>x==PaymentMethod.Clover)>1)
+            throw new InvalidOperationException("Only one integrated provider and one Clover operation may be active.");
+    }
+    public void LinkClover(Guid instrumentId,Guid intentId,DateTimeOffset now)
+    {
+        var instrument=Find(instrumentId);
+        if(instrument.CloverPaymentIntentId==intentId)return;
+        EnsureCommitted();instrument.LinkClover(intentId,now);
+        Events.Add(new SaleCheckoutEvent("Prepared","InProcess",instrumentId,CashierId,"Clover payment submitted",now));
+        RefreshStatus(now);
+    }
+    public void SyncClover(Guid instrumentId,CloverPaymentStatus status,string? reference,DateTimeOffset now)
+    {
+        var instrument=Find(instrumentId);
+        if(instrument.Status==SaleCheckoutInstrumentStatus.Approved&&status==CloverPaymentStatus.Approved)return;
+        if(Status!=SaleCheckoutStatus.Ready)EnsureCommitted();var before=instrument.Status;instrument.SyncClover(status,reference,now);
+        if(before!=instrument.Status)Events.Add(new SaleCheckoutEvent(before.ToString(),instrument.Status.ToString(),instrumentId,null,reference,now));
         RefreshStatus(now);
     }
 
@@ -320,6 +354,7 @@ public sealed class SaleCheckoutInstrument
     public string? DetailsJson { get; private set; }
     public SalePaymentInstrumentDetails? Details => DetailsJson is null ? null :
         JsonSerializer.Deserialize<SalePaymentInstrumentDetails>(DetailsJson);
+    public Guid? CloverPaymentIntentId { get; private set; }
     public Guid? PointPaymentIntentId { get; private set; }
     public DateTimeOffset? ApprovedAtUtc { get; private set; }
     public DateTimeOffset? UpdatedAtUtc { get; private set; }
@@ -351,6 +386,23 @@ public sealed class SaleCheckoutInstrument
         PointPaymentIntentId = intentId;
         Status = SaleCheckoutInstrumentStatus.InProcess;
         UpdatedAtUtc = now.ToUniversalTime();
+    }
+
+    public void LinkClover(Guid intentId,DateTimeOffset now)
+    {
+        if(Method!=PaymentMethod.Clover||intentId==Guid.Empty||Status!=SaleCheckoutInstrumentStatus.Prepared||CloverPaymentIntentId is not null)
+            throw new InvalidOperationException("Clover operation cannot be relinked.");
+        CloverPaymentIntentId=intentId;Status=SaleCheckoutInstrumentStatus.InProcess;UpdatedAtUtc=now;
+    }
+    public void SyncClover(CloverPaymentStatus status,string? reference,DateTimeOffset now)
+    {
+        if(Method!=PaymentMethod.Clover||CloverPaymentIntentId is null||reference?.Length>200)
+            throw new InvalidOperationException("Clover operation is not linked.");
+        var next=status switch {CloverPaymentStatus.Approved=>SaleCheckoutInstrumentStatus.Approved,
+            CloverPaymentStatus.Rejected=>SaleCheckoutInstrumentStatus.Rejected,
+            CloverPaymentStatus.NeedsReconciliation=>SaleCheckoutInstrumentStatus.Uncertain,_=>SaleCheckoutInstrumentStatus.InProcess};
+        if(Status==SaleCheckoutInstrumentStatus.Approved&&next==SaleCheckoutInstrumentStatus.Rejected)next=SaleCheckoutInstrumentStatus.Uncertain;
+        Status=next;Reference=reference??Reference;UpdatedAtUtc=now;if(next==SaleCheckoutInstrumentStatus.Approved)ApprovedAtUtc??=now;
     }
 
     public void SyncMercadoPago(PointPaymentStatus providerStatus, string? reference, DateTimeOffset now)

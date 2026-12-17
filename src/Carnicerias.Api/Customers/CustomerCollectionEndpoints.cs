@@ -245,6 +245,7 @@ public static class CustomerCollectionEndpoints
         PaymentMethod.Debit => "debit",
         PaymentMethod.Credit => "credit",
         PaymentMethod.Transfer => "transfer",
+        PaymentMethod.Clover => "clover",
         PaymentMethod.MercadoPago => "mercadoPago",
         PaymentMethod.Cheque => "cheque",
         _ => throw new ArgumentOutOfRangeException(nameof(method))

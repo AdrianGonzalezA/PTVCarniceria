@@ -49,6 +49,7 @@ export interface CheckoutInstrument {
   readonly status: CheckoutInstrumentStatus;
   readonly reference: string | null;
   readonly details?: PaymentInstrumentDetails | null;
+  readonly cloverPaymentIntentId?: string | null;
   readonly pointPaymentIntentId: string | null;
   readonly approvedAtUtc: string | null;
 }
@@ -106,6 +107,10 @@ export class SaleCheckoutClient {
       readonly reference?: string | null; readonly details?: PaymentInstrumentDetails | null }) {
     return this.http.post<SaleCheckout>(`${this.url(draftId)}/${checkoutId}/instruments`, payment,
       { withCredentials: true });
+  }
+
+  cancelUnpaid(draftId: string, checkoutId: string) {
+    return this.http.post<SaleCheckout>(this.url(draftId)+'/'+checkoutId+'/cancel-unpaid',null,{withCredentials:true});
   }
 
   confirm(draftId: string, checkoutId: string) {

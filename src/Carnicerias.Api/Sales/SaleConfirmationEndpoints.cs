@@ -1,3 +1,5 @@
+using Carnicerias.Api.Payments;
+using Carnicerias.Api.Cloud;
 using Carnicerias.Api.Customers;
 using System.Data;
 using System.Globalization;
@@ -34,7 +36,7 @@ public static class SaleConfirmationEndpoints
 
     private static async Task<IResult> ConfirmCheckoutAsync(Guid draftId, Guid checkoutId,
         PlatformAccessDbContext db, OperationalContextAccessor accessor, TimeProvider timeProvider,
-        CancellationToken cancellationToken)
+        CloverAccessTokenResolver tokens,CloverBridgeClient bridge,CloudTenantRequestContext cloud,HttpContext http, CancellationToken cancellationToken)
     {
         var checkout = await db.SaleCheckouts.AsNoTracking().Include(item => item.Instruments)
             .SingleOrDefaultAsync(item => item.Id == checkoutId && item.SaleDraftId == draftId &&
@@ -42,6 +44,14 @@ public static class SaleConfirmationEndpoints
                 item.CashierId == accessor.Context.UserId && item.PosTerminalId == accessor.TerminalId,
                 cancellationToken);
         if (checkout is null) return Error(StatusCodes.Status404NotFound, "CHECKOUT_NOT_FOUND");
+        foreach(var instrument in checkout.Instruments.Where(x=>x.Method==PaymentMethod.Clover&&x.Status!=SaleCheckoutInstrumentStatus.Rejected&&checkout.Status!=SaleCheckoutStatus.Completed))
+        {
+            var verification=await CloverPaymentEndpoints.RunAsync(draftId,checkoutId,instrument.Id,"check",null,
+                db,accessor,tokens,bridge,cloud,timeProvider,http,cancellationToken);
+            if(verification is IStatusCodeHttpResult {StatusCode:>=400})return verification;
+        }
+        db.ChangeTracker.Clear();
+        checkout=await db.SaleCheckouts.AsNoTracking().Include(x=>x.Instruments).SingleAsync(x=>x.Id==checkoutId,cancellationToken);
         var terms = checkout.Terms;
         var approved = checkout.Instruments.Where(item =>
             item.Status == SaleCheckoutInstrumentStatus.Approved).OrderBy(item => item.Id).ToArray();
@@ -218,6 +228,22 @@ public static class SaleConfirmationEndpoints
                 return PaymentError(exception.Error);
             }
 
+            var cloverAmount=settlement.AppliedPayments.Where(x=>x.Method==PaymentMethod.Clover).Sum(x=>x.AppliedAmount);
+            var cloverIntents=new List<CloverPaymentIntent>();
+            if(cloverAmount>0&&checkout is null)return Error(409,"CLOVER_CHECKOUT_REQUIRED");
+            if(checkout is not null)
+            {
+                foreach(var instrument in checkout.Instruments.Where(x=>x.Method==PaymentMethod.Clover&&x.Status==SaleCheckoutInstrumentStatus.Approved))
+                {
+                    var payment=await db.CloverPaymentIntents.SingleOrDefaultAsync(x=>x.Id==instrument.CloverPaymentIntentId&&
+                        x.CompanyId==context.CompanyId&&x.BranchId==context.BranchId&&x.SaleDraftId==draftId&&x.SaleCheckoutId==checkout.Id&&
+                        x.CheckoutInstrumentId==instrument.Id&&x.CashierId==context.UserId&&x.PosTerminalId==accessor.TerminalId&&
+                        x.CashierShiftId==shift.Id&&x.Amount==instrument.Amount&&x.Status==CloverPaymentStatus.Approved&&
+                        x.ConfirmedSaleId==null&&x.ProviderPaymentId!=null,cancellationToken);
+                    if(payment is null)return Error(409,"CLOVER_APPROVAL_REQUIRED");cloverIntents.Add(payment);
+                }
+            }
+            if(cloverIntents.Sum(x=>x.Amount)!=cloverAmount)return Error(409,"CLOVER_APPROVAL_REQUIRED");
             var mercadoPagoAmount = settlement.AppliedPayments
                 .Where(payment => payment.Method == PaymentMethod.MercadoPago)
                 .Sum(payment => payment.AppliedAmount);
@@ -298,6 +324,7 @@ public static class SaleConfirmationEndpoints
                 request.CustomerId, request.AccountChargeAmount, creditCustomer?.Code, creditCustomer?.Name,
                 request.CreditAppliedAmount, draft.DiscountAmount, draft.DiscountReason, documentChoice,
                 fiscalCustomer?.Id, fiscalCustomer?.Code, request.PurchaseOrderNumber);
+            foreach(var intent in cloverIntents)intent.ApplyToSale(sale.Id,now);
             mercadoPagoIntent?.ApplyToSale(sale.Id);
             foreach (var intent in checkoutIntents) intent.ApplyToSale(sale.Id);
             sale.Lines.AddRange(draft.Lines.Select(line => new ConfirmedSaleLine(
@@ -465,7 +492,7 @@ public static class SaleConfirmationEndpoints
             "debit" => PaymentMethod.Debit,
             "credit" => PaymentMethod.Credit,
             "transfer" => PaymentMethod.Transfer,
-            "mercadopago" => PaymentMethod.MercadoPago,
+            "clover" => PaymentMethod.Clover, "mercadopago" => PaymentMethod.MercadoPago,
             "cheque" => PaymentMethod.Cheque,
             _ => (PaymentMethod)(-1)
         };
@@ -504,6 +531,7 @@ public static class SaleConfirmationEndpoints
         PaymentMethod.Debit => "debit",
         PaymentMethod.Credit => "credit",
         PaymentMethod.Transfer => "transfer",
+        PaymentMethod.Clover => "clover",
         PaymentMethod.MercadoPago => "mercadoPago",
         PaymentMethod.Cheque => "cheque",
         _ => throw new ArgumentOutOfRangeException(nameof(method))

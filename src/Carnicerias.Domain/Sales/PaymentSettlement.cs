@@ -7,7 +7,8 @@ public enum PaymentMethod
     Credit,
     Transfer,
     MercadoPago,
-    Cheque
+    Cheque,
+    Clover
 }
 
 public enum PaymentSettlementError

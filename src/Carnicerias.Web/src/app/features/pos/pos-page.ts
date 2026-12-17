@@ -1,3 +1,4 @@
+import { CloverPayment } from './clover-payment';
 import { FiscalInbox } from './fiscal-inbox';
 import {ArgentinaDateInputDirective} from '../../shared/argentina-date-input.directive';
 import { AutocompleteDirective, SearchGridDirective } from '../../shared/autocomplete.directive';
@@ -284,6 +285,7 @@ const catalogRefreshIntervalMs = 15_000;
     SearchGridDirective,
     CompanyBrand,
     FiscalInbox,
+    CloverPayment,
     RouterLink,
     SaleReturnDialog,
     AccountCollectionDialog,
@@ -760,14 +762,40 @@ export class PosPage implements OnInit {
     { id: 'credit', label: 'Crédito' },
     { id: 'transfer', label: 'Transferencia' },
     { id: 'mercadoPago', label: 'Mercado Pago' },
+    { id: 'clover', label: 'Clover' },
     { id: 'cheque', label: 'Cheque' },
   ];
+  protected readonly canDiscardUnpaid = computed(() => !!this.checkout()?.instruments.length && this.checkout()!.instruments.every(x=>x.status==='Rejected'));
+  protected async discardUnpaid(): Promise<void> {
+    const checkout=this.checkout();if(!checkout || this.checkoutBusy() || !this.canDiscardUnpaid())return;
+    if(!window.confirm('¿Descartar esta venta? Todos sus pagos fueron verificados como no realizados.'))return;
+    this.checkoutBusy.set(true);
+    try { const canceled=await firstValueFrom(this.saleCheckoutClient.cancelUnpaid(this.draftId(),checkout.id));this.restoreCheckout(canceled);this.checkoutNotice.set(false);this.checkoutBusy.set(false);this.cancelSale(true); }
+    catch { this.checkoutError.set('Todavía hay pagos sin conciliar. Consultá su estado antes de descartar la venta.'); }
+    finally {this.checkoutBusy.set(false);}
+  }
+  protected readonly cloverAvailable = signal(false);
+  protected readonly cloverBusy = signal(false);
+  protected readonly cloverVerified = computed(() => this.selectedPayments().some(x=>x.method==='clover' && x.status==='Approved'));
+  protected readonly prepareClover = async () => {
+    if(this.documentProblem() || this.paymentProblem())throw new Error('Revisá el comprobante y los importes.');
+    this.checkoutBusy.set(true);
+    try {
+      const checkout=await this.ensureCheckoutCommitted();
+      const operation=checkout.instruments.find(x=>x.method==='clover' && x.status!=='Rejected');
+      if(!operation)throw new Error('No hay una operación Clover.');
+      return {draftId:this.draftId(),checkoutId:checkout.id,instrumentId:operation.id};
+    } finally {this.checkoutBusy.set(false);}
+  };
+  protected async cloverChanged(): Promise<void> {
+    try { await this.refreshCheckout(); }
+    catch { this.checkoutError.set('El cobro está guardado, pero no se pudo actualizar la venta. Consultá Clover o reabrí el ticket para recuperarlo.'); }
+  }
   protected readonly visiblePaymentMethods = computed(() =>
     this.paymentMethods.filter(
       (method) =>
-        method.id !== 'mercadoPago' ||
-        this.availableMercadoPagoModes().length > 0 ||
-        !!this.mercadoPagoIntent(),
+        method.id === 'clover' ? this.cloverAvailable() || this.hasPayment('clover') :
+        method.id !== 'mercadoPago' || this.availableMercadoPagoModes().length > 0 || !!this.mercadoPagoIntent(),
     ),
   );
   protected readonly visibleMercadoPagoModes = computed(() => {
@@ -2392,15 +2420,18 @@ export class PosPage implements OnInit {
     this.persistCurrentDraft();
   }
 
-  protected cancelSale(): void {
+  protected cancelSale(skipConfirmation = false): void {
     if (!this.canOperate()) return;
+    if(this.checkout()?.instruments.some(x=>x.method==='clover' && ['InProcess','Uncertain','Approved'].includes(x.status))) {
+      this.errorMessage.set('Hay un cobro Clover activo o recibido. Consultá su estado antes de cancelar la venta.');return;
+    }
     if (this.mercadoPagoOrderActive()) {
       this.errorMessage.set(
         'Hay un cobro de Mercado Pago activo. Consultá o cancelá la orden antes de cancelar el ticket.',
       );
       return;
     }
-    if (!window.confirm('¿Querés cancelar la venta y quitar todos sus productos?')) return;
+    if (!skipConfirmation && !window.confirm('¿Querés cancelar la venta y quitar todos sus productos?')) return;
     if (!this.isDemoPriceList() && this.selectedPriceListId()) {
       this.queueDraftOperation('cancel');
     } else this.clearDocumentChoice();
@@ -2668,12 +2699,15 @@ export class PosPage implements OnInit {
     this.mercadoPagoLoadState.set('loading');
     this.gatewayLoadState.set('loading');
     this.availableMercadoPagoModes.set([]);
+    this.cloverAvailable.set(false);
+    this.cloverBusy.set(false);
     const gatewayRequestId = ++this.gatewayRequestId;
     this.integratedGatewayClient.available().subscribe({
       next: ({ gateways }) => {
         if (!this.checkoutNotice() || gatewayRequestId !== this.gatewayRequestId) return;
         const modes = gateways.find((gateway) => gateway.provider === 'mercadoPago')?.modes ?? [];
         this.availableMercadoPagoModes.set(modes);
+        this.cloverAvailable.set(gateways.some(x=>x.provider==='clover'));
         if (
           !this.mercadoPagoIntent() &&
           !modes.includes(this.mercadoPagoMode()) &&
@@ -3266,6 +3300,10 @@ export class PosPage implements OnInit {
     ) {
       (event.target as HTMLInputElement).checked = this.hasPayment(method);
       return;
+    }
+    if(checked && ((method==='clover' && (!this.cloverAvailable() || this.hasPayment('mercadoPago'))) || (method==='mercadoPago' && this.hasPayment('clover')))) {
+      (event.target as HTMLInputElement).checked=this.hasPayment(method);
+      this.checkoutError.set('Elegí una sola pasarela integrada: Clover o Mercado Pago.');return;
     }
     this.selectedPayments.update((payments) =>
       checked
@@ -4246,6 +4284,9 @@ export class PosPage implements OnInit {
   }
 
   protected async confirmSale(): Promise<void> {
+    if(this.cloverBusy() || (this.hasPayment('clover') && !this.cloverVerified())) {
+      this.checkoutError.set('Verificá el cobro Clover antes de confirmar la venta.');return;
+    }
     if(this.dateInputs().some(input=>!input.validateAndReport())){this.checkoutError.set('Revisá las fechas: usá día/mes/año y una fecha válida.');return;}
     if (!this.draftId() || !this.canOperate() || this.checkoutBusy()) return;
     const problem = this.documentProblem() ?? this.paymentProblem();
@@ -4313,7 +4354,7 @@ export class PosPage implements OnInit {
       }
       let checkout = await this.ensureCheckoutCommitted();
       for (const operation of checkout.instruments.filter(
-        (item) => item.status === 'Prepared' && item.method !== 'mercadoPago',
+        (item) => item.status === 'Prepared' && item.method !== 'mercadoPago' && item.method !== 'clover',
       )) {
         checkout = await firstValueFrom(
           this.saleCheckoutClient.approve(

@@ -1316,7 +1316,7 @@
                     }
                   </div>
                 }
-                @if (hasPayment(method.id) && method.id !== 'cash' && !checkoutCommitted()) {
+                @if (hasPayment(method.id) && method.id !== 'cash' && method.id !== 'clover' && !checkoutCommitted()) {
                   <button
                     class="add-payment-operation"
                     type="button"
@@ -1423,6 +1423,7 @@
               </button>
             </div>
           }
+          @if (canDiscardUnpaid()) { <button type="button" [disabled]="checkoutBusy()" (click)="discardUnpaid()">Descartar venta sin pagos recibidos</button> }
           @if (gatewayLoadState() === 'loading') {
             <p class="checkout-context" role="status">Consultando pasarelas de esta caja…</p>
           }
@@ -1431,6 +1432,10 @@
               No se pudieron consultar las pasarelas. Los cobros integrados nuevos no están
               disponibles; los medios manuales siguen operativos.
             </p>
+          }
+          @for (payment of paymentsForMethod('clover'); track payment.id) {
+            <app-clover-payment [draftId]="draftId()" [checkoutId]="checkout()?.id ?? null" [instrumentId]="payment.id"
+              [phase]="payment.status" [prepare]="prepareClover" (changed)="cloverChanged()" (busyChange)="cloverBusy.set($event)" />
           }
           @if (hasPayment('mercadoPago')) {
             <section class="mercado-pago-panel" aria-labelledby="mercado-pago-title">
@@ -1755,7 +1760,7 @@
             <button
               class="finish-button"
               type="button"
-              [disabled]="checkoutBusy() || !!paymentProblem() || !!documentProblem()"
+              [disabled]="checkoutBusy() || cloverBusy() || (hasPayment('clover') && !cloverVerified()) || !!paymentProblem() || !!documentProblem()"
               (click)="confirmSale()"
             >
               {{ checkoutBusy() ? 'Confirmando…' : 'Registrar pagos y confirmar venta' }}

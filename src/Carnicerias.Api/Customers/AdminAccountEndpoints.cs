@@ -184,6 +184,7 @@ public static class AdminAccountEndpoints
         Carnicerias.Domain.Sales.PaymentMethod.Debit => "debit",
         Carnicerias.Domain.Sales.PaymentMethod.Credit => "credit",
         Carnicerias.Domain.Sales.PaymentMethod.Transfer => "transfer",
+        Carnicerias.Domain.Sales.PaymentMethod.Clover => "clover",
         Carnicerias.Domain.Sales.PaymentMethod.MercadoPago => "mercadoPago",
         Carnicerias.Domain.Sales.PaymentMethod.Cheque => "cheque",
         _ => "unknown"

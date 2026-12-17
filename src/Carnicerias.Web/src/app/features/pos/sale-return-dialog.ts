@@ -395,7 +395,7 @@ export class SaleReturnDialog implements OnInit {
           credit: 'Crédito',
           transfer: 'Transferencia',
           cheque: 'Cheque',
-          mercadoPago: 'Mercado Pago',
+          mercadoPago: 'Mercado Pago', clover: 'Clover',
         } as Record<string, string>
       )[value] ?? value
     );

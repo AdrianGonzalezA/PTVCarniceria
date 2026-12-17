@@ -147,7 +147,7 @@
         }
         @if (cloverNotice(); as message) { <p class="arca-notice" role="status">{{ message }}</p> }
         @if (cloverError(); as problem) { <p class="arca-error" role="alert">{{ problem }}</p> }
-        <p class="gateway-hint">Conectar el comercio aún no habilita cobros Clover en el POS; la asignación de terminal se guarda aquí y la integración de cobros sigue en desarrollo.</p>
+        <p class="gateway-hint">Cada caja utiliza su dispositivo asignado. Clover se ofrece al cobrar si el comercio está conectado y el servicio está habilitado para esa caja.</p>
       }
     </section>
   </div>
@@ -199,7 +199,7 @@
         @if (cloverDeviceError(); as problem) { <p class="field-error" role="alert">{{ problem }}</p> }
         @if (cloverBindingForm.touched && cloverBindingForm.invalid) { <p class="field-error" role="alert">Ingresá el RAID completo y seleccioná un dispositivo.</p> }
         @if (cloverBindingError(); as problem) { <p class="field-error" role="alert">{{ problem }}</p> }
-        <p>Guardar la asignación todavía no habilita cobros.</p>
+        <p>El cobro requiere un comercio conectado y el servicio habilitado para esta caja.</p>
         <div class="gateway-actions">
           <button type="button" (click)="cloverEditing.set(null)" [disabled]="cloverBindingBusy()">Cancelar</button>
           @if (register.deviceId) { <button type="button" (click)="saveCloverRegister(true)" [disabled]="cloverBindingBusy()">Quitar asignación</button> }

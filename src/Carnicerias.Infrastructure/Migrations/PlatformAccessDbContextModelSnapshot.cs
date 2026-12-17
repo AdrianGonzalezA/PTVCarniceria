@@ -725,6 +725,126 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.ToTable("clover_oauth_attempts", "payments_cash");
                 });
 
+            modelBuilder.Entity("Carnicerias.Infrastructure.CloverPaymentIntent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CashierId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CashierShiftId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CheckoutInstrumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ConfirmedSaleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ExternalReferenceId")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("LastReason")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("MerchantId")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.Property<Guid>("PosTerminalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderPaymentId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("RemoteApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(27)
+                        .HasColumnType("character varying(27)");
+
+                    b.Property<Guid>("SaleCheckoutId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SaleDraftId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashierId");
+
+                    b.HasIndex("CashierShiftId");
+
+                    b.HasIndex("CheckoutInstrumentId")
+                        .IsUnique();
+
+                    b.HasIndex("ConfirmedSaleId");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("SaleCheckoutId");
+
+                    b.HasIndex("SaleDraftId");
+
+                    b.HasIndex("MerchantId", "DeviceId")
+                        .IsUnique()
+                        .HasFilter("\"ConfirmedSaleId\" IS NULL AND \"Status\" <> 3");
+
+                    b.HasIndex("MerchantId", "ExternalReferenceId")
+                        .IsUnique();
+
+                    b.HasIndex("MerchantId", "ProviderPaymentId")
+                        .IsUnique()
+                        .HasFilter("\"ProviderPaymentId\" IS NOT NULL");
+
+                    b.HasIndex("CompanyId", "BranchId", "PosTerminalId");
+
+                    b.ToTable("clover_payment_intents", "payments_cash");
+                });
+
             modelBuilder.Entity("Carnicerias.Infrastructure.CloverRegisterSettings", b =>
                 {
                     b.Property<Guid>("CompanyId")
@@ -3899,6 +4019,9 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("ApprovedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CloverPaymentIntentId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("DetailsJson")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
@@ -5164,6 +5287,51 @@ namespace Carnicerias.Infrastructure.Migrations
                     b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Carnicerias.Infrastructure.CloverPaymentIntent", b =>
+                {
+                    b.HasOne("Carnicerias.PlatformAccess.UserIdentity", null)
+                        .WithMany()
+                        .HasForeignKey("CashierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.CashierShift", null)
+                        .WithMany()
+                        .HasForeignKey("CashierShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.SaleCheckoutInstrument", null)
+                        .WithMany()
+                        .HasForeignKey("CheckoutInstrumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.ConfirmedSale", null)
+                        .WithMany()
+                        .HasForeignKey("ConfirmedSaleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Carnicerias.Infrastructure.SaleCheckout", null)
+                        .WithMany()
+                        .HasForeignKey("SaleCheckoutId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.SaleDraft", null)
+                        .WithMany()
+                        .HasForeignKey("SaleDraftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Carnicerias.Infrastructure.PosTerminal", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "BranchId", "PosTerminalId")
+                        .HasPrincipalKey("CompanyId", "BranchId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

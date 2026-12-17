@@ -226,6 +226,9 @@ if subprocess.run(compose_cli + ["version"], capture_output=True).returncode:
     require(subprocess.run(compose_cli + ["version"], capture_output=True).returncode == 0, "Compose no disponible")
 compose = compose_cli + ["--project-directory", str(ROOT), "--env-file", str(ROOT / "application.env"),
     "-f", str(ROOT / "compose.yaml"), "-f", str(ROOT / "compose.application.yaml")]
+if (ROOT / "compose.clover.yaml").exists():
+    require((ROOT / "clover.env").is_file(), "Falta imagen del servicio Clover")
+    compose += ["--env-file", str(ROOT / "clover.env"), "-f", str(ROOT / "compose.clover.yaml")]
 print("Iniciando API HTTPS", flush=True)
 restart = ["--force-recreate"] if renew_tls or config_changed else []
 worker_update_started = False

@@ -59,8 +59,9 @@ public static class CloverOAuthEndpoints
         var companyId = accessor.Context.CompanyId;
         var actorId = accessor.Context.UserId;
         var now = clock.GetUtcNow();
-        var settings = await db.CloverGatewaySettings.SingleOrDefaultAsync(item =>
-            item.CompanyId == companyId, cancellationToken);
+        await using var transaction=await db.Database.BeginTransactionAsync(cancellationToken);
+        var settings=(await db.CloverGatewaySettings.FromSqlInterpolated($"SELECT * FROM payments_cash.clover_gateway_settings WHERE \"CompanyId\"={companyId} FOR UPDATE").ToListAsync(cancellationToken)).SingleOrDefault();
+        if(await db.CloverPaymentIntents.AnyAsync(x=>x.CompanyId==companyId&&x.ConfirmedSaleId==null&&x.Status!=CloverPaymentStatus.Rejected,cancellationToken))return Error(409,"CLOVER_PAYMENT_ACTIVE");
         try
         {
             if (settings is null)
@@ -73,6 +74,7 @@ public static class CloverOAuthEndpoints
             if (!string.IsNullOrEmpty(request.ClientSecret))
                 settings.ReplaceClientSecret(protector.Protect(request.ClientSecret), actorId, now);
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
         }
         catch (ArgumentException) { return Error(400, "VALIDATION_ERROR"); }
         catch (DbUpdateConcurrencyException) { return Error(409, "CONFIGURATION_CHANGED"); }

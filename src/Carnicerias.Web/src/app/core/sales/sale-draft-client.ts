@@ -30,7 +30,7 @@ export interface SaleDraft {
 
 export type SaleTicketSlot = 'A' | 'B' | 'C' | 'D';
 
-export type SalePaymentMethod = 'cash' | 'debit' | 'credit' | 'transfer' | 'mercadoPago' | 'cheque';
+export type SalePaymentMethod = 'cash' | 'debit' | 'credit' | 'transfer' | 'mercadoPago' | 'cheque' | 'clover';
 export type SaleDocumentType = 'nonFiscalTicket' | 'fiscalTicket' | 'electronicInvoice';
 export type SaleRecipientTaxStatus = 'finalConsumer' | 'registered' | 'smallTaxpayer' | 'exempt';
 

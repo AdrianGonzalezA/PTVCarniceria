@@ -35,7 +35,7 @@ public static class IntegratedGatewayAvailabilityEndpoints
     }
 
     private static async Task<IResult> GetAsync(PlatformAccessDbContext db,
-        OperationalContextAccessor accessor, HttpContext httpContext,
+        OperationalContextAccessor accessor, HttpContext httpContext, CloverBridgeClient clover, Carnicerias.Api.Cloud.CloudTenantRequestContext cloud,
         CancellationToken cancellationToken)
     {
         httpContext.Response.Headers.CacheControl = "no-store";
@@ -54,6 +54,14 @@ public static class IntegratedGatewayAvailabilityEndpoints
         var register = await db.MercadoPagoRegisterSettings.AsNoTracking().SingleOrDefaultAsync(item =>
             item.CompanyId == context.CompanyId && item.BranchId == context.BranchId &&
             item.PosTerminalId == terminalId, cancellationToken);
-        return Results.Ok(new { gateways = IntegratedGatewayAvailability.ForRegister(seller, register) });
+        var gateways=IntegratedGatewayAvailability.ForRegister(seller,register).ToList();
+        if(clover.Enabled&&cloud.IsBound&&cloud.Tenant.IntegrationsEnabled)
+        {
+            var gateway=await db.CloverGatewaySettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==context.CompanyId,cancellationToken);
+            var mapping=await db.CloverRegisterSettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==context.CompanyId&&x.BranchId==context.BranchId&&x.PosTerminalId==terminalId,cancellationToken);
+            if(mapping?.Matches(gateway)==true&&gateway?.IsConnected==true&&gateway.RefreshAttemptId is null&&gateway.RefreshTokenExpiresAtUtc>DateTimeOffset.UtcNow)
+                gateways.Add(new AvailableIntegratedGateway("clover",["cloud"]));
+        }
+        return Results.Ok(new { gateways });
     }
 }

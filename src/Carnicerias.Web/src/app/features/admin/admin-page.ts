@@ -89,7 +89,7 @@ export class AdminPage implements OnInit {
   protected paymentLabel(method: string): string {
     const names: Record<string, string> = {
       cash: 'Efectivo', debit: 'Débito', credit: 'Crédito', transfer: 'Transferencia',
-      mercadoPago: 'Mercado Pago', cheque: 'Cheque',
+      mercadoPago: 'Mercado Pago', clover: 'Clover', cheque: 'Cheque',
     };
     return names[method] ?? method;
   }

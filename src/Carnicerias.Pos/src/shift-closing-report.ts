@@ -126,7 +126,7 @@ const paymentMethodName = (method: string): string =>
       debit: "Débito",
       credit: "Crédito",
       transfer: "Transferencia",
-      mercadoPago: "Mercado Pago",
+      mercadoPago: "Mercado Pago", clover: 'Clover',
       cheque: "Cheque",
     }) as Record<string, string>
   )[method] ?? clean(method);

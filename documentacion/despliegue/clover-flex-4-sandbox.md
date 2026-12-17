@@ -1,6 +1,6 @@
 # Clover Flex como terminal de cobro de RI POS
 
-Estado al16/12/2026: comunicación física confirmada y asignación por caja desplegada en feature/ArquitecturaNubeSASS. Los cobros Clover aún no están habilitados en el POS. Main632c5c7 permanece intacta.
+Estado al16/12/2026: circuito de cobro, consulta y conciliación desplegado en feature/ArquitecturaNubeSASS para Torito Centro Caja1. Envío físico de $1.600 confirmado por el usuario, sin presentar tarjeta; recuperación tras reiniciar servicio y cancelación verificadas. La aprobación física con tarjeta sigue pendiente. Main632c5c7 permanece intacta.
 
 ## Alcance verificado
 
@@ -10,7 +10,7 @@ El inventario devolvió un Clover_C406, ID fb025418-3d72-1943-d310-5076ebe79b9c.
 
 ## Administración por empresa, sucursal y caja
 
-Administración → Pasarelas de cobro → Clover → Configurar cajas Clover. Cada administrador configura sólo las cajas de su empresa. Selecciona una caja activa, el dispositivo consultado a Clover y el RAID de su aplicación. Puede quitar una asignación mientras esta fase no tiene cobros activos.
+Administración → Pasarelas de cobro → Clover → Configurar cajas Clover. Cada administrador configura sólo las cajas de su empresa. Selecciona una caja activa, el dispositivo consultado a Clover y el RAID de su aplicación. No puede cambiar/quitar una asignación con operaciones activas o inciertas.
 
 Para la prueba quedó Torito → Sucursal Centro → Caja1 con el dispositivo físico. Norte permanece sin Clover. La prueba de asignarlo también a Norte devolvió409 DEVICE_ALREADY_ASSIGNED sin cambiar Centro. RAID ajeno400, caja desconocida404 y acceso anónimo401/403 también verificados. La selección visual en Electron queda a revisión del usuario; no se capturaron ventanas por iniciativa del agente.
 
@@ -18,9 +18,9 @@ La tabla payments_cash.clover_register_settings tiene clave empresa/caja, FK com
 
 API con organization.manage:
 
-- GET /api/admin/payment-gateways/clover/registers: cajas de la empresa y asignación, sin secretos; paymentsEnabled=false.
+- GET /api/admin/payment-gateways/clover/registers: cajas de la empresa y asignación, sin secretos; paymentsEnabled refleja habilitación del servicio SaaS.
 - PUT /api/admin/payment-gateways/clover/registers/{terminalId}: remoteApplicationId/deviceId; comprueba inventario, identidad, permisos, origen y exclusividad.
-- DELETE de la misma ruta: quita sólo la asignación de esa empresa. Antes de implementar pagos habrá que impedir quitar/cambiar una asignación con operaciones activas o inciertas.
+- DELETE de la misma ruta: quita sólo la asignación de esa empresa. El guard de intención activa impide quitar/cambiar una asignación pendiente.
 
 El aislamiento entre bases/empresas se conserva. No se declara una reserva global de dispositivos entre bases independientes; la siguiente etapa deberá considerar empresas que compartan excepcionalmente el mismo comercio del proveedor.
 
@@ -44,13 +44,29 @@ Incidencias resueltas: herramientas Docker instaladas pero no descubiertas por l
 
 Si la bienvenida oculta los controles, tocar una vez cada una de las cuatro esquinas para salir de Cloud Pay Display. Ajustes del dispositivo → Wi-Fi permite recuperar la red; volver a abrir Cloud Pay Display. El usuario ya realizó este circuito con éxito. No restablecer el equipo ni borrar su comercio para resolver este caso.
 
-## Pendiente para cobrar
+## Circuito implementado y aceptación pendiente
 
-1. Intención durable antes del envío, referencia externa estable, importes ARS en centavos y estados inciertos recuperables.
-2. Servicio persistente de conexión oficial, exclusión por dispositivo y credenciales sólo en servidor; el diagnóstico temporal no es el servicio de cobro.
-3. Envío/consulta/cancelación y verificación independiente de comercio, dispositivo, importe, moneda, referencia y resultado, sin acreditar una venta sólo por un evento.
-4. Selección exclusiva MP/Clover por ticket, mixto con efectivo/cuenta, confirmación de stock/caja una vez y recuperación tras reinicio.
-5. Pruebas físicas de aprobado, rechazado, cancelado, respuesta perdida, reconexión y duplicación. Revisar permisos requeridos por el mecanismo de consulta elegido y parámetros regionales/cuotas/factura antes de habilitarlo.
+El servicio privado persistente deploy/clover-cloud utiliza remote-pay-cloud4.1.2 y ws8.23.3, sin puerto publicado, con clave propia y credenciales sólo en servidor. Reconecta recreando la sesión SDK cuando se pierde ready; no fuerza la conexión ni reinicia una operación de cobro. Verifica comercio AR/ARS antes de enviar. La API publica únicamente operaciones autenticadas por empresa/sucursal/caja/cajero, con permiso y origen comprobados.
+
+payments_cash.clover_payment_intents persiste antes del envío una referencia estable de32 caracteres y referencia externa de12. Consultar, reabrir o reiniciar el servicio consulta esa misma referencia y nunca repite automáticamente el cargo. Un evento de éxito no acredita: se exige consulta independiente con pago online cerrado, moneda ARS, importe exacto, comercio, dispositivo y referencia coincidentes. El NOT_FOUND real del SDK viene con Result=FAIL: se distingue de errores de consulta y no se toma por aprobación. Una ausencia comprobada, dispositivo libre y plazo de seguridad permiten descartar sin cobro; las dudas conservan el bloqueo y la conciliación.
+
+Cobrar venta ofrece Clover sólo para caja asignada con comercio conectado y servicio habilitado. Una operación Clover por ticket, combinable con efectivo/cuenta corriente; selección exclusiva respecto de Mercado Pago. No permite aprobación manual. La confirmación vuelve a consultar, consume la intención una sola vez y confirma stock/caja en la transacción existente. Cancelar sin pago sólo se habilita cuando todos los instrumentos están rechazados; conserva auditoría y libera reservas. No permite descartar cargos aprobados o inciertos.
+
+Firma y posibles duplicados requieren revisión explícita; no se aceptan pagos offline. Propinas, cashback, preautorizaciones, cuotas múltiples y reintegro automático Clover quedan fuera de esta primera entrega. Entrada manual, si la permite el comercio, ocurre exclusivamente en el Flex: RI POS no captura PAN/CVV. CardEntryMethods.ALL sigue la recomendación del SDK Cloud; no implica que Fiserv habilite todos los modos en Argentina.
+
+### Evidencia de esta entrega
+
+- Migración aditiva20261216233348_AddCloverPaymentIntents en las dos bases Linux autorizadas, respaldo custom/TOC backups/clover-payments-20261216T235121Z. Sin nuevas bases, sin restore ensayado y sin modificar base Windows.
+- 332 pruebas C#,391 Angular,178 Electron y12 del servicio Clover correctas; lint/build correctos. Permanecen los avisos web previos de SCSS y CommonJS. No se ejecutó integración que crea bases.
+- Una solicitud real de $1.600 por Sal Dos Anclas500gr llegó al Flex y el usuario confirmó verla. No se presentó tarjeta. Tras recrear servicio/API se recuperó la misma intención, se canceló y se descartó el ticket. SQL confirmó estado Rejected, sin ProviderPaymentId, sin ConfirmedSaleId y cero ventas para el borrador. Stock disponible restaurado y saldo de caja sin cambios. Se dejó abierta la caja de prueba Centro para el usuario.
+- Pendientes con material regional válido: aprobación física, rechazo por tarjeta, mixto, firma, duplicado, pérdida de respuesta después de aprobación, reconexión del dispositivo y validación de comprobantes. Las pruebas unitarias de esos controles no sustituyen su aceptación con el equipo.
+- El indicador payments=false del status público de ingreso se refiere al alcance del ingreso OAuth, que no expone APIs de cobro; no es el indicador de disponibilidad interna del POS.
+
+### Tarjetas y aplicación de prueba
+
+Cloud Pay Display ya está instalada. Clover documenta tarjetas de prueba suministradas con Dev Kits y opciones chip/NFC en su guía de Estados Unidos; esos números/resultados no se presumen válidos en Argentina. El usuario confirmó que no recibió tarjetas. Solicitar a Fiserv/Clover Argentina una tarjeta física o datos de ingreso manual de prueba autorizados para este comercio y gateway. No se contactó a terceros por cuenta del usuario. No se encontró documentación oficial de una app que sustituya la tarjeta física en el Flex. No usar una tarjeta bancaria personal: Clover advierte que inserciones EMV reiteradas en equipos de desarrollo pueden bloquearla.
+
+[Tarjetas de prueba, alcance Estados Unidos](https://docs.clover.com/dev/docs/testing-us-payment-flows), [Dev Kits y precaución EMV](https://docs.clover.com/dev/docs/clover-dev-kits), [Clover Argentina desarrolladores](https://ar.clover.com/desarrolladores/), [recuperación y conciliación](https://docs.clover.com/dev/docs/payment-reconciliation-and-recovery), [opciones por operación](https://docs.clover.com/dev/docs/using-per-transaction-settings).
 
 [Backlog](../../tasks/clover-multi-gateway-todo.md) · [Especificación](../../SPEC-multiple-payment-gateways.md).
 
@@ -59,3 +75,5 @@ Si la bienvenida oculta los controles, tocar una vez cada una de las cuatro esqu
 [Clover Cloud SDK](https://docs.clover.com/dev/docs/cloud-sdk-v3), [instalación/conexión](https://docs.clover.com/dev/docs/configuring-a-cloud-connection), [RAID](https://docs.clover.com/dev/docs/create-your-remote-app-id), [Site URL](https://docs.clover.com/dev/docs/using-cors), [opciones Argentina](https://docs.clover.com/dev/docs/regional-extras), [salir de Cloud Pay Display](https://github.com/clover/codelab-remote-pay-cloud/blob/master/README.md).
 
 Release vigente: release-20261216-08.tar.gz, SHA-256 a5c1893dfb4c841f04e9116113847c303ff6f48237a556c7d16aa5af19f6ee2f, API/Bootstrap a5c1893dfb4c. Release06 fue el primer despliegue de asignación;07 incorporó el guard SQL y08 los estilos del selector. Compilación web conserva avisos previos de tamaño de admin/categories y dependencias CommonJS qrcode/jsbarcode; sin errores de compilación ni lint.
+
+Entrega de cobro vigente: release-20261216-12.tar.gz, SHA-256 0e1fe9b880ff36d07ee9127a8103d6945b4876c1fb3e98274e0b7a73783444e2, API/Bootstrap0e1fe9b880ff. El párrafo release08 anterior corresponde al corte histórico de asignación. Instalador0.3.0 sin reconstruir; cliente Electron de la feature compilado y actualizado.

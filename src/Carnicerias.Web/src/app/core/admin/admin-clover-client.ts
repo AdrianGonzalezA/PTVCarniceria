@@ -60,7 +60,7 @@ export class AdminCloverClient {
   }
 
   registers() {
-    return this.http.get<{ readonly registers: readonly CloverRegister[]; readonly paymentsEnabled: false }>(
+    return this.http.get<{ readonly registers: readonly CloverRegister[]; readonly paymentsEnabled: boolean }>(
       this.endpoint + '/registers', { withCredentials: true });
   }
 

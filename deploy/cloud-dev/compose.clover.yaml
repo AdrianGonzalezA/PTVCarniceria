@@ -1,0 +1,23 @@
+services:
+  clover-bridge:
+    image: ${CARNICERIAS_CLOVER_BRIDGE_IMAGE:?Definir imagen Clover}
+    container_name: carnicerias-saas-dev-clover-bridge
+    restart: unless-stopped
+    user: "1000:1000"
+    secrets: [clover_bridge_key]
+    networks: [db]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+secrets:
+  clover_bridge_key:
+    file: ./.secrets/aspnet/Clover__BridgeKey

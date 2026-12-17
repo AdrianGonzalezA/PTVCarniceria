@@ -551,6 +551,7 @@ public static class AdminHistoryEndpoints
         PaymentMethod.Debit => "debit",
         PaymentMethod.Credit => "credit",
         PaymentMethod.Transfer => "transfer",
+        PaymentMethod.Clover => "clover",
         PaymentMethod.MercadoPago => "mercadoPago",
         PaymentMethod.Cheque => "cheque",
         _ => "unknown"

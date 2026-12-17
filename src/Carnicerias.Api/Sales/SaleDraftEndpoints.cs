@@ -395,7 +395,7 @@ public static class SaleDraftEndpoints
             var checkout = await db.SaleCheckouts.SingleOrDefaultAsync(item =>
                 item.CompanyId == context.CompanyId && item.SaleDraftId == draft.Id,
                 cancellationToken);
-            if (checkout is not null && checkout.Status != SaleCheckoutStatus.Prepared)
+            if (checkout is not null && checkout.Status is not (SaleCheckoutStatus.Prepared or SaleCheckoutStatus.Canceled))
                 return Error(StatusCodes.Status409Conflict, "CHECKOUT_IN_PROGRESS");
             if (await HasActiveMercadoPagoOrderAsync(db, draft.Id, cancellationToken))
                 return Error(StatusCodes.Status409Conflict, "MERCADO_PAGO_ORDER_ACTIVE");
@@ -431,7 +431,7 @@ public static class SaleDraftEndpoints
                 if (updated == 0)
                     return Error(StatusCodes.Status409Conflict, "STOCK_RESERVATION_MISSING");
             }
-            checkout?.CancelPrepared(now);
+            if(checkout?.Status==SaleCheckoutStatus.Prepared)checkout.CancelPrepared(now);
             draft.Cancel(context.UserId, now);
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

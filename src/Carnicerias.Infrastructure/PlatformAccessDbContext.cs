@@ -35,6 +35,7 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
     public DbSet<ArcaCompanySettings> ArcaCompanySettings => Set<ArcaCompanySettings>();
     public DbSet<MercadoPagoGatewaySettings> MercadoPagoGatewaySettings => Set<MercadoPagoGatewaySettings>();
     public DbSet<MercadoPagoRegisterSettings> MercadoPagoRegisterSettings => Set<MercadoPagoRegisterSettings>();
+    public DbSet<CloverPaymentIntent> CloverPaymentIntents => Set<CloverPaymentIntent>();
     public DbSet<CloverRegisterSettings> CloverRegisterSettings => Set<CloverRegisterSettings>();
 
     public DbSet<CloverGatewaySettings> CloverGatewaySettings => Set<CloverGatewaySettings>();
@@ -418,6 +419,29 @@ public sealed class PlatformAccessDbContext(DbContextOptions<PlatformAccessDbCon
                 .IsUnique().HasFilter("\"QrExternalPosId\" IS NOT NULL");
             entity.HasIndex(settings => new { settings.CompanyId, settings.PointTerminalId })
                 .IsUnique().HasFilter("\"PointTerminalId\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<CloverPaymentIntent>(entity =>
+        {
+            entity.ToTable("clover_payment_intents", "payments_cash");entity.HasKey(x=>x.Id);
+            entity.Property(x=>x.Amount).HasPrecision(14,2);entity.Ignore(x=>x.AmountCents);
+            entity.Property(x=>x.Status).HasConversion<int>();entity.Property(x=>x.UpdatedAtUtc).IsConcurrencyToken();
+            entity.Property(x=>x.ClientId).HasMaxLength(13);entity.Property(x=>x.MerchantId).HasMaxLength(13);
+            entity.Property(x=>x.DeviceId).HasMaxLength(100);entity.Property(x=>x.RemoteApplicationId).HasMaxLength(27);
+            entity.Property(x=>x.ExternalId).HasMaxLength(32);entity.Property(x=>x.ExternalReferenceId).HasMaxLength(12);
+            entity.Property(x=>x.ProviderPaymentId).HasMaxLength(100);entity.Property(x=>x.LastReason).HasMaxLength(80);
+            entity.HasIndex(x=>x.ExternalId).IsUnique();entity.HasIndex(x=>x.CheckoutInstrumentId).IsUnique();
+            entity.HasIndex(x=>new{x.MerchantId,x.ExternalReferenceId}).IsUnique();
+            entity.HasIndex(x=>new{x.MerchantId,x.DeviceId}).IsUnique().HasFilter("\"ConfirmedSaleId\" IS NULL AND \"Status\" <> 3");
+            entity.HasIndex(x=>new{x.MerchantId,x.ProviderPaymentId}).IsUnique().HasFilter("\"ProviderPaymentId\" IS NOT NULL");
+            entity.HasOne<PosTerminal>().WithMany().HasForeignKey(x=>new{x.CompanyId,x.BranchId,x.PosTerminalId})
+                .HasPrincipalKey(x=>new{x.CompanyId,x.BranchId,x.Id}).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<SaleDraft>().WithMany().HasForeignKey(x=>x.SaleDraftId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<CashierShift>().WithMany().HasForeignKey(x=>x.CashierShiftId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<UserIdentity>().WithMany().HasForeignKey(x=>x.CashierId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<SaleCheckout>().WithMany().HasForeignKey(x=>x.SaleCheckoutId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<SaleCheckoutInstrument>().WithMany().HasForeignKey(x=>x.CheckoutInstrumentId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ConfirmedSale>().WithMany().HasForeignKey(x=>x.ConfirmedSaleId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<CloverRegisterSettings>(entity =>

@@ -17,7 +17,7 @@ public static class AdminCloverRegisterEndpoints
         return endpoints;
     }
     private static async Task<IResult> GetAsync(PlatformAccessDbContext db, OperationalContextAccessor accessor,
-        HttpContext http, CancellationToken ct)
+        HttpContext http, CloverBridgeClient bridge, Carnicerias.Api.Cloud.CloudTenantRequestContext cloud, CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
         var company = accessor.Context.CompanyId;
@@ -33,11 +33,11 @@ public static class AdminCloverRegisterEndpoints
                 RemoteApplicationId = mapping == null ? null : mapping.RemoteApplicationId,
                 IdentityMatches = mapping != null && gateway != null && mapping.CompanyId == company &&
                     mapping.ClientId == gateway.ClientId && mapping.MerchantId == gateway.MerchantId }).ToArrayAsync(ct);
-        return Results.Ok(new { registers, paymentsEnabled = false });
+        return Results.Ok(new { registers, paymentsEnabled = bridge.Enabled && cloud.IsBound && cloud.Tenant.IntegrationsEnabled });
     }
     private static async Task<IResult> SaveAsync(Guid terminalId, BindingRequest? request,
         PlatformAccessDbContext db, OperationalContextAccessor accessor, CloverAccessTokenResolver resolver,
-        CloverDeviceInventoryClient inventoryClient, TimeProvider clock, HttpContext http, CancellationToken ct)
+        CloverDeviceInventoryClient inventoryClient, TimeProvider clock, HttpContext http, CloverBridgeClient bridge, Carnicerias.Api.Cloud.CloudTenantRequestContext cloud, CancellationToken ct)
     {
         if (!AllowedOrigin(http)) return Error(403, "CSRF_REJECTED");
         var company = accessor.Context.CompanyId;
@@ -59,6 +59,7 @@ public static class AdminCloverRegisterEndpoints
         var current = (await db.CloverGatewaySettings.FromSqlInterpolated(
             $"SELECT * FROM payments_cash.clover_gateway_settings WHERE \"CompanyId\" = {company} AND \"UpdatedAtUtc\" = {access.UpdatedAtUtc} FOR UPDATE").AsNoTracking().ToListAsync(ct)).SingleOrDefault();
         if (current is null || current.ClientId != gateway!.ClientId || current.MerchantId != gateway.MerchantId) return Error(409, "CLOVER_CONFIGURATION_CHANGED");
+        if(await db.CloverPaymentIntents.AnyAsync(x=>x.CompanyId==company&&x.PosTerminalId==terminalId&&x.ConfirmedSaleId==null&&x.Status!=CloverPaymentStatus.Rejected,ct))return Error(409,"CLOVER_PAYMENT_ACTIVE");
         var mapping = await db.CloverRegisterSettings.SingleOrDefaultAsync(x => x.CompanyId == company && x.PosTerminalId == terminalId, ct);
         if (mapping is null)
             db.CloverRegisterSettings.Add(new(company, terminal.BranchId, terminalId, current.ClientId, current.MerchantId,
@@ -68,13 +69,17 @@ public static class AdminCloverRegisterEndpoints
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Error(409, "CONFIGURATION_CHANGED"); }
         catch (DbUpdateException) { return Error(409, "DEVICE_ALREADY_ASSIGNED"); }
-        return Results.Ok(new { request.DeviceId, request.RemoteApplicationId, paymentsEnabled = false });
+        return Results.Ok(new { request.DeviceId, request.RemoteApplicationId, paymentsEnabled = bridge.Enabled && cloud.IsBound && cloud.Tenant.IntegrationsEnabled });
     }
     private static async Task<IResult> RemoveAsync(Guid terminalId, PlatformAccessDbContext db,
         OperationalContextAccessor accessor, HttpContext http, CancellationToken ct)
     {
         if (!AllowedOrigin(http)) return Error(403, "CSRF_REJECTED");
+        await using var tx=await db.Database.BeginTransactionAsync(ct);
+        await db.CloverGatewaySettings.FromSqlInterpolated($"SELECT * FROM payments_cash.clover_gateway_settings WHERE \"CompanyId\"={accessor.Context.CompanyId} FOR UPDATE").ToListAsync(ct);
+        if(await db.CloverPaymentIntents.AnyAsync(x=>x.CompanyId==accessor.Context.CompanyId&&x.PosTerminalId==terminalId&&x.ConfirmedSaleId==null&&x.Status!=CloverPaymentStatus.Rejected,ct))return Error(409,"CLOVER_PAYMENT_ACTIVE");
         await db.CloverRegisterSettings.Where(x => x.CompanyId == accessor.Context.CompanyId && x.PosTerminalId == terminalId).ExecuteDeleteAsync(ct);
+        await tx.CommitAsync(ct);
         return Results.NoContent();
     }
     private static bool AllowedOrigin(HttpContext context) => string.IsNullOrEmpty(context.Request.Headers.Origin) ||

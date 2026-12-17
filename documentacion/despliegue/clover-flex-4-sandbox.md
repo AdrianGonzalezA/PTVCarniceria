@@ -77,3 +77,7 @@ Cloud Pay Display ya está instalada. Clover documenta tarjetas de prueba sumini
 Release vigente: release-20261216-08.tar.gz, SHA-256 a5c1893dfb4c841f04e9116113847c303ff6f48237a556c7d16aa5af19f6ee2f, API/Bootstrap a5c1893dfb4c. Release06 fue el primer despliegue de asignación;07 incorporó el guard SQL y08 los estilos del selector. Compilación web conserva avisos previos de tamaño de admin/categories y dependencias CommonJS qrcode/jsbarcode; sin errores de compilación ni lint.
 
 Entrega de cobro vigente: release-20261216-12.tar.gz, SHA-256 0e1fe9b880ff36d07ee9127a8103d6945b4876c1fb3e98274e0b7a73783444e2, API/Bootstrap0e1fe9b880ff. El párrafo release08 anterior corresponde al corte histórico de asignación. Instalador0.3.0 sin reconstruir; cliente Electron de la feature compilado y actualizado.
+
+## QR y alcance de cada pasarela
+
+Consulta autenticada de Torito Centro del16/12 devuelve Mercado Pago con qr/qrStatic y Clover con cloud. El QR implementado es Mercado Pago. El QR de Fiserv en el Flex es otra integración: la [guía LATAM oficial](https://docs.clover.com/dev/docs/quick-reference-guides-latam-developers) documenta Pagos QR y su respuesta específica. No se presume cubierto por el circuito actual de tarjeta Clover, ni se probó un pago QR por esta consulta. Integración QR Fiserv pendiente de habilitación regional, análisis de contrato y pruebas propias.

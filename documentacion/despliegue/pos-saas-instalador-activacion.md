@@ -83,3 +83,10 @@ Compilaron API/Bootstrap Linux y Angular/Electron. Pasaron 291 pruebas C#, 164 n
 Linux actualizado a carnicerias/saas-api:416c31b9872b y Bootstrap del mismo tag; certificado y credenciales conservados. Se respaldaron las dos bases existentes y claves antes del cambio y se verificó TOC. HTTP comprobó login, catálogo, cookies, terminales/sucursales, rutas y rechazo de manipulación; no se emitieron ventas ni llamadas a proveedores. La restauración real sigue pendiente.
 
 No se incorporó funcionamiento offline en esta entrega. El siguiente bloque se ordena en [continuidad offline](../../tasks/saas-continuidad-offline-todo.md). La auditoría de dependencias del 16/12 conserva hallazgos conocidos: POS13 (1 crítico,6 altos,6 moderados), Web25 (1 crítico,7 altos,17 moderados); no se modificaron lockfiles/dependencias compartidas ni se afirma aptitud productiva.
+
+
+## Preparación de PCs separadas — 17/12/2026
+
+El paquete entregado installer-20261216-02 (0.3.0,16/12 10:23) es anterior a Clover y ajustes posteriores de cobro. Regenerar y verificar un paquete con la feature actual antes de distribuir estas pruebas. La migración de RUSTICA no requiere un instalador por empresa: el código de activación determina empresa/sucursal/caja.
+
+Preparar Windows10/11x64 con acceso a10.10.0.7:18444 por LAN/VPN, usuario Windows habitual y controladores de periféricos. No necesita servidor ni base en la caja. Cada PC debe tener su caja propia y código de un uso. Para trasladar A/B/C migradas, cerrar antes sus operaciones, sincronizar pendientes y generar código desde Organización; no copiar los perfiles del lanzador local. El canje deja inválida la credencial del equipo anterior. No se han cerrado ni reasignado automáticamente cajas por esta consulta.

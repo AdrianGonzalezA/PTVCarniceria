@@ -773,15 +773,6 @@ export class PosPage implements OnInit {
     catch {this.checkoutError.set('Hay un pago activo o sin conciliar. Consultá su estado antes de modificar el ticket.');return false;}
     finally {this.checkoutBusy.set(false);}
   }
-  protected readonly canDiscardUnpaid = computed(() => !!this.checkout()?.instruments.length && this.checkout()!.instruments.every(x=>x.status==='Rejected'));
-  protected async discardUnpaid(): Promise<void> {
-    const checkout=this.checkout();if(!checkout || this.checkoutBusy() || !this.canDiscardUnpaid())return;
-    if(!window.confirm('¿Descartar esta venta? Todos sus pagos fueron verificados como no realizados.'))return;
-    this.checkoutBusy.set(true);
-    try { const canceled=await firstValueFrom(this.saleCheckoutClient.cancelUnpaid(this.draftId(),checkout.id));this.restoreCheckout(canceled);this.checkoutNotice.set(false);this.checkoutBusy.set(false);this.cancelSale(true); }
-    catch { this.checkoutError.set('Todavía hay pagos sin conciliar. Consultá su estado antes de descartar la venta.'); }
-    finally {this.checkoutBusy.set(false);}
-  }
   protected readonly cloverMode = signal<'card'|'qr'>('card');
   protected readonly cloverQrAvailable = signal(false);
   protected async toggleCloverMode(mode:'card'|'qr',event:Event): Promise<void> {

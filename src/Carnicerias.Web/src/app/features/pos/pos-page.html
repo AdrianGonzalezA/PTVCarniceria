@@ -1418,8 +1418,6 @@
               </button>
             </div>
           }
-          @if (canResumeUnpaid()) { <button type="button" [disabled]="checkoutBusy()" (click)="resumeUnpaid(true)">Conservar borrador y volver a la venta</button> }
-          @if (canDiscardUnpaid()) { <button type="button" [disabled]="checkoutBusy()" (click)="discardUnpaid()">Descartar venta sin pagos recibidos</button> }
           @if (gatewayLoadState() === 'loading') {
             <p class="checkout-context" role="status">Consultando pasarelas de esta caja…</p>
           }

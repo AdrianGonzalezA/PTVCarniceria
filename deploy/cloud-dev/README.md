@@ -1,8 +1,16 @@
 # Laboratorio SaaS — empresas y micrositios
 
-Actualizado: **16/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa, micrositios e instalador Windows con activación operativos. No es una versión productiva.
+Actualizado: **17/12/2026**. Rama: `feature/ArquitecturaNubeSASS`. Torito/PILOTO online, Superadmin, base por empresa, micrositios e instalador Windows con activación operativos. No es una versión productiva.
 
-## Estado disponible para probar
+## Estado actual: La Rústica migrada
+
+La Rústica ya opera como tenant independiente RUSTICA en [su portal](https://10.10.0.7:18444/empresas/RUSTICA/), con Alta Cordoba y cajas A/B/C. Usuarios originales y contraseñas conservados, administrador adicional saas-admin; clave en archivo privado local. Clover asignado exclusivamente a Caja A. [Guía de migración, verificación, respaldos y límites](../../documentacion/despliegue/migracion-la-rustica-saas-20261217.md).
+
+Torito se conserva como demo con CUIT ficticio e integraciones deshabilitadas, sin Clover asignado. PILOTO permanece independiente. Las descripciones de integraciones compartidas y datos iniciales de Torito que siguen son antecedentes de su preparación, anteriores al corte del 17/12; no representan su configuración actual. API/Bootstrap actuales: f40be138a611.
+
+Desde el checkout de feature: node tools/Start-RusticaSaas.cjs a (también b/c/--check). Usar ahora RUSTICA para ventas, sin alternar escrituras con La Rústica local. Diez comprobantes antiguos ya carecían de detalle fiscal en origen; se conserva esa limitación y queda recuperación en backlog.
+
+## Antecedente: preparación inicial de Torito
 
 | Componente | Estado |
 | --- | --- |

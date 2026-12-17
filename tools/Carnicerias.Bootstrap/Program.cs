@@ -2,6 +2,7 @@ using Carnicerias.Bootstrap;
 
 return args.FirstOrDefault() switch
 {
+    "export-company-saas" or "import-company-saas" or "move-clover-saas" => await CompanyMigrationCommand.RunAsync(args),
     "create-terminal" or "list-branches" => await TerminalProvisionCommand.RunAsync(args),
     "export-cloud-integrations" or "import-cloud-integrations" => await CloudIntegrationTransferCommand.RunAsync(args),
     "register-cloud-tenant" or "show-cloud-tenant" => await CloudTenantDirectoryCommand.RunAsync(args),

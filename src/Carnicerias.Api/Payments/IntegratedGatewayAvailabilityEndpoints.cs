@@ -54,7 +54,7 @@ public static class IntegratedGatewayAvailabilityEndpoints
         var register = await db.MercadoPagoRegisterSettings.AsNoTracking().SingleOrDefaultAsync(item =>
             item.CompanyId == context.CompanyId && item.BranchId == context.BranchId &&
             item.PosTerminalId == terminalId, cancellationToken);
-        var gateways=IntegratedGatewayAvailability.ForRegister(seller,register).ToList();
+        var gateways=cloud.IsBound&&!cloud.Tenant.IntegrationsEnabled ? new List<AvailableIntegratedGateway>() : IntegratedGatewayAvailability.ForRegister(seller,register).ToList();
         if(clover.Enabled&&cloud.IsBound&&cloud.Tenant.IntegrationsEnabled)
         {
             var gateway=await db.CloverGatewaySettings.AsNoTracking().SingleOrDefaultAsync(x=>x.CompanyId==context.CompanyId,cancellationToken);

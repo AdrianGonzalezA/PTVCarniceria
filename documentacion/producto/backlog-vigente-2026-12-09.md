@@ -37,3 +37,10 @@ Reconciliado con funcionalidades actuales y planes históricos. Prioridad orient
 Catálogo polirrubro, importación Excel con vista previa, listas y costos, siete categorías y PLU, caja y retiros, venta por peso/unidad y tickets, cobro mixto, cuenta corriente, clientes/contacto/consulta fiscal, impuestos y factura A/B de homologación, logos, devoluciones parciales/totales, NC y visor, reimpresión administrativa, historial/reportes, recepciones, transferencias, conteos y producción. Cada módulo conserva sus límites en el [inventario funcional](inventario-funcional-pos-2026-11-16.md).
 
 Los checkbox antiguos de tasks son evidencia de su fecha: revisar implementación antes de reabrirlos. Referencias de planificación: tasks/despliegue-sucursal-todo.md, tasks/clover-multi-gateway-todo.md, tasks/central-business-view-todo.md y aceptación I24.
+
+
+## Seguimiento migración La Rústica — 17/12/2026
+
+- Completado: tenant RUSTICA/base propia, historial y catálogos locales migrados, usuarios conservados, tres cajas y Clover en Caja A; Torito demo sin integraciones compartidas. Ver guía de migración en documentacion/despliegue.
+- Pendiente: recuperar detalle fiscal verificable de 10 comprobantes autorizados antiguos sin snapshot ya en Windows. Conservar registros/CAE; no reemitir ni inventar datos. Reimpresión completa pendiente para esos documentos.
+- Pendiente de usuario: validación visual y física de cajas/periféricos luego del corte. Ensayo de restauración requerirá autorización de base aislada; ahora sólo TOC y datos verificados.
